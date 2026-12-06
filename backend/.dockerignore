@@ -2,5 +2,11 @@
 /node_modules
 /public/build
 /storage/*.key
+/storage/framework/testing
+/storage/framework/cache/data
+/storage/framework/sessions
+/storage/framework/views
+/storage/logs
+/storage/pail
 .env
 .phpunit.cache

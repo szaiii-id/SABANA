@@ -60,7 +60,15 @@
         ],
         "test": [
             "@php artisan config:clear --ansi",
+            "@php artisan test --exclude-group=infrastructure"
+        ],
+        "test:all": [
+            "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "test:infrastructure": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test --group=infrastructure"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
