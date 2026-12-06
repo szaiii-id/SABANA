@@ -4,8 +4,16 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Login from '../Login.vue';
 
-const locationMock = { href: '' };
-vi.stubGlobal('location', locationMock);
+// ===== [MOCKS - ROUTER] =====
+const { pushMock, replaceMock } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  replaceMock: vi.fn(),
+}));
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ query: {} }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock }),
+}));
 
 let localStorageStore: Record<string, string> = {};
 
@@ -48,9 +56,10 @@ describe('Login.vue - Professional QA Test Suite', () => {
     authErrorRef.value = '';
     isSubmittingRef.value = false;
     
-    // Reset store
+    // Reset store & navigasi
     localStorageStore = {};
-    locationMock.href = '';
+    pushMock.mockReset();
+    replaceMock.mockReset();
   });
 
  
@@ -109,26 +118,26 @@ describe('Login.vue - Professional QA Test Suite', () => {
   // ============================================================
   // FORMAT NUMERIC
   // ============================================================
-  describe('formatNumeric', () => {
+  describe('handleNumericInput', () => {
     it('[FMT-01] NIK maksimal 16 digit', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.nik = '12345678901234567890';
-      vm.formatNumeric('nik', 16);
+      vm.handleNumericInput('nik', 16);
       expect(vm.formData.nik).toBe('1234567890123456');
     });
     it('[FMT-02] PIN maksimal 6 digit', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.pin = '1234567890';
-      vm.formatNumeric('pin', 6);
+      vm.handleNumericInput('pin', 6);
       expect(vm.formData.pin).toBe('123456');
     });
     it('[FMT-03] Menghapus karakter non-digit', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.nik = '6301-abc-4567';
-      vm.formatNumeric('nik', 16);
+      vm.handleNumericInput('nik', 16);
       expect(vm.formData.nik).toBe('63014567');
     });
   });
@@ -142,14 +151,14 @@ describe('Login.vue - Professional QA Test Suite', () => {
       await wrapper.find('input[type="text"]').setValue('123');
       await wrapper.find('input[type="text"]').trigger('blur');
       await wrapper.vm.$nextTick();
-      expect(wrapper.text()).toContain('Harus 16 digit');
+      expect(wrapper.text()).toContain('NIK harus tepat 16 digit');
     });
     it('[VAL-02] Error PIN < 6 digit', async () => {
       const wrapper = mountComponent();
       await wrapper.find('input[type="password"]').setValue('123');
       await wrapper.find('input[type="password"]').trigger('blur');
       await wrapper.vm.$nextTick();
-      expect(wrapper.text()).toContain('Harus 6 digit');
+      expect(wrapper.text()).toContain('PIN harus tepat 6 digit');
     });
   });
 
@@ -166,14 +175,14 @@ describe('Login.vue - Professional QA Test Suite', () => {
       await flushPromises();
       expect(submitLoginMock).toHaveBeenCalledWith({ nik: '6301234567890123', pin: '123456' });
     });
-    it('[SUB-02] Redirect ke /dashboard setelah sukses', async () => {
+    it('[SUB-02] Redirect ke dashboard setelah sukses', async () => {
       submitLoginMock.mockResolvedValue({ success: true });
       const wrapper = mountComponent();
       await wrapper.find('input[type="text"]').setValue('6301234567890123');
       await wrapper.find('input[type="password"]').setValue('123456');
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
-      expect(locationMock.href).toBe('/dashboard');
+      expect(pushMock).toHaveBeenCalledWith({ name: 'dashboard.home' });
     });
     it('[SUB-03] TIDAK redirect jika gagal', async () => {
       const wrapper = mountComponent();
@@ -181,7 +190,7 @@ describe('Login.vue - Professional QA Test Suite', () => {
       await wrapper.find('input[type="password"]').setValue('123456');
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
-      expect(locationMock.href).toBe('');
+      expect(pushMock).not.toHaveBeenCalled();
     });
     it('[SUB-04] TIDAK submit jika validasi gagal', async () => {
       const wrapper = mountComponent();
@@ -234,24 +243,18 @@ describe('Login.vue - Professional QA Test Suite', () => {
       expect(vm.formData.nik).toBe('6301234567890123');
       expect(vm.formData.rememberNik).toBe(true);
     });
-    it('[MOUNT-02] DEBUG', () => {
-        localStorageStore['session_expired'] = '1';
-        
-        // Cek store sebelum mount
-        console.log('Store:', localStorageStore);
-        console.log('getItem result:', mockGetItem('session_expired'));
-        
-        const wrapper = mountComponent();
-        
-        // Cek apakah mockGetItem dipanggil
-        console.log('mockGetItem calls:', mockGetItem.mock.calls);
-        console.log('mockClear calls:', mockClear.mock.calls);
-        console.log('sessionAlert value:', (wrapper.vm as any).sessionAlert);
+    it('[MOUNT-02] Session expired menampilkan peringatan', async () => {
+      localStorageStore['session_expired'] = '1';
+
+      const wrapper = mountComponent();
+      await wrapper.vm.$nextTick();
+
+      expect((wrapper.vm as any).sessionAlert).toContain('Sesi Anda telah berakhir');
     });
-    it('[MOUNT-03] clear() dipanggil', () => {
-      localStorageStore['remembered_nik'] = '6301234567890123';
+    it('[MOUNT-03] Token lama dibersihkan saat mount', () => {
+      localStorageStore['sabana_token'] = 'old-token';
       mountComponent();
-      expect(mockClear).toHaveBeenCalled();
+      expect(mockRemoveItem).toHaveBeenCalledWith('sabana_token');
     });
   });
 

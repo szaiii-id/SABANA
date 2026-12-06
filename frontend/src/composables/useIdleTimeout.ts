@@ -28,26 +28,44 @@ export function useIdleTimeout(
   let timeoutId: ReturnType<typeof setTimeout>;
   let warningIntervalId: ReturnType<typeof setInterval>;
   let warningTimeoutId: ReturnType<typeof setTimeout>;
+  let isLoggingOut = false;
 
   const timeoutMs = timeoutMinutes * 60 * 1000;
   const warningMs = (timeoutMinutes * 60 - warningSeconds) * 1000;
 
   // ===== AUTO LOGOUT =====
   const triggerAutoLogout = async (): Promise<void> => {
+    // The warning countdown and its fallback timeout can fire together.
+    // Only run the logout flow once.
+    if (isLoggingOut) return;
+    isLoggingOut = true;
+
+    clearTimeout(timeoutId);
+    clearInterval(warningIntervalId);
+    clearTimeout(warningTimeoutId);
+    isWarning.value = false;
+
     if (debug) console.log('[IdleTimeout] Auto-logout triggered');
 
     localStorage.setItem('session_expired', 'true');
     localStorage.removeItem('sabana_token');
 
-    if (onLogout) {
-      await onLogout();
+    try {
+      if (onLogout) {
+        await onLogout();
+      }
+    } catch (error) {
+      // Logout callback failure must not prevent the redirect.
+      if (debug) console.error('[IdleTimeout] Logout callback failed:', error);
+    } finally {
+      await router.push({ name: 'login' });
     }
-
-    await router.push({ name: 'login' });
   };
 
   // ===== WARNING =====
   const startWarning = (): void => {
+    if (isLoggingOut) return;
+
     if (!enableWarning) {
       triggerAutoLogout();
       return;
@@ -75,6 +93,8 @@ export function useIdleTimeout(
 
   // ===== RESET =====
   const resetTimer = (): void => {
+    if (isLoggingOut) return;
+
     clearTimeout(timeoutId);
 
     if (enableWarning) {

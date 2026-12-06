@@ -89,9 +89,9 @@ describe('VerifyOtp.vue - Professional QA Test Suite', () => {
       expect(wrapper.text()).toContain('Verifikasi OTP');
     });
 
-    it('[RENDER-03] Menampilkan nomor WhatsApp', () => {
+    it('[RENDER-03] Menampilkan nomor WhatsApp tersamarkan', () => {
       const wrapper = mountComponent();
-      expect(wrapper.text()).toContain('08123456789');
+      expect(wrapper.text()).toContain('0812****6789');
     });
 
     it('[RENDER-04] Tombol "AKTIFKAN AKUN" tersedia', () => {
@@ -99,9 +99,14 @@ describe('VerifyOtp.vue - Professional QA Test Suite', () => {
       expect(wrapper.text()).toContain('AKTIFKAN AKUN');
     });
 
-    it('[RENDER-05] Tombol resend "Kirim Ulang Kode" tersedia', () => {
+    it('[RENDER-05] Tombol resend "KIRIM ULANG KODE" tersedia setelah timer habis', async () => {
       const wrapper = mountComponent();
-      expect(wrapper.text()).toContain('Kirim Ulang');
+      const vm = wrapper.vm as any;
+
+      vm.timer = 0;
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.text()).toContain('KIRIM ULANG KODE');
     });
 
     it('[RENDER-06] Redirect ke register jika nik kosong', () => {
@@ -165,6 +170,7 @@ describe('VerifyOtp.vue - Professional QA Test Suite', () => {
       
       // Panggil handlePaste langsung tanpa event
       vm.handlePaste({
+        preventDefault: vi.fn(),
         clipboardData: {
           getData: () => '123456',
         },
@@ -289,16 +295,15 @@ describe('VerifyOtp.vue - Professional QA Test Suite', () => {
       await wrapper.vm.$nextTick();
 
       const buttons = wrapper.findAll('button');
-      const resendBtn = buttons.find((b: any) => b.text().includes('Kirim Ulang'));
-      
-      if (resendBtn) {
-        await resendBtn.trigger('click');
-        await flushPromises();
-        expect(AuthService.resendOtp).toHaveBeenCalledWith({
-          nik: '6301012345678901',
-          whatsapp_number: '08123456789',
-        });
-      }
+      const resendBtn = buttons.find((b: any) => b.text().toUpperCase().includes('KIRIM ULANG'));
+
+      expect(resendBtn).toBeDefined();
+      await resendBtn!.trigger('click');
+      await flushPromises();
+      expect(AuthService.resendOtp).toHaveBeenCalledWith({
+        nik: '6301012345678901',
+        whatsapp_number: '08123456789',
+      });
     });
 
     it('[RESEND-02] Timer disabled saat > 0', () => {
@@ -333,14 +338,13 @@ describe('VerifyOtp.vue - Professional QA Test Suite', () => {
       await wrapper.vm.$nextTick();
 
       const buttons = wrapper.findAll('button');
-      const resendBtn = buttons.find((b: any) => b.text().includes('Kirim Ulang'));
-      
-      if (resendBtn) {
-        await resendBtn.trigger('click');
-        await flushPromises();
-        await wrapper.vm.$nextTick();
-        expect(wrapper.text()).toContain('Gagal mengirim ulang.');
-      }
+      const resendBtn = buttons.find((b: any) => b.text().toUpperCase().includes('KIRIM ULANG'));
+
+      expect(resendBtn).toBeDefined();
+      await resendBtn!.trigger('click');
+      await flushPromises();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.text()).toContain('Gagal mengirim ulang.');
     });
   });
 

@@ -29,7 +29,7 @@ describe('VerificationDetail.vue', () => {
     id: 'sub-1',
     registration_number: 'SBN-001',
     status: 'pending',
-    smart_score: 85.5,
+    smart_score: 0.855,
     recommendation: { label: 'Sangat Direkomendasikan', color: 'green' },
     disbursement_method: 'village_cash',
     bank_account_number: null,

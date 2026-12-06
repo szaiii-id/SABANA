@@ -25,6 +25,7 @@
           <p class="text-[10px] font-black text-[#1B4332] uppercase mb-2">{{ formatKey(ev.image_type) }}</p>
           
           <div v-if="ev.ai_result?.success && visibleMatches(ev).length" class="space-y-1">
+            <p class="text-[8px] font-black text-[#8B5E3C] uppercase tracking-wider mb-1">AI Validasi</p>
             <div v-for="match in visibleMatches(ev)" :key="match.key" class="flex items-center justify-between py-0.5 border-b border-[#E8D5C4]/30 last:border-0">
               <div class="flex-1 min-w-0">
                 <span class="text-[10px] font-bold text-[#1B4332]">{{ match.label }}</span>

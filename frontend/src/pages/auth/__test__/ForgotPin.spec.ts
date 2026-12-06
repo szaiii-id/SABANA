@@ -1,7 +1,7 @@
 // ===== [IMPORTS] =====
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
-import { ref, nextTick } from 'vue';
+import { ref } from 'vue';
 import ForgotPin from '../ForgotPin.vue';
 
 // ===== [MOCK REFS] =====
@@ -10,7 +10,7 @@ const isSubmitting = ref(false);
 const errorMessage = ref('');
 
 // ===== [MOCKS - useForgotPin] =====
-vi.mock('../../composables/useForgotPin', () => ({
+vi.mock('../../../composables/useForgotPin', () => ({
   useForgotPin: () => ({
     isSubmitting,
     errorMessage,
@@ -55,7 +55,7 @@ vi.mock('@vuelidate/core', () => ({
 }));
 
 // ===== [MOCKS - UTILS] =====
-vi.mock('../../utils/errorHandler', () => ({
+vi.mock('../../../utils/errorHandler', () => ({
   getSafeErrorMessage: (msg: string) => msg || '',
 }));
 

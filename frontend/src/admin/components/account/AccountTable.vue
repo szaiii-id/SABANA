@@ -99,7 +99,7 @@
         Total: <span class="font-bold text-[#1B4332]">{{ total }}</span> pegawai
         <span v-if="total > accounts.length" class="text-[#9CA3AF]"> | Menampilkan {{ accounts.length }}</span>
       </span>
-      <div v-if="totalPages > 0" class="flex items-center gap-2">
+      <div v-if="totalPages > 1" class="flex items-center gap-2">
         <button :disabled="currentPage <= 1" @click="$emit('pageChange', currentPage - 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'">
           Prev
         </button>

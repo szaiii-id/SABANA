@@ -1,16 +1,12 @@
 // src/composables/__test__/useIdleTimeout.spec.ts
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
+import { createApp, type App } from 'vue';
+import { useRouter } from 'vue-router';
 import { useIdleTimeout } from '../useIdleTimeout';
-import { useAuth } from '../useAuth';
-import { createApp } from 'vue';
 
 // ============================================================
 // MOCKS
 // ============================================================
-vi.mock('../useAuth', () => ({
-  useAuth: vi.fn(),
-}));
-
 vi.mock('vue-router', () => ({
   useRouter: vi.fn(),
 }));
@@ -18,8 +14,10 @@ vi.mock('vue-router', () => ({
 // ============================================================
 // HELPER: Jalankan composable dalam Vue app context
 // ============================================================
-function withSetup(composable: () => any) {
-  let result: any;
+const mountedApps: App[] = [];
+
+function withSetup(composable: () => ReturnType<typeof useIdleTimeout>) {
+  let result!: ReturnType<typeof useIdleTimeout>;
   const app = createApp({
     setup() {
       result = composable();
@@ -27,6 +25,7 @@ function withSetup(composable: () => any) {
     },
   });
   app.mount(document.createElement('div'));
+  mountedApps.push(app);
   return { result, app };
 }
 
@@ -34,28 +33,35 @@ function withSetup(composable: () => any) {
 // TEST SUITE
 // ============================================================
 describe('useIdleTimeout - Professional QA Test Suite', () => {
-
-  let handleLogoutMock: any;
-  let locationMock: { href: string };
+  let onLogoutMock: Mock<() => Promise<void>>;
+  let pushMock: Mock<(route: unknown) => Promise<void>>;
   let storageMock: Record<string, string>;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    
-    locationMock = { href: '' };
-    vi.stubGlobal('location', locationMock);
-    
+
     storageMock = {};
     vi.stubGlobal('localStorage', {
-      setItem: vi.fn((key: string, val: string) => { storageMock[key] = val; }),
+      setItem: vi.fn((key: string, val: string) => {
+        storageMock[key] = val;
+      }),
       getItem: vi.fn((key: string) => storageMock[key] || null),
+      removeItem: vi.fn((key: string) => {
+        delete storageMock[key];
+      }),
+      clear: vi.fn(() => {
+        storageMock = {};
+      }),
     });
 
-    handleLogoutMock = vi.fn().mockResolvedValue({});
-    (useAuth as any).mockReturnValue({ handleLogout: handleLogoutMock });
+    pushMock = vi.fn<(route: unknown) => Promise<void>>().mockResolvedValue(undefined);
+    (useRouter as any).mockReturnValue({ push: pushMock });
+
+    onLogoutMock = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
+    mountedApps.splice(0).forEach((app) => app.unmount());
     vi.clearAllMocks();
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -65,24 +71,36 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
   // INISIALISASI
   // ============================================================
   describe('Inisialisasi', () => {
-
     it('[INIT-01] Timer dimulai saat composable dipanggil', () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
-      
-      // Timer seharusnya berjalan
-      expect(handleLogoutMock).not.toHaveBeenCalled();
-      
-      app.unmount();
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
+
+      expect(onLogoutMock).not.toHaveBeenCalled();
+      expect(pushMock).not.toHaveBeenCalled();
     });
 
-    it('[INIT-02] Cleanup saat unmount', () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
-      
+    it('[INIT-02] Cleanup saat unmount', async () => {
+      const { app } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 })
+      );
+
       app.unmount();
-      
-      // Setelah unmount, timer seharusnya dibersihkan
-      vi.advanceTimersByTime(120000);
-      expect(handleLogoutMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+      expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it('[INIT-03] Mengembalikan state warning dengan nilai awal', () => {
+      const { result } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 30,
+        })
+      );
+
+      expect(result.isWarning.value).toBe(false);
+      expect(result.remainingSeconds.value).toBe(30);
     });
   });
 
@@ -90,45 +108,42 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
   // TIMEOUT BEHAVIOR
   // ============================================================
   describe('Timeout Behavior', () => {
-
     it('[TIMEOUT-01] Memicu logout setelah waktu idle habis', async () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-      // Maju 1 menit (default: 60000ms)
-      vi.advanceTimersByTime(60000);
-      await vi.runAllTicks();
+      await vi.advanceTimersByTimeAsync(59999);
+      expect(onLogoutMock).not.toHaveBeenCalled();
 
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      
-      app.unmount();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
     });
 
-    it('[TIMEOUT-02] Default timeout 3 menit', () => {
-      const { app } = withSetup(() => useIdleTimeout());
-      
-      // Maju 2 menit 59 detik - belum trigger
-      vi.advanceTimersByTime(179000);
-      expect(handleLogoutMock).not.toHaveBeenCalled();
-      
-      // Maju 1 detik lagi - trigger
-      vi.advanceTimersByTime(1000);
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      
-      app.unmount();
+    it('[TIMEOUT-02] Default timeout 3 menit', async () => {
+      withSetup(() => useIdleTimeout(onLogoutMock));
+
+      await vi.advanceTimersByTimeAsync(179000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
     });
 
-    it('[TIMEOUT-03] Custom timeout 5 menit', () => {
-      const { app } = withSetup(() => useIdleTimeout(5));
-      
-      // 4 menit - belum trigger
-      vi.advanceTimersByTime(240000);
-      expect(handleLogoutMock).not.toHaveBeenCalled();
-      
-      // 1 menit lagi - trigger
-      vi.advanceTimersByTime(60000);
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      
-      app.unmount();
+    it('[TIMEOUT-03] Custom timeout 5 menit', async () => {
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 5 }));
+
+      await vi.advanceTimersByTimeAsync(240000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('[TIMEOUT-04] Tetap redirect walau callback logout tidak diberikan', async () => {
+      withSetup(() => useIdleTimeout(undefined, { timeoutMinutes: 1 }));
+
+      await vi.advanceTimersByTimeAsync(60000);
+
+      expect(pushMock).toHaveBeenCalledWith({ name: 'login' });
     });
   });
 
@@ -136,52 +151,58 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
   // RESET TIMER (AKTIVITAS USER)
   // ============================================================
   describe('Reset Timer - User Activity', () => {
-
     const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'];
 
-    events.forEach(event => {
+    events.forEach((event) => {
       it(`[RESET-01] Event "${event}" mereset timer`, async () => {
-        const { app } = withSetup(() => useIdleTimeout(1));
+        withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-        // Maju 40 detik
-        vi.advanceTimersByTime(40000);
-        
-        // Trigger event
+        await vi.advanceTimersByTimeAsync(40000);
         window.dispatchEvent(new Event(event));
-        
-        // Maju 40 detik lagi - belum trigger karena timer direset
-        vi.advanceTimersByTime(40000);
-        expect(handleLogoutMock).not.toHaveBeenCalled();
 
-        // Maju sisa waktu - harusnya trigger
-        vi.advanceTimersByTime(21000);
-        await vi.runAllTicks();
-        
-        expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-        
-        app.unmount();
+        await vi.advanceTimersByTimeAsync(40000);
+        expect(onLogoutMock).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(onLogoutMock).toHaveBeenCalledTimes(1);
       });
     });
 
     it('[RESET-02] Multiple aktivitas mereset timer berulang kali', async () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-      // Simulasi aktivitas setiap 30 detik
       for (let i = 0; i < 5; i++) {
-        vi.advanceTimersByTime(30000);
+        await vi.advanceTimersByTimeAsync(30000);
         window.dispatchEvent(new Event('mousemove'));
       }
 
-      // Setelah 2.5 menit aktivitas - belum logout
-      expect(handleLogoutMock).not.toHaveBeenCalled();
+      expect(onLogoutMock).not.toHaveBeenCalled();
 
-      // Tidak ada aktivitas selama 1 menit - logout
-      vi.advanceTimersByTime(60000);
-      await vi.runAllTicks();
-      
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      
-      app.unmount();
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('[RESET-03] Aktivitas saat warning membatalkan countdown', async () => {
+      const { result } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 10,
+        })
+      );
+
+      await vi.advanceTimersByTimeAsync(50000);
+      expect(result.isWarning.value).toBe(true);
+
+      window.dispatchEvent(new Event('mousemove'));
+      expect(result.isWarning.value).toBe(false);
+      expect(result.remainingSeconds.value).toBe(10);
+
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(50000);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -189,42 +210,112 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
   // LOGOUT PROCESS
   // ============================================================
   describe('Logout Process', () => {
+    it('[LOGOUT-01] Menandai sesi kedaluwarsa dan menghapus token', async () => {
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-    it('[LOGOUT-01] Set session_expired di localStorage sebelum logout', async () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
-
-      vi.advanceTimersByTime(60000);
-      await vi.runAllTicks();
+      await vi.advanceTimersByTimeAsync(60000);
 
       expect(localStorage.setItem).toHaveBeenCalledWith('session_expired', 'true');
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      
-      app.unmount();
+      expect(localStorage.removeItem).toHaveBeenCalledWith('sabana_token');
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
     });
 
-    it('[LOGOUT-02] Redirect ke /login setelah logout', async () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
+    it('[LOGOUT-02] Redirect ke login setelah logout', async () => {
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-      vi.advanceTimersByTime(60000);
-      await vi.runAllTicks();
+      await vi.advanceTimersByTimeAsync(60000);
 
-      expect(locationMock.href).toBe('/login');
-      
-      app.unmount();
+      expect(pushMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith({ name: 'login' });
     });
 
-    it('[LOGOUT-03] handleLogout dipanggil sebelum redirect', async () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
+    it('[LOGOUT-03] Callback logout dipanggil sebelum redirect', async () => {
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
 
-      vi.advanceTimersByTime(60000);
-      await vi.runAllTicks();
+      await vi.advanceTimersByTimeAsync(60000);
 
-      // handleLogout harus dipanggil
-      expect(handleLogoutMock).toHaveBeenCalledTimes(1);
-      // Setelah itu redirect
-      expect(locationMock.href).toBe('/login');
-      
-      app.unmount();
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledTimes(1);
+      expect(onLogoutMock.mock.invocationCallOrder[0]).toBeLessThan(
+        pushMock.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('[LOGOUT-04] Redirect tetap terjadi jika callback logout gagal', async () => {
+      onLogoutMock.mockRejectedValueOnce(new Error('API logout gagal'));
+      withSetup(() => useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 }));
+
+      await vi.advanceTimersByTimeAsync(60000);
+
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith({ name: 'login' });
+    });
+  });
+
+  // ============================================================
+  // WARNING
+  // ============================================================
+  describe('Warning Countdown', () => {
+    it('[WARN-01] Warning tidak muncul jika enableWarning false', async () => {
+      const { result } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 })
+      );
+
+      await vi.advanceTimersByTimeAsync(59000);
+
+      expect(result.isWarning.value).toBe(false);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('[WARN-02] Warning muncul dan countdown berjalan', async () => {
+      const { result } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 10,
+        })
+      );
+
+      await vi.advanceTimersByTimeAsync(50000);
+      expect(result.isWarning.value).toBe(true);
+      expect(result.remainingSeconds.value).toBe(10);
+
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(result.remainingSeconds.value).toBe(9);
+
+      await vi.advanceTimersByTimeAsync(9000);
+      expect(result.isWarning.value).toBe(false);
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith({ name: 'login' });
+    });
+
+    it('[WARN-03] warningSeconds custom menentukan awal countdown', async () => {
+      const { result } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 15,
+        })
+      );
+
+      await vi.advanceTimersByTimeAsync(45000);
+      expect(result.isWarning.value).toBe(true);
+      expect(result.remainingSeconds.value).toBe(15);
+    });
+
+    it('[WARN-04] Logout hanya dipanggil sekali saat countdown habis', async () => {
+      withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 10,
+        })
+      );
+
+      await vi.advanceTimersByTimeAsync(60000);
+
+      expect(onLogoutMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -232,27 +323,46 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
   // CLEANUP
   // ============================================================
   describe('Cleanup', () => {
+    it('[CLEAN-01] Timer dibersihkan saat unmount', async () => {
+      const { app } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 })
+      );
 
-    it('[CLEAN-01] Timer dibersihkan saat unmount', () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
-      
       app.unmount();
-      
-      // Maju 10 menit - tidak boleh ada logout
-      vi.advanceTimersByTime(600000);
-      expect(handleLogoutMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(600000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+      expect(pushMock).not.toHaveBeenCalled();
     });
 
-    it('[CLEAN-02] Event listener dibersihkan saat unmount', () => {
-      const { app } = withSetup(() => useIdleTimeout(1));
-      
+    it('[CLEAN-02] Event listener dibersihkan saat unmount', async () => {
+      const { app } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, { timeoutMinutes: 1 })
+      );
+
       app.unmount();
-      
-      // Trigger event setelah unmount - tidak boleh ada efek
+
       window.dispatchEvent(new Event('mousemove'));
-      vi.advanceTimersByTime(120000);
-      
-      expect(handleLogoutMock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(120000);
+
+      expect(onLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('[CLEAN-03] Warning interval dibersihkan saat unmount', async () => {
+      const { app } = withSetup(() =>
+        useIdleTimeout(onLogoutMock, {
+          timeoutMinutes: 1,
+          enableWarning: true,
+          warningSeconds: 10,
+        })
+      );
+
+      await vi.advanceTimersByTimeAsync(50000);
+      app.unmount();
+
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(onLogoutMock).not.toHaveBeenCalled();
+      expect(pushMock).not.toHaveBeenCalled();
     });
   });
 });

@@ -166,7 +166,7 @@ const emit = defineEmits<{ bannerChange: [file: File | null] }>();
 const bannerPreview = ref<string | null>(null);
 const bannerError = ref('');
 
-watch(bannerPreview, (newUrl, oldUrl) => {
+watch(bannerPreview, (_, oldUrl) => {
   if (oldUrl) URL.revokeObjectURL(oldUrl);
 });
 

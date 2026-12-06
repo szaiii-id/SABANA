@@ -33,7 +33,7 @@
         :maxlength="16"
         :error="v$.nik.$error"
         :error-message="v$.nik.$errors[0]?.$message?.toString() || ''"
-        @update:model-value="(val: string) => formatNumeric('nik', 16)"
+        @update:model-value="() => formatNumeric('nik', 16)"
         @blur="v$.nik.$touch()"
       />
 
@@ -45,7 +45,7 @@
         :maxlength="15"
         :error="v$.whatsapp_number.$error"
         :error-message="v$.whatsapp_number.$errors[0]?.$message?.toString() || ''"
-        @update:model-value="(val: string) => formatNumeric('whatsapp_number', 15)"
+        @update:model-value="() => formatNumeric('whatsapp_number', 15)"
         @blur="v$.whatsapp_number.$touch()"
       />
 

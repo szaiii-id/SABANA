@@ -1,6 +1,6 @@
 // ===== [IMPORTS] =====
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { ref, nextTick } from 'vue';
 import Login from '../Login.vue';
 
@@ -9,7 +9,7 @@ const isSubmitting = ref(false);
 const authError = ref('');
 
 // ===== [MOCKS - AuthService] =====
-vi.mock('../../services/AuthService', () => ({
+vi.mock('../../../services/AuthService', () => ({
   default: {
     loginUser: vi.fn(),
     registerUser: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('../../services/AuthService', () => ({
 }));
 
 // ===== [MOCKS - useAuth] =====
-vi.mock('../../composables/useAuth', () => ({
+vi.mock('../../../composables/useAuth', () => ({
   useAuth: () => ({
     isSubmitting,
     authError,
@@ -76,7 +76,7 @@ vi.mock('@vuelidate/core', () => ({
 }));
 
 // ===== [MOCKS - UTILS] =====
-vi.mock('../../utils/errorHandler', () => ({
+vi.mock('../../../utils/errorHandler', () => ({
   getSafeErrorMessage: (msg: string) => msg || '',
 }));
 
@@ -173,7 +173,7 @@ describe('Login Page', () => {
     it('authError ref berubah saat di-set', async () => {
       authError.value = 'Kombinasi NIK dan PIN tidak cocok.';
 
-      const wrapper = mountLogin();
+      mountLogin();
       await nextTick();
 
       expect(authError.value).toBe('Kombinasi NIK dan PIN tidak cocok.');
@@ -206,7 +206,7 @@ describe('Login Page', () => {
       const vm = wrapper.vm as any;
 
       vm.formData.nik = '6372abc0101xyz1';
-      vm.formatNumeric('nik', 16);
+      vm.handleNumericInput('nik', 16);
 
       expect(vm.formData.nik).toBe('637201011');
     });
@@ -216,7 +216,7 @@ describe('Login Page', () => {
       const vm = wrapper.vm as any;
 
       vm.formData.pin = '1234567890';
-      vm.formatNumeric('pin', 6);
+      vm.handleNumericInput('pin', 6);
 
       expect(vm.formData.pin).toBe('123456');
     });
@@ -269,7 +269,7 @@ describe('Login Page', () => {
       const vm = wrapper.vm as any;
 
       vm.formData.nik = 'abc123def456!@#';
-      vm.formatNumeric('nik', 16);
+      vm.handleNumericInput('nik', 16);
 
       expect(vm.formData.nik).toBe('123456');
     });
@@ -278,7 +278,7 @@ describe('Login Page', () => {
       const wrapper = mountLogin();
       const vm = wrapper.vm as any;
 
-      expect(() => vm.formatNumeric('nik', 16)).not.toThrow();
+      expect(() => vm.handleNumericInput('nik', 16)).not.toThrow();
     });
   });
 

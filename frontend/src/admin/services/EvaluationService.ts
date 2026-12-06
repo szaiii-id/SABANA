@@ -1,5 +1,5 @@
 import { evaluationApi } from '../api/evaluationApi';
-import type { Evaluation, EvaluationListResponse } from '../types/evaluation';
+import type { EvaluationListResponse } from '../types/evaluation';
 
 export const EvaluationService = {
   async getList(params?: Record<string, string>): Promise<EvaluationListResponse> {

@@ -9,6 +9,9 @@ const mockCitizen = {
   full_name: 'Joko Widodo',
   family_card_number: '6301234567890123',
   whatsapp_number: '6281234567890',
+  is_verified: true,
+  last_login_at: null,
+  created_at: '2026-01-01 00:00:00',
 }
 
 describe('RegistrationCitizenEditModal', () => {

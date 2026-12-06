@@ -1,5 +1,5 @@
 // ===== [IMPORTS] =====
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import FormField from '../FormField.vue';
 
@@ -124,7 +124,7 @@ describe('FormField Component', () => {
       const input = wrapper.find('input');
 
       expect(input.attributes('disabled')).toBe('');
-      expect(input.classes()).toContain('bg-gray-200');
+      expect(input.classes()).toContain('bg-gray-200/60');
     });
 
     it('disabled=false → input aktif, class normal', () => {
@@ -132,7 +132,7 @@ describe('FormField Component', () => {
       const input = wrapper.find('input');
 
       expect(input.attributes('disabled')).toBeUndefined();
-      expect(input.classes()).not.toContain('bg-gray-200');
+      expect(input.classes()).not.toContain('bg-gray-200/60');
     });
   });
 

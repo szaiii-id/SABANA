@@ -66,7 +66,7 @@ const router = useRouter();
 const {
   verifications, loading,
   currentPage, totalPages, total, showSuccess, successMessage,
-  fetchVerifications, showSuccessMessage, bulkComplete
+  fetchVerifications, bulkComplete
 } = useVerification();
 
 const filters = ref<VerificationFiltersValues>({ 

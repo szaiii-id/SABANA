@@ -427,8 +427,7 @@ it('test_delete_account_gagal_404', async () => {
   });
 
   it('test_handleStorageChange_trigger_fetch', async () => {
-      const { wrapper } = await setupComponent();
-      const vm = wrapper.vm as unknown as AccountManagementInstance;
+      await setupComponent();
 
       // Reset mock & spy
       (AccountService.fetchAccounts as ReturnType<typeof vi.fn>).mockClear();

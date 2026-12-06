@@ -1,5 +1,5 @@
 import adminApi from './axios';
-import type { ProgramPayload, ProgramFilters } from '../types/program';
+import type { ProgramFilters } from '../types/program';
 
 export const programEndpoint = {
   getAll: (params?: ProgramFilters) => adminApi.get('programs', { params }),

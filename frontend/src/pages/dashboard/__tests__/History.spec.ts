@@ -26,14 +26,33 @@ vi.mock('../../../composables/useAssistance', () => ({
   })
 }));
 
-function createMockSubmission(overrides = {}) {
+const STATUS_LABELS: Record<string, string> = {
+  pending: 'Diajukan',
+  needs_revision: 'Perlu Revisi',
+  validated: 'Disetujui',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+  completed: 'Disalurkan',
+  evaluation_pending: 'Evaluasi 6 Bulan',
+};
+
+function createMockSubmission(overrides: any = {}) {
+  const { id, status, program, ...rest } = overrides;
+  const currentStatus = status ?? 'pending';
+
   return {
-    id: 'uuid-001',
+    program_id: 'program-001',
+    program_name: program?.name ?? 'Bantuan Pendidikan',
     registration_number: 'REG-001',
-    status: 'pending',
-    program: { name: 'Bantuan Pendidikan' },
+    current_status: currentStatus,
+    current_status_label: STATUS_LABELS[currentStatus] ?? currentStatus,
+    is_evaluation: currentStatus === 'evaluation_pending',
+    latest_submission_id: id ?? 'uuid-001',
     admin_note: null,
-    ...overrides,
+    timeline: [
+      { id: 'tl-1', status: currentStatus, label: STATUS_LABELS[currentStatus] ?? currentStatus, date: '2024-01-15', color: 'blue' },
+    ],
+    ...rest,
   };
 }
 
@@ -177,7 +196,7 @@ describe('History.vue - Professional QA Test Suite', () => {
       // Cek div empty state ada
       const emptyDiv = wrapper.find('.py-20');
       expect(emptyDiv.exists()).toBe(true);
-      expect(wrapper.text()).toContain('Total Berkas0');
+      expect(wrapper.text()).toContain('Total Program0');
     });
 
     it('[STATE-03] Total berkas = 0 saat empty', async () => {
@@ -196,9 +215,9 @@ describe('History.vue - Professional QA Test Suite', () => {
   describe('Status Labels', () => {
 
     const statusTests = [
-      { status: 'pending', expected: 'Proses Verifikasi' },
+      { status: 'pending', expected: 'Diajukan' },
       { status: 'needs_revision', expected: 'Perlu Revisi' },
-      { status: 'validated', expected: 'Tervalidasi' },
+      { status: 'validated', expected: 'Disetujui' },
       { status: 'approved', expected: 'Disetujui' },
       { status: 'rejected', expected: 'Ditolak' },
       { status: 'unknown_status', expected: 'unknown_status' },
@@ -236,7 +255,7 @@ describe('History.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text()).toContain('Catatan Perbaikan:');
+      expect(wrapper.text()).toContain('Perlu Perbaikan');
       expect(wrapper.text()).toContain('KTP buram');
     });
 
@@ -253,10 +272,11 @@ describe('History.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text()).not.toContain('Catatan Perbaikan:');
+      expect(wrapper.text()).not.toContain('Perlu Perbaikan');
+      expect(wrapper.text()).not.toContain('Ini tidak boleh muncul');
     });
 
-    it('[NOTE-03] TIDAK menampilkan catatan jika admin_note null', async () => {
+    it('[NOTE-03] Menampilkan pesan umum jika admin_note null', async () => {
       fetchMySubmissionsMock.mockResolvedValue({
         data: [
           createMockSubmission({
@@ -269,7 +289,7 @@ describe('History.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text()).not.toContain('Catatan Perbaikan:');
+      expect(wrapper.text()).toContain('Pengajuan Anda perlu diperbaiki');
     });
   });
 

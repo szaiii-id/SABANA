@@ -125,12 +125,12 @@ watch(activeDocuments, () => {
   // Emit default AI config saat dokumen berubah
   const defaultConfig: AiConfigData = {};
   activeDocuments.value.forEach(doc => {
-    const ocr = defaultAi(doc.key, 'ocr');
-    const nlp = defaultAi(doc.key, 'nlp_match');
-    if (ocr || nlp) {
-      defaultConfig[doc.key] = {};
-      if (ocr) defaultConfig[doc.key].ocr = true;
-      if (nlp) defaultConfig[doc.key].nlp_match = true;
+    // Pertahankan konfigurasi yang sudah ada (termasuk nilai false eksplisit).
+    const saved = aiConfig.value[doc.key];
+    const ocr = typeof saved?.ocr === 'boolean' ? saved.ocr : defaultAi(doc.key, 'ocr');
+    const nlp = typeof saved?.nlp_match === 'boolean' ? saved.nlp_match : defaultAi(doc.key, 'nlp_match');
+    if (saved || ocr || nlp) {
+      defaultConfig[doc.key] = { ocr, nlp_match: nlp };
     }
   });
   aiConfig.value = defaultConfig;

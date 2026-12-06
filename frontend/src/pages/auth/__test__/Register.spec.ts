@@ -10,7 +10,7 @@ const isSubmitting = ref(false);
 const authError = ref('');
 
 // ===== [MOCKS - AuthService] =====
-vi.mock('../../services/AuthService', () => ({
+vi.mock('../../../services/AuthService', () => ({
   default: {
     registerUser: vi.fn().mockResolvedValue({
       status: 'success',
@@ -81,7 +81,7 @@ vi.mock('@vuelidate/core', () => ({
 }));
 
 // ===== [MOCKS - useAuth] =====
-vi.mock('../../composables/useAuth', () => ({
+vi.mock('../../../composables/useAuth', () => ({
   useAuth: () => ({
     isSubmitting,
     authError,
@@ -94,11 +94,11 @@ vi.mock('../../composables/useAuth', () => ({
 }));
 
 // ===== [MOCKS - UTILS] =====
-vi.mock('../../utils/errorHandler', () => ({
+vi.mock('../../../utils/errorHandler', () => ({
   getSafeErrorMessage: (msg: string) => msg || '',
 }));
 
-vi.mock('../../api/axios', () => ({
+vi.mock('../../../api/axios', () => ({
   default: {
     get: vi.fn().mockResolvedValue({ data: {} }),
   },

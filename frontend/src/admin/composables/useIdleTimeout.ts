@@ -12,8 +12,7 @@ export function useIdleTimeout(
 ) {
   const {
     timeoutMinutes = 30,
-    enableWarning = true,
-    debug = false
+    enableWarning = true
   } = options;
 
   const isWarning = ref(false);
@@ -27,10 +26,6 @@ export function useIdleTimeout(
   const TIMEOUT_MS = timeoutMinutes * 60 * 1000;
   const WARNING_BEFORE_MS = 60 * 1000;
   const WARNING_THRESHOLD_MS = TIMEOUT_MS - WARNING_BEFORE_MS;
-
-  const log = (...args: unknown[]) => {
-    if (debug) console.log('[IdleTimeout]', ...args);
-  };
 
   const clearAllTimers = () => {
     if (idleTimer) clearTimeout(idleTimer);

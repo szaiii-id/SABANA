@@ -17,7 +17,7 @@ describe('BobotAHPSection.vue', () => {
 
   it('test_menampilkan_heading_bobot_prioritas', () => {
     const wrapper = mountComponent();
-    expect(wrapper.text()).toContain('Bobot Prioritas');
+    expect(wrapper.text()).toContain('Bobot Kriteria SMART');
   });
 
   it('test_menampilkan_benefit_input_saja', () => {

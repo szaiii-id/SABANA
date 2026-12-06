@@ -101,3 +101,5 @@ export interface VerificationFiltersValues {
   recommendation?: string;  
   smartSort?: string;
 }
+
+export type VerificationFilters = VerificationFiltersValues;

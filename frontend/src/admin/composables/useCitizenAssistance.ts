@@ -34,8 +34,8 @@ export function useCitizenAssistance() {
   const searchCitizen = (query: string) => {
     if (searchTimeout) clearTimeout(searchTimeout);
     
-    // ✅ Ubah minimal 1 karakter
-    if (!query || query.length < 1) {
+    // Minimal 3 karakter (selaras dengan placeholder & empty state di UI)
+    if (!query || query.length < 3) {
       searchResults.value = [];
       hasMoreResults.value = false;
       currentSearchPage.value = 1;

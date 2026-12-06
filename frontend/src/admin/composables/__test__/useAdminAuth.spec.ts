@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ref } from 'vue';
 import { useAuth } from '../useAuth';
 import AuthService from '../../services/AuthService';
 import type { LoginPayload } from '../../types/auth';

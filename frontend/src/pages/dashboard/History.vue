@@ -107,6 +107,15 @@
               </div>
               
               <div class="flex items-center gap-2 shrink-0">
+                  <!-- Batalkan Berkas -->
+                  <button 
+                    v-if="item.current_status === 'pending' || item.current_status === 'needs_revision'"
+                    @click.stop="openDeleteModal(item.registration_number)"
+                    title="Batalkan Berkas"
+                    class="w-11 h-11 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-all flex items-center justify-center">
+                    <TrashIcon class="w-5 h-5" />
+                  </button>
+
                   <!-- Bukti Penyaluran -->
                   <button 
                     v-if="item.current_status === 'completed' && item.latest_submission_id"
@@ -141,7 +150,7 @@
           <!-- ===== TIMELINE BAR ===== -->
           <div class="px-5 md:px-6 pb-4">
             <div class="flex items-center gap-1 overflow-x-auto py-2">
-              <template v-for="(step, index) in item.timeline" :key="step.id || index">
+              <template v-for="(step, index) in item.timeline || []" :key="step.id || index">
                 <div 
                   :class="[
                     'w-3 h-3 rounded-full flex-shrink-0 border-2',
@@ -150,17 +159,17 @@
                   :title="step.label + ' — ' + step.date"
                 ></div>
                 <div 
-                  v-if="index < item.timeline.length - 1"
+                  v-if="item.timeline && index < item.timeline.length - 1"
                   :class="[
                     'h-0.5 flex-1 min-w-[16px] rounded-full',
-                    getTimelineLineColor(step.color, item.timeline[index + 1].color)
+                    getTimelineLineColor(step.color, item.timeline[index + 1]?.color || 'gray')
                   ]"
                 ></div>
               </template>
             </div>
             <div class="flex justify-between text-[8px] font-bold text-[#8B5E3C]/50 uppercase tracking-wider mt-1">
-              <span>{{ item.timeline[0]?.label || '' }}</span>
-              <span>{{ item.timeline[item.timeline.length - 1]?.label || '' }}</span>
+              <span>{{ item.timeline?.[0]?.label || '' }}</span>
+              <span>{{ item.timeline?.length ? item.timeline[item.timeline.length - 1]?.label : '' }}</span>
             </div>
           </div>
 
@@ -227,7 +236,7 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssistance } from '../../composables/useAssistance';
 import DisbursementReceiptModal from '../../components/common/DisbursementReceiptModal.vue';
-import type { DisbursementReceipt, SubmissionHistoryItem } from '../../types/assistance';
+import type { DisbursementReceipt, PaginationMeta, SubmissionHistoryItem } from '../../types/assistance';
 import { 
   ChevronRightIcon, 
   ExclamationTriangleIcon,
@@ -237,18 +246,21 @@ import {
   AcademicCapIcon,
   HomeModernIcon,
   ArrowPathIcon,
-  CheckBadgeIcon
+  CheckBadgeIcon,
+  TrashIcon
 } from '@heroicons/vue/24/outline';
 
 const router = useRouter();
 const { 
   fetchMySubmissions, 
+  deleteAssistance,
   isLoading,
   fetchDisbursementReceipt,
   downloadDisbursementPdf
 } = useAssistance();
 
 const submissions = ref<SubmissionHistoryItem[]>([]);
+const meta = ref<PaginationMeta | null>(null);
 
 const showDeleteModal = ref(false);
 const isDeleting = ref(false);
@@ -261,8 +273,14 @@ const selectedSubmissionId = ref('');
 const loadData = async () => {
   try {
     const response = await fetchMySubmissions();
-    if (response && response.data && Array.isArray(response.data)) {
-        submissions.value = response.data as SubmissionHistoryItem[];
+    const payload = Array.isArray(response) ? response : response?.data;
+
+    if (Array.isArray(payload)) {
+        submissions.value = payload as SubmissionHistoryItem[];
+    }
+
+    if (!Array.isArray(response) && response?.meta) {
+        meta.value = response.meta;
     }
   } catch (error) {
     console.error("Gagal mengambil riwayat:", error);
@@ -271,17 +289,10 @@ const loadData = async () => {
 
 onMounted(loadData);
 
-const handleAction = (item: SubmissionHistoryItem) => {
-  if (item.current_status === 'evaluation_pending') {
-    localStorage.setItem('SABANA_DRAFT', JSON.stringify({ 
-      id: item.latest_submission_id,
-      status: item.current_status 
-    }));
-    router.push({ name: 'assistance.edit', params: { id: item.latest_submission_id } });
-    return;
-  }
+const EDITABLE_STATUSES = ['pending', 'needs_revision', 'evaluation_pending'];
 
-  if (item.current_status === 'needs_revision') {
+const handleAction = (item: SubmissionHistoryItem) => {
+  if (EDITABLE_STATUSES.includes(item.current_status)) {
     localStorage.setItem('SABANA_DRAFT', JSON.stringify({ 
       id: item.latest_submission_id,
       status: item.current_status 
@@ -291,6 +302,11 @@ const handleAction = (item: SubmissionHistoryItem) => {
   }
 
   router.push({ name: 'assistance.detail', params: { id: item.latest_submission_id } });
+};
+
+const openDeleteModal = (registrationNumber: string) => {
+  selectedRegNumber.value = registrationNumber;
+  showDeleteModal.value = true;
 };
 
 const openReceipt = async (submissionId: string) => {
@@ -315,6 +331,7 @@ const handleDownloadPdf = async (submissionId: string) => {
 const executeDelete = async () => {
   isDeleting.value = true;
   try {
+    await deleteAssistance(selectedRegNumber.value);
     showDeleteModal.value = false;
     await loadData();
   } catch (error) {

@@ -46,15 +46,14 @@ describe('AssistanceService - Professional QA Test Suite', () => {
         {
           id: '1',
           title: 'Program A',
-          // No badge, iconSvg, inputs, files → use defaults
+          // No badge, inputs, documents → use defaults
         },
         {
           id: '2',
           title: 'Program B',
           badge: 'Khusus Disabilitas',
-          iconSvg: '<svg>custom</svg>',
-          inputs: [{ name: 'ktp', type: 'text' }],
-          files: [{ name: 'surat', type: 'pdf' }],
+          inputs: [{ key: 'ktp', label: 'KTP', type: 'text' }],
+          documents: [{ key: 'surat', label: 'Surat', required: true }],
         },
       ];
 
@@ -69,15 +68,13 @@ describe('AssistanceService - Professional QA Test Suite', () => {
       expect(result[0].id).toBe('1');
       expect(result[0].title).toBe('Program A');
       expect(result[0].badge).toBe('Bantuan Aktif');
-      expect(result[0].iconSvg).toContain('M2.25 12l8.954');
       expect(result[0].inputs).toEqual([]);
-      expect(result[0].files).toEqual([]);
+      expect(result[0].documents).toEqual([]);
 
       // Item 2: Explicit data
       expect(result[1].badge).toBe('Khusus Disabilitas');
-      expect(result[1].iconSvg).toBe('<svg>custom</svg>');
       expect(result[1].inputs).toHaveLength(1);
-      expect(result[1].files).toHaveLength(1);
+      expect(result[1].documents).toHaveLength(1);
     });
 
     it('[PROG-02] Handle empty array response', async () => {
@@ -338,9 +335,8 @@ describe('AssistanceService - Professional QA Test Suite', () => {
           id: '1',
           title: null,
           badge: null,
-          iconSvg: null,
           inputs: null,
-          files: null,
+          documents: null,
         },
       ];
 
@@ -350,9 +346,8 @@ describe('AssistanceService - Professional QA Test Suite', () => {
 
       expect(result[0].title).toBeNull();
       expect(result[0].badge).toBe('Bantuan Aktif');
-      expect(result[0].iconSvg).toContain('M2.25');
       expect(result[0].inputs).toEqual([]);
-      expect(result[0].files).toEqual([]);
+      expect(result[0].documents).toEqual([]);
     });
 
     it('[EDGE-02] submitRegistration with many dynamicInputs', async () => {

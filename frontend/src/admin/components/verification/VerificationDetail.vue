@@ -58,7 +58,7 @@
           </div>
           <div class="flex items-center gap-2 p-2.5 bg-[#FAF6F0] rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-            <div><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Lokasi</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.wilayah?.village || '-' }}, {{ detail.wilayah?.district || '-' }}</p></div>
+            <div><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Lokasi</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.wilayah?.village || '-' }}, {{ detail.wilayah?.district || '-' }}, {{ detail.wilayah?.regency || '-' }}</p></div>
           </div>
         </div>
       </div>
@@ -125,7 +125,7 @@ import SuccessModal from '../common/SuccessModal.vue';
 import { useVerification } from '../../composables/useVerification';
 import { useDisbursement } from '../../composables/useDisbursement';
 import DisburseSingleModal from '../../components/disbursement/DisburseSingleModal.vue';
-import type { CriteriaInput, CriteriaDocument, ProgramCriteria } from '../../types/verification';
+import type { CriteriaInput, CriteriaDocument } from '../../types/verification';
 
 const route = useRoute();
 const router = useRouter();
@@ -142,7 +142,6 @@ const zoomLevel = ref(1);
 
 const zoomIn = () => { zoomLevel.value = Math.min(zoomLevel.value + 0.25, 5); };
 const zoomOut = () => { zoomLevel.value = Math.max(zoomLevel.value - 0.25, 0.25); };
-const zoomReset = () => { zoomLevel.value = 1; };
 
 const handleWheel = (e: WheelEvent) => {
   e.deltaY < 0 ? zoomIn() : zoomOut();
@@ -220,8 +219,6 @@ const handleRevision = async (notes: string, items?: string[]) => {
   }
 };
 
-const handleComplete = () => { showCompleteConfirm.value = true; };
-
 const executeComplete = async () => {
   showCompleteConfirm.value = false;
   if (!detail.value) return;
@@ -251,8 +248,6 @@ const executeUnvalidate = async () => {
 // ===== FORMAT HELPERS =====
 const formatStatus = (s: string) => ({ pending: 'Pending', validated: 'Disetujui', rejected: 'Ditolak', needs_revision: 'Revisi', completed: 'Selesai' }[s] || s);
 const statusBadge = (s: string) => ({ pending: 'bg-yellow-100 text-yellow-700', validated: 'bg-green-100 text-green-700', rejected: 'bg-red-100 text-red-700', needs_revision: 'bg-blue-100 text-blue-700', completed: 'bg-gray-100 text-gray-700' }[s] || 'bg-gray-100 text-gray-700');
-const statusIconBg = (s: string) => ({ validated: 'bg-green-50', rejected: 'bg-red-50', needs_revision: 'bg-blue-50', completed: 'bg-gray-50' }[s] || 'bg-gray-50');
-const statusIconColor = (s: string) => ({ validated: 'text-green-600', rejected: 'text-red-600', needs_revision: 'text-blue-600', completed: 'text-gray-600' }[s] || 'text-gray-600');
 const statusDescription = (s: string) => ({ validated: 'Menunggu penyaluran bantuan.', rejected: 'Pengajuan ini telah ditolak.', needs_revision: 'Warga sedang memperbaiki data.', completed: 'Bantuan telah disalurkan.' }[s] || '');
 const smartScoreClass = (sc: number | null) => { if (!sc) return 'text-gray-400'; if (sc >= 0.70) return 'text-green-600'; if (sc >= 0.50) return 'text-yellow-600'; if (sc >= 0.30) return 'text-orange-600'; return 'text-red-600'; };
 const recommendationBadge = (c: string | undefined) => ({ green: 'bg-green-100 text-green-700', yellow: 'bg-yellow-100 text-yellow-700', orange: 'bg-orange-100 text-orange-700', red: 'bg-red-100 text-red-700', gray: 'bg-gray-100 text-gray-500' }[c || 'gray'] || 'bg-gray-100 text-gray-500');

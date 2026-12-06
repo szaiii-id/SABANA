@@ -101,7 +101,7 @@
                   </ul>
                 </div>
                 <div class="space-y-1.5">
-                  <div v-for="(opt, oidx) in editSelectOptions" :key="oidx" class="flex items-center gap-2 p-2 bg-[#FAF6F0] rounded-lg">
+                  <div v-for="(_opt, oidx) in editSelectOptions" :key="oidx" class="flex items-center gap-2 p-2 bg-[#FAF6F0] rounded-lg">
                     <span class="text-[10px] font-bold text-[#6B705C] w-6">{{ oidx + 1 }}.</span>
                     <input v-model="editSelectOptions[oidx]" type="text" class="flex-1 px-2 py-1 text-xs border border-[#E8D5C4] rounded outline-none" :placeholder="'Opsi ' + (oidx + 1)">
                     <button type="button" @click="removeEditOption(oidx)" class="text-gray-400 hover:text-red-500" :disabled="editSelectOptions.length <= 2">✕</button>
@@ -180,7 +180,7 @@
             </ul>
           </div>
           <div class="space-y-1.5">
-            <div v-for="(option, idx) in selectOptions" :key="idx" class="flex items-center gap-2 p-2 bg-white rounded-lg border border-[#E8D5C4]">
+            <div v-for="(_option, idx) in selectOptions" :key="idx" class="flex items-center gap-2 p-2 bg-white rounded-lg border border-[#E8D5C4]">
               <span class="text-[10px] font-bold text-[#6B705C] w-6">{{ idx + 1 }}.</span>
               <input v-model="selectOptions[idx]" type="text" class="flex-1 px-2 py-1 text-xs border-none outline-none" :placeholder="'Opsi ' + (idx + 1)">
               <button type="button" @click="removeSelectOption(idx)" class="text-gray-400 hover:text-red-500" :disabled="selectOptions.length <= 2">✕</button>

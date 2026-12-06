@@ -21,6 +21,7 @@ describe('RegistrationCitizenFilters', () => {
       props: { modelValue: { search: '' } },
     })
     await wrapper.find('input').setValue('Joko')
+    await new Promise((resolve) => setTimeout(resolve, 350))
     expect(wrapper.emitted('update:modelValue')![0][0]).toEqual({ search: 'Joko' })
   })
 
@@ -46,6 +47,7 @@ describe('RegistrationCitizenFilters', () => {
       props: { modelValue: { search: '' } },
     })
     await wrapper.find('input').setValue('  Joko  ')
+    await new Promise((resolve) => setTimeout(resolve, 350))
     expect(wrapper.emitted('update:modelValue')![0][0]).toEqual({ search: '  Joko  ' })
   })
 })

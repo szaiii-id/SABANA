@@ -30,7 +30,7 @@ const SuccessModalStub = {
 };
 
 // ===== [MOCKS - errorHandler] =====
-vi.mock('../../utils/errorHandler', () => ({
+vi.mock('../../../utils/errorHandler', () => ({
   getSafeErrorMessage: (msg: string) => msg || '',
 }));
 

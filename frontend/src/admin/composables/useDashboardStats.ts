@@ -23,6 +23,10 @@ export function useDashboardStats() {
   const did = (override?: string) => override || districtId.value
   const vid = (override?: string) => override || villageId.value
 
+  // API bisa mengembalikan null/objek saat data belum tersedia; template
+  // mengasumsikan list, jadi normalisasi agar tidak crash saat render.
+  const asArray = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : [])
+
   // ===== REGENCY =====
   const loadRegencyStats = async (overrideRegencyId?: string) => {
     const id = rid(overrideRegencyId)
@@ -42,7 +46,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getDistrictDistribution(id, filters)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -54,7 +58,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getMonthlyTrend(id, filters)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -66,7 +70,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getVerificationStatus(id)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -78,7 +82,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getTopVillages(id, filters)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -103,7 +107,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getVillageDistribution(id, filters)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -115,7 +119,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getDistrictMonthlyTrend(id, filters)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -127,7 +131,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getDistrictVerificationStatus(id)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }
@@ -152,7 +156,7 @@ export function useDashboardStats() {
     isLoading.value = true
     try {
       const { data } = await dashboardApi.getRecentCitizens(id)
-      return data.data
+      return asArray(data.data)
     } finally {
       isLoading.value = false
     }

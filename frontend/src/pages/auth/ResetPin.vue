@@ -44,7 +44,7 @@
           input-class="text-center tracking-[1em] text-xl"
           label-color="text-[#2D6A4F]"
           focus-color="focus:border-[#2D6A4F]"
-          @update:model-value="(val: string) => formatNumeric('otp', 6)"
+          @update:model-value="() => formatNumeric('otp', 6)"
         />
       </div>
 
@@ -64,7 +64,7 @@
             input-class="text-center tracking-[1em] text-xl"
             label-color="text-[#D4A373]"
             focus-color="focus:border-[#D4A373]"
-            @update:model-value="(val: string) => formatNumeric('new_pin', 6)"
+            @update:model-value="() => formatNumeric('new_pin', 6)"
           />
 
           <div class="border-t border-dashed border-gray-200"></div>
@@ -77,7 +77,7 @@
             input-class="text-center tracking-[1em] text-xl"
             label-color="text-[#D4A373]"
             focus-color="focus:border-[#D4A373]"
-            @update:model-value="(val: string) => formatNumeric('new_pin_confirmation', 6)"
+            @update:model-value="() => formatNumeric('new_pin_confirmation', 6)"
           />
         </div>
       </div>

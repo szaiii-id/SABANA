@@ -6,7 +6,7 @@ describe('VerificationTable.vue', () => {
   const mockVerifications = [
     {
       id: '1', registration_number: 'SBN-001', status: 'pending',
-      smart_score: 85.5,
+      smart_score: 0.855,
       recommendation: { label: 'Sangat Direkomendasikan', color: 'green' },
       citizen: { id: 'c1', nik: '6301234567890123', full_name: 'Muhammad Noor' },
       program: { id: 'p1', name: 'BLT' },

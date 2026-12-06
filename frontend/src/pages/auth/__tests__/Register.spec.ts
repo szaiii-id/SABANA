@@ -8,7 +8,9 @@ import { ref } from 'vue';
 // MOCK ROUTER
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
+const mockRoute = { query: {} as Record<string, string>, name: 'register' };
 vi.mock('vue-router', () => ({
+  useRoute: () => mockRoute,
   useRouter: () => ({ push: pushMock, replace: replaceMock })
 }));
 
@@ -111,7 +113,7 @@ describe('Register.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.nik = '12345678901234567890';
-      vm.formatNumeric('nik', 16);
+      vm.formatNumeric('nik', 16, vm.formData.nik);
       expect(vm.formData.nik).toBe('1234567890123456');
     });
 
@@ -119,7 +121,7 @@ describe('Register.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.pin = '1234567890';
-      vm.formatNumeric('pin', 6);
+      vm.formatNumeric('pin', 6, vm.formData.pin);
       expect(vm.formData.pin).toBe('123456');
     });
 
@@ -127,7 +129,7 @@ describe('Register.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
       vm.formData.whatsapp_number = '0812-abc-3456';
-      vm.formatNumeric('whatsapp_number', 15);
+      vm.formatNumeric('whatsapp_number', 15, vm.formData.whatsapp_number);
       expect(vm.formData.whatsapp_number).toBe('08123456');
     });
   });
@@ -157,7 +159,7 @@ describe('Register.vue - Professional QA Test Suite', () => {
       await inputs[0].trigger('blur');
       await wrapper.vm.$nextTick();
 
-      expect(wrapper.text()).toContain('Harus 16 digit');
+      expect(wrapper.text()).toContain('Harus tepat 16 digit');
     });
 
     it('[VAL-03] Error jika checkbox tidak dicentang (submit)', async () => {

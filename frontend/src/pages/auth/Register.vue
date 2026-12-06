@@ -359,8 +359,6 @@ const formatNumeric = (field: NumericFields, maxLength: number, value: string): 
 };
 
 // ===== CHECKBOX HELPER =====
-const agreementContainerRef = ref<HTMLDivElement | null>(null);
-
 const handleAgreementClick = (event: MouseEvent): void => {
   // Prevent double-toggle when clicking label
   const target = event.target as HTMLElement;

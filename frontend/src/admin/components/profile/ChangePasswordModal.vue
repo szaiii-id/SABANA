@@ -94,7 +94,6 @@ const errors = reactive({ current_password: '', new_password: '' });
 const showCurrent = ref(false);
 const showNew = ref(false);
 const currentPasswordInput = ref<HTMLInputElement | null>(null);
-const newPasswordInput = ref<HTMLInputElement | null>(null);
 
 const validateCurrentPassword = () => {
   errors.current_password = '';
