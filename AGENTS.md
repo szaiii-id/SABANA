@@ -20,6 +20,15 @@
 - `npm run build` intentionally does NOT typecheck; the strict build script is disabled as `_build-strict`. Run `npm run typecheck` separately.
 - ML services have no test runner. Verify with `GET /health` on `:5001` / `:5002`, or build individually with `docker compose build ocr_service nlp_service`.
 
+## Git workflow
+
+- Never commit directly to `main`. Every change gets its own short-lived branch:
+  `feat/<scope>`, `fix/<scope>`, `refactor/<scope>`, `chore/<scope>`, `test/<scope>`, or `docs/<scope>`.
+- Branch from an up-to-date `main`, keep the branch focused on one change, and open a pull request.
+- `main` is updated only by merging a branch. Do not push commits straight to `main`.
+- Run the relevant checks before opening a PR: backend tests and Pint inside the `backend` container, frontend `npm run typecheck` and `npx vitest run`.
+- Never commit `.env` files, credentials, generated build output, or local tool caches.
+
 ## Architecture and routing
 
 - All API routes are under `/api/v1` in `backend/routes/api.php`.
