@@ -8,6 +8,7 @@ use App\Models\Admin;
 use App\Models\Citizen;
 use App\Models\CitizenRegistrationLog;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
+use App\Services\Admin\CitizenSearchService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -17,12 +18,15 @@ class CitizenRegistrationService
 {
     public function __construct(
         private CitizenRegistrationRepositoryInterface $repository,
+        private readonly CitizenSearchService $searchService,
     ) {}
 
     // ===== REGISTER WITH PIN =====
 
     public function registerWithPin(array $data, string $adminId): array
     {
+        $this->searchService->ensureIndexExists();
+
         $result = DB::transaction(function () use ($data, $adminId) {
             
             $existing = $this->repository->findByNikWithLock($data['nik']);
@@ -101,6 +105,8 @@ class CitizenRegistrationService
 
     public function registerWithoutPin(array $data, string $adminId): array
     {
+        $this->searchService->ensureIndexExists();
+
         $result = DB::transaction(function () use ($data, $adminId) {
             
             $existing = $this->repository->findByNikWithLock($data['nik']);
@@ -331,6 +337,7 @@ class CitizenRegistrationService
 
     public function searchCitizen(string $query): array
     {
+        $this->searchService->ensureIndexExists();
         return $this->repository->search($query);
     }
 
@@ -341,6 +348,7 @@ class CitizenRegistrationService
 
     public function searchCitizenPaginated(string $query, int $page = 1, int $perPage = 10): array
     {
+        $this->searchService->ensureIndexExists();
         return $this->repository->searchPaginated($query, $page, $perPage);
     }
 }

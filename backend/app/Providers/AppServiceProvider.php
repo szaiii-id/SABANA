@@ -8,6 +8,7 @@ use App\Contracts\Storage\FileStorageInterface;
 use App\Infrastructure\Storage\CloudinaryStorageProvider;
 use App\Repositories\AssistanceRepository;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
+use App\Services\Admin\CitizenSearchService;
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(FileStorageInterface::class, CloudinaryStorageProvider::class);
         $this->app->bind(AssistanceRepositoryInterface::class, AssistanceRepository::class);
         $this->app->bind(SearchEngineInterface::class, ElasticsearchAdapter::class);
+
+        $this->app->singleton(CitizenSearchService::class);
         
         $this->app->singleton(Client::class, function ($app) {
             // Ambil data dari config (yang datanya ditarik dari .env)

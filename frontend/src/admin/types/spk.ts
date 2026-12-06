@@ -70,12 +70,40 @@ export interface SpkData {
     quota_total: number | null
   }
   criteria: SpkCriteria[]
-  decision_matrix: SpkDecisionRow[]
-  normalized_matrix: SpkNormalizedRow[]
-  weighted_matrix: SpkWeightedRow[]
-  ranking: SpkRankingRow[]
   summary: SpkSummary
   total_alternatives: number
+}
+
+export interface SpkDecisionMatrixResponse {
+  data: SpkDecisionRow[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
+export interface SpkNormalizedMatrixResponse {
+  data: SpkNormalizedRow[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
+export interface SpkWeightedMatrixResponse {
+  data: SpkWeightedRow[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
+export interface SpkRankingResponse {
+  data: SpkRankingRow[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
 }
 
 export interface SpkFilters {

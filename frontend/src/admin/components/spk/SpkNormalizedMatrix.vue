@@ -41,10 +41,17 @@ defineProps<{ data: SpkNormalizedRow[]; criteria: SpkCriteria[] }>()
 const formatValue = (val: number | string | undefined): string => typeof val === 'number' ? val.toFixed(4) : String(val ?? '-')
 const formatNumber = (val: number): string => new Intl.NumberFormat('id-ID').format(val)
 
+const getIdealDisplay = (c: SpkCriteria): number => {
+  if (c.type === 'select' && c.options?.length) {
+    return Math.max(...c.options.map(o => o.score))
+  }
+  return c.ideal_value || 0
+}
+
 const getFormulaText = (row: SpkNormalizedRow, c: SpkCriteria): string => {
   const raw = row[c.key + '_raw']
   if (typeof raw !== 'number') return '-'
-  const ideal = c.ideal_value
+  const ideal = getIdealDisplay(c)
   const rawDisplay = formatNumber(raw)
   const idealDisplay = formatNumber(ideal)
   return c.sifat === 'cost' ? `r = (${idealDisplay} - ${rawDisplay}) / ${idealDisplay}` : `r = ${rawDisplay} / ${idealDisplay}`

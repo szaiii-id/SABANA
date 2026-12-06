@@ -88,6 +88,7 @@ final class AuthService
 
             throw ValidationException::withMessages([
                 'is_verified' => ['Akun belum aktif. Silakan verifikasi nomor WhatsApp Anda.'],
+                'whatsapp_number' => [$citizen->whatsapp_number],
             ]);
         }
 
@@ -112,6 +113,8 @@ final class AuthService
             'require_pin_change' => $isAdminRegistered,
         ];
     }
+
+    
 
     // ===== VERIFY REGISTRATION OTP =====
 

@@ -98,10 +98,18 @@ const handleAiConfigUpdate = (aiConfig: AiConfigData): void => {
 };
 
 const emitCriteriaUpdate = (): void => {
-  emit('update', {
+  const newData = {
     targets: currentCriteria.targets,
     documents: currentCriteria.documents,
     inputs: currentCriteria.inputs,
-  }, currentCriteria.ai_config as Record<string, unknown>);
+  };
+  
+  const newStr = JSON.stringify(newData);
+  const oldStr = JSON.stringify(props.existing);
+  
+  // Skip kalau data sama
+  if (newStr === oldStr) return;
+  
+  emit('update', newData, currentCriteria.ai_config as Record<string, unknown>);
 };
 </script>

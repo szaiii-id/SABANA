@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
+use App\Services\Admin\CitizenSearchService;
 use Elastic\Elasticsearch\Client;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -28,7 +29,8 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     private const ELASTICSEARCH_INDEX = 'citizens';
 
     public function __construct(
-        private ?Client $elasticsearch = null
+        private ?Client $elasticsearch = null,
+        private readonly ?CitizenSearchService $searchService = null,
     ) {}
 
     // ===== FIND (NO CACHE — single row lookup) =====
@@ -132,6 +134,12 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
      */
     private function searchUsingElasticsearch(string $query, int $size, int $from): ?array
     {
+        // Coba CitizenSearchService dulu (dengan SearchEngineInterface)
+        if ($this->searchService) {
+            return $this->searchService->search($query, $size, $from);
+        }
+
+        // Fallback ke direct Client (code lama)
         if (!$this->elasticsearch) {
             return null;
         }
@@ -160,6 +168,14 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
                                             'value'            => "*{$query}*",
                                             'boost'            => 3.0,
                                             'case_insensitive' => true,
+                                        ],
+                                    ],
+                                ],
+                                [
+                                    'match_phrase_prefix' => [
+                                        'full_name' => [
+                                            'query' => $lowerQuery,
+                                            'boost' => 2.5,
                                         ],
                                     ],
                                 ],

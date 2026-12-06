@@ -7,13 +7,10 @@ namespace App\Services\Admin;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 
 final readonly class SpkService
 {
-    /**
-     * Ambil daftar program aktif untuk halaman SPK.
-     */
     public function getActivePrograms(?string $search = null): Collection 
     {
         $query = AssistanceProgram::query()
@@ -34,204 +31,264 @@ final readonly class SpkService
     }
 
     /**
-     * Ambil data lengkap SPK untuk satu program.
+     * Ambil summary + criteria (RINGAN - tidak load semua data).
      */
-    public function getSpkData(string $programId, array $filters = []): array
+    public function getSpkSummary(string $programId, array $filters = []): array
     {
-        $program = AssistanceProgram::withTrashed()->find($programId);
+        $cacheKey = 'spk_summary:' . $programId . ':' . md5(serialize($filters));
 
-        if (!$program) {
-            throw new \RuntimeException('Program tidak ditemukan.');
-        }
+        return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $filters) {
+            $program = AssistanceProgram::withTrashed()->find($programId);
 
-        $criteriaInputs = $program->criteria['inputs'] ?? [];
-        $smartInputs = $this->filterSmartInputs($criteriaInputs);
+            if (!$program) {
+                throw new \RuntimeException('Program tidak ditemukan.');
+            }
 
-        if (empty($smartInputs)) {
-            throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
-        }
+            $criteriaInputs = $program->criteria['inputs'] ?? [];
+            $smartInputs = $this->filterSmartInputs($criteriaInputs);
 
-        $query = AssistanceSubmission::query()
-            ->with(['citizen', 'program'])
-            ->where('program_id', $programId)
-            ->whereNull('deleted_at');
+            if (empty($smartInputs)) {
+                throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
+            }
 
-        if (!empty($filters['village_id'])) {
-            $query->where('village_id', $filters['village_id']);
-        } elseif (!empty($filters['district_id'])) {
-            $query->where('district_id', $filters['district_id']);
-        } elseif (!empty($filters['regency_id'])) {
-            $query->where('regency_id', $filters['regency_id']);
-        }
+            $baseQuery = AssistanceSubmission::query()
+                ->where('program_id', $programId)
+                ->whereNotNull('smart_score')
+                ->whereNull('deleted_at');
 
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+            if (!empty($filters['village_id'])) {
+                $baseQuery->where('village_id', $filters['village_id']);
+            } elseif (!empty($filters['district_id'])) {
+                $baseQuery->where('district_id', $filters['district_id']);
+            } elseif (!empty($filters['regency_id'])) {
+                $baseQuery->where('regency_id', $filters['regency_id']);
+            }
 
-        $submissions = $query->get();
+            if (!empty($filters['status'])) {
+                $baseQuery->where('status', $filters['status']);
+            }
 
-        $decisionMatrix = $this->buildDecisionMatrix($submissions, $smartInputs);
-        $normalizedMatrix = $this->buildNormalizedMatrix($decisionMatrix, $smartInputs);
-        $weightedMatrix = $this->buildWeightedMatrix($normalizedMatrix, $smartInputs);
-        $ranking = $this->buildRanking($weightedMatrix);
-        $summary = $this->buildSummary($weightedMatrix, $program->quota_total);
+            $totalAlternatives = $baseQuery->count();
 
-        return [
-            'program' => [
-                'id'          => $program->id,
-                'name'        => $program->name,
-                'quota_total' => $program->quota_total,
-            ],
-            'criteria'          => $smartInputs,
-            'decision_matrix'   => $decisionMatrix,
-            'normalized_matrix' => $normalizedMatrix,
-            'weighted_matrix'   => $weightedMatrix,
-            'ranking'           => $ranking,
-            'summary'           => $summary,
-            'total_alternatives' => $submissions->count(),
-        ];
+            return [
+                'program' => [
+                    'id'          => $program->id,
+                    'name'        => $program->name,
+                    'quota_total' => $program->quota_total,
+                ],
+                'criteria'          => $smartInputs,
+                'summary'           => [
+                    'total'    => $totalAlternatives,
+                    'quota'    => $program->quota_total ?? 0,
+                    'highest'  => round((float) ($baseQuery->max('smart_score') ?? 0), 4),
+                    'lowest'   => round((float) ($baseQuery->min('smart_score') ?? 0), 4),
+                    'average'  => round((float) ($baseQuery->avg('smart_score') ?? 0), 4),
+                    'eligible' => $baseQuery->where('smart_score', '>=', 0.50)->count(),
+                ],
+                'total_alternatives' => $totalAlternatives,
+            ];
+        });
     }
 
-    private function buildDecisionMatrix(Collection $submissions, array $criteria): array
+    /**
+     * Ambil ranking per halaman.
+     */
+    public function getSpkRankingPage(string $programId, int $page, int $perPage, array $filters = []): array
     {
-        return $submissions->map(function (AssistanceSubmission $sub) use ($criteria): array {
-            $data = $sub->submission_data ?? [];
-            $row = [
-                'id'     => $sub->id,
-                'nik'    => $sub->citizen->nik ?? '-',
-                'name'   => $sub->citizen->full_name ?? '-',
-                'status' => $sub->status,
+        $cacheKey = "spk_ranking:{$programId}:{$page}:{$perPage}:" . md5(serialize($filters));
+
+        return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $page, $perPage, $filters) {
+            $query = AssistanceSubmission::query()
+                ->select(['id', 'citizen_id', 'status', 'smart_score'])
+                ->with(['citizen' => function ($q) {
+                    $q->select(['id', 'full_name']);
+                }])
+                ->where('program_id', $programId)
+                ->whereNotNull('smart_score')
+                ->whereNull('deleted_at');
+
+            if (!empty($filters['village_id'])) {
+                $query->where('village_id', $filters['village_id']);
+            } elseif (!empty($filters['district_id'])) {
+                $query->where('district_id', $filters['district_id']);
+            } elseif (!empty($filters['regency_id'])) {
+                $query->where('regency_id', $filters['regency_id']);
+            }
+
+            if (!empty($filters['status'])) {
+                $query->where('status', $filters['status']);
+            }
+
+            $total = $query->count();
+            $offset = ($page - 1) * $perPage;
+
+            $submissions = $query->orderBy('smart_score', 'desc')
+                ->offset($offset)
+                ->limit($perPage)
+                ->get();
+
+            $thresholds = config('sabana.smart.thresholds', [
+                'highly_recommended' => 0.70,
+                'recommended'        => 0.50,
+                'considered'         => 0.30,
+            ]);
+
+            $ranking = [];
+            foreach ($submissions as $index => $sub) {
+                $score = (float) ($sub->smart_score ?? 0);
+                $ranking[] = [
+                    'rank'           => $offset + $index + 1,
+                    'id'             => $sub->id,
+                    'name'           => $sub->citizen->full_name ?? '-',
+                    'total'          => $score,
+                    'status'         => $sub->status,
+                    'recommendation' => $this->getRecommendation($score, $thresholds),
+                ];
+            }
+
+            return [
+                'data'        => $ranking,
+                'total'       => $total,
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total_pages' => (int) ceil($total / $perPage),
             ];
+        });
+    }
 
-            foreach ($criteria as $c) {
-                $key = $c['key'];
-                $raw = $data[$key] ?? 0;
+    /**
+     * Ambil matrix per step per halaman.
+     */
+    public function getSpkMatrixPage(string $programId, string $step, int $page, int $perPage, array $filters = []): array
+    {
+        $cacheKey = "spk_matrix:{$programId}:{$step}:{$page}:{$perPage}:" . md5(serialize($filters));
 
-                if (($c['type'] ?? '') === 'select' && !empty($c['options'])) {
-                    $option = collect($c['options'])->firstWhere('value', $raw);
-                    $row[$key] = [
-                        'raw'     => $raw,
-                        'value'   => (float) ($option['score'] ?? 0),
-                        'display' => (string) $raw,
-                    ];
-                } else {
-                    $row[$key] = [
-                        'raw'     => $raw,
-                        'value'   => (float) $raw,
-                        'display' => $c['type'] === 'currency'
-                            ? 'Rp ' . number_format((float) $raw, 0, ',', '.')
-                            : (string) $raw,
-                    ];
+        return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $step, $page, $perPage, $filters) {
+            $program = AssistanceProgram::withTrashed()->find($programId);
+
+            if (!$program) {
+                throw new \RuntimeException('Program tidak ditemukan.');
+            }
+
+            $criteriaInputs = $program->criteria['inputs'] ?? [];
+            $smartInputs = $this->filterSmartInputs($criteriaInputs);
+
+            if (empty($smartInputs)) {
+                throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
+            }
+
+
+            $criteriaMap = [];
+            foreach ($smartInputs as $c) {
+                $criteriaMap[$c['key']] = [
+                    'type'    => $c['type'] ?? 'number',
+                    'sifat'   => $c['sifat'] ?? 'benefit',
+                    'weight'  => ((float) ($c['weight'] ?? 0)) / 100,
+                    'ideal'   => $this->getIdealValue($c),
+                    'options' => $c['options'] ?? null,
+                ];
+            }
+
+            $query = AssistanceSubmission::query()
+                ->select(['id', 'citizen_id', 'submission_data', 'status'])
+                ->with(['citizen' => function ($q) {
+                    $q->select(['id', 'nik', 'full_name']);
+                }])
+                ->where('program_id', $programId)
+                ->whereNull('deleted_at');
+
+            if (!empty($filters['village_id'])) {
+                $query->where('village_id', $filters['village_id']);
+            } elseif (!empty($filters['district_id'])) {
+                $query->where('district_id', $filters['district_id']);
+            } elseif (!empty($filters['regency_id'])) {
+                $query->where('regency_id', $filters['regency_id']);
+            }
+
+            if (!empty($filters['status'])) {
+                $query->where('status', $filters['status']);
+            }
+
+            $total = $query->count();
+            $offset = ($page - 1) * $perPage;
+
+            $submissions = (clone $query)
+                ->orderBy('smart_score', 'desc')
+                ->offset($offset)
+                ->limit($perPage)
+                ->get();
+                
+            $rows = [];
+
+            foreach ($submissions as $submission) {
+                $data = $submission->submission_data ?? [];
+                break; // Cuma 1 aja
+            }
+
+            foreach ($submissions as $submission) {
+                $data = $submission->submission_data ?? [];
+
+                $row = [
+                    'id'     => $submission->id,
+                    'nik'    => $submission->citizen->nik ?? '-',
+                    'name'   => $submission->citizen->full_name ?? '-',
+                    'status' => $submission->status,
+                ];
+
+                $totalScore = 0.0;
+
+                foreach ($smartInputs as $c) {
+                    $key = $c['key'];
+                    $raw = $data[$key] ?? 0;
+
+                    if (($c['type'] ?? '') === 'select' && !empty($c['options'])) {
+                        $option  = collect($c['options'])->firstWhere('value', $raw);
+                        $value   = (float) ($option['score'] ?? 0);
+                        $display = (string) $raw;
+                    } else {
+                        $value   = (float) $raw;
+                        $display = $c['type'] === 'currency'
+                            ? 'Rp ' . number_format($value, 0, ',', '.')
+                            : (string) $raw;
+                    }
+
+                    $cm    = $criteriaMap[$key];
+                    $norm  = $this->normalize($value, $cm['ideal'], $cm['sifat'], $cm['type']);
+                    $score = $norm * $cm['weight'];
+
+                    if ($step === 'decision') {
+                        $row[$key] = [
+                            'raw'     => $raw,
+                            'value'   => $value,
+                            'display' => $display,
+                        ];
+                    } elseif ($step === 'normalized') {
+                        $row[$key] = $norm;
+                        $row[$key . '_raw'] = $value;
+                    } elseif ($step === 'weighted') {
+                        $row[$key . '_weighted'] = round($score, 4);
+                        $row[$key . '_norm'] = $norm;
+                        $row[$key . '_weight'] = round($cm['weight'], 4);
+                    }
+
+                    $totalScore += $score;
                 }
+
+                if ($step === 'weighted') {
+                    $row['total'] = round($totalScore, 4);
+                }
+
+                $rows[] = $row;
             }
-
-            return $row;
-        })->toArray();
-    }
-
-    private function buildNormalizedMatrix(array $decisionMatrix, array $criteria): array
-    {
-        return array_map(function (array $row) use ($criteria): array {
-            $normalized = [
-                'id'     => $row['id'],
-                'name'   => $row['name'],
-                'status' => $row['status'],
-            ];
-
-            foreach ($criteria as $c) {
-                $key    = $c['key'];
-                $raw    = $row[$key]['value'] ?? 0;
-                $ideal  = $this->getIdealValue($c);
-                $sifat  = $c['sifat'] ?? 'benefit';
-                $type   = $c['type'] ?? 'number';
-
-                $normalized[$key] = $this->normalize($raw, $ideal, $sifat, $type);
-                $normalized[$key . '_raw'] = (float) $raw;
-            }
-
-            return $normalized;
-        }, $decisionMatrix);
-    }
-
-    private function buildWeightedMatrix(array $normalizedMatrix, array $criteria): array
-    {
-        return array_map(function (array $row) use ($criteria): array {
-            $weighted = [
-                'id'     => $row['id'],
-                'name'   => $row['name'],
-                'status' => $row['status'],
-            ];
-
-            $total = 0.0;
-
-            foreach ($criteria as $c) {
-                $key    = $c['key'];
-                $weight = (float) ($c['weight'] ?? 0) / 100;
-                $norm   = $row[$key];
-                $score  = $norm * $weight;
-
-                $weighted[$key . '_weighted'] = round($score, 4);
-                $weighted[$key . '_norm'] = $norm;
-                $weighted[$key . '_weight'] = round($weight, 4);
-                $total += $score;
-            }
-
-            $weighted['total'] = round($total, 4);
-
-            return $weighted;
-        }, $normalizedMatrix);
-    }
-
-    private function buildRanking(array $weightedMatrix): array
-    {
-        usort($weightedMatrix, fn(array $a, array $b): int => ($b['total'] ?? 0) <=> ($a['total'] ?? 0));
-
-        $thresholds = config('sabana.smart.thresholds', [
-            'highly_recommended' => 0.70,
-            'recommended'        => 0.50,
-            'considered'         => 0.30,
-        ]);
-
-        return array_values(array_map(function (array $row, int $index) use ($thresholds): array {
-            $score = $row['total'];
 
             return [
-                'rank'           => $index + 1,
-                'id'             => $row['id'],
-                'name'           => $row['name'],
-                'total'          => $score,
-                'status'         => $row['status'],
-                'recommendation' => $this->getRecommendation($score, $thresholds),
+                'data'        => $rows,
+                'total'       => $total,
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total_pages' => (int) ceil($total / $perPage),
             ];
-        }, $weightedMatrix, array_keys($weightedMatrix)));
-    }
-
-    private function buildSummary(array $weightedMatrix, ?int $quota): array
-    {
-        $scores = array_column($weightedMatrix, 'total');
-        $count  = count($scores);
-
-        if ($count === 0) {
-            return [
-                'total'     => 0,
-                'quota'     => $quota ?? 0,
-                'highest'   => 0,
-                'lowest'    => 0,
-                'average'   => 0,
-                'eligible'  => 0,
-            ];
-        }
-
-        $eligible = count(array_filter($scores, fn(float $s): bool => $s >= 0.50));
-
-        return [
-            'total'     => $count,
-            'quota'     => $quota ?? 0,
-            'highest'   => round(max($scores), 4),
-            'lowest'    => round(min($scores), 4),
-            'average'   => round(array_sum($scores) / $count, 4),
-            'eligible'  => $eligible,
-        ];
+        });
     }
 
     private function filterSmartInputs(array $inputs): array

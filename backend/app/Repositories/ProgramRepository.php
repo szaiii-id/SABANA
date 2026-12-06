@@ -16,28 +16,25 @@ final class ProgramRepository implements ProgramRepositoryInterface
         private readonly ProgramSearchService $searchService
     ) {}
 
-    public function getAll(array $filters, int $perPage = 15): LengthAwarePaginator
-    {
-        // Jika ada pencarian → gunakan Elasticsearch
-        if (!empty($filters['search'])) {
-            return $this->searchService->search($filters, $perPage);
-        }
-
-        // Jika hanya filter status → query DB langsung
-        $query = AssistanceProgram::query()
-            ->withCount('submissions');
-
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        return $query->latest()->paginate($perPage);
+public function getAll(array $filters, int $perPage = 15): LengthAwarePaginator
+{
+    if (!empty($filters['search'])) {
+        return $this->searchService->search($filters, $perPage);
     }
 
-    public function findById(string $id): ?AssistanceProgram
-    {
-        return AssistanceProgram::withCount('submissions')->find($id);
+    $query = AssistanceProgram::query();
+
+    if (!empty($filters['status'])) {
+        $query->where('status', $filters['status']);
     }
+
+    return $query->latest()->paginate($perPage);
+}
+
+public function findById(string $id): ?AssistanceProgram
+{
+    return AssistanceProgram::find($id);
+}
 
     public function create(array $data): AssistanceProgram
     {

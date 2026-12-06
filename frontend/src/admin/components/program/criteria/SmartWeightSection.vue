@@ -110,6 +110,7 @@ const props = defineProps<{
 }>();
 
 const weights = ref<Record<string, number>>({});
+const isInitialized = ref(false); // ← TAMBAH INI
 
 const smartInputs = computed<SmartInput[]>(() => 
   props.inputs.filter(i => i.sifat === 'benefit' || i.sifat === 'cost')
@@ -126,6 +127,8 @@ const otherTotal = (excludeKey: string): number => {
 };
 
 const emitUpdate = () => {
+  if (!isInitialized.value) return; // ← SKIP SAAT INIT
+  
   const result = smartInputs.value.map(input => ({
     key: input.key,
     weight: weights.value[input.key] || 0,
@@ -142,7 +145,8 @@ onMounted(() => {
       weights.value[input.key] = input.weight || 0;
     }
   });
-  emitUpdate();
+  isInitialized.value = true; // ← TANDAI INIT SELESAI
+  // ❌ HAPUS emitUpdate() DARI SINI
 });
 
 watch(() => props.inputs, () => {
@@ -151,33 +155,29 @@ watch(() => props.inputs, () => {
     newWeights[input.key] = weights.value[input.key] ?? input.weight ?? 0;
   });
   weights.value = newWeights;
-  emitUpdate();
+  // ❌ HAPUS emitUpdate() DARI SINI
 }, { deep: true });
 
 const setWeight = (key: string, value: number) => {
   const others = otherTotal(key);
-  if (others + value > 100) {
-    value = 100 - others;
-  }
+  if (others + value > 100) value = 100 - others;
   weights.value[key] = Math.max(0, value);
-  emitUpdate();
+  emitUpdate(); // ✅ TETAP JALAN (user action)
 };
 
 const handleInput = (key: string, raw: string) => {
   let value = parseInt(raw, 10) || 0;
   const others = otherTotal(key);
-  if (others + value > 100) {
-    value = 100 - others;
-  }
+  if (others + value > 100) value = 100 - others;
   weights.value[key] = Math.max(0, value);
-  emitUpdate();
+  emitUpdate(); // ✅ TETAP JALAN (user action)
 };
 
 const resetAllWeights = () => {
   smartInputs.value.forEach(input => {
     weights.value[input.key] = 0;
   });
-  emitUpdate();
+  emitUpdate(); // ✅ TETAP JALAN (user action)
 };
 </script>
 

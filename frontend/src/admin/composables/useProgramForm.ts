@@ -180,9 +180,22 @@ export function useProgramForm() {
     closeModal,
     clearDraft,
     handleCriteriaUpdate: (criteria: Record<string, unknown>, aiConfig?: Record<string, unknown>): void => {
-      formData.value.criteria = criteria;
-      if (aiConfig) formData.value.ai_config = aiConfig;
-    },
+      // Cek dulu sebelum set
+      const newStr = JSON.stringify(criteria);
+      const oldStr = JSON.stringify(formData.value.criteria);
+      
+      if (newStr !== oldStr) {
+        formData.value.criteria = criteria;
+      }
+      
+      if (aiConfig) {
+        const newAiStr = JSON.stringify(aiConfig);
+        const oldAiStr = JSON.stringify(formData.value.ai_config);
+        if (newAiStr !== oldAiStr) {
+          formData.value.ai_config = aiConfig;
+        }
+      }
+},
     handleBannerChange: (file: File | null): void => {
       if (file && file.size > MAX_BANNER_SIZE) {
         validationErrors.value.banner = 'Ukuran banner maksimal 2MB.';

@@ -59,6 +59,8 @@ final class VerificationRepository implements VerificationRepositoryInterface
             'search'       => $filters['search'] ?? null,
             'status'       => $filters['status'] ?? null,
             'program_id'   => $filters['program_id'] ?? null,
+            'recommendation' => $filters['recommendation'] ?? null,  
+            'smart_sort'     => $filters['smartSort'] ?? null,       
             'village_id'   => $admin->isVillageOfficer() ? $admin->village_id : null,
             'district_id'  => $admin->isDistrictAdmin() ? $admin->district_id : null,
             'regency_id'   => $admin->isRegencyAdmin() ? $admin->regency_id : null,

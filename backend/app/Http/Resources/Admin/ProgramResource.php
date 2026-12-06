@@ -28,7 +28,7 @@ final class ProgramResource extends JsonResource
                 $this->quota_total && $this->benefit_amount,
                 fn() => $this->quota_total * $this->benefit_amount
             ),
-            'submissions_count' => $this->whenCounted('submissions'),
+            'submissions_count' => $this->submissions_count,
             'anomaly_count' => $this->whenCounted('submissions', function () {
                 return $this->submissions->whereNotNull('submission_data->anomalies')->count();
             }),

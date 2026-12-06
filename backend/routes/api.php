@@ -242,10 +242,11 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                 Route::get('/disbursed-recipients', [AdminReportController::class, 'disbursedRecipients'])->name('disbursed_recipients');
             });
 
-            Route::prefix('spk')->as('spk.')->group(function () {
-                Route::get('/programs', [SpkController::class, 'programs'])->name('programs');
-                Route::get('/{programId}', [SpkController::class, 'show'])
-                    ->where('programId', UUID_PATTERN)->name('show');
+            Route::prefix('spk')->group(function () {
+                Route::get('programs', [\App\Http\Controllers\Api\Admin\SpkController::class, 'programs']);
+                Route::get('{programId}', [\App\Http\Controllers\Api\Admin\SpkController::class, 'show']);
+                Route::get('{programId}/ranking', [\App\Http\Controllers\Api\Admin\SpkController::class, 'ranking']);
+                Route::get('{programId}/matrix/{step}', [\App\Http\Controllers\Api\Admin\SpkController::class, 'matrix']);
             });
         });
     });

@@ -49,9 +49,15 @@ const totalWeight = computed<number>(() => {
 })
 
 const formatIdeal = (c: SpkCriteria): string => {
-  if (c.type === 'currency') {
-    return 'Rp ' + new Intl.NumberFormat('id-ID').format(c.ideal_value)
+  if (c.type === 'select' && c.options?.length) {
+    const max = Math.max(...c.options.map(o => o.score))
+    return new Intl.NumberFormat('id-ID').format(max)
   }
-  return new Intl.NumberFormat('id-ID').format(c.ideal_value)
+  
+  if (c.type === 'currency') {
+    return 'Rp ' + new Intl.NumberFormat('id-ID').format(c.ideal_value || 0)
+  }
+  
+  return new Intl.NumberFormat('id-ID').format(c.ideal_value || 0)
 }
 </script>

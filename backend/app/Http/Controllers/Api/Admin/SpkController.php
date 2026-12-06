@@ -15,9 +15,6 @@ final class SpkController extends Controller
         private readonly SpkService $spkService
     ) {}
 
-    /**
-     * Daftar program aktif untuk card SPK.
-     */
     public function programs(Request $request): JsonResponse
     {
         $search   = $request->query('search');
@@ -38,15 +35,53 @@ final class SpkController extends Controller
         ]);
     }
 
-    /**
-     * Data SPK lengkap untuk satu program.
-     */
     public function show(Request $request, string $programId): JsonResponse
     {
         try {
-            $data = $this->spkService->getSpkData($programId, $request->only([
-                'regency_id', 'district_id', 'village_id', 'status',
-            ]));
+            $filters = $request->only(['regency_id', 'district_id', 'village_id', 'status']);
+            $data = $this->spkService->getSpkSummary($programId, $filters);
+
+            return response()->json([
+                'status' => 'success',
+                'data'   => $data,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    public function ranking(Request $request, string $programId): JsonResponse
+    {
+        try {
+            $filters = $request->only(['regency_id', 'district_id', 'village_id', 'status']);
+            $page    = (int) $request->query('page', 1);
+            $perPage = (int) $request->query('per_page', 20);
+
+            $data = $this->spkService->getSpkRankingPage($programId, $page, $perPage, $filters);
+
+            return response()->json([
+                'status' => 'success',
+                'data'   => $data,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    public function matrix(Request $request, string $programId, string $step): JsonResponse
+    {
+        try {
+            $filters = $request->only(['regency_id', 'district_id', 'village_id', 'status']);
+            $page    = (int) $request->query('page', 1);
+            $perPage = (int) $request->query('per_page', 20);
+
+            $data = $this->spkService->getSpkMatrixPage($programId, $step, $page, $perPage, $filters);
 
             return response()->json([
                 'status' => 'success',

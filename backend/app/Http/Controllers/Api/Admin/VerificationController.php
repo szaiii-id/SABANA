@@ -36,7 +36,7 @@ final class VerificationController extends Controller
         try {
             $submissions = $this->verificationService->getList(
                 $request->user(),
-                $request->only(['status', 'program_id', 'search'])
+                $request->only(['status', 'program_id', 'search', 'recommendation', 'smartSort'])
             );
 
             return response()->json([

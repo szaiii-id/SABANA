@@ -1,5 +1,11 @@
 {
-	frankenphp
+	frankenphp {
+		worker {
+			file /app/public/index.php
+			num 4
+			env PHP_MEMORY_LIMIT 512M
+		}
+	}
 	order php_server before file_server
 }
 

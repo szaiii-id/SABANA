@@ -75,90 +75,95 @@ final class ProgramService
         return $program;
     }
 
-    public function updateProgram(string $id, array $data, ?UploadedFile $banner = null): AssistanceProgram
-    {
-        $program = $this->programRepository->findById($id);
+public function updateProgram(string $id, array $data, ?UploadedFile $banner = null): AssistanceProgram
+{
+    $program = $this->programRepository->findById($id);
 
-        if (!$program) {
-            throw new ModelNotFoundException("Program dengan ID {$id} tidak ditemukan.");
-        }
-
-        if (!empty($data['name'])) {
-            if ($this->programRepository->existsByNameExcludingId($data['name'], $id)) {
-                throw new \RuntimeException("Nama program '{$data['name']}' sudah digunakan.");
-            }
-
-            $baseSlug = Str::slug($data['name']);
-            $slug = $baseSlug;
-
-            while (AssistanceProgram::withTrashed()->where('slug', $slug)->where('id', '!=', $id)->exists()) {
-                $slug = $baseSlug . '-' . bin2hex(random_bytes(3));
-            }
-
-            $data['slug'] = $slug;
-        }
-
-        if ($banner) {
-            if ($program->banner_public_id) {
-                $this->storage->delete($program->banner_public_id);
-            }
-            $upload = $this->storage->upload($banner, 'programs');
-            $data['banner_url'] = $upload['url'];
-            $data['banner_public_id'] = $upload['public_id'];
-        }
-
-        if (!empty($data['criteria']['files'])) {
-            $aiConfig = [];
-            foreach ($data['criteria']['files'] as $file) {
-                $aiConfig[$file['key']] = [
-                    'ocr'       => $file['ocr'] ?? false,
-                    'nlp_match' => $file['nlp_match'] ?? false,
-                ];
-            }
-            $data['ai_config'] = $aiConfig;
-        }
-
-        $oldAiConfig = $program->ai_config;
-        $newAiConfig = $data['ai_config'] ?? null;
-        $shouldReAnalyze = $newAiConfig !== null && $newAiConfig !== $oldAiConfig;
-
-        $oldCriteria = $program->criteria['inputs'] ?? [];
-        $newCriteria = $data['criteria']['inputs'] ?? [];
-
-        $this->programRepository->update($program, $data);
-        $program = $this->programRepository->findById($id);
-
-        if ($shouldReAnalyze) {
-            $submissions = $program->submissions()
-                ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
-                ->get();
-
-            foreach ($submissions as $submission) {
-                foreach ($submission->evidences as $evidence) {
-                    \App\Jobs\AnalyzeEvidenceJob::dispatch($evidence->id, [])
-                        ->afterCommit();
-                }
-            }
-        }
-
-        if ($this->isCriteriaChanged($oldCriteria, $newCriteria)) {
-            $submissions = $program->submissions()
-                ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
-                ->get();
-
-            foreach ($submissions as $submission) {
-                CalculateSmartScoreJob::dispatch($submission->id)
-                    ->afterCommit();
-            }
-        }
-
-        $this->clearActiveProgramsCache();
-
-        dispatch(new IndexProgramJob($program->id, 'update'))
-            ->afterCommit();
-
-        return $program;
+    if (!$program) {
+        throw new ModelNotFoundException("Program dengan ID {$id} tidak ditemukan.");
     }
+
+    if (!empty($data['name'])) {
+        if ($this->programRepository->existsByNameExcludingId($data['name'], $id)) {
+            throw new \RuntimeException("Nama program '{$data['name']}' sudah digunakan.");
+        }
+
+        $baseSlug = Str::slug($data['name']);
+        $slug = $baseSlug;
+
+        while (AssistanceProgram::withTrashed()->where('slug', $slug)->where('id', '!=', $id)->exists()) {
+            $slug = $baseSlug . '-' . bin2hex(random_bytes(3));
+        }
+
+        $data['slug'] = $slug;
+    }
+
+    if ($banner) {
+        if ($program->banner_public_id) {
+            $this->storage->delete($program->banner_public_id);
+        }
+        $upload = $this->storage->upload($banner, 'programs');
+        $data['banner_url'] = $upload['url'];
+        $data['banner_public_id'] = $upload['public_id'];
+    }
+
+    // Simpan old values
+    $oldAiConfig = $program->ai_config;
+    $oldCriteria = $program->criteria['inputs'] ?? [];
+
+    // Siapkan ai_config dari files
+    if (!empty($data['criteria']['files'])) {
+        $aiConfig = [];
+        foreach ($data['criteria']['files'] as $file) {
+            $aiConfig[$file['key']] = [
+                'ocr'       => $file['ocr'] ?? false,
+                'nlp_match' => $file['nlp_match'] ?? false,
+            ];
+        }
+        $data['ai_config'] = $aiConfig;
+    }
+
+    $this->programRepository->update($program, $data);
+    $program = $this->programRepository->findById($id);
+
+    // New values after update
+    $newAiConfig = $program->ai_config;
+    $newCriteria = $program->criteria['inputs'] ?? [];
+
+    // Hanya jalankan job jika benar-benar berubah
+    $aiChanged = $oldAiConfig !== $newAiConfig;
+    $criteriaChanged = $this->isCriteriaChanged($oldCriteria, $newCriteria);
+
+    if ($aiChanged) {
+        \Log::info('Program update: AI config changed, dispatching AnalyzeEvidenceJob', ['program_id' => $id]);
+        $program->submissions()
+            ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
+            ->select('id')
+            ->chunk(500, function ($submissions) {
+                foreach ($submissions as $submission) {
+                    \App\Jobs\AnalyzeEvidenceJob::dispatch($submission->id, [])->afterCommit();
+                }
+            });
+    }
+
+    if ($criteriaChanged) {
+        \Log::info('Program update: Criteria changed, dispatching CalculateSmartScoreJob', ['program_id' => $id]);
+        $program->submissions()
+            ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
+            ->select('id')
+            ->chunk(500, function ($submissions) {
+                foreach ($submissions as $submission) {
+                    CalculateSmartScoreJob::dispatch($submission->id)->afterCommit();
+                }
+            });
+    }
+
+    $this->clearActiveProgramsCache();
+
+    dispatch(new IndexProgramJob($program->id, 'update'))->afterCommit();
+
+    return $program;
+}
 
     public function deleteProgram(string $id): void
     {

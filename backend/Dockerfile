@@ -14,6 +14,8 @@ ARG CLOUDINARY_URL=cloudinary://skip:skip@skip
 
 RUN composer install --no-dev --optimize-autoloader --classmap-authoritative
 
+RUN echo "memory_limit = 512M" >> /usr/local/etc/php/conf.d/docker-php-memory.ini
+
 RUN chown -R www-data:www-data /app/storage /app/bootstrap/cache
 
 EXPOSE 80

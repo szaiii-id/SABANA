@@ -18,9 +18,9 @@ Schedule::command('sabana:cleanup-soft-deletes')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/cleanup.log'));
 
-Schedule::command('evaluation:trigger')
-    ->dailyAt('06:00')
-    ->onOneServer()
-    ->runInBackground()
-    ->withoutOverlapping()
-    ->appendOutputTo(storage_path('logs/evaluation.log'));
+// Schedule::command('evaluation:trigger')
+//     ->dailyAt('06:00')
+//     ->onOneServer()
+//     ->runInBackground()
+//     ->withoutOverlapping()
+//     ->appendOutputTo(storage_path('logs/evaluation.log'));

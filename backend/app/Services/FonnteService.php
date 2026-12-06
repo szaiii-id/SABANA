@@ -22,11 +22,31 @@ final class FonnteService
                 'countryCode' => '62',
             ]);
 
-            return $response->successful();
+            if ($response->successful()) {
+                $body = $response->json();
+                $state = $body['state'] ?? null;
+
+                if ($state === false || $state === 0 || $state === '0') {
+                    Log::warning('Fonnte: Message rejected by WhatsApp', [
+                        'target' => $target,
+                        'state'  => $state,
+                    ]);
+                    return false;
+                }
+
+                return true;
+            }
+
+            Log::error('Fonnte: HTTP request failed', [
+                'target' => $target,
+                'status' => $response->status(),
+            ]);
+
+            return false;
         } catch (\Exception $e) {
             Log::error('FonnteService error', [
-                'target'  => $target,
-                'error'   => $e->getMessage(),
+                'target' => $target,
+                'error'  => $e->getMessage(),
             ]);
 
             return false;

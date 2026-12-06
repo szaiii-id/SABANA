@@ -2,17 +2,17 @@
   <AuthLayout maxWidth="xl" :extraPadding="true">
     
     <!-- Header -->
-    <div class="text-center mb-10">
+    <header class="text-center mb-10">
       <router-link to="/" class="inline-block mb-4" aria-label="Kembali ke halaman utama">
         <span class="text-3xl font-black italic tracking-tighter text-[#2D6A4F]">SABANA</span>
       </router-link>
-      <h1 class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">
+      <h1 id="form-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">
         {{ isEditMode ? 'Perbaiki Nomor WhatsApp' : 'Registrasi Warga' }}
       </h1>
       <p class="text-sm font-bold text-gray-500">
         {{ isEditMode ? 'Perbaiki nomor WhatsApp yang salah.' : 'Gunakan data kependudukan yang valid.' }}
       </p>
-    </div>
+    </header>
 
     <!-- Edit Mode Alert -->
     <Transition 
@@ -20,13 +20,13 @@
       enter-from-class="transform -translate-y-2 opacity-0" 
       enter-to-class="transform translate-y-0 opacity-100"
     >
-      <div v-if="isEditMode" class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3" role="alert">
+      <aside v-if="isEditMode" class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="edit-alert-heading">
         <span class="text-amber-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">✎</span>
         <div>
-          <h3 class="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
+          <h3 id="edit-alert-heading" class="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
           <p class="text-xs font-bold text-amber-700 leading-relaxed">OTP sebelumnya gagal terkirim. Silakan perbaiki nomor WhatsApp Anda.</p>
         </div>
-      </div>
+      </aside>
     </Transition>
 
     <!-- Loading Prefill -->
@@ -35,13 +35,13 @@
       enter-from-class="transform -translate-y-2 opacity-0" 
       enter-to-class="transform translate-y-0 opacity-100"
     >
-      <div v-if="isLoadingPrefill" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center gap-3" role="status">
+      <aside v-if="isLoadingPrefill" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center gap-3" role="status" aria-label="Memuat data pendaftaran">
         <svg class="animate-spin h-5 w-5 text-[#2D6A4F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
         <span class="text-xs font-bold text-gray-500">Memuat data pendaftaran...</span>
-      </div>
+      </aside>
     </Transition>
 
     <!-- Server Error Alert -->
@@ -50,22 +50,23 @@
       enter-from-class="transform -translate-y-2 opacity-0" 
       enter-to-class="transform translate-y-0 opacity-100"
     >
-      <div v-if="safeAuthError" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3" role="alert">
+      <aside v-if="safeAuthError" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="error-alert-heading">
         <span class="text-red-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">⚠</span>
         <div>
-          <h3 class="text-[10px] font-black text-red-800 uppercase tracking-widest mb-1">Gagal Registrasi</h3>
+          <h3 id="error-alert-heading" class="text-[10px] font-black text-red-800 uppercase tracking-widest mb-1">Gagal Registrasi</h3>
           <p class="text-xs font-bold text-red-600 leading-relaxed">{{ safeAuthError }}</p>
         </div>
-      </div>
+      </aside>
     </Transition>
 
-    <form @submit.prevent="onSubmit" class="space-y-2" novalidate>
+    <form @submit.prevent="onSubmit" class="space-y-2" novalidate aria-labelledby="form-heading">
       
       <!-- NIK & No. KK -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">
         <FormField 
           v-model="formData.nik"
           label="NIK (16 Digit)"
+          type="numeric"
           :maxlength="16"
           :disabled="isEditMode"
           :error="errors.nik.isError"
@@ -76,6 +77,7 @@
         <FormField 
           v-model="formData.family_card_number"
           label="Nomor KK"
+          type="numeric"
           :maxlength="16"
           :disabled="isEditMode"
           :error="errors.family_card_number.isError"
@@ -141,11 +143,12 @@
       <div 
         v-if="!isEditMode"
         :class="[
-          'mb-6 rounded-2xl p-4 flex items-start gap-4 transition-all duration-300',
+          'mb-6 rounded-2xl p-4 flex items-start gap-4 transition-all duration-300 cursor-pointer hover:shadow-md active:scale-[0.98]',
           v$.agree_terms.$error 
             ? 'bg-red-50/50 border-2 border-red-200' 
-            : 'bg-gray-50/50 border border-gray-100'
+            : 'bg-gray-50/50 border border-gray-100 hover:border-gray-200'
         ]"
+        @click="handleAgreementClick"
       >
         <div class="relative flex items-center justify-center mt-0.5 shrink-0">
           <input 
@@ -153,24 +156,24 @@
             type="checkbox" 
             v-model="formData.agree_terms" 
             @change="v$.agree_terms.$touch()"
-            class="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-lg checked:bg-[#2D6A4F] checked:border-[#2D6A4F] transition-all cursor-pointer"
+            class="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-lg checked:bg-[#2D6A4F] checked:border-[#2D6A4F] transition-all duration-200 cursor-pointer hover:border-[#2D6A4F]/50 focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus:outline-none"
             aria-describedby="agree-terms-error"
           />
-          <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4" aria-hidden="true">
+          <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4" aria-hidden="true">
             <path d="M5 13l4 4L19 7"></path>
           </svg>
         </div>
         <div class="flex-1">
           <label 
             for="agree-terms"
-            class="text-[10px] sm:text-[11px] font-medium text-gray-500 leading-relaxed cursor-pointer select-none block" 
+            class="text-[10px] sm:text-[11px] font-medium text-gray-500 leading-relaxed cursor-pointer select-none block active:scale-[0.99] transition-transform duration-200" 
           >
             Saya menyatakan bahwa data kependudukan (NIK & No. KK) yang saya masukkan adalah <strong class="text-gray-700">benar dan milik saya pribadi</strong>. Saya mengizinkan SABANA untuk memprosesnya sesuai dengan 
-            <a href="#" class="text-[#2D6A4F] hover:underline font-black whitespace-nowrap" @click.stop>Kebijakan Privasi</a>.
+            <a href="#" class="text-[#2D6A4F] hover:underline font-black whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-1 rounded" @click.stop>Kebijakan Privasi</a>.
           </label>
-          <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="transform -translate-y-1 opacity-0" enter-to-class="transform translate-y-0 opacity-100">
+          <Transition enter-active-class="transition-all duration-200 ease-out" enter-from-class="transform -translate-y-1 opacity-0" enter-to-class="transform translate-y-0 opacity-100">
             <p v-if="v$.agree_terms.$error" id="agree-terms-error" class="text-[10px] font-bold text-red-500 mt-2" role="alert">
-              ⚠ Anda harus menyetujui syarat & ketentuan untuk melanjutkan.
+              Anda harus menyetujui syarat & ketentuan untuk melanjutkan.
             </p>
           </Transition>
         </div>
@@ -188,24 +191,24 @@
       <button 
         type="button"
         @click="goBackToVerify"
-        class="text-xs font-bold text-gray-400 hover:text-[#D4A373] transition-colors uppercase tracking-wider"
+        class="text-xs font-bold text-gray-400 hover:text-[#D4A373] transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-[#D4A373] focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Verifikasi
       </button>
     </div>
 
     <!-- Login Link (hanya saat registrasi baru) -->
-    <div v-if="!isEditMode" class="mt-8 text-center">
+    <footer v-if="!isEditMode" class="mt-8 text-center">
       <p class="text-xs font-bold text-gray-500">
         Sudah terdaftar di SABANA? 
         <router-link 
           :to="{ name: 'login' }" 
-          class="text-[#D4A373] hover:text-[#2D6A4F] transition-colors ml-1 uppercase tracking-wider font-black"
+          class="text-[#D4A373] hover:text-[#2D6A4F] transition-colors ml-1 uppercase tracking-wider font-black focus-visible:ring-2 focus-visible:ring-[#D4A373] focus-visible:ring-offset-1 rounded"
         >
           Masuk di sini
         </router-link>
       </p>
-    </div>
+    </footer>
 
   </AuthLayout>
 </template>
@@ -353,6 +356,20 @@ const errors = computed<FormErrors>(() => ({
 const formatNumeric = (field: NumericFields, maxLength: number, value: string): void => {
   const cleaned = value.replace(/\D/g, '').substring(0, maxLength);
   formData.value[field] = cleaned;
+};
+
+// ===== CHECKBOX HELPER =====
+const agreementContainerRef = ref<HTMLDivElement | null>(null);
+
+const handleAgreementClick = (event: MouseEvent): void => {
+  // Prevent double-toggle when clicking label
+  const target = event.target as HTMLElement;
+  if (target.tagName === 'A') return; // Don't toggle when clicking privacy link
+  
+  const checkbox = document.getElementById('agree-terms') as HTMLInputElement;
+  if (checkbox && target !== checkbox) {
+    checkbox.click();
+  }
 };
 
 // ===== VALIDATION RULES =====
