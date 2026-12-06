@@ -17,6 +17,7 @@
 - Backend formatting: `docker compose exec backend vendor/bin/pint`; check only with `vendor/bin/pint --test`.
 - Frontend: `cd frontend && npm install`, then `npm run dev`, `npm run typecheck`, `npm run test:unit`, or `npm run build`.
 - CI-style one-shot frontend tests: `cd frontend && npx vitest run` (`npm run test:unit` is watch mode).
+- Frontend E2E (Playwright): `docker compose exec backend php artisan db:seed --class=E2eSeeder --force`, then `cd frontend && npm run test:e2e`. Requires the backend on `:8000`; Playwright starts Vite on `:5173`. See `frontend/e2e/README.md` for accounts and env vars.
 - `npm run build` intentionally does NOT typecheck; the strict build script is disabled as `_build-strict`. Run `npm run typecheck` separately.
 - ML services have no test runner. Verify with `GET /health` on `:5001` / `:5002`, or build individually with `docker compose build ocr_service nlp_service`.
 

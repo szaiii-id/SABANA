@@ -81,3 +81,11 @@ Aplikasi SABANA dibangun menggunakan ekosistem teknologi modern yang terisolasi 
 ### Integrasi Pihak Ketiga (Third-Party Services)
 * **Fonnte (WhatsApp Gateway):** Terintegrasi langsung untuk mengirimkan notifikasi status pengajuan dan menerima pesan pelaporan atau aspirasi warga melalui WhatsApp.
 * **Brevo (Email Gateway):** Layanan pengiriman email transaksional untuk mengirimkan tanda terima, pembaruan status resmi, dan tautan reset password.
+
+## Pengujian
+
+* **Backend (Pest):** `docker compose exec backend php artisan test`
+* **Format backend:** `docker compose exec backend vendor/bin/pint`
+* **Frontend (typecheck + unit):** `cd frontend && npm run typecheck && npx vitest run`
+* **E2E (Playwright):** seed akun uji dengan `php artisan db:seed --class=E2eSeeder --force`, nyalakan backend, lalu `cd frontend && npm run test:e2e`. Detail akun dan variabel lingkungan ada di `frontend/e2e/README.md`.
+* **CI:** `.github/workflows/ci.yml` menjalankan typecheck, unit test, build, backend test, dan E2E pada push ke `main` dan setiap pull request.

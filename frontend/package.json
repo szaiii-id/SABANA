@@ -9,7 +9,10 @@
     "_build-strict": "comment: vue-tsc -b && vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
-    "typecheck": "vue-tsc -b"
+    "typecheck": "vue-tsc -b",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:debug": "playwright test --debug"
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
