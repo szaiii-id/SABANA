@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createRouter, createWebHistory } from 'vue-router';
 import Report from '../Report.vue';
-import { reportApi } from '../../../api/reportApi';
 
 // ===== MOCKS =====
 const localStorageMock = {

@@ -1,6 +1,5 @@
 // ===== [IMPORTS] =====
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ref } from 'vue';
 import { useAuth } from '../useAuth';
 import AuthService from '../../services/AuthService';
 import type { RegisterPayload, LoginPayload, LoginData } from '../../types/auth';

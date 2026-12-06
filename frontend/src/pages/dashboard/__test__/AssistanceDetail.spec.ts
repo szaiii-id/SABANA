@@ -18,14 +18,6 @@ vi.mock('../../../services/AssistanceService', () => ({
   },
 }));
 
-interface ApiError {
-  response?: { data?: { message?: string } };
-}
-
-function isApiError(error: unknown): error is ApiError {
-  return typeof error === 'object' && error !== null && 'response' in error;
-}
-
 describe('useAssistance', () => {
   let composable: ReturnType<typeof useAssistance>;
 

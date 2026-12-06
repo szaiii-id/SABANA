@@ -92,7 +92,7 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssistance } from '../../composables/useAssistance';
-import type { AssistanceSubmissionPayload, AssistanceProgramSchema, Region, SubmissionDetailData } from '../../types/assistance';
+import type { AssistanceSubmissionPayload, AssistanceProgramSchema } from '../../types/assistance';
 import AssistanceStep2 from '../../components/assistance/AssistanceStep2.vue';
 import AssistanceStep3 from '../../components/assistance/AssistanceStep3.vue';
 

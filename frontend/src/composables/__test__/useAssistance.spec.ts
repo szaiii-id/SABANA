@@ -283,7 +283,7 @@ describe('useAssistance', () => {
 
   it('test_downloadPdf_memanggil_downloadReceipt', async () => {
     (AssistanceService.downloadReceipt as any).mockResolvedValue(new Blob());
-    await composable.downloadPdf('1', 'test.pdf');
+    await composable.downloadPdf('1');
     expect(AssistanceService.downloadReceipt).toHaveBeenCalledWith('1');
   });
 
@@ -291,14 +291,14 @@ describe('useAssistance', () => {
     const mockBlob = new Blob();
     (AssistanceService.downloadReceipt as any).mockResolvedValue(mockBlob);
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
-    await composable.downloadPdf('1', 'test.pdf');
+    await composable.downloadPdf('1');
     expect(openSpy).toHaveBeenCalled();
     openSpy.mockRestore();
   });
 
   it('test_downloadPdf_set_error_jika_gagal', async () => {
     (AssistanceService.downloadReceipt as any).mockRejectedValue(new Error('Gagal'));
-    try { await composable.downloadPdf('1', 'test.pdf'); } catch (e) {}
+    try { await composable.downloadPdf('1'); } catch (e) {}
     expect(composable.error.value).toBe('Gagal memproses preview PDF.');
   });
 });

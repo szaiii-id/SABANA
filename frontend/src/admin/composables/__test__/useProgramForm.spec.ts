@@ -51,6 +51,11 @@ describe('useProgramForm', () => {
       benefit_amount: 500000,
       criteria: {},
       banner_url: null,
+      slug: 'test-program',
+      is_active: true,
+      total_anggaran: 0,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
     });
     expect(modalMode.value).toBe('edit');
     expect(editId.value).toBe('test-uuid');
@@ -140,6 +145,11 @@ describe('useProgramForm', () => {
       benefit_amount: null,
       criteria: {},
       banner_url: null,
+      slug: 'test-program',
+      is_active: true,
+      total_anggaran: 0,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
     });
     
     formData.value.name = 'Edited Draft';
@@ -170,6 +180,11 @@ describe('useProgramForm', () => {
       benefit_amount: null,
       criteria: {},
       banner_url: null,
+      slug: 'test-program',
+      is_active: true,
+      total_anggaran: 0,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
     });
     clearDraft();
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('program_edit_edit-uuid');
@@ -238,6 +253,11 @@ describe('useProgramForm', () => {
       benefit_amount: null,
       criteria: {},
       banner_url: null,
+      slug: 'test-program',
+      is_active: true,
+      total_anggaran: 0,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
     });
     expect(modalMode.value).toBe('edit');
     expect(editId.value).toBe('new-uuid');
