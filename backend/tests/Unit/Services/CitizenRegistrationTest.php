@@ -8,7 +8,6 @@ use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenService;
 use App\Services\FonnteService;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Mockery;
 use Tests\TestCase;
 
@@ -60,13 +59,12 @@ class CitizenRegistrationTest extends TestCase
     public function test_register_citizen_successfully(): void
     {
         $citizen = new Citizen($this->validData);
+        $citizen->id = '019eba77-0000-7000-0000-0000000000c1';
         $citizen->created_at = now();
 
-        $this->citizenRepo->shouldReceive('findByNik')->with($this->validData['nik'])->andReturn(null);
+        $this->citizenRepo->shouldReceive('findByNikWithLock')->with($this->validData['nik'])->andReturn(null);
+        $this->citizenRepo->shouldReceive('isOtpExpired')->andReturn(false);
         $this->citizenRepo->shouldReceive('create')->once()->andReturn($citizen);
-
-        $this->fonnte->shouldReceive('sendMessage')->once()->andReturn(true);
-        $this->elastic->shouldReceive('index')->once()->andReturn(true);
 
         $result = $this->citizenService->registerCitizen($this->validData);
 
@@ -80,20 +78,18 @@ class CitizenRegistrationTest extends TestCase
     {
         // FIX 2: Lengkapi data existing agar Fonnte tidak menerima nomor WA null
         $existingCitizen = new Citizen([
-            'id' => 1,
             'nik' => '6301012345678901',
             'full_name' => 'Jainudin Updated',
             'whatsapp_number' => '08123456789', // Ini yang tadi kurang
             'is_verified' => false,
         ]);
+        $existingCitizen->id = '019eba77-0000-7000-0000-0000000000c2';
         $existingCitizen->created_at = now();
 
-        $this->citizenRepo->shouldReceive('findByNik')->with($this->validData['nik'])->andReturn($existingCitizen);
+        $this->citizenRepo->shouldReceive('isOtpExpired')->andReturn(true);
+        $this->citizenRepo->shouldReceive('findByNikWithLock')->with($this->validData['nik'])->andReturn($existingCitizen);
         $this->citizenRepo->shouldReceive('update')->once()->andReturn(true);
-        $this->citizenRepo->shouldReceive('findByNik')->andReturn($existingCitizen);
-
-        $this->fonnte->shouldReceive('sendMessage')->once();
-        $this->elastic->shouldReceive('index')->once();
+        $this->citizenRepo->shouldReceive('findByNikWithLock')->andReturn($existingCitizen);
 
         $result = $this->citizenService->registerCitizen($this->validData);
 
@@ -107,10 +103,10 @@ class CitizenRegistrationTest extends TestCase
     {
         $verifiedCitizen = new Citizen(['nik' => '6301012345678901', 'is_verified' => true]);
 
-        $this->citizenRepo->shouldReceive('findByNik')->andReturn($verifiedCitizen);
+        $this->citizenRepo->shouldReceive('findByNikWithLock')->andReturn($verifiedCitizen);
 
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('NIK ini sudah terdaftar dan aktif.');
+        $this->expectExceptionMessage('NIK ini sudah terdaftar. Gunakan fitur Lupa PIN jika Anda pemilik akun.');
 
         // FIX 3: Gunakan $this->validData agar "pin" terbaca oleh Hash::make
         $this->citizenService->registerCitizen($this->validData);
@@ -121,9 +117,7 @@ class CitizenRegistrationTest extends TestCase
      */
     public function test_register_rolls_back_on_database_error(): void
     {
-        $this->citizenRepo->shouldReceive('findByNik')->andThrow(new \Exception('Database Connection Failed'));
-
-        Log::shouldReceive('error')->once();
+        $this->citizenRepo->shouldReceive('findByNikWithLock')->andThrow(new \Exception('Database Connection Failed'));
 
         $this->expectException(\Exception::class);
 
