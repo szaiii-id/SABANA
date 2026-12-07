@@ -1,11 +1,11 @@
 ---
 name: sabana-docker-testing
-description: Use when running tests, linters, builds, or container debugging in SABANA. Enforces container-based Pest/Pint execution (no SQLite), correct frontend commands, and safe log access across the 10 compose services.
+description: Use when running tests, linters, builds, or container debugging in SABANA. Enforces container-based PHPUnit/Pint execution (no SQLite), correct frontend commands, and safe log access across the 10 compose services.
 ---
 
 # SABANA test and container rules
 
-## Backend (Pest 4) — always inside the container
+## Backend (PHPUnit-style tests via `php artisan test`) — always inside the container
 
 ```bash
 docker compose exec backend php artisan test
@@ -30,7 +30,7 @@ cd frontend && npm run build         # does NOT typecheck
 ```
 
 - `npm run build` intentionally skips typecheck. Run `npm run typecheck` separately; the strict variant is disabled as `_build-strict`.
-- `chart.js`, `vue-chartjs`, and `date-fns` are declared in the root `package.json`, not in `frontend/package.json`. They resolve from root `node_modules` today. A standalone `cd frontend && npm install` will not install them, so do not rely on that in CI or Docker.
+- `chart.js` and `vue-chartjs` are declared in `frontend/package.json`. `date-fns` is declared only in the root `package.json` and is currently unused.
 
 ## ML services
 

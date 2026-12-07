@@ -44,7 +44,7 @@
 
 - `backend/phpunit.xml` hardcodes PostgreSQL (`DB_HOST=postgres`) and tests use `RefreshDatabase`. There is no SQLite fallback. Run backend tests inside the `backend` container with the Postgres service up; running `php artisan test` directly on the host will fail to resolve `postgres`.
 - Test layout: `backend/tests/Unit`, `backend/tests/Feature`; frontend specs are colocated in `src/**/__test__/` and `src/**/__tests__/`.
-- `chart.js`, `vue-chartjs`, and `date-fns` are declared in the root `package.json`, not in `frontend/package.json`. They currently resolve from the root `node_modules`, but a standalone `cd frontend && npm install` will not install them. Do not rely on this in CI or Docker.
+- `chart.js` and `vue-chartjs` are declared in `frontend/package.json` and used by the dashboard charts. `date-fns` is declared only in the root `package.json` and is not imported anywhere — remove it in a cleanup change if no consumer appears.
 - `DatabaseSeeder` seeds regions and admins only. The large `CitizenSeeder` and `AssistanceSubmissionSeeder` are not called by default.
 - `AdminSeeder` defines the development admin password; do not use it in production or commit real credentials.
 - Generated/ignored paths: `backend/_ide_helper*.php`, `backend/public/build`, `frontend/dist`, `backend/storage/*`, and all `.env` files. Do not edit or commit them.
