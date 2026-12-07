@@ -65,7 +65,14 @@ final class CalculateSmartScoreJobTest extends TestCase
     {
         return [
             'ahp_weights' => ['penghasilan' => 1.0],
-            'inputs' => [['key' => 'penghasilan', 'label' => 'Penghasilan', 'type' => 'currency', 'sifat' => 'cost']],
+            'inputs' => [[
+                'key' => 'penghasilan',
+                'label' => 'Penghasilan',
+                'type' => 'currency',
+                'sifat' => 'cost',
+                'weight' => 100,
+                'ideal_value' => 1000000,
+            ]],
         ];
     }
 
@@ -78,7 +85,7 @@ final class CalculateSmartScoreJobTest extends TestCase
         $job = new CalculateSmartScoreJob($submission->id);
         $job->handle(app(SmartCalculationService::class));
 
-        $this->assertNotNull($submission->fresh()->saw_score);
+        $this->assertNotNull($submission->fresh()->smart_score);
     }
 
     // ===== [2] SAD PATH =====

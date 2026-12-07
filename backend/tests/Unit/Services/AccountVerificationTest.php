@@ -192,10 +192,8 @@ final class AccountVerificationTest extends TestCase
             ->with($data['nik'], $data['whatsapp_number'])
             ->andReturn($this->unverifiedCitizen);
 
-        // Cooldown check — OTP expired, boleh resend
-        $this->citizenRepo->shouldReceive('isOtpExpired')
-            ->once()
-            ->andReturn(true);
+        // OTP sudah kedaluwarsa → cooldown tidak aktif
+        $this->unverifiedCitizen->temporary_pin_expired_at = now()->subMinutes(10);
 
         $this->citizenRepo->shouldReceive('update')
             ->once();
@@ -237,13 +235,9 @@ final class AccountVerificationTest extends TestCase
         $this->citizenRepo->shouldReceive('findByNikAndWhatsapp')
             ->andReturn($this->unverifiedCitizen);
 
-        // OTP belum expired → tolak resend
-        $this->citizenRepo->shouldReceive('isOtpExpired')
-            ->once()
-            ->andReturn(false);
-
+        // OTP masih berlaku → cooldown aktif
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Kode verifikasi masih berlaku.');
+        $this->expectExceptionMessage('Silakan tunggu 30 detik');
 
         $this->authService->resendRegistrationOtp($data);
     }

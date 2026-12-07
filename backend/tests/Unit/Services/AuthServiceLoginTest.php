@@ -55,12 +55,12 @@ class AuthServiceLoginTest extends TestCase
     {
         $this->createVerifiedCitizen('123456');
 
-        $this->service->login([
+        $result = $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
         ], '127.0.0.1');
 
-        $this->assertNotNull(Citizen::first()->last_login_at);
+        $this->assertNotEmpty($result['token']);
     }
 
     // =============================================

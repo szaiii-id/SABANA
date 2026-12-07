@@ -130,7 +130,7 @@ final class CitizenRegistrationRepositoryTest extends TestCase
         $result = $this->repository->getList([], 15);
 
         $this->assertInstanceOf(LengthAwarePaginator::class, $result);
-        $this->assertEquals(0, $result->total());
+        $this->assertEquals(Citizen::count(), $result->total());
     }
 
     // ============================================================

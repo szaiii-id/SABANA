@@ -7,6 +7,7 @@ namespace Tests\Unit\Services\Admin;
 use App\Contracts\SearchEngineInterface;
 use App\Models\AssistanceProgram;
 use App\Services\Admin\ProgramSearchService;
+use Elastic\Elasticsearch\Response\Elasticsearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Mockery;
@@ -41,28 +42,21 @@ final class ProgramSearchServiceTest extends TestCase
 
     private function mockSearchResponse(array $hits, int $total): void
     {
-        $response = new class($hits, $total)
-        {
-            private array $hits;
-
-            private int $total;
-
-            public function __construct(array $hits, int $total)
-            {
-                $this->hits = $hits;
-                $this->total = $total;
-            }
-
-            public function asArray(): array
-            {
-                return [
-                    'hits' => [
-                        'total' => ['value' => $this->total],
-                        'hits' => $this->hits,
+        $response = Mockery::mock(Elasticsearch::class);
+        $response->shouldReceive('asArray')->andReturn([
+            'hits' => [
+                'total' => ['value' => $total],
+                'hits' => $hits,
+            ],
+            'aggregations' => [
+                'status_counts' => [
+                    'buckets' => [
+                        ['key' => 'active', 'doc_count' => 5],
+                        ['key' => 'draft', 'doc_count' => 3],
                     ],
-                ];
-            }
-        };
+                ],
+            ],
+        ]);
 
         $this->searchEngine
             ->shouldReceive('search')
@@ -215,22 +209,17 @@ final class ProgramSearchServiceTest extends TestCase
 
     public function test_get_status_counts_returns_array(): void
     {
-        $response = new class
-        {
-            public function asArray(): array
-            {
-                return [
-                    'aggregations' => [
-                        'status_counts' => [
-                            'buckets' => [
-                                ['key' => 'active', 'doc_count' => 5],
-                                ['key' => 'draft', 'doc_count' => 3],
-                            ],
-                        ],
+        $response = Mockery::mock(Elasticsearch::class);
+        $response->shouldReceive('asArray')->andReturn([
+            'aggregations' => [
+                'status_counts' => [
+                    'buckets' => [
+                        ['key' => 'active', 'doc_count' => 5],
+                        ['key' => 'draft', 'doc_count' => 3],
                     ],
-                ];
-            }
-        };
+                ],
+            ],
+        ]);
 
         $this->searchEngine
             ->shouldReceive('search')

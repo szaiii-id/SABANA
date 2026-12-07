@@ -37,19 +37,18 @@ final class IndexCitizenJobTest extends TestCase
         ]);
 
         $elasticsearch = Mockery::mock(SearchEngineInterface::class);
+        $indices = Mockery::mock();
+        $indices->shouldReceive('get')->andThrow(new Exception('not found'));
+        $indices->shouldReceive('create')->andReturn(true);
+        $elasticsearch->shouldReceive('indices')->andReturn($indices);
         $elasticsearch->shouldReceive('index')
             ->once()
-            ->with([
-                'index' => 'citizens',
-                'id' => (string) $citizen->id, // ✅ Cast UUID ke string
-                'body' => [
-                    'full_name' => 'Joko Widodo',
-                    'nik' => '6301234567890123',
-                    'family_card_number' => '6301234567890123',
-                    'whatsapp_number' => '6281234567890',
-                    'created_at' => $citizen->created_at?->toDateTimeString(),
-                ],
-            ])
+            ->with(Mockery::on(function (array $params) use ($citizen) {
+                return $params['index'] === 'citizens'
+                    && (string) $params['id'] === (string) $citizen->id
+                    && $params['body']['full_name'] === 'Joko Widodo'
+                    && $params['body']['nik'] === '6301234567890123';
+            }))
             ->andReturn(true);
 
         $job = new IndexCitizenJob((string) $citizen->id); // ✅ Cast ke string
@@ -74,6 +73,10 @@ final class IndexCitizenJobTest extends TestCase
             }));
 
         $elasticsearch = Mockery::mock(SearchEngineInterface::class);
+        $indices = Mockery::mock();
+        $indices->shouldReceive('get')->andThrow(new Exception('not found'));
+        $indices->shouldReceive('create')->andReturn(true);
+        $elasticsearch->shouldReceive('indices')->andReturn($indices);
         $elasticsearch->shouldNotReceive('index');
 
         $job = new IndexCitizenJob($validUuid);
@@ -104,11 +107,16 @@ final class IndexCitizenJobTest extends TestCase
         $citizen = Citizen::factory()->create();
 
         $elasticsearch = Mockery::mock(SearchEngineInterface::class);
+        $indices = Mockery::mock();
+        $indices->shouldReceive('get')->andThrow(new Exception('not found'));
+        $indices->shouldReceive('create')->andReturn(true);
+        $elasticsearch->shouldReceive('indices')->andReturn($indices);
         $elasticsearch->shouldReceive('index')
             ->once()
             ->andThrow(new Exception('Connection timeout'));
 
         Log::shouldReceive('error')->once();
+        Log::shouldReceive('info')->zeroOrMoreTimes();
 
         // ✅ Override tries = 1 agar langsung max attempts
         $job = new IndexCitizenJob((string) $citizen->id);

@@ -249,7 +249,7 @@ class RegisterRequestTest extends TestCase
 
         $this->assertArrayHasKey('full_name', $errors);
         $this->assertContains(
-            'Nama lengkap hanya boleh berisi huruf, spasi, titik, koma, petik satu, dan strip.',
+            'Nama lengkap hanya boleh berisi huruf.',
             $errors['full_name']
         );
     }
