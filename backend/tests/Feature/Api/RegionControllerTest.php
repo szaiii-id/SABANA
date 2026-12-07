@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Controllers\Api;
+namespace Tests\Feature\Api;
 
 use App\Models\Citizen;
 use App\Models\District;
@@ -43,7 +43,7 @@ final class RegionControllerTest extends TestCase
             ['id' => '3301', 'province_id' => '33', 'name' => 'Cilacap'],
         ]);
 
-        $response = $this->actingAs($this->citizen, 'sanctum')
+        $response = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/regencies');
 
         $response->assertStatus(200)
@@ -75,7 +75,7 @@ final class RegionControllerTest extends TestCase
             ['id' => '6302010', 'regency_id' => '6302', 'name' => 'Pelaihari'],
         ]);
 
-        $response = $this->actingAs($this->citizen, 'sanctum')
+        $response = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/districts?regency_id=6301');
 
         $response->assertStatus(200)
@@ -86,7 +86,7 @@ final class RegionControllerTest extends TestCase
 
     public function test_districts_requires_regency_id(): void
     {
-        $response = $this->actingAs($this->citizen, 'sanctum')
+        $response = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/districts');
 
         $response->assertStatus(422)
@@ -112,7 +112,7 @@ final class RegionControllerTest extends TestCase
             ['id' => '6301010002', 'district_id' => '6301010', 'name' => 'Indrasari'],
         ]);
 
-        $response = $this->actingAs($this->citizen, 'sanctum')
+        $response = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/villages?district_id=6301010');
 
         $response->assertStatus(200)
@@ -122,13 +122,12 @@ final class RegionControllerTest extends TestCase
 
     public function test_villages_requires_district_id(): void
     {
-        $response = $this->actingAs($this->citizen, 'sanctum')
+        $response = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/villages');
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['district_id']);
     }
-    // File: tests/Feature/Controllers/Api/RegionControllerTest.php
 
     public function test_regencies_response_is_cached(): void
     {
@@ -137,11 +136,11 @@ final class RegionControllerTest extends TestCase
         ]);
 
         // First request
-        $response1 = $this->actingAs($this->citizen, 'sanctum')
+        $response1 = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/regencies');
 
         // Second request — harus dari cache
-        $response2 = $this->actingAs($this->citizen, 'sanctum')
+        $response2 = $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/regencies');
 
         // Response harus sama
@@ -154,7 +153,7 @@ final class RegionControllerTest extends TestCase
             ['id' => '6301', 'province_id' => '63', 'name' => 'Banjar'],
         ]);
 
-        $this->actingAs($this->citizen, 'sanctum')
+        $this->actingAs($this->citizen, 'api')
             ->getJson('/api/v1/citizen/regions/regencies');
 
         // Insert new regency → cache harus invalidated secara natural (86400s)
