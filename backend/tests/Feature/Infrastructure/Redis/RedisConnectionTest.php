@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use App\Jobs\SendWhatsAppJob;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('infrastructure')]
 class RedisConnectionTest extends TestCase
 {
     // ===== PROPERTIES =====

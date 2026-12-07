@@ -6,7 +6,9 @@ namespace Tests\Infrastructure\Elasticsearch;
 
 use Tests\TestCase;
 use Elastic\Elasticsearch\Client;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('infrastructure')]
 class ElasticsearchConnectionTest extends TestCase
 {
     // ===== PROPERTIES =====

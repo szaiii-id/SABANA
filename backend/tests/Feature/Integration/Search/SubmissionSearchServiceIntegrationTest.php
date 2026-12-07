@@ -11,7 +11,9 @@ use App\Models\Citizen;
 use App\Services\Admin\SubmissionSearchService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('infrastructure')]
 final class SubmissionSearchServiceIntegrationTest extends TestCase
 {
     use RefreshDatabase;

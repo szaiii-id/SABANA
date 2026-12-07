@@ -13,7 +13,7 @@ class CitizenFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => Str::uuid(),
+            'id' => Str::uuid()->toString(),
             'nik' => $this->faker->numerify('6301############'), // 16 digit NIK
             'family_card_number' => $this->faker->numerify('6301############'),
             'full_name' => $this->faker->name(),

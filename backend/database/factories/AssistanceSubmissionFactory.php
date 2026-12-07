@@ -15,7 +15,7 @@ class AssistanceSubmissionFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => Str::uuid(),
+            'id' => Str::uuid()->toString(),
             'citizen_id' => Citizen::factory(), // Otomatis buat warga jika tidak diisi
             'program_id' => AssistanceProgram::factory(), // Otomatis buat program jika tidak diisi
             'registration_number' => 'REG-' . date('Y') . '-' . $this->faker->unique()->randomNumber(5, true),

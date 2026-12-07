@@ -6,7 +6,9 @@ namespace Tests\Infrastructure\FrankenPhp;
 
 use Tests\TestCase;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('infrastructure')]
 class FrankenPhpHealthTest extends TestCase
 {
     // ===== HELPER =====

@@ -13,7 +13,7 @@ class AssistanceProgramFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => Str::uuid(),
+            'id' => Str::uuid()->toString(),
             'name' => $this->faker->sentence(3),
             'slug' => $this->faker->slug(),
             'description' => $this->faker->paragraph(),
