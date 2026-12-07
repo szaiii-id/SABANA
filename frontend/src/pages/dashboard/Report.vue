@@ -102,10 +102,10 @@
                 @input="clearError('pesan')"
                 rows="5"
                 placeholder="Tuliskan keluhan secara lengkap..."
-                :class="pesanError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-[#D4A373]/10'"
+                :class="(errors.pesan || pesanError) ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-[#D4A373]/10'"
                 class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all resize-none"
               ></textarea>
-              <span v-if="pesanError" class="text-xs font-bold text-red-500">{{ pesanError }}</span>
+              <span v-if="errors.pesan || pesanError" class="text-xs font-bold text-red-500">{{ errors.pesan || pesanError }}</span>
             </div>
 
             <button 

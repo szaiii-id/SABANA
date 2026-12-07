@@ -4,6 +4,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Report from '../Report.vue';
 import { reportApi } from '../../../api/reportApi';
 
+const { getProfileApiMock } = vi.hoisted(() => ({ getProfileApiMock: vi.fn() }));
+vi.mock('../../../api/axios', () => ({ default: { get: getProfileApiMock } }));
+
 describe('Report.vue - Professional QA Test Suite', () => {
 
   let sendWhatsappSpy: any;
@@ -11,7 +14,10 @@ describe('Report.vue - Professional QA Test Suite', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+    getProfileApiMock.mockResolvedValue({
+      data: { data: { nik: '630123456789', full_name: 'AKHMAD WARGA' } },
+    });
+
     sendWhatsappSpy = vi.spyOn(reportApi, 'sendWhatsapp').mockResolvedValue({ message: 'OK' } as any);
     sendEmailSpy = vi.spyOn(reportApi, 'sendEmail').mockResolvedValue({ message: 'OK' } as any);
     
@@ -66,8 +72,9 @@ describe('Report.vue - Professional QA Test Suite', () => {
       expect(vm.activeTab).toBe('whatsapp');
     });
 
-    it('[INIT-04] Tidak crash jika localStorage user null', async () => {
+    it('[INIT-04] Tidak crash jika profil gagal dimuat', async () => {
       (localStorage.getItem as ReturnType<typeof vi.fn>).mockReturnValue(null);
+      getProfileApiMock.mockRejectedValue(new Error('Network Error'));
 
       const wrapper = mountComponent();
       await flushPromises();
@@ -209,7 +216,7 @@ describe('Report.vue - Professional QA Test Suite', () => {
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
 
-      expect(wrapper.text()).toContain('Email tidak valid');
+      expect(wrapper.text()).toContain('Format email tidak valid');
       expect(sendEmailSpy).not.toHaveBeenCalled();
     });
 
@@ -247,7 +254,7 @@ describe('Report.vue - Professional QA Test Suite', () => {
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
 
-      expect(wrapper.text()).toContain('Email tidak valid');
+      expect(wrapper.text()).toContain('Format email tidak valid');
       expect(wrapper.text()).toContain('Subjek minimal 5 karakter');
     });
   });

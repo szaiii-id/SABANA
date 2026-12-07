@@ -25,11 +25,9 @@ interface VmSecurity {
     new_pin: string;
     new_pin_confirmation: string;
   };
-  errors: {
-    current_pin: string;
-    new_pin: string;
-    new_pin_confirmation: string;
-  };
+  currentPinError: string;
+  newPinError: string;
+  confirmPinError: string;
   isSubmitting: boolean;
   notification: {
     type: string;
@@ -123,10 +121,10 @@ describe('Security.vue', () => {
     const wrapper = mountComponent(router);
     await flushPromises();
     const vm = wrapper.vm as unknown as VmSecurity;
-    vm.errors.current_pin = 'Error';
+    vm.form.current_pin = '12ab56';
     vm.notification.message = 'Ada error';
     vm.formatNumeric('current_pin');
-    expect(vm.errors.current_pin).toBe('');
+    expect(vm.form.current_pin).toBe('1256');
     expect(vm.notification.message).toBe('');
   });
 
@@ -142,7 +140,7 @@ describe('Security.vue', () => {
     vm.form.new_pin_confirmation = '654321';
     const isValid = vm.validateForm();
     expect(isValid).toBe(false);
-    expect(vm.errors.current_pin).toBe('PIN harus 6 digit');
+    expect(vm.currentPinError).toBe('PIN harus 6 digit');
   });
 
   it('test_validasi_konfirmasi_pin_tidak_sesuai', async () => {
@@ -156,7 +154,7 @@ describe('Security.vue', () => {
     vm.form.new_pin_confirmation = '999999';
     const isValid = vm.validateForm();
     expect(isValid).toBe(false);
-    expect(vm.errors.new_pin_confirmation).toBe('Konfirmasi PIN tidak sesuai');
+    expect(vm.confirmPinError).toBe('Konfirmasi PIN tidak sesuai');
   });
 
   it('test_validasi_pin_baru_sama_dengan_pin_lama', async () => {
@@ -170,7 +168,7 @@ describe('Security.vue', () => {
     vm.form.new_pin_confirmation = '123456';
     const isValid = vm.validateForm();
     expect(isValid).toBe(false);
-    expect(vm.errors.new_pin).toBe('PIN baru tidak boleh sama dengan PIN saat ini');
+    expect(vm.newPinError).toBe('PIN baru tidak boleh sama dengan PIN saat ini');
   });
 
   // ===== LOADING =====

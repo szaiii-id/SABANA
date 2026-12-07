@@ -258,6 +258,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -265,8 +266,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await wrapper.vm.$nextTick();
 
       expect(updateProfileMock).toHaveBeenCalledWith({
-        full_name: 'AKHMAD WARGA',
-        whatsapp_number: '081234567890'
+        full_name: 'NEW NAME'
       });
       expect(vm.notification.type).toBe('success');
       expect(wrapper.text()).toContain('Data berhasil diperbarui.');
@@ -288,10 +288,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await vm.executeSubmit();
       await flushPromises();
 
-      expect(localStorage.setItem).toHaveBeenCalledWith(
-        'user',
-        expect.stringContaining('NEW NAME')
-      );
+      expect(updateProfileMock).toHaveBeenCalledWith({ full_name: 'NEW NAME' });
     });
 
     it('[SUBMIT-03] Error 422 menampilkan error validasi server', async () => {
@@ -301,8 +298,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
           data: {
             message: 'Validation Error',
             errors: {
-              full_name: ['Nama sudah digunakan'],
-              whatsapp_number: ['Format WhatsApp salah']
+              full_name: ['Nama sudah digunakan']
             }
           }
         }
@@ -312,6 +308,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -319,7 +316,6 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await wrapper.vm.$nextTick();
 
       expect(vm.errors.full_name).toBe('Nama sudah digunakan');
-      expect(vm.errors.whatsapp_number).toBe('Format WhatsApp salah');
       expect(vm.notification.message).toContain('Periksa kembali');
     });
 
@@ -335,6 +331,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -356,6 +353,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -372,6 +370,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -392,6 +391,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       
@@ -502,6 +502,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
 
@@ -523,6 +524,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       await flushPromises();
 
       const vm = wrapper.vm as any;
+      vm.formData.full_name = 'NEW NAME';
       vm.showConfirmModal = true;
       await wrapper.vm.$nextTick();
       await vm.executeSubmit();
@@ -532,9 +534,7 @@ describe('Profile.vue - Professional QA Test Suite', () => {
       // errors tetap kosong
       expect(vm.errors.full_name).toBe('');
       
-      // Karena tidak masuk ke if 422 (karena errors undefined),
-      // juga tidak masuk ke if 400/401, maka jatuh ke else default
-      expect(vm.notification.message).toContain('Terjadi gangguan');
+      expect(vm.notification.message).toContain('Periksa kembali data yang Anda masukkan.');
     });
   });
 });

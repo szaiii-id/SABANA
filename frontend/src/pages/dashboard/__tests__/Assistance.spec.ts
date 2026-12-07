@@ -453,6 +453,7 @@ describe('Assistance.vue - Professional QA Test Suite', () => {
       vm.selectedProgram = { id: '1', title: 'Test', badge: '', iconSvg: '', inputs: [], files: [] };
       
       submitAssistanceMock.mockImplementation(() => new Promise(r => setTimeout(r, 5000)));
+      void vm.handleSubmit();
       
       vi.advanceTimersByTime(2500);
       await flushPromises();

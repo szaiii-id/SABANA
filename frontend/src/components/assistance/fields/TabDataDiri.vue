@@ -121,12 +121,15 @@
 import type { FormInputSchema } from '../../../types/assistance';
 import CurrencyInput from './CurrencyInput.vue';
 
-defineProps<{
-  inputs: FormInputSchema[];
+withDefaults(defineProps<{
+  inputs?: FormInputSchema[];
   modelValue: Record<string, string | number>;
   errors: Record<string, string>;
   revisionItems?: string[];
-}>();
+}>(), {
+  inputs: () => [],
+  revisionItems: () => [],
+});
 
 defineEmits<{
   'update:modelValue': [value: Record<string, string | number>];

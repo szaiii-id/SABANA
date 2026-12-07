@@ -125,7 +125,7 @@ describe('Report.vue', () => {
     vm.form.pesan = 'Pesan laporan yang cukup panjang';
     const isValid = vm.validate();
     expect(isValid).toBe(false);
-    expect(vm.errors.email).toBe('Email tidak valid');
+    expect(vm.errors.email).toBe('Format email tidak valid');
   });
 
   it('test_validasi_berhasil_saat_semua_valid', async () => {

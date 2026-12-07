@@ -98,20 +98,20 @@ export function useProgramForm() {
     }
 
     if (
-      formData.value.quota_total === null ||
-      formData.value.quota_total === undefined ||
+      formData.value.quota_total !== null &&
+      formData.value.quota_total !== undefined &&
       formData.value.quota_total < 1
     ) {
-      validationErrors.value.quota_total = 'Kuota total wajib diisi, minimal 1.';
+      validationErrors.value.quota_total = 'Kuota total minimal 1.';
       isValid = false;
     }
 
     if (
-      formData.value.benefit_amount === null ||
-      formData.value.benefit_amount === undefined ||
+      formData.value.benefit_amount !== null &&
+      formData.value.benefit_amount !== undefined &&
       formData.value.benefit_amount < 0
     ) {
-      validationErrors.value.benefit_amount = 'Nilai bantuan wajib diisi.';
+      validationErrors.value.benefit_amount = 'Nilai bantuan tidak boleh negatif.';
       isValid = false;
     }
 

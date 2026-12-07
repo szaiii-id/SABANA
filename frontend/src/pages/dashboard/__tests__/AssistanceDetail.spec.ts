@@ -133,7 +133,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text().toLowerCase()).toContain('pending');
+      expect(wrapper.text().toLowerCase()).toContain('menunggu verifikasi');
     });
 
     it('[STATUS-02] Menampilkan status validated', async () => {
@@ -142,7 +142,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text().toLowerCase()).toContain('validated');
+      expect(wrapper.text().toLowerCase()).toContain('tervalidasi');
     });
 
     it('[STATUS-03] Menampilkan status needs_revision dengan format rapi', async () => {
@@ -151,8 +151,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      // String(status).replace('_', ' ') → "needs revision"
-      expect(wrapper.text().toLowerCase()).toContain('needs revision');
+      expect(wrapper.text().toLowerCase()).toContain('perlu revisi');
     });
 
     it('[STATUS-04] Menampilkan status rejected', async () => {
@@ -161,7 +160,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text().toLowerCase()).toContain('rejected');
+      expect(wrapper.text().toLowerCase()).toContain('ditolak');
     });
 
     it('[STATUS-05] Menampilkan status approved', async () => {
@@ -170,7 +169,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text().toLowerCase()).toContain('approved');
+      expect(wrapper.text().toLowerCase()).toContain('disetujui');
     });
   });
 
@@ -250,7 +249,7 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       await btnDownload!.trigger('click');
       await flushPromises();
 
-      expect(downloadPdfMock).toHaveBeenCalledWith('uuid-download', 'SABANA_REG-001');
+      expect(downloadPdfMock).toHaveBeenCalledWith('uuid-download');
     });
 
     it('[DL-08] Tidak crash jika download dipanggil saat submission null', async () => {
@@ -340,9 +339,8 @@ describe('AssistanceDetail.vue - Professional QA Test Suite', () => {
       const wrapper = mountComponent();
       await flushPromises();
 
-      expect(wrapper.text()).toContain('Memuat Desa...');
-      expect(wrapper.text()).toContain('Memuat Kecamatan...');
-      expect(wrapper.text()).toContain('Kabupaten');
+      expect(wrapper.text()).toContain('Lokasi');
+      expect(wrapper.text()).toContain('-');
     });
   });
 

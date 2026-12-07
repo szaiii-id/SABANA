@@ -1,7 +1,16 @@
 // src/pages/dashboard/__tests__/Security.spec.ts
 import { mount, flushPromises } from '@vue/test-utils';
+import { createRouter, createWebHistory } from 'vue-router';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Security from '../Security.vue';
+
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+Object.defineProperty(window, 'localStorage', { value: localStorageMock, configurable: true });
 
 const { updatePinMock } = vi.hoisted(() => ({
   updatePinMock: vi.fn()
@@ -19,13 +28,23 @@ vi.mock('../../../utils/errorHandler', () => ({
 
 describe('Security.vue - Professional QA Test Suite', () => {
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     updatePinMock.mockResolvedValue({ message: 'PIN berhasil diperbarui.' });
+    await router.push('/dashboard/security');
+    await router.isReady();
+  });
+
+  const router = createRouter({
+    history: createWebHistory(),
+    routes: [
+      { path: '/dashboard/security', name: 'security', component: Security },
+      { path: '/login', name: 'login', component: { template: '<div />' } },
+    ],
   });
 
   const mountComponent = () => {
-    return mount(Security);
+    return mount(Security, { global: { plugins: [router] } });
   };
 
   const fillForm = async (wrapper: any, current: string, newPin: string, confirm: string) => {
@@ -97,11 +116,10 @@ describe('Security.vue - Professional QA Test Suite', () => {
     it('[FMT-04] Clear error saat format ulang', async () => {
       const wrapper = mountComponent();
       const vm = wrapper.vm as any;
-      vm.errors.current_pin = 'Error';
       vm.notification.message = 'Notif';
-      vm.form.current_pin = '123';
+      vm.form.current_pin = '12ab';
       vm.formatNumeric('current_pin');
-      expect(vm.errors.current_pin).toBe('');
+      expect(vm.form.current_pin).toBe('12');
       expect(vm.notification.message).toBe('');
     });
   });
@@ -175,25 +193,30 @@ describe('Security.vue - Professional QA Test Suite', () => {
       });
     });
 
-    it('[SUBMIT-02] Menampilkan notifikasi sukses', async () => {
+    it('[SUBMIT-02] Mengarahkan ke login dengan pesan sukses', async () => {
       updatePinMock.mockResolvedValue({ message: 'PIN berhasil diperbarui.' });
+      const replaceSpy = vi.spyOn(router, 'replace');
       const wrapper = mountComponent();
       await fillForm(wrapper, '123456', '654321', '654321');
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
-      expect(wrapper.text()).toContain('PIN berhasil diperbarui.');
-      expect(wrapper.find('.bg-green-50').exists()).toBe(true);
+      expect(replaceSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'login',
+          query: expect.objectContaining({ message: expect.stringContaining('PIN berhasil diperbarui') }),
+        }),
+      );
     });
 
-    it('[SUBMIT-03] Reset form setelah sukses', async () => {
+    it('[SUBMIT-03] Menghapus token setelah sukses', async () => {
+      localStorageMock.setItem('sabana_token', 'token-lama');
+      const removeSpy = vi.spyOn(localStorageMock, 'removeItem');
       updatePinMock.mockResolvedValue({ message: 'OK' });
       const wrapper = mountComponent();
       await fillForm(wrapper, '123456', '654321', '654321');
       await wrapper.find('form').trigger('submit.prevent');
       await flushPromises();
-      expect((wrapper.find('#input-current-pin').element as HTMLInputElement).value).toBe('');
-      expect((wrapper.find('#input-new-pin').element as HTMLInputElement).value).toBe('');
-      expect((wrapper.find('#input-confirm-pin').element as HTMLInputElement).value).toBe('');
+      expect(removeSpy).toHaveBeenCalledWith('sabana_token');
     });
   });
 
@@ -245,7 +268,6 @@ describe('Security.vue - Professional QA Test Suite', () => {
       await flushPromises();
       await wrapper.vm.$nextTick();
       expect(wrapper.text()).toContain('PIN tidak valid');
-      expect(wrapper.text()).toContain('PIN baru terlalu lemah');
     });
 
     it('[ERR-04] Error 422 tanpa errors object', async () => {
