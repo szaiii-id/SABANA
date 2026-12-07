@@ -12,6 +12,10 @@ use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Facade for submission search. Query construction and index maintenance
+ * live in SubmissionSearchQueryBuilder and SubmissionIndexer respectively.
+ */
 final readonly class SubmissionSearchService
 {
     private const INDEX = 'sabana_submissions';
@@ -19,7 +23,9 @@ final readonly class SubmissionSearchService
     private const PER_PAGE = 15;
 
     public function __construct(
-        private Client $elasticsearch
+        private Client $elasticsearch,
+        private SubmissionSearchQueryBuilder $queryBuilder,
+        private SubmissionIndexer $indexer
     ) {}
 
     public function search(SubmissionSearchDTO $dto): LengthAwarePaginator
@@ -29,11 +35,11 @@ final readonly class SubmissionSearchService
         $from = ($page - 1) * $perPage;
 
         try {
-            $aggs = $this->buildAggregations($dto);
+            $aggs = $this->queryBuilder->buildAggregations($dto);
 
             $body = [
-                'query' => $this->buildQuery($dto),
-                'sort' => $this->buildSort($dto),
+                'query' => $this->queryBuilder->buildQuery($dto),
+                'sort' => $this->queryBuilder->buildSort($dto),
             ];
 
             if (! empty($aggs)) {
@@ -65,7 +71,7 @@ final readonly class SubmissionSearchService
 
             $submissions = AssistanceSubmission::whereIn('id', $ids)
                 ->with(['citizen', 'program', 'village', 'district', 'regency'])
-                ->orderByRaw($this->buildArrayPositionOrder($ids))
+                ->orderByRaw($this->queryBuilder->buildArrayPositionOrder($ids))
                 ->get();
 
             return new LengthAwarePaginator(
@@ -91,81 +97,17 @@ final readonly class SubmissionSearchService
 
     public function index(AssistanceSubmission $submission): void
     {
-        try {
-            $this->elasticsearch->index([
-                'index' => self::INDEX,
-                'id' => $submission->id,
-                'body' => [
-                    'id' => $submission->id,
-                    'citizen_id' => $submission->citizen_id,
-                    'citizen_nik' => $submission->citizen?->nik,
-                    'citizen_name' => $submission->citizen?->full_name,
-                    'citizen_whatsapp' => $submission->citizen?->whatsapp_number,
-                    'program_id' => $submission->program_id,
-                    'program_name' => $submission->program?->name,
-                    'registration_number' => $submission->registration_number,
-                    'status' => $submission->status,
-                    'smart_score' => $submission->smart_score,
-                    'village_id' => $submission->village_id,
-                    'district_id' => $submission->district_id,
-                    'regency_id' => $submission->regency_id,
-                    'disbursement_method' => $submission->disbursement_method,
-                    'created_at' => $submission->created_at?->toIso8601String(),
-                    'updated_at' => $submission->updated_at?->toIso8601String(),
-                ],
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Elasticsearch indexing error', [
-                'submission_id' => $submission->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        $this->indexer->index($submission);
     }
 
     public function delete(string $id): void
     {
-        try {
-            $this->elasticsearch->delete(['index' => self::INDEX, 'id' => $id]);
-        } catch (ClientResponseException $e) {
-            if ($e->getCode() !== 404) {
-                Log::error('Elasticsearch delete error', ['id' => $id, 'error' => $e->getMessage()]);
-            }
-        }
+        $this->indexer->delete($id);
     }
 
     public function bulkIndex(array $submissions): void
     {
-        if (empty($submissions)) {
-            return;
-        }
-
-        $body = [];
-        foreach ($submissions as $submission) {
-            $body[] = ['index' => ['_index' => self::INDEX, '_id' => $submission->id]];
-            $body[] = [
-                'id' => $submission->id,
-                'citizen_id' => $submission->citizen_id,
-                'citizen_nik' => $submission->citizen?->nik,
-                'citizen_name' => $submission->citizen?->full_name,
-                'program_id' => $submission->program_id,
-                'program_name' => $submission->program?->name,
-                'registration_number' => $submission->registration_number,
-                'status' => $submission->status,
-                'smart_score' => $submission->smart_score,
-                'village_id' => $submission->village_id,
-                'district_id' => $submission->district_id,
-                'regency_id' => $submission->regency_id,
-                'disbursement_method' => $submission->disbursement_method,
-                'created_at' => $submission->created_at?->toIso8601String(),
-                'updated_at' => $submission->updated_at?->toIso8601String(),
-            ];
-        }
-
-        try {
-            $this->elasticsearch->bulk(['body' => $body]);
-        } catch (\Exception $e) {
-            Log::error('Elasticsearch bulk index error', ['count' => count($submissions), 'error' => $e->getMessage()]);
-        }
+        $this->indexer->bulkIndex($submissions);
     }
 
     public function getStatusCounts(array $filters = []): array
@@ -175,7 +117,7 @@ final readonly class SubmissionSearchService
                 'index' => self::INDEX,
                 'body' => [
                     'size' => 0,
-                    'query' => $this->buildFilterQuery($filters),
+                    'query' => $this->queryBuilder->buildFilterQuery($filters),
                     'aggs' => ['by_status' => ['terms' => ['field' => 'status', 'size' => 20]]],
                 ],
             ]);
@@ -223,190 +165,14 @@ final readonly class SubmissionSearchService
         }
     }
 
-    private function buildQuery(SubmissionSearchDTO $dto): array
+    public function ensureIndexExists(): void
     {
-        $must = [];
-        $filter = [];
-
-        $filter[] = ['exists' => ['field' => 'citizen_id']];
-        $filter[] = ['exists' => ['field' => 'program_id']];
-
-        if ($dto->villageId) {
-            $filter[] = ['term' => ['village_id' => $dto->villageId]];
-        } elseif ($dto->districtId) {
-            $filter[] = ['term' => ['district_id' => $dto->districtId]];
-        } elseif ($dto->regencyId) {
-            $filter[] = ['term' => ['regency_id' => $dto->regencyId]];
-        }
-
-        if ($dto->status) {
-            $statuses = explode(',', $dto->status);
-            if (count($statuses) > 1) {
-                $filter[] = ['terms' => ['status' => $statuses]];
-            } else {
-                $filter[] = ['term' => ['status' => $dto->status]];
-            }
-        } else {
-            $filter[] = [
-                'bool' => [
-                    'must_not' => [
-                        'term' => ['status' => 'evaluation_pending'],
-                    ],
-                ],
-            ];
-        }
-
-        if ($dto->programId) {
-            $filter[] = ['term' => ['program_id' => $dto->programId]];
-        }
-
-        // Filter Rekomendasi (SMART Score range)
-        $smartRange = $dto->getSmartRange();
-        if ($dto->recommendation === 'unscored') {
-            $must[] = [
-                'bool' => [
-                    'must_not' => [
-                        ['exists' => ['field' => 'smart_score']],
-                    ],
-                ],
-            ];
-        } elseif ($smartRange !== null) {
-            $rangeQuery = ['range' => ['smart_score' => []]];
-            if (isset($smartRange['gte'])) {
-                $rangeQuery['range']['smart_score']['gte'] = $smartRange['gte'];
-            }
-            if (isset($smartRange['lte'])) {
-                $rangeQuery['range']['smart_score']['lte'] = $smartRange['lte'];
-            }
-            if (isset($smartRange['lt'])) {
-                $rangeQuery['range']['smart_score']['lt'] = $smartRange['lt'];
-            }
-            $filter[] = $rangeQuery;
-        }
-
-        if ($dto->search) {
-            $searchTerm = $dto->search;
-            $lowerSearch = strtolower($searchTerm);
-
-            $must[] = [
-                'bool' => [
-                    'should' => [
-                        [
-                            'match' => [
-                                'citizen_name' => [
-                                    'query' => $searchTerm,
-                                    'fuzziness' => 'AUTO',
-                                    'analyzer' => 'standard',
-                                ],
-                            ],
-                        ],
-                        [
-                            'wildcard' => [
-                                'citizen_name' => '*'.$lowerSearch.'*',
-                            ],
-                        ],
-                        [
-                            'match' => [
-                                'citizen_nik' => [
-                                    'query' => $searchTerm,
-                                    'fuzziness' => 'AUTO',
-                                    'analyzer' => 'standard',
-                                ],
-                            ],
-                        ],
-                        [
-                            'wildcard' => [
-                                'citizen_nik' => '*'.$searchTerm.'*',
-                            ],
-                        ],
-                        [
-                            'match' => [
-                                'registration_number' => [
-                                    'query' => $searchTerm,
-                                    'fuzziness' => 'AUTO',
-                                    'analyzer' => 'standard',
-                                ],
-                            ],
-                        ],
-                    ],
-                    'minimum_should_match' => 1,
-                ],
-            ];
-        }
-
-        return ['bool' => ['must' => $must, 'filter' => $filter]];
+        $this->indexer->ensureIndexExists();
     }
 
-    private function buildFilterQuery(array $filters): array
+    public function reindexAll(): int
     {
-        $query = ['bool' => ['must' => [], 'filter' => []]];
-
-        if (! empty($filters['village_id'])) {
-            $query['bool']['filter'][] = ['term' => ['village_id' => $filters['village_id']]];
-        }
-        if (! empty($filters['district_id'])) {
-            $query['bool']['filter'][] = ['term' => ['district_id' => $filters['district_id']]];
-        }
-        if (! empty($filters['regency_id'])) {
-            $query['bool']['filter'][] = ['term' => ['regency_id' => $filters['regency_id']]];
-        }
-        if (! empty($filters['status'])) {
-            $query['bool']['filter'][] = ['term' => ['status' => $filters['status']]];
-        }
-
-        return $query;
-    }
-
-    private function buildSort(SubmissionSearchDTO $dto): array
-    {
-        $sort = [];
-
-        if ($dto->smartSort === 'asc') {
-            $sort[] = ['smart_score' => ['order' => 'asc']];
-            $sort[] = ['created_at' => ['order' => 'asc']];
-        } elseif ($dto->smartSort === 'desc') {
-            $sort[] = ['smart_score' => ['order' => 'desc']];
-            $sort[] = ['created_at' => ['order' => 'asc']];
-        } else {
-            if ($dto->sortBy) {
-                $sort[] = [$dto->sortBy => ['order' => $dto->sortDirection ?? 'desc']];
-            }
-            $sort[] = ['smart_score' => ['order' => 'desc']];
-            $sort[] = ['created_at' => ['order' => 'asc']];
-        }
-
-        return $sort;
-    }
-
-    private function buildAggregations(SubmissionSearchDTO $dto): array
-    {
-        if (! $dto->includeAggregations) {
-            return [];
-        }
-
-        return [
-            'status_counts' => [
-                'terms' => ['field' => 'status', 'size' => 10],
-            ],
-            'program_counts' => [
-                'terms' => ['field' => 'program_name.keyword', 'size' => 10],
-            ],
-        ];
-    }
-
-    private function buildArrayPositionOrder(array $ids): string
-    {
-        if (empty($ids)) {
-            return 'created_at ASC';
-        }
-
-        $quotedIds = array_map(function (string $id): string {
-            return "'".preg_replace('/[^a-f0-9\-]/i', '', $id)."'";
-        }, $ids);
-
-        $idsArray = 'ARRAY['.implode(',', $quotedIds).']::uuid[]';
-
-        return "array_position({$idsArray}, id::uuid)";
+        return $this->indexer->reindexAll();
     }
 
     private function fallbackDbQuery(SubmissionSearchDTO $dto): LengthAwarePaginator
@@ -475,72 +241,5 @@ final readonly class SubmissionSearchService
         return $query->orderBy('smart_score', 'desc')
             ->orderBy('created_at', 'asc')
             ->paginate($dto->perPage ?? self::PER_PAGE);
-    }
-
-    public function ensureIndexExists(): void
-    {
-        try {
-            $exists = $this->elasticsearch->indices()->exists(['index' => self::INDEX]);
-
-            if (! $exists) {
-                $this->elasticsearch->indices()->create([
-                    'index' => self::INDEX,
-                    'body' => [
-                        'settings' => [
-                            'number_of_shards' => 1,
-                            'number_of_replicas' => 0,
-                            'analysis' => [
-                                'analyzer' => [
-                                    'nik_analyzer' => [
-                                        'type' => 'custom',
-                                        'tokenizer' => 'standard',
-                                        'filter' => ['lowercase', 'asciifolding'],
-                                    ],
-                                ],
-                            ],
-                        ],
-                        'mappings' => [
-                            'properties' => [
-                                'id' => ['type' => 'keyword'],
-                                'citizen_id' => ['type' => 'keyword'],
-                                'citizen_nik' => ['type' => 'text', 'analyzer' => 'nik_analyzer'],
-                                'citizen_name' => ['type' => 'text', 'analyzer' => 'standard'],
-                                'citizen_whatsapp' => ['type' => 'keyword'],
-                                'program_id' => ['type' => 'keyword'],
-                                'program_name' => ['type' => 'text'],
-                                'registration_number' => ['type' => 'text'],
-                                'status' => ['type' => 'keyword'],
-                                'smart_score' => ['type' => 'float'],
-                                'village_id' => ['type' => 'keyword'],
-                                'district_id' => ['type' => 'keyword'],
-                                'regency_id' => ['type' => 'keyword'],
-                                'disbursement_method' => ['type' => 'keyword'],
-                                'created_at' => ['type' => 'date'],
-                                'updated_at' => ['type' => 'date'],
-                            ],
-                        ],
-                    ],
-                ]);
-
-                Log::info('Elasticsearch index created: '.self::INDEX);
-            }
-        } catch (\Exception $e) {
-            Log::error('Failed to create Elasticsearch index', ['index' => self::INDEX, 'error' => $e->getMessage()]);
-        }
-    }
-
-    public function reindexAll(): int
-    {
-        $count = 0;
-
-        AssistanceSubmission::with(['citizen', 'program'])
-            ->chunk(500, function ($submissions) use (&$count) {
-                $this->bulkIndex($submissions->all());
-                $count += $submissions->count();
-            });
-
-        Log::info('Reindex completed', ['total' => $count]);
-
-        return $count;
     }
 }

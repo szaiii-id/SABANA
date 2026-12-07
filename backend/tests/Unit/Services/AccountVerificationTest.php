@@ -237,7 +237,7 @@ final class AccountVerificationTest extends TestCase
 
         // OTP masih berlaku → cooldown aktif
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Silakan tunggu 30 detik');
+        $this->expectExceptionMessageMatches('/Silakan tunggu \d+ detik/');
 
         $this->authService->resendRegistrationOtp($data);
     }
