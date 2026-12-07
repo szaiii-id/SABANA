@@ -120,7 +120,7 @@ import VerificationActions from './VerificationActions.vue';
 import SuspiciousActivity from './detail/SuspiciousActivity.vue';
 import EvidenceGallery from './detail/EvidenceGallery.vue';
 import SmartScoreBreakdown from './detail/SmartScoreBreakdown.vue';
-import ConfirmModal from '../common/ConfirmModal.vue';
+import ConfirmModal from '../../../components/common/ConfirmModal.vue';
 import SuccessModal from '../common/SuccessModal.vue';
 import { useVerification } from '../../composables/useVerification';
 import { useDisbursement } from '../../composables/useDisbursement';

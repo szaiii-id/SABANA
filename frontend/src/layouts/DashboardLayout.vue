@@ -17,7 +17,7 @@
           class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-[#D4A373] text-[#2D6A4F]"
           :aria-expanded="sidebarOpen"
           aria-label="Buka atau tutup menu navigasi"
-          @click="sidebarOpen = !sidebarOpen"
+          @click="toggleSidebar"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -56,8 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, provide, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { ref, onMounted, provide } from 'vue';
 import DashboardNavbar from '../components/layout/DashboardNavbar.vue';
 import DashboardSidebar from '../components/layout/DashboardSidebar.vue';
 import DashboardFooter from '../components/layout/DashboardFooter.vue';
@@ -65,13 +64,12 @@ import LogoutModal from '../components/layout/LogoutModal.vue';
 import IdleWarningToast from '../components/layout/IdleWarningToast.vue';
 import { useAuth } from '../composables/useAuth';
 import { useIdleTimeout } from '../composables/useIdleTimeout';
+import { useSidebarState } from '../composables/useSidebarState';
 import api from '../api/axios';
 
 // ===== COMPOSABLES =====
 const isLogoutModalOpen = ref(false);
-const sidebarOpen = ref(false);
-const route = useRoute();
-watch(() => route.fullPath, () => { sidebarOpen.value = false; });
+const { sidebarOpen, toggleSidebar } = useSidebarState();
 const { isSubmitting, handleLogout } = useAuth();
 const navbarRef = ref<InstanceType<typeof DashboardNavbar>>();
 

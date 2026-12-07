@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#fdfaf5] flex items-center justify-center p-6 relative overflow-hidden">
+  <div class="min-h-screen bg-[#fdfaf5] flex items-center justify-center p-4 md:p-6 relative overflow-hidden">
     
     <!-- Skip to Content (Accessibility) -->
     <a 
@@ -21,9 +21,9 @@
     <div 
       id="main-content"
       :class="[
-        'w-full bg-white/70 backdrop-blur-2xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] border border-white relative z-10 transition-all duration-300', 
+        'w-full bg-white/70 backdrop-blur-2xl rounded-3xl md:rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] border border-white relative z-10 transition-all duration-300',
         maxWidthClass,
-        extraPadding ? 'p-8 md:p-12 mt-10 mb-10' : 'p-8 sm:p-12'
+        extraPadding ? 'p-5 md:p-12 mt-6 md:mt-10 mb-6 md:mb-10' : 'p-5 md:p-12'
       ]"
     >
       <slot></slot> 

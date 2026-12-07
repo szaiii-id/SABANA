@@ -56,7 +56,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import VerificationFilters from '../../components/verification/VerificationFilters.vue';
 import VerificationTable from '../../components/verification/VerificationTable.vue';
-import ConfirmModal from '../../components/common/ConfirmModal.vue';
+import ConfirmModal from '../../../components/common/ConfirmModal.vue';
 import SuccessModal from '../../components/common/SuccessModal.vue';
 import { useVerification } from '../../composables/useVerification';
 import type { VerificationData, VerificationFiltersValues } from '../../types/verification'; // ← Tambah VerificationFilters
