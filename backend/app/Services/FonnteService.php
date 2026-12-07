@@ -7,7 +7,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-final class FonnteService
+class FonnteService
 {
     public function sendMessage(string $target, string $message): bool
     {

@@ -8,7 +8,7 @@ use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use Illuminate\Support\Facades\Log;
 
-final readonly class SmartCalculationService
+class SmartCalculationService
 {
     /*
     |--------------------------------------------------------------------------

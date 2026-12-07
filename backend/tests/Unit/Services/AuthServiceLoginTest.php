@@ -44,7 +44,7 @@ class AuthServiceLoginTest extends TestCase
         $result = $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
 
         $this->assertArrayHasKey('token', $result);
         $this->assertArrayHasKey('citizen', $result);
@@ -58,7 +58,7 @@ class AuthServiceLoginTest extends TestCase
         $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
 
         $this->assertNotNull(Citizen::first()->last_login_at);
     }
@@ -75,7 +75,7 @@ class AuthServiceLoginTest extends TestCase
         $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
     }
 
     public function test_login_nik_not_found_throws_exception()
@@ -85,7 +85,7 @@ class AuthServiceLoginTest extends TestCase
         $this->service->login([
             'nik' => '6309999999999999',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
     }
 
     public function test_login_unverified_citizen_throws_exception()
@@ -101,7 +101,7 @@ class AuthServiceLoginTest extends TestCase
         $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
     }
 
     // =============================================
@@ -122,6 +122,6 @@ class AuthServiceLoginTest extends TestCase
         $this->service->login([
             'nik' => '6301234567890123',
             'pin' => '123456',
-        ]);
+        ], '127.0.0.1');
     }
 }

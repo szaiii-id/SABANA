@@ -61,6 +61,9 @@ final class GetCitizenHistoryTest extends TestCase
         $submission = new AssistanceSubmission;
         $submission->citizen_id = $this->citizen->id;
         $submission->program_id = $this->program->id;
+        $submission->regency_id = '6301';
+        $submission->district_id = '630101';
+        $submission->village_id = '6301012001';
         $submission->status = $status;
         $submission->registration_number = 'REG-'.uniqid();
         $submission->submission_data = json_encode(['pekerjaan' => 'Petani']);
@@ -105,6 +108,9 @@ final class GetCitizenHistoryTest extends TestCase
         $sub2 = AssistanceSubmission::create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->program->id,
+            'regency_id' => '6301',
+            'district_id' => '630101',
+            'village_id' => '6301012001',
             'status' => 'validated',
             'registration_number' => 'REG-VALID-'.uniqid(),
             'submission_data' => json_encode([]),
@@ -140,6 +146,9 @@ final class GetCitizenHistoryTest extends TestCase
         $sub2 = AssistanceSubmission::create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->program->id,
+            'regency_id' => '6301',
+            'district_id' => '630101',
+            'village_id' => '6301012001',
             'status' => 'validated',
             'registration_number' => 'REG-EVAL-'.uniqid(),
             'submission_data' => json_encode([]),
@@ -164,6 +173,9 @@ final class GetCitizenHistoryTest extends TestCase
         $sub2 = AssistanceSubmission::create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->program->id,
+            'regency_id' => '6301',
+            'district_id' => '630101',
+            'village_id' => '6301012001',
             'status' => 'rejected',
             'registration_number' => 'REG-REVOKED-'.uniqid(),
             'submission_data' => json_encode([]),
@@ -222,6 +234,9 @@ final class GetCitizenHistoryTest extends TestCase
         $sub2 = AssistanceSubmission::create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->program->id,
+            'regency_id' => '6301',
+            'district_id' => '630101',
+            'village_id' => '6301012001',
             'status' => 'completed',
             'registration_number' => 'REG-COMP-'.uniqid(),
             'submission_data' => json_encode([]),
