@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Models\Admin;
 use App\Models\AssistanceProgram;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Tests\TestCase;
 
 final class UpdateProgramRequestTest extends TestCase
 {
@@ -18,7 +18,7 @@ final class UpdateProgramRequestTest extends TestCase
 
     private function authenticate(): void
     {
-        $admin = new Admin();
+        $admin = new Admin;
         $admin->id = Str::uuid()->toString();
         $admin->nip = '199001012020011001';
         $admin->name = 'Super Admin';
@@ -27,7 +27,7 @@ final class UpdateProgramRequestTest extends TestCase
         $admin->is_active = true;
         $admin->save();
 
-        $this->withHeader('Authorization', 'Bearer ' . $admin->createToken('test')->plainTextToken);
+        $this->withHeader('Authorization', 'Bearer '.$admin->createToken('test')->plainTextToken);
     }
 
     // ===== NAME =====
@@ -84,7 +84,7 @@ final class UpdateProgramRequestTest extends TestCase
 
         $response = $this->putJson("{$this->endpoint}/{$program->id}", [
             'start_date' => '2026-01-01',
-            'end_date'   => '2026-12-31',
+            'end_date' => '2026-12-31',
         ]);
 
         $response->assertStatus(200);

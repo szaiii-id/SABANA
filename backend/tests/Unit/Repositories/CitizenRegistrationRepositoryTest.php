@@ -8,6 +8,7 @@ namespace Tests\Unit\Repositories;
 
 use App\Models\Citizen;
 use App\Repositories\CitizenRegistrationRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -128,7 +129,7 @@ final class CitizenRegistrationRepositoryTest extends TestCase
     {
         $result = $this->repository->getList([], 15);
 
-        $this->assertInstanceOf(\Illuminate\Contracts\Pagination\LengthAwarePaginator::class, $result);
+        $this->assertInstanceOf(LengthAwarePaginator::class, $result);
         $this->assertEquals(0, $result->total());
     }
 
@@ -206,7 +207,7 @@ final class CitizenRegistrationRepositoryTest extends TestCase
         $result = $this->repository->getList([], 15);
 
         $items = $result->items();
-        if (!empty($items)) {
+        if (! empty($items)) {
             $this->assertArrayNotHasKey('pin', (array) $items[0]);
         }
 

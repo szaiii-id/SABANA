@@ -35,6 +35,7 @@ class AutoUpdateProgramStatus extends Command
             if (empty($logs)) {
                 $this->info('Tidak ada perubahan status.');
                 Log::info('SABANA: Auto-toggle program - tidak ada perubahan.');
+
                 return self::SUCCESS;
             }
 
@@ -44,12 +45,14 @@ class AutoUpdateProgramStatus extends Command
             }
 
             $this->info('Selesai.');
+
             return self::SUCCESS;
         } catch (\Exception $e) {
-            $this->error('Gagal: ' . $e->getMessage());
+            $this->error('Gagal: '.$e->getMessage());
             Log::error('SABANA: Auto-toggle program gagal.', [
                 'error' => $e->getMessage(),
             ]);
+
             return self::FAILURE;
         }
     }

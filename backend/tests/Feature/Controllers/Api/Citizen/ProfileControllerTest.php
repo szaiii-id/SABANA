@@ -4,6 +4,7 @@ namespace Tests\Feature\Controllers\Api\Citizen;
 
 use App\Models\Citizen;
 use App\Services\CitizenProfileService;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Mockery\MockInterface;
@@ -24,14 +25,14 @@ class ProfileControllerTest extends TestCase
 
     public function test_update_profile_returns_200_and_calls_service()
     {
-        /** @var \App\Models\Citizen|\Illuminate\Contracts\Auth\Authenticatable $citizen */
+        /** @var Citizen|Authenticatable $citizen */
         $citizen = Citizen::factory()->create();
         $payload = ['full_name' => 'Nama Baru', 'whatsapp_number' => '081234567890'];
 
         $this->profileServiceMock
             ->shouldReceive('updateProfile')
             ->once()
-            ->with(Mockery::on(fn($c) => $c->id === $citizen->id), $payload)
+            ->with(Mockery::on(fn ($c) => $c->id === $citizen->id), $payload)
             ->andReturn(true);
 
         $response = $this->actingAs($citizen, 'sanctum')
@@ -42,7 +43,7 @@ class ProfileControllerTest extends TestCase
 
     public function test_update_profile_returns_500_on_system_error()
     {
-        /** @var \App\Models\Citizen|\Illuminate\Contracts\Auth\Authenticatable $citizen */
+        /** @var Citizen|Authenticatable $citizen */
         $citizen = Citizen::factory()->create();
         $payload = ['full_name' => 'Test', 'whatsapp_number' => '081122334455'];
 

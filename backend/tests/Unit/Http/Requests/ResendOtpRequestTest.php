@@ -2,24 +2,25 @@
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\ResendOtpRequest;
 use App\Models\Citizen;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class ResendOtpRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new ResendOtpRequest();
+        $request = new ResendOtpRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ];
     }
@@ -55,13 +56,13 @@ class ResendOtpRequestTest extends TestCase
         $uniqueNik = '6309999999999999';
 
         Citizen::factory()->create([
-            'nik'             => $uniqueNik,
+            'nik' => $uniqueNik,
             'whatsapp_number' => '6281234567890',
-            'is_verified'     => false,
+            'is_verified' => false,
         ]);
 
         $response = $this->postJson('/api/v1/auth/resend-registration-otp', [
-            'nik'             => '6309 9999 9999 9999',
+            'nik' => '6309 9999 9999 9999',
             'whatsapp_number' => '6281234567890',
         ]);
 

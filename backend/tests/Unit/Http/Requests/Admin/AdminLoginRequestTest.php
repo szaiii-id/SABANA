@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\AdminLoginRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class AdminLoginRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new AdminLoginRequest();
+        $request = new AdminLoginRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nip'      => '199001012020011001',
+            'nip' => '199001012020011001',
             'password' => 'password123',
         ];
     }

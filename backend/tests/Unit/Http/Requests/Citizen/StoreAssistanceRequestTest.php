@@ -2,11 +2,12 @@
 
 namespace Tests\Unit\Http\Requests\Citizen;
 
-use Tests\TestCase;
-use App\Models\AssistanceProgram;
 use App\Http\Requests\Citizen\StoreAssistanceRequest;
-use Illuminate\Support\Facades\Validator;
+use App\Models\AssistanceProgram;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Tests\TestCase;
 
 class StoreAssistanceRequestTest extends TestCase
 {
@@ -14,19 +15,21 @@ class StoreAssistanceRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $request = new StoreAssistanceRequest();
+        $request = new StoreAssistanceRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         $program = AssistanceProgram::factory()->create();
+
         return [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ];
     }
@@ -47,7 +50,7 @@ class StoreAssistanceRequestTest extends TestCase
     public function test_program_id_must_exist()
     {
         $data = $this->validData();
-        $data['program_id'] = \Illuminate\Support\Str::uuid()->toString();
+        $data['program_id'] = Str::uuid()->toString();
         $errors = $this->validate($data);
         $this->assertArrayHasKey('program_id', $errors);
     }

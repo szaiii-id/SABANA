@@ -2,11 +2,12 @@
 
 namespace Tests\Unit\Http\Requests\Citizen;
 
-use Tests\TestCase;
-use App\Models\Citizen;
 use App\Http\Requests\Citizen\UpdateProfileRequest;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Citizen;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class UpdateProfileRequestTest extends TestCase
 {
@@ -14,8 +15,9 @@ class UpdateProfileRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $request = new UpdateProfileRequest();
+        $request = new UpdateProfileRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
@@ -32,7 +34,7 @@ class UpdateProfileRequestTest extends TestCase
 
     public function test_full_name_accepts_valid_name()
     {
-        $errors = $this->validate(['full_name' => "Muhammad Noor, S.H."]);
+        $errors = $this->validate(['full_name' => 'Muhammad Noor, S.H.']);
         $this->assertArrayNotHasKey('full_name', $errors);
     }
 
@@ -77,12 +79,11 @@ class UpdateProfileRequestTest extends TestCase
     {
         $citizen = Citizen::factory()->create(['whatsapp_number' => '6281234567890']);
 
-
-        /** @var \Illuminate\Contracts\Auth\Authenticatable $citizen */
+        /** @var Authenticatable $citizen */
         $this->actingAs($citizen);
 
-        $request = new UpdateProfileRequest();
-        $request->setUserResolver(fn() => $citizen);
+        $request = new UpdateProfileRequest;
+        $request->setUserResolver(fn () => $citizen);
 
         $validator = Validator::make(
             ['whatsapp_number' => '6281234567890'],

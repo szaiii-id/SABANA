@@ -89,7 +89,7 @@ final class CitizenRegistrationControllerTest extends TestCase
 
         $response->assertStatus(201);
         $response->assertJson(['status' => 'success']);
-        $response->assertJsonPath('data.access_pin', fn($v) => strlen($v) === 6);
+        $response->assertJsonPath('data.access_pin', fn ($v) => strlen($v) === 6);
     }
 
     public function test_store_tanpa_pin_berhasil(): void

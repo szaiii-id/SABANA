@@ -8,11 +8,10 @@ use App\Models\Admin;
 use App\Models\Citizen;
 use App\Models\CitizenRegistrationLog;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
-use App\Services\Admin\CitizenSearchService;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class CitizenRegistrationService
 {
@@ -28,7 +27,7 @@ class CitizenRegistrationService
         $this->searchService->ensureIndexExists();
 
         $result = DB::transaction(function () use ($data, $adminId) {
-            
+
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
             if ($existing && $existing->is_verified) {
@@ -43,14 +42,14 @@ class CitizenRegistrationService
             $admin = Admin::find($adminId);
 
             $citizenData = [
-                'nik'                       => $data['nik'],
-                'full_name'                 => $data['full_name'],
-                'family_card_number'        => $data['family_card_number'],
-                'whatsapp_number'           => $data['whatsapp_number'],
-                'is_verified'               => true,
-                'pin'                       => Hash::make($accessPin),
-                'temporary_pin'             => null,
-                'temporary_pin_expired_at'  => null,
+                'nik' => $data['nik'],
+                'full_name' => $data['full_name'],
+                'family_card_number' => $data['family_card_number'],
+                'whatsapp_number' => $data['whatsapp_number'],
+                'is_verified' => true,
+                'pin' => Hash::make($accessPin),
+                'temporary_pin' => null,
+                'temporary_pin_expired_at' => null,
             ];
 
             if ($existing) {
@@ -60,34 +59,34 @@ class CitizenRegistrationService
             }
 
             $message = "*[SABANA KALSEL]*\n\n"
-                    . "Halo {$citizen->full_name},\n\n"
-                    . "Akun Anda telah didaftarkan oleh Admin.\n\n"
-                    . "PIN Akses: *{$accessPin}*\n\n"
-                    . "Gunakan PIN ini untuk login ke aplikasi SABANA.\n"
-                    . "Segera ganti PIN Anda setelah login.";
+                    ."Halo {$citizen->full_name},\n\n"
+                    ."Akun Anda telah didaftarkan oleh Admin.\n\n"
+                    ."PIN Akses: *{$accessPin}*\n\n"
+                    ."Gunakan PIN ini untuk login ke aplikasi SABANA.\n"
+                    .'Segera ganti PIN Anda setelah login.';
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
-                'action'     => 'register_with_pin',
-                'metadata'   => [
-                    'nik'             => $data['nik'],
+                'action' => 'register_with_pin',
+                'metadata' => [
+                    'nik' => $data['nik'],
                     'whatsapp_number' => $data['whatsapp_number'],
                 ],
             ]);
 
             Log::info('CitizenRegistration: Registered with PIN', [
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
             ]);
 
             return [
-                'citizen'     => $citizen,
-                'access_pin'  => $accessPin,
-                'whatsapp'    => $citizen->whatsapp_number,
-                'message'     => $message,
+                'citizen' => $citizen,
+                'access_pin' => $accessPin,
+                'whatsapp' => $citizen->whatsapp_number,
+                'message' => $message,
             ];
         });
 
@@ -96,7 +95,7 @@ class CitizenRegistrationService
         IndexCitizenJob::dispatch($result['citizen']->id)->afterCommit();
 
         return [
-            'citizen'    => $result['citizen'],
+            'citizen' => $result['citizen'],
             'access_pin' => $result['access_pin'],
         ];
     }
@@ -108,7 +107,7 @@ class CitizenRegistrationService
         $this->searchService->ensureIndexExists();
 
         $result = DB::transaction(function () use ($data, $adminId) {
-            
+
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
             if ($existing && $existing->is_verified) {
@@ -119,14 +118,14 @@ class CitizenRegistrationService
             $admin = Admin::find($adminId);
 
             $citizenData = [
-                'nik'                       => $data['nik'],
-                'full_name'                 => $data['full_name'],
-                'family_card_number'        => $data['family_card_number'],
-                'whatsapp_number'           => $data['whatsapp_number'] ?? null,
-                'is_verified'               => true,
-                'pin'                       => Hash::make($randomPin),
-                'temporary_pin'             => null,
-                'temporary_pin_expired_at'  => null,
+                'nik' => $data['nik'],
+                'full_name' => $data['full_name'],
+                'family_card_number' => $data['family_card_number'],
+                'whatsapp_number' => $data['whatsapp_number'] ?? null,
+                'is_verified' => true,
+                'pin' => Hash::make($randomPin),
+                'temporary_pin' => null,
+                'temporary_pin_expired_at' => null,
             ];
 
             if ($existing) {
@@ -137,23 +136,23 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
-                'action'     => 'register_without_pin',
-                'metadata'   => [
-                    'nik'             => $data['nik'],
+                'action' => 'register_without_pin',
+                'metadata' => [
+                    'nik' => $data['nik'],
                     'whatsapp_number' => $data['whatsapp_number'] ?? null,
                 ],
             ]);
 
             Log::info('CitizenRegistration: Registered without PIN', [
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
             ]);
 
             return [
-                'citizen'    => $citizen,
+                'citizen' => $citizen,
                 'access_pin' => $randomPin,
             ];
         });
@@ -162,7 +161,7 @@ class CitizenRegistrationService
         IndexCitizenJob::dispatch($result['citizen']->id)->afterCommit();
 
         return [
-            'citizen'    => $result['citizen'],
+            'citizen' => $result['citizen'],
             'access_pin' => $result['access_pin'],
         ];
     }
@@ -174,7 +173,7 @@ class CitizenRegistrationService
         $result = DB::transaction(function () use ($citizenId, $adminId) {
             $citizen = Citizen::findOrFail($citizenId);
 
-            if (!$citizen->whatsapp_number) {
+            if (! $citizen->whatsapp_number) {
                 throw new Exception('Warga tidak memiliki nomor WhatsApp.');
             }
 
@@ -186,17 +185,17 @@ class CitizenRegistrationService
             ]);
 
             $message = "*[SABANA KALSEL - PIN BARU]*\n\n"
-                    . "Halo {$citizen->full_name},\n\n"
-                    . "PIN Akses baru Anda: *{$newPin}*\n\n"
-                    . "Gunakan PIN ini untuk login ke aplikasi SABANA.";
+                    ."Halo {$citizen->full_name},\n\n"
+                    ."PIN Akses baru Anda: *{$newPin}*\n\n"
+                    .'Gunakan PIN ini untuk login ke aplikasi SABANA.';
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
-                'action'     => 'resend_pin',
-                'metadata'   => [
+                'action' => 'resend_pin',
+                'metadata' => [
                     'whatsapp_number' => $citizen->whatsapp_number,
                 ],
             ]);
@@ -205,8 +204,8 @@ class CitizenRegistrationService
 
             return [
                 'access_pin' => $newPin,
-                'whatsapp'   => $citizen->whatsapp_number,
-                'message'    => $message,
+                'whatsapp' => $citizen->whatsapp_number,
+                'message' => $message,
             ];
         });
 
@@ -223,11 +222,11 @@ class CitizenRegistrationService
     public function updateCitizen(string $citizenId, array $data, string $adminId): Citizen
     {
         $result = DB::transaction(function () use ($citizenId, $data, $adminId) {
-            
+
             $citizen = Citizen::findOrFail($citizenId);
             $admin = Admin::find($adminId);
 
-            if (!empty($data['nik']) && $data['nik'] !== $citizen->nik) {
+            if (! empty($data['nik']) && $data['nik'] !== $citizen->nik) {
                 $exists = $this->repository->findByNik($data['nik']);
                 if ($exists && $exists->id !== $citizen->id) {
                     throw new Exception('NIK sudah digunakan oleh warga lain.');
@@ -235,31 +234,31 @@ class CitizenRegistrationService
             }
 
             $updateData = [
-                'full_name'          => $data['full_name'] ?? $citizen->full_name,
+                'full_name' => $data['full_name'] ?? $citizen->full_name,
                 'family_card_number' => $data['family_card_number'] ?? $citizen->family_card_number,
-                'whatsapp_number'    => $data['whatsapp_number'] ?? $citizen->whatsapp_number,
+                'whatsapp_number' => $data['whatsapp_number'] ?? $citizen->whatsapp_number,
             ];
 
-            if (!empty($data['nik'])) {
+            if (! empty($data['nik'])) {
                 $updateData['nik'] = $data['nik'];
             }
 
             $oldData = [
-                'nik'                => $citizen->nik,
-                'full_name'          => $citizen->full_name,
+                'nik' => $citizen->nik,
+                'full_name' => $citizen->full_name,
                 'family_card_number' => $citizen->family_card_number,
-                'whatsapp_number'    => $citizen->whatsapp_number,
+                'whatsapp_number' => $citizen->whatsapp_number,
             ];
 
             $citizen = $this->repository->update($citizen, $updateData);
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
-                'action'     => 'update_data',
-                'metadata'   => [
+                'action' => 'update_data',
+                'metadata' => [
                     'old' => $oldData,
                     'new' => $updateData,
                 ],
@@ -267,7 +266,7 @@ class CitizenRegistrationService
 
             Log::info('CitizenRegistration: Citizen updated', [
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
             ]);
 
             return $citizen;
@@ -295,30 +294,30 @@ class CitizenRegistrationService
             $message = null;
             if ($citizen->whatsapp_number) {
                 $message = "*[SABANA KALSEL - PIN BARU]*\n\n"
-                        . "Halo {$citizen->full_name},\n\n"
-                        . "PIN Akses baru Anda: *{$newPin}*\n\n"
-                        . "Gunakan PIN ini untuk login ke aplikasi SABANA.";
+                        ."Halo {$citizen->full_name},\n\n"
+                        ."PIN Akses baru Anda: *{$newPin}*\n\n"
+                        .'Gunakan PIN ini untuk login ke aplikasi SABANA.';
             }
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id'   => $adminId,
+                'admin_id' => $adminId,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
-                'action'     => 'resend_pin',
-                'metadata'   => [
+                'action' => 'resend_pin',
+                'metadata' => [
                     'whatsapp_number' => $citizen->whatsapp_number,
-                    'printed'         => true,
+                    'printed' => true,
                 ],
             ]);
 
             Log::info('CitizenRegistration: PIN reset and card printed', ['citizen_id' => $citizen->id]);
 
             return [
-                'citizen'    => $citizen->fresh(),
+                'citizen' => $citizen->fresh(),
                 'access_pin' => $newPin,
-                'whatsapp'   => $citizen->whatsapp_number,
-                'message'    => $message,
+                'whatsapp' => $citizen->whatsapp_number,
+                'message' => $message,
             ];
         });
 
@@ -328,7 +327,7 @@ class CitizenRegistrationService
         }
 
         return [
-            'citizen'    => $result['citizen'],
+            'citizen' => $result['citizen'],
             'access_pin' => $result['access_pin'],
         ];
     }
@@ -338,6 +337,7 @@ class CitizenRegistrationService
     public function searchCitizen(string $query): array
     {
         $this->searchService->ensureIndexExists();
+
         return $this->repository->search($query);
     }
 
@@ -349,6 +349,7 @@ class CitizenRegistrationService
     public function searchCitizenPaginated(string $query, int $page = 1, int $perPage = 10): array
     {
         $this->searchService->ensureIndexExists();
+
         return $this->repository->searchPaginated($query, $page, $perPage);
     }
 }

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
-use App\Contracts\ActivityLogs\Loggable;
 use App\Contracts\ActivityLogs\HasDateFilter;
+use App\Contracts\ActivityLogs\Loggable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Disbursement extends Model implements Loggable
 {
-    use HasUuids, HasDateFilter;
+    use HasDateFilter, HasUuids;
 
     protected $fillable = [
         'submission_id',
@@ -25,8 +26,8 @@ class Disbursement extends Model implements Loggable
     ];
 
     protected $casts = [
-        'amount'        => 'decimal:2',
-        'disbursed_at'  => 'date',
+        'amount' => 'decimal:2',
+        'disbursed_at' => 'date',
     ];
 
     public function submission(): BelongsTo
@@ -53,8 +54,8 @@ class Disbursement extends Model implements Loggable
     {
         static::creating(function (Disbursement $disbursement) {
             if (empty($disbursement->reference_number)) {
-                $disbursement->reference_number = 'SBN-DSB-' . strtoupper(
-                    \Illuminate\Support\Str::random(8)
+                $disbursement->reference_number = 'SBN-DSB-'.strtoupper(
+                    Str::random(8)
                 );
             }
 
@@ -67,19 +68,19 @@ class Disbursement extends Model implements Loggable
     public function toActivityLog(): array
     {
         return [
-            'id'           => $this->id,
-            'actor_type'   => 'admin',
-            'actor_name'   => $this->officer?->name,
-            'actor_role'   => $this->officer?->role,
-            'module'       => 'disbursement',
-            'action'       => 'disburse',
+            'id' => $this->id,
+            'actor_type' => 'admin',
+            'actor_name' => $this->officer?->name,
+            'actor_role' => $this->officer?->role,
+            'module' => 'disbursement',
+            'action' => 'disburse',
             'action_label' => 'Menyalurkan Bantuan',
-            'target_type'  => 'submission',
-            'target_name'  => $this->submission?->registration_number,
-            'metadata'     => ['amount' => $this->amount, 'reference_number' => $this->reference_number],
-            'ip_address'   => null,
-            'created_at'   => $this->created_at->toDateTimeString(),
-            'source'       => 'disbursements',
+            'target_type' => 'submission',
+            'target_name' => $this->submission?->registration_number,
+            'metadata' => ['amount' => $this->amount, 'reference_number' => $this->reference_number],
+            'ip_address' => null,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'source' => 'disbursements',
         ];
     }
 }

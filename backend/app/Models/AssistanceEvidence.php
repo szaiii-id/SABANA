@@ -2,20 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AssistanceEvidence extends Model
 {
     use HasFactory;
+
     protected $table = 'assistance_evidences';
 
     protected $fillable = [
-        'submission_id', 
-        'image_type', 
-        'image_url', 
+        'submission_id',
+        'image_type',
+        'image_url',
         'cloud_public_id',
         'ai_result',
     ];
@@ -43,11 +44,11 @@ class AssistanceEvidence extends Model
                 if (is_null($value)) {
                     return null;
                 }
-                
+
                 if (str_contains($value, 'res.cloudinary.com')) {
                     return str_replace('/upload/', '/upload/f_auto,q_auto/', $value);
                 }
-                
+
                 return $value;
             }
         );

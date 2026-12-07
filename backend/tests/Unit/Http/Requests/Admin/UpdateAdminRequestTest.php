@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\UpdateAdminRequest;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class UpdateAdminRequestTest extends TestCase
 {
@@ -15,8 +16,9 @@ final class UpdateAdminRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $request = new UpdateAdminRequest();
+        $request = new UpdateAdminRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
@@ -24,16 +26,16 @@ final class UpdateAdminRequestTest extends TestCase
     {
         parent::setUp();
 
-        \Illuminate\Support\Facades\DB::table('provinces')->insertOrIgnore([
+        DB::table('provinces')->insertOrIgnore([
             'id' => '63', 'name' => 'Kalimantan Selatan',
         ]);
-        \Illuminate\Support\Facades\DB::table('regencies')->insertOrIgnore([
+        DB::table('regencies')->insertOrIgnore([
             'id' => '6301', 'province_id' => '63', 'name' => 'Tanah Laut',
         ]);
-        \Illuminate\Support\Facades\DB::table('districts')->insertOrIgnore([
+        DB::table('districts')->insertOrIgnore([
             'id' => '6301020', 'regency_id' => '6301', 'name' => 'Pelaihari',
         ]);
-        \Illuminate\Support\Facades\DB::table('villages')->insertOrIgnore([
+        DB::table('villages')->insertOrIgnore([
             'id' => '6301020001', 'district_id' => '6301020', 'name' => 'Desa Test',
         ]);
     }

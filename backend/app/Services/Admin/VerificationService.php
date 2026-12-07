@@ -7,7 +7,6 @@ namespace App\Services\Admin;
 use App\Jobs\SendWhatsAppJob;
 use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
-use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -56,9 +55,9 @@ final readonly class VerificationService
 
             $this->repository->createVerificationRecord([
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
-                'admin_name'    => $actor->name,
-                'action_type'   => 'approved',
+                'admin_id' => $actor->id,
+                'admin_name' => $actor->name,
+                'action_type' => 'approved',
             ]);
 
             // ✅ Jika kuota penuh setelah approve, tutup program
@@ -90,10 +89,10 @@ final readonly class VerificationService
 
             $this->repository->createVerificationRecord([
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
-                'admin_name'    => $actor->name,
-                'action_type'   => 'rejected',
-                'notes'         => trim($notes),
+                'admin_id' => $actor->id,
+                'admin_name' => $actor->name,
+                'action_type' => 'rejected',
+                'notes' => trim($notes),
             ]);
 
             $this->repository->clearVerificationListCache();
@@ -125,11 +124,11 @@ final readonly class VerificationService
             $this->repository->updateStatus($submission, 'needs_revision');
 
             $this->repository->createVerificationRecord([
-                'submission_id'  => $submission->id,
-                'admin_id'       => $actor->id,
-                'admin_name'     => $actor->name,
-                'action_type'    => 'revision_requested',
-                'notes'          => trim($notes),
+                'submission_id' => $submission->id,
+                'admin_id' => $actor->id,
+                'admin_name' => $actor->name,
+                'action_type' => 'revision_requested',
+                'notes' => trim($notes),
                 'revision_items' => $revisionItems,
             ]);
 
@@ -152,15 +151,15 @@ final readonly class VerificationService
             $this->validateStatus($submission, 'validated', 'diselesaikan');
 
             $submission->update([
-                'status'              => 'completed',
+                'status' => 'completed',
                 'last_submission_date' => now(),
             ]);
 
             $this->repository->createVerificationRecord([
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
-                'admin_name'    => $actor->name,
-                'action_type'   => 'completed',
+                'admin_id' => $actor->id,
+                'admin_name' => $actor->name,
+                'action_type' => 'completed',
             ]);
 
             $this->repository->clearVerificationListCache();
@@ -192,10 +191,10 @@ final readonly class VerificationService
 
             $this->repository->createVerificationRecord([
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
-                'admin_name'    => $actor->name,
-                'action_type'   => 'unvalidated',
-                'notes'         => trim($notes),
+                'admin_id' => $actor->id,
+                'admin_name' => $actor->name,
+                'action_type' => 'unvalidated',
+                'notes' => trim($notes),
             ]);
 
             $this->repository->clearVerificationListCache();
@@ -222,7 +221,7 @@ final readonly class VerificationService
             foreach ($ids as $id) {
                 $submission = $this->repository->findByIdWithLock($id);
 
-                if (!$submission) {
+                if (! $submission) {
                     throw new \Exception("Pengajuan dengan ID {$id} tidak ditemukan.");
                 }
 
@@ -235,15 +234,15 @@ final readonly class VerificationService
 
             foreach ($submissions as $submission) {
                 $submission->update([
-                    'status'              => 'completed',
+                    'status' => 'completed',
                     'last_submission_date' => now(),
                 ]);
 
                 $this->repository->createVerificationRecord([
                     'submission_id' => $submission->id,
-                    'admin_id'      => $actor->id,
-                    'admin_name'    => $actor->name,
-                    'action_type'   => 'completed',
+                    'admin_id' => $actor->id,
+                    'admin_name' => $actor->name,
+                    'action_type' => 'completed',
                 ]);
             }
 
@@ -261,7 +260,7 @@ final readonly class VerificationService
 
     private function validateStatus(?AssistanceSubmission $submission, string $expected, string $actionLabel): void
     {
-        if (!$submission) {
+        if (! $submission) {
             throw new \Exception('Pengajuan tidak ditemukan.');
         }
 
@@ -274,7 +273,7 @@ final readonly class VerificationService
     {
         $program = $submission->program;
 
-        if (!$program) {
+        if (! $program) {
             throw new \Exception('Program tidak ditemukan.');
         }
 
@@ -293,7 +292,7 @@ final readonly class VerificationService
     {
         $program = $submission->program;
 
-        if (!$program || !$program->quota_total || $program->quota_total <= 0) {
+        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
             return;
         }
 
@@ -322,7 +321,7 @@ final readonly class VerificationService
     {
         $program = $submission->program;
 
-        if (!$program || !$program->quota_total || $program->quota_total <= 0) {
+        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
             return;
         }
 
@@ -335,10 +334,10 @@ final readonly class VerificationService
             $program->update(['status' => 'closed']);
 
             Log::info('Program closed after approve', [
-                'program_id'   => $program->id,
+                'program_id' => $program->id,
                 'program_name' => $program->name,
-                'count'        => $count,
-                'quota'        => $program->quota_total,
+                'count' => $count,
+                'quota' => $program->quota_total,
             ]);
         }
     }
@@ -350,7 +349,7 @@ final readonly class VerificationService
     {
         $program = $submission->program;
 
-        if (!$program || !$program->quota_total || $program->quota_total <= 0) {
+        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
             return;
         }
 
@@ -367,10 +366,10 @@ final readonly class VerificationService
             $program->update(['status' => 'active']);
 
             Log::info('Program reopened after unvalidate', [
-                'program_id'   => $program->id,
+                'program_id' => $program->id,
                 'program_name' => $program->name,
-                'count'        => $count,
-                'quota'        => $program->quota_total,
+                'count' => $count,
+                'quota' => $program->quota_total,
             ]);
         }
     }
@@ -384,14 +383,14 @@ final readonly class VerificationService
     private function sendNotification(AssistanceSubmission $submission, string $statusLabel, ?string $notes = null): void
     {
         $message = "*[SABANA KALSEL]*\n\n"
-                . "Halo {$submission->citizen->full_name},\n\n"
-                . "Pengajuan Anda dengan nomor *{$submission->registration_number}* telah *{$statusLabel}*.\n\n";
+                ."Halo {$submission->citizen->full_name},\n\n"
+                ."Pengajuan Anda dengan nomor *{$submission->registration_number}* telah *{$statusLabel}*.\n\n";
 
         if ($notes) {
             $message .= "Catatan: {$notes}\n\n";
         }
 
-        $message .= "Silakan cek aplikasi SABANA untuk informasi lebih lanjut.";
+        $message .= 'Silakan cek aplikasi SABANA untuk informasi lebih lanjut.';
 
         SendWhatsAppJob::dispatch($submission->citizen->whatsapp_number, $message);
     }
@@ -410,8 +409,8 @@ final readonly class VerificationService
 
         $thresholds = $customThresholds ?? config('sabana.smart.thresholds', [
             'highly_recommended' => 0.70,
-            'recommended'        => 0.50,
-            'considered'         => 0.30,
+            'recommended' => 0.50,
+            'considered' => 0.30,
         ]);
 
         if ($score >= $thresholds['highly_recommended']) {
@@ -423,6 +422,7 @@ final readonly class VerificationService
         if ($score >= $thresholds['considered']) {
             return ['label' => 'Dipertimbangkan', 'color' => 'orange'];
         }
+
         return ['label' => 'Tidak Direkomendasikan', 'color' => 'red'];
     }
 }

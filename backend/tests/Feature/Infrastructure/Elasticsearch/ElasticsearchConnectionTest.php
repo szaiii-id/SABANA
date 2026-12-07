@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Infrastructure\Elasticsearch;
 
-use Tests\TestCase;
 use Elastic\Elasticsearch\Client;
+use Elastic\Elasticsearch\ClientBuilder;
+use Elastic\Elasticsearch\Exception\ClientResponseException;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 class ElasticsearchConnectionTest extends TestCase
@@ -14,6 +16,7 @@ class ElasticsearchConnectionTest extends TestCase
     // ===== PROPERTIES =====
 
     private Client $esClient;
+
     private string $testIndex = 'test_sabana_infra';
 
     // ===== SETUP & TEARDOWN =====
@@ -26,7 +29,7 @@ class ElasticsearchConnectionTest extends TestCase
         $username = config('services.elasticsearch.user', 'elastic');
         $password = config('services.elasticsearch.pass', '');
 
-        $this->esClient = \Elastic\Elasticsearch\ClientBuilder::create()
+        $this->esClient = ClientBuilder::create()
             ->setHosts([$hosts])
             ->setBasicAuthentication($username, $password)
             ->setSSLVerification(false)
@@ -50,7 +53,7 @@ class ElasticsearchConnectionTest extends TestCase
     {
         return [
             'index' => $this->testIndex,
-            'id' => 'test_' . uniqid(),
+            'id' => 'test_'.uniqid(),
             'body' => [
                 'nik' => '6371012305900001',
                 'nama' => 'Ahmad Fauzi',
@@ -121,11 +124,11 @@ class ElasticsearchConnectionTest extends TestCase
     {
         $this->createTestIndex();
 
-        $this->expectException(\Elastic\Elasticsearch\Exception\ClientResponseException::class);
+        $this->expectException(ClientResponseException::class);
 
         $this->esClient->get([
             'index' => $this->testIndex,
-            'id' => 'non_existent_id_' . uniqid(),
+            'id' => 'non_existent_id_'.uniqid(),
         ]);
     }
 
@@ -134,10 +137,10 @@ class ElasticsearchConnectionTest extends TestCase
     {
         try {
             $this->esClient->search([
-                'index' => 'non_existent_' . uniqid(),
-                'body' => ['query' => ['match_all' => new \stdClass()]],
+                'index' => 'non_existent_'.uniqid(),
+                'body' => ['query' => ['match_all' => new \stdClass]],
             ]);
-        } catch (\Elastic\Elasticsearch\Exception\ClientResponseException $e) {
+        } catch (ClientResponseException $e) {
             $this->assertEquals(404, $e->getCode());
         }
     }
@@ -214,7 +217,7 @@ class ElasticsearchConnectionTest extends TestCase
 
         $response = $this->esClient->search([
             'index' => $this->testIndex,
-            'body' => ['query' => ['match_all' => new \stdClass()]],
+            'body' => ['query' => ['match_all' => new \stdClass]],
         ]);
 
         $this->assertGreaterThan(0, $response['hits']['total']['value']);
@@ -305,7 +308,7 @@ class ElasticsearchConnectionTest extends TestCase
             'id' => 'state_doc',
         ]);
 
-        $this->expectException(\Elastic\Elasticsearch\Exception\ClientResponseException::class);
+        $this->expectException(ClientResponseException::class);
         $this->esClient->get(['index' => $this->testIndex, 'id' => 'state_doc']);
     }
 
@@ -356,7 +359,7 @@ class ElasticsearchConnectionTest extends TestCase
 
         // ✅ exists() return response object, cek status code
         $response = $this->esClient->indices()->exists(['index' => $this->testIndex]);
-        
+
         $this->assertEquals(200, $response->getStatusCode());
     }
 }

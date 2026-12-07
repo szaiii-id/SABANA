@@ -17,8 +17,8 @@ final class FonnteService
             $response = Http::withHeaders([
                 'Authorization' => $token,
             ])->post('https://api.fonnte.com/send', [
-                'target'      => $target,
-                'message'     => $message,
+                'target' => $target,
+                'message' => $message,
                 'countryCode' => '62',
             ]);
 
@@ -29,8 +29,9 @@ final class FonnteService
                 if ($state === false || $state === 0 || $state === '0') {
                     Log::warning('Fonnte: Message rejected by WhatsApp', [
                         'target' => $target,
-                        'state'  => $state,
+                        'state' => $state,
                     ]);
+
                     return false;
                 }
 
@@ -46,7 +47,7 @@ final class FonnteService
         } catch (\Exception $e) {
             Log::error('FonnteService error', [
                 'target' => $target,
-                'error'  => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return false;

@@ -36,14 +36,14 @@ final class CitizenSearchService
     {
         $params = [
             'index' => self::INDEX,
-            'id'    => $citizen->id,
-            'body'  => [
-                'id'                 => $citizen->id,
-                'nik'                => $citizen->nik,
-                'full_name'          => $citizen->full_name,
+            'id' => $citizen->id,
+            'body' => [
+                'id' => $citizen->id,
+                'nik' => $citizen->nik,
+                'full_name' => $citizen->full_name,
                 'family_card_number' => $citizen->family_card_number,
-                'whatsapp_number'    => $citizen->whatsapp_number,
-                'is_verified'        => $citizen->is_verified,
+                'whatsapp_number' => $citizen->whatsapp_number,
+                'is_verified' => $citizen->is_verified,
             ],
         ];
 
@@ -52,7 +52,7 @@ final class CitizenSearchService
         } catch (\Exception $e) {
             Log::error('CitizenSearchService: Indexing failed', [
                 'citizen_id' => $citizen->id,
-                'error'      => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -62,7 +62,7 @@ final class CitizenSearchService
         try {
             $this->searchEngine->delete([
                 'index' => self::INDEX,
-                'id'    => $citizenId,
+                'id' => $citizenId,
             ]);
         } catch (ClientResponseException $e) {
             if ($e->getCode() === 404) {
@@ -70,7 +70,7 @@ final class CitizenSearchService
             }
             Log::error('CitizenSearchService: Delete failed', [
                 'citizen_id' => $citizenId,
-                'error'      => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -86,26 +86,26 @@ final class CitizenSearchService
 
             $params = [
                 'index' => self::INDEX,
-                'from'  => $from,
-                'size'  => $size,
-                'body'  => [
+                'from' => $from,
+                'size' => $size,
+                'body' => [
                     'query' => [
                         'bool' => [
                             'should' => [
                                 [
                                     'match' => [
                                         'nik' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 3.0,
+                                            'boost' => 3.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'nik' => [
-                                            'value'            => "*{$query}*",
-                                            'boost'            => 3.0,
+                                            'value' => "*{$query}*",
+                                            'boost' => 3.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -121,17 +121,17 @@ final class CitizenSearchService
                                 [
                                     'match' => [
                                         'full_name' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 2.0,
+                                            'boost' => 2.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'full_name' => [
-                                            'value'            => "*{$lowerQuery}*",
-                                            'boost'            => 2.0,
+                                            'value' => "*{$lowerQuery}*",
+                                            'boost' => 2.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -139,17 +139,17 @@ final class CitizenSearchService
                                 [
                                     'match' => [
                                         'family_card_number' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 1.0,
+                                            'boost' => 1.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'family_card_number' => [
-                                            'value'            => "*{$query}*",
-                                            'boost'            => 1.0,
+                                            'value' => "*{$query}*",
+                                            'boost' => 1.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -159,7 +159,7 @@ final class CitizenSearchService
                         ],
                     ],
                     '_source' => self::SEARCHABLE_COLUMNS,
-                    'sort'    => [
+                    'sort' => [
                         '_score' => ['order' => 'desc'],
                     ],
                 ],
@@ -170,8 +170,8 @@ final class CitizenSearchService
             $data = $response->asArray();
 
             return [
-                'hits'  => array_map(
-                    fn(array $hit): array => $hit['_source'],
+                'hits' => array_map(
+                    fn (array $hit): array => $hit['_source'],
                     $data['hits']['hits']
                 ),
                 'total' => $data['hits']['total']['value'] ?? 0,
@@ -181,18 +181,21 @@ final class CitizenSearchService
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         } catch (ServerResponseException $e) {
             Log::error('CitizenSearchService: Server error', [
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         } catch (\Exception $e) {
             Log::error('CitizenSearchService: Unexpected error', [
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -204,7 +207,7 @@ final class CitizenSearchService
     public function ensureIndexExists(): void
     {
         try {
-            if (!$this->indexExists()) {
+            if (! $this->indexExists()) {
                 $this->createIndex();
                 Log::info('CitizenSearchService: Index created', ['index' => self::INDEX]);
             }
@@ -219,19 +222,19 @@ final class CitizenSearchService
     {
         $params = [
             'index' => self::INDEX,
-            'body'  => [
+            'body' => [
                 'settings' => [
-                    'number_of_shards'   => 1,
+                    'number_of_shards' => 1,
                     'number_of_replicas' => 0,
                 ],
                 'mappings' => [
                     'properties' => [
-                        'id'                 => ['type' => 'keyword'],
-                        'nik'                => ['type' => 'text'],
-                        'full_name'          => ['type' => 'text'],
+                        'id' => ['type' => 'keyword'],
+                        'nik' => ['type' => 'text'],
+                        'full_name' => ['type' => 'text'],
                         'family_card_number' => ['type' => 'text'],
-                        'whatsapp_number'    => ['type' => 'keyword'],
-                        'is_verified'        => ['type' => 'boolean'],
+                        'whatsapp_number' => ['type' => 'keyword'],
+                        'is_verified' => ['type' => 'boolean'],
                     ],
                 ],
             ],
@@ -245,6 +248,7 @@ final class CitizenSearchService
         try {
             /** @var ElasticsearchResponse $response */
             $response = $this->searchEngine->indices()->exists(['index' => self::INDEX]);
+
             return $response->asBool();
         } catch (\Throwable) {
             return false;

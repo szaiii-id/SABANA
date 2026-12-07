@@ -26,7 +26,7 @@ final class AdminLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip'      => 'required|string|size:18',
+            'nip' => 'required|string|size:18',
             'password' => 'required|string|min:8',
         ];
     }
@@ -34,10 +34,10 @@ final class AdminLoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nip.required'      => 'NIP wajib diisi.',
-            'nip.size'          => 'NIP harus tepat 18 digit.',
+            'nip.required' => 'NIP wajib diisi.',
+            'nip.size' => 'NIP harus tepat 18 digit.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min'      => 'Kata sandi minimal 8 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
         ];
     }
 
@@ -45,7 +45,7 @@ final class AdminLoginRequest extends FormRequest
     {
         $maxAttempts = config('sabana.rate_limit.max_attempts', 3);
 
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), $maxAttempts)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), $maxAttempts)) {
             return;
         }
 
@@ -53,12 +53,12 @@ final class AdminLoginRequest extends FormRequest
 
         throw new TooManyRequestsHttpException(
             $seconds,
-            'Terlalu banyak percobaan. Coba lagi dalam ' . ceil($seconds / 60) . ' menit.'
+            'Terlalu banyak percobaan. Coba lagi dalam '.ceil($seconds / 60).' menit.'
         );
     }
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('nip')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->input('nip')).'|'.$this->ip());
     }
 }

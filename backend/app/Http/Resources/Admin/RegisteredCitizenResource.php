@@ -10,15 +10,15 @@ class RegisteredCitizenResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'                 => $this->id,
-            'nik'                => $this->nik,
-            'full_name'          => $this->full_name,
+            'id' => $this->id,
+            'nik' => $this->nik,
+            'full_name' => $this->full_name,
             'family_card_number' => $this->family_card_number,
-            'whatsapp_number'    => $this->whatsapp_number,
-            'is_verified'        => $this->is_verified,
-            'access_status'      => $this->accessStatus(),
-            'last_login_at'      => $this->last_login_at?->format('Y-m-d H:i:s'),
-            'created_at'         => $this->created_at?->format('Y-m-d H:i:s'),
+            'whatsapp_number' => $this->whatsapp_number,
+            'is_verified' => $this->is_verified,
+            'access_status' => $this->accessStatus(),
+            'last_login_at' => $this->last_login_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];
     }
 

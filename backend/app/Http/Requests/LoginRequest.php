@@ -33,9 +33,9 @@ final class LoginRequest extends FormRequest
     {
         return [
             'nik.required' => 'NIK wajib diisi.',
-            'nik.size'     => 'Format NIK harus tepat 16 digit.',
+            'nik.size' => 'Format NIK harus tepat 16 digit.',
             'pin.required' => 'PIN wajib diisi.',
-            'pin.size'     => 'PIN harus tepat 6 digit.',
+            'pin.size' => 'PIN harus tepat 6 digit.',
             'pin.regex' => 'PIN hanya boleh berisi angka.',
         ];
     }

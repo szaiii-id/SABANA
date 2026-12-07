@@ -13,15 +13,15 @@ final class DisbursementReceiptResource extends JsonResource
     {
         return [
             'registration_number' => $this->registration_number,
-            'program_name'        => $this->program->name ?? null,
-            'citizen_name'        => $this->citizen->full_name ?? null,
-            'citizen_nik'         => $this->citizen->nik ?? null,
-            'family_card_number'  => $this->citizen->family_card_number ?? null,
-            'amount'              => $this->disbursement->amount,
-            'method'              => $this->disbursement->method === 'village_cash' ? 'Tunai (Kantor Desa)' : 'Transfer BPD',
-            'reference_number'    => $this->disbursement->reference_number,
-            'disbursed_at'        => $this->disbursement->disbursed_at?->format('d M Y'),
-            'officer_name'        => $this->disbursement->officer->name ?? null,
+            'program_name' => $this->program->name ?? null,
+            'citizen_name' => $this->citizen->full_name ?? null,
+            'citizen_nik' => $this->citizen->nik ?? null,
+            'family_card_number' => $this->citizen->family_card_number ?? null,
+            'amount' => $this->disbursement->amount,
+            'method' => $this->disbursement->method === 'village_cash' ? 'Tunai (Kantor Desa)' : 'Transfer BPD',
+            'reference_number' => $this->disbursement->reference_number,
+            'disbursed_at' => $this->disbursement->disbursed_at?->format('d M Y'),
+            'officer_name' => $this->disbursement->officer->name ?? null,
         ];
     }
 }

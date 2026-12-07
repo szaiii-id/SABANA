@@ -17,7 +17,7 @@ class AspirasiController extends Controller
         SendEmailJob::dispatch($request->validated());
 
         return response()->json([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Aspirasi berhasil terkirim.',
         ], 200);
     }

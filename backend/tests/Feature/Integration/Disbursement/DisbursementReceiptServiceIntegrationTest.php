@@ -10,6 +10,7 @@ use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Models\Disbursement;
 use App\Services\Assistance\DisbursementReceiptService;
+use Barryvdh\DomPDF\PDF;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +19,9 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
     use RefreshDatabase;
 
     private DisbursementReceiptService $service;
+
     private Citizen $citizen;
+
     private AssistanceSubmission $submission;
 
     protected function setUp(): void
@@ -31,12 +34,12 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Receipt Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::query()->create([
-            'name' => 'Receipt Program ' . uniqid(),
+            'name' => 'Receipt Program '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -56,7 +59,7 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
         $this->submission = AssistanceSubmission::query()->create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'SBN-RCPT-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-RCPT-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -98,7 +101,7 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
         $this->assertArrayHasKey('pdf', $result);
         $this->assertArrayHasKey('registration_number', $result);
         $this->assertEquals($this->submission->registration_number, $result['registration_number']);
-        $this->assertInstanceOf(\Barryvdh\DomPDF\PDF::class, $result['pdf']);
+        $this->assertInstanceOf(PDF::class, $result['pdf']);
     }
 
     // ===== SAD PATH (2 test) =====
@@ -110,7 +113,7 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Other Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
@@ -126,7 +129,7 @@ final class DisbursementReceiptServiceIntegrationTest extends TestCase
         $newSubmission = AssistanceSubmission::query()->create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->submission->program_id,
-            'registration_number' => 'SBN-NO-DSB-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-NO-DSB-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',

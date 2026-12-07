@@ -17,6 +17,7 @@ final class ProgramSearchServiceTest extends TestCase
     use RefreshDatabase;
 
     private SearchEngineInterface $searchEngine;
+
     private ProgramSearchService $service;
 
     protected function setUp(): void
@@ -31,7 +32,7 @@ final class ProgramSearchServiceTest extends TestCase
     private function createProgram(array $overrides = []): AssistanceProgram
     {
         return AssistanceProgram::query()->create(array_merge([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'status' => 'active',
             'is_active' => true,
@@ -40,8 +41,10 @@ final class ProgramSearchServiceTest extends TestCase
 
     private function mockSearchResponse(array $hits, int $total): void
     {
-        $response = new class($hits, $total) {
+        $response = new class($hits, $total)
+        {
             private array $hits;
+
             private int $total;
 
             public function __construct(array $hits, int $total)
@@ -212,7 +215,8 @@ final class ProgramSearchServiceTest extends TestCase
 
     public function test_get_status_counts_returns_array(): void
     {
-        $response = new class {
+        $response = new class
+        {
             public function asArray(): array
             {
                 return [
@@ -259,8 +263,12 @@ final class ProgramSearchServiceTest extends TestCase
         $indices = Mockery::mock();
         $this->searchEngine->shouldReceive('indices')->andReturn($indices);
 
-        $existsResponse = new class {
-            public function asBool(): bool { return false; }
+        $existsResponse = new class
+        {
+            public function asBool(): bool
+            {
+                return false;
+            }
         };
         $indices->shouldReceive('exists')->once()->andReturn($existsResponse);
         $indices->shouldReceive('create')->once();
@@ -275,8 +283,12 @@ final class ProgramSearchServiceTest extends TestCase
         $indices = Mockery::mock();
         $this->searchEngine->shouldReceive('indices')->andReturn($indices);
 
-        $existsResponse = new class {
-            public function asBool(): bool { return true; }
+        $existsResponse = new class
+        {
+            public function asBool(): bool
+            {
+                return true;
+            }
         };
         $indices->shouldReceive('exists')->once()->andReturn($existsResponse);
         $indices->shouldReceive('create')->never();
@@ -291,8 +303,12 @@ final class ProgramSearchServiceTest extends TestCase
         $indices = Mockery::mock();
         $this->searchEngine->shouldReceive('indices')->andReturn($indices);
 
-        $existsResponse = new class {
-            public function asBool(): bool { return true; }
+        $existsResponse = new class
+        {
+            public function asBool(): bool
+            {
+                return true;
+            }
         };
         $indices->shouldReceive('exists')->once()->andReturn($existsResponse);
         $indices->shouldReceive('delete')->once();
@@ -307,8 +323,12 @@ final class ProgramSearchServiceTest extends TestCase
         $indices = Mockery::mock();
         $this->searchEngine->shouldReceive('indices')->andReturn($indices);
 
-        $existsResponse = new class {
-            public function asBool(): bool { return true; }
+        $existsResponse = new class
+        {
+            public function asBool(): bool
+            {
+                return true;
+            }
         };
         $indices->shouldReceive('exists')->once()->andReturn($existsResponse);
 

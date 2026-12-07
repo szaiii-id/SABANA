@@ -18,6 +18,7 @@ use Tests\TestCase;
 final class CitizenAuthServiceTest extends TestCase
 {
     private CitizenAuthService $service;
+
     private CitizenRepositoryInterface $repositoryMock;
 
     protected function setUp(): void
@@ -60,11 +61,11 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->repositoryMock
             ->shouldReceive('updatePin')
-            ->with($citizen, Mockery::on(fn($hashed) => Hash::check('999999', $hashed)))
+            ->with($citizen, Mockery::on(fn ($hashed) => Hash::check('999999', $hashed)))
             ->once()
             ->andReturn(true);
 
@@ -81,7 +82,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('PIN lama tidak sesuai.');
@@ -92,7 +93,7 @@ final class CitizenAuthServiceTest extends TestCase
     public function test_update_pin_gagal_rate_limit(): void
     {
         $citizen = $this->mockCitizen();
-        $key = 'change-pin:' . $citizen->id;
+        $key = 'change-pin:'.$citizen->id;
 
         RateLimiter::hit($key, 900);
         RateLimiter::hit($key, 900);
@@ -111,7 +112,7 @@ final class CitizenAuthServiceTest extends TestCase
     public function test_update_pin_3x_percobaan_masih_diizinkan(): void
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
-        $key = 'change-pin:' . $citizen->id;
+        $key = 'change-pin:'.$citizen->id;
 
         RateLimiter::clear($key);
 
@@ -136,11 +137,11 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->repositoryMock
             ->shouldReceive('updatePin')
-            ->with($citizen, Mockery::on(fn($hashed) => Hash::check('123456', $hashed)))
+            ->with($citizen, Mockery::on(fn ($hashed) => Hash::check('123456', $hashed)))
             ->once()
             ->andReturn(true);
 
@@ -157,7 +158,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('PIN lama tidak sesuai.');
@@ -173,7 +174,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->repositoryMock
             ->shouldReceive('updatePin')
@@ -193,7 +194,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->repositoryMock
             ->shouldReceive('updatePin')
@@ -208,7 +209,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $this->expectException(ValidationException::class);
 
@@ -222,7 +223,7 @@ final class CitizenAuthServiceTest extends TestCase
     public function test_update_pin_sukses_reset_rate_limiter(): void
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
-        $key = 'change-pin:' . $citizen->id;
+        $key = 'change-pin:'.$citizen->id;
 
         RateLimiter::clear($key);  // ← TAMBAH INI
 
@@ -245,7 +246,7 @@ final class CitizenAuthServiceTest extends TestCase
     public function test_rate_limiter_mencegah_brute_force(): void
     {
         $citizen = $this->mockCitizen();
-        $key = 'change-pin:' . $citizen->id;
+        $key = 'change-pin:'.$citizen->id;
 
         RateLimiter::hit($key, 900);
         RateLimiter::hit($key, 900);
@@ -264,13 +265,14 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         $capturedPin = null;
         $this->repositoryMock
             ->shouldReceive('updatePin')
             ->with($citizen, Mockery::on(function ($hashed) use (&$capturedPin) {
                 $capturedPin = $hashed;
+
                 return true;
             }))
             ->andReturn(true);
@@ -285,7 +287,7 @@ final class CitizenAuthServiceTest extends TestCase
     {
         $citizen = $this->mockCitizen(['pin' => Hash::make('123456')]);
 
-        RateLimiter::clear('change-pin:' . $citizen->id);
+        RateLimiter::clear('change-pin:'.$citizen->id);
 
         try {
             $this->service->updatePin($citizen, '000000', '999999');

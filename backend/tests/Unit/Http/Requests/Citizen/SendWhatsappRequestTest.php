@@ -2,16 +2,17 @@
 
 namespace Tests\Unit\Http\Requests\Citizen;
 
-use Tests\TestCase;
 use App\Http\Requests\Citizen\SendWhatsappRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class SendWhatsappRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new SendWhatsappRequest();
+        $request = new SendWhatsappRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 

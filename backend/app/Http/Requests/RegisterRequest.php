@@ -30,7 +30,7 @@ class RegisterRequest extends FormRequest
                 'string',
                 'size:16',
                 'regex:/^63[0-9]{14}$/',
-                
+
                 Rule::unique('citizens', 'nik')->where(function ($query) {
                     return $query->where('is_verified', true);
                 }),

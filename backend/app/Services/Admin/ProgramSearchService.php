@@ -17,7 +17,7 @@ final class ProgramSearchService
     private const INDEX = 'sabana_programs';
 
     public function __construct(
-        private readonly SearchEngineInterface $searchEngine 
+        private readonly SearchEngineInterface $searchEngine
     ) {}
 
     // =============================================
@@ -28,20 +28,20 @@ final class ProgramSearchService
     {
         $params = [
             'index' => self::INDEX,
-            'id'    => $program->id,
-            'body'  => [
-                'id'             => $program->id,
-                'name'           => $program->name,
-                'slug'           => $program->slug,
-                'description'    => strip_tags((string) ($program->description ?? '')),
-                'status'         => $program->status,
-                'start_date'     => $program->start_date?->toDateString(),
-                'end_date'       => $program->end_date?->toDateString(),
-                'quota_total'    => $program->quota_total,
+            'id' => $program->id,
+            'body' => [
+                'id' => $program->id,
+                'name' => $program->name,
+                'slug' => $program->slug,
+                'description' => strip_tags((string) ($program->description ?? '')),
+                'status' => $program->status,
+                'start_date' => $program->start_date?->toDateString(),
+                'end_date' => $program->end_date?->toDateString(),
+                'quota_total' => $program->quota_total,
                 'benefit_amount' => (float) ($program->benefit_amount ?? 0),
-                'is_active'      => $program->is_active,
-                'created_at'     => $program->created_at?->toIso8601String(),
-                'updated_at'     => $program->updated_at?->toIso8601String(),
+                'is_active' => $program->is_active,
+                'created_at' => $program->created_at?->toIso8601String(),
+                'updated_at' => $program->updated_at?->toIso8601String(),
             ],
         ];
 
@@ -53,11 +53,12 @@ final class ProgramSearchService
         try {
             $this->searchEngine->delete([
                 'index' => self::INDEX,
-                'id'    => $programId,
+                'id' => $programId,
             ]);
         } catch (ClientResponseException $e) {
             if ($e->getCode() === 404) {
                 Log::info("SABANA: Program [{$programId}] tidak ditemukan di Elasticsearch, skip delete.");
+
                 return;
             }
             throw $e;
@@ -79,15 +80,15 @@ final class ProgramSearchService
 
         $params = [
             'index' => self::INDEX,
-            'from'  => $from,
-            'size'  => $perPage,
-            'body'  => [
+            'from' => $from,
+            'size' => $perPage,
+            'body' => [
                 'sort' => [
                     ['created_at' => ['order' => 'desc']],
                 ],
                 'query' => [
                     'bool' => [
-                        'must'   => [],
+                        'must' => [],
                         'filter' => [],
                     ],
                 ],
@@ -95,7 +96,7 @@ final class ProgramSearchService
         ];
 
         // Pencarian teks — match + wildcard untuk partial + case-insensitive
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $searchTerm = $filters['search'];
             $lowerSearch = strtolower($searchTerm);
 
@@ -105,23 +106,23 @@ final class ProgramSearchService
                         [
                             'match' => [
                                 'name' => [
-                                    'query'    => $searchTerm,
+                                    'query' => $searchTerm,
                                     'fuzziness' => 'AUTO',
-                                    'analyzer'  => 'indonesian_analyzer',
+                                    'analyzer' => 'indonesian_analyzer',
                                 ],
                             ],
                         ],
                         [
                             'wildcard' => [
-                                'name' => '*' . $lowerSearch . '*',
+                                'name' => '*'.$lowerSearch.'*',
                             ],
                         ],
                         [
                             'match' => [
                                 'description' => [
-                                    'query'    => $searchTerm,
+                                    'query' => $searchTerm,
                                     'fuzziness' => 'AUTO',
-                                    'analyzer'  => 'indonesian_analyzer',
+                                    'analyzer' => 'indonesian_analyzer',
                                 ],
                             ],
                         ],
@@ -132,7 +133,7 @@ final class ProgramSearchService
         }
 
         // Filter status
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $params['body']['query']['bool']['filter'][] = [
                 'term' => ['status' => $filters['status']],
             ];
@@ -149,7 +150,7 @@ final class ProgramSearchService
             $data = $response->asArray();
 
             $total = $data['hits']['total']['value'] ?? 0;
-            $hits  = $data['hits']['hits'];
+            $hits = $data['hits']['hits'];
 
             $ids = array_column($hits, '_id');
 
@@ -164,9 +165,9 @@ final class ProgramSearchService
             return new LengthAwarePaginator($programs, $total, $perPage, $page);
 
         } catch (\Throwable $e) {
-            Log::error("SABANA: Elasticsearch search gagal.", [
+            Log::error('SABANA: Elasticsearch search gagal.', [
                 'filters' => $filters,
-                'error'   => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return new LengthAwarePaginator(collect(), 0, $perPage, $page);
@@ -183,8 +184,8 @@ final class ProgramSearchService
             /** @var ElasticsearchResponse $response */
             $response = $this->searchEngine->search([
                 'index' => self::INDEX,
-                'size'  => 0,
-                'body'  => [
+                'size' => 0,
+                'body' => [
                     'aggs' => [
                         'status_counts' => [
                             'terms' => ['field' => 'status'],
@@ -203,9 +204,10 @@ final class ProgramSearchService
             return $counts;
 
         } catch (\Throwable $e) {
-            Log::error("SABANA: Gagal ambil aggregasi program.", [
+            Log::error('SABANA: Gagal ambil aggregasi program.', [
                 'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
@@ -221,10 +223,10 @@ final class ProgramSearchService
         }
 
         $quotedIds = array_map(function (string $id): string {
-            return "'" . preg_replace('/[^a-f0-9\-]/i', '', $id) . "'";
+            return "'".preg_replace('/[^a-f0-9\-]/i', '', $id)."'";
         }, $ids);
 
-        $idsArray = 'ARRAY[' . implode(',', $quotedIds) . ']::uuid[]';
+        $idsArray = 'ARRAY['.implode(',', $quotedIds).']::uuid[]';
 
         return "array_position({$idsArray}, id::uuid)";
     }
@@ -237,16 +239,16 @@ final class ProgramSearchService
     {
         $params = [
             'index' => self::INDEX,
-            'body'  => [
+            'body' => [
                 'settings' => [
-                    'number_of_shards'   => 1,
+                    'number_of_shards' => 1,
                     'number_of_replicas' => 1,
-                    'analysis'           => [
+                    'analysis' => [
                         'analyzer' => [
                             'indonesian_analyzer' => [
-                                'type'      => 'custom',
+                                'type' => 'custom',
                                 'tokenizer' => 'standard',
-                                'filter'    => ['lowercase', 'asciifolding'],
+                                'filter' => ['lowercase', 'asciifolding'],
                             ],
                         ],
                     ],
@@ -255,33 +257,33 @@ final class ProgramSearchService
                     'properties' => [
                         'id' => ['type' => 'keyword'],
                         'name' => [
-                            'type'     => 'text',
+                            'type' => 'text',
                             'analyzer' => 'indonesian_analyzer',
-                            'fields'   => [
+                            'fields' => [
                                 'keyword' => ['type' => 'keyword'],
                             ],
                         ],
-                        'slug'           => ['type' => 'keyword'],
-                        'description'    => [
-                            'type'     => 'text',
+                        'slug' => ['type' => 'keyword'],
+                        'description' => [
+                            'type' => 'text',
                             'analyzer' => 'indonesian_analyzer',
                         ],
-                        'status'         => ['type' => 'keyword'],
-                        'start_date'     => ['type' => 'date'],
-                        'end_date'       => ['type' => 'date'],
-                        'quota_total'    => ['type' => 'integer'],
+                        'status' => ['type' => 'keyword'],
+                        'start_date' => ['type' => 'date'],
+                        'end_date' => ['type' => 'date'],
+                        'quota_total' => ['type' => 'integer'],
                         'benefit_amount' => ['type' => 'float'],
-                        'is_active'      => ['type' => 'boolean'],
-                        'created_at'     => ['type' => 'date'],
-                        'updated_at'     => ['type' => 'date'],
+                        'is_active' => ['type' => 'boolean'],
+                        'created_at' => ['type' => 'date'],
+                        'updated_at' => ['type' => 'date'],
                     ],
                 ],
             ],
         ];
 
-        if (!$this->indexExists()) {
+        if (! $this->indexExists()) {
             $this->searchEngine->indices()->create($params);
-            Log::info("SABANA: Elasticsearch index '" . self::INDEX . "' berhasil dibuat.");
+            Log::info("SABANA: Elasticsearch index '".self::INDEX."' berhasil dibuat.");
         }
     }
 
@@ -289,7 +291,7 @@ final class ProgramSearchService
     {
         if ($this->indexExists()) {
             $this->searchEngine->indices()->delete(['index' => self::INDEX]);
-            Log::info("SABANA: Elasticsearch index '" . self::INDEX . "' dihapus.");
+            Log::info("SABANA: Elasticsearch index '".self::INDEX."' dihapus.");
         }
     }
 
@@ -298,6 +300,7 @@ final class ProgramSearchService
         try {
             /** @var ElasticsearchResponse $response */
             $response = $this->searchEngine->indices()->exists(['index' => self::INDEX]);
+
             return $response->asBool();
         } catch (\Throwable) {
             return false;

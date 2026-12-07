@@ -2,14 +2,14 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
 use App\Models\Citizen;
-use App\Services\AuthService;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AuthServiceLoginTest extends TestCase
 {
@@ -27,8 +27,8 @@ class AuthServiceLoginTest extends TestCase
     private function createVerifiedCitizen(string $pin = '123456'): Citizen
     {
         return Citizen::factory()->create([
-            'nik'         => '6301234567890123',
-            'pin'         => Hash::make($pin),
+            'nik' => '6301234567890123',
+            'pin' => Hash::make($pin),
             'is_verified' => true,
         ]);
     }
@@ -93,8 +93,8 @@ class AuthServiceLoginTest extends TestCase
         $this->expectException(ValidationException::class);
 
         Citizen::factory()->create([
-            'nik'         => '6301234567890123',
-            'pin'         => Hash::make('123456'),
+            'nik' => '6301234567890123',
+            'pin' => Hash::make('123456'),
             'is_verified' => false,
         ]);
 

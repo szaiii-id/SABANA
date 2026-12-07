@@ -29,7 +29,7 @@ final class ReportRepositoryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new ReportRepository();
+        $this->repository = new ReportRepository;
     }
 
     // ===== HELPERS =====
@@ -41,57 +41,57 @@ final class ReportRepositoryTest extends TestCase
         DB::table('districts')->insert(['id' => '6301010', 'regency_id' => '6301', 'name' => 'Martapura']);
         DB::table('villages')->insert(['id' => '6301010001', 'district_id' => '6301010', 'name' => 'Indrasari']);
 
-        $regency  = Regency::find('6301');
+        $regency = Regency::find('6301');
         $district = District::find('6301010');
-        $village  = Village::find('6301010001');
+        $village = Village::find('6301010001');
 
         $admin = Admin::create([
-            'nip'        => fake()->unique()->numerify('##################'),
-            'name'       => 'Test Admin',
-            'password'   => bcrypt('password'),
-            'role'       => 'regency_admin',
+            'nip' => fake()->unique()->numerify('##################'),
+            'name' => 'Test Admin',
+            'password' => bcrypt('password'),
+            'role' => 'regency_admin',
             'regency_id' => '6301',
-            'is_active'  => true,
+            'is_active' => true,
         ]);
 
         $citizen = Citizen::create([
-            'nik'                => fake()->unique()->numerify('630101##########'),
+            'nik' => fake()->unique()->numerify('630101##########'),
             'family_card_number' => fake()->unique()->numerify('630101##########'),
-            'full_name'          => 'Ahmad Test',
-            'whatsapp_number'    => '081234567890',
-            'pin'                => bcrypt('123456'),
+            'full_name' => 'Ahmad Test',
+            'whatsapp_number' => '081234567890',
+            'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::create([
-            'name'           => 'PKH',
-            'slug'           => 'pkh-' . fake()->randomNumber(4, true),
-            'description'    => 'Program Keluarga Harapan',
-            'status'         => 'active',
+            'name' => 'PKH',
+            'slug' => 'pkh-'.fake()->randomNumber(4, true),
+            'description' => 'Program Keluarga Harapan',
+            'status' => 'active',
             'benefit_amount' => 600000,
-            'quota_total'    => 100,
+            'quota_total' => 100,
         ]);
 
         $submission = AssistanceSubmission::create([
-            'citizen_id'          => $citizen->id,
-            'program_id'          => $program->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
-            'regency_id'          => '6301',
-            'district_id'         => '6301010',
-            'village_id'          => '6301010001',
-            'status'              => 'validated',
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $citizen->id,
+            'program_id' => $program->id,
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'status' => 'validated',
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
         ]);
 
         Disbursement::create([
-            'submission_id'   => $submission->id,
-            'program_id'      => $program->id,
-            'citizen_id'      => $citizen->id,
-            'amount'          => 600000,
-            'disbursed_at'    => now(),
-            'method'          => 'village_cash',
-            'reference_number' => 'SBN-DSB-' . fake()->unique()->randomNumber(8, true),
-            'disbursed_by'    => $admin->id,
+            'submission_id' => $submission->id,
+            'program_id' => $program->id,
+            'citizen_id' => $citizen->id,
+            'amount' => 600000,
+            'disbursed_at' => now(),
+            'method' => 'village_cash',
+            'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true),
+            'disbursed_by' => $admin->id,
         ]);
 
         return compact('regency', 'district', 'village', 'citizen', 'program', 'submission', 'admin');
@@ -114,7 +114,7 @@ final class ReportRepositoryTest extends TestCase
     {
         $data = $this->validRegencyData();
         AssistanceProgram::create([
-            'name' => 'BLT', 'slug' => 'blt-' . fake()->randomNumber(4, true),
+            'name' => 'BLT', 'slug' => 'blt-'.fake()->randomNumber(4, true),
             'description' => 'BLT', 'status' => 'active', 'benefit_amount' => 300000, 'quota_total' => 50,
         ]);
 
@@ -136,7 +136,7 @@ final class ReportRepositoryTest extends TestCase
         $data = $this->validRegencyData();
         AssistanceSubmission::create([
             'citizen_id' => $data['citizen']->id, 'program_id' => $data['program']->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
             'regency_id' => '6301', 'district_id' => '6301010', 'village_id' => '6301010001',
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
@@ -168,9 +168,9 @@ final class ReportRepositoryTest extends TestCase
         $data = $this->validRegencyData();
         SubmissionVerification::create([
             'submission_id' => $data['submission']->id,
-            'admin_id'      => $data['admin']->id,
-            'admin_name'    => $data['admin']->name,
-            'action_type'   => 'approved',
+            'admin_id' => $data['admin']->id,
+            'admin_name' => $data['admin']->name,
+            'action_type' => 'approved',
         ]);
 
         $result = $this->repository->readyForDisbursement([]);
@@ -254,7 +254,7 @@ final class ReportRepositoryTest extends TestCase
     {
         $this->validRegencyData();
 
-        $inRange  = $this->repository->disbursedRecipients(['tgl_mulai' => '2026-01-01', 'tgl_akhir' => '2026-12-31']);
+        $inRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2026-01-01', 'tgl_akhir' => '2026-12-31']);
         $outRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2025-01-01', 'tgl_akhir' => '2025-12-31']);
 
         $this->assertCount(1, $inRange);
@@ -264,7 +264,7 @@ final class ReportRepositoryTest extends TestCase
     public function test_budget_summary_with_large_quota(): void
     {
         AssistanceProgram::create([
-            'name' => 'Besar', 'slug' => 'besar-' . fake()->randomNumber(4, true),
+            'name' => 'Besar', 'slug' => 'besar-'.fake()->randomNumber(4, true),
             'description' => 'Test', 'status' => 'active', 'benefit_amount' => 1000000, 'quota_total' => 99999,
         ]);
 
@@ -280,12 +280,12 @@ final class ReportRepositoryTest extends TestCase
     {
         $data = $this->validRegencyData();
         $deletedProgram = AssistanceProgram::create([
-            'name' => 'Deleted', 'slug' => 'deleted-' . fake()->randomNumber(4, true),
+            'name' => 'Deleted', 'slug' => 'deleted-'.fake()->randomNumber(4, true),
             'description' => 'Test', 'status' => 'active', 'benefit_amount' => 100000, 'quota_total' => 10,
         ]);
         AssistanceSubmission::create([
             'citizen_id' => $data['citizen']->id, 'program_id' => $deletedProgram->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
             'regency_id' => '6301', 'district_id' => '6301010', 'village_id' => '6301010001',
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
@@ -351,22 +351,22 @@ final class ReportRepositoryTest extends TestCase
     {
         $data = $this->validRegencyData();
         $program2 = AssistanceProgram::create([
-            'name' => 'BLT', 'slug' => 'blt-' . fake()->randomNumber(4, true),
+            'name' => 'BLT', 'slug' => 'blt-'.fake()->randomNumber(4, true),
             'description' => 'BLT', 'status' => 'active', 'benefit_amount' => 300000, 'quota_total' => 50,
         ]);
         $sub2 = AssistanceSubmission::create([
             'citizen_id' => $data['citizen']->id, 'program_id' => $program2->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
             'regency_id' => '6301', 'district_id' => '6301010', 'village_id' => '6301010001',
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
         Disbursement::create([
             'submission_id' => $sub2->id, 'program_id' => $program2->id, 'citizen_id' => $data['citizen']->id,
             'amount' => 300000, 'disbursed_at' => now(), 'method' => 'village_cash',
-            'reference_number' => 'SBN-DSB-' . fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
+            'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
         ]);
 
-        $allResult      = $this->repository->programRecipients([]);
+        $allResult = $this->repository->programRecipients([]);
         $filteredResult = $this->repository->programRecipients(['program_id' => $program2->id]);
 
         $this->assertCount(2, $allResult);
@@ -392,7 +392,7 @@ final class ReportRepositoryTest extends TestCase
         EvaluationLog::first()->update(['status' => 'revoked', 'decision_notes' => 'Tidak layak']);
 
         $pendingAfter = $this->repository->pendingEvaluation([]);
-        $revoked      = $this->repository->revokedRecipients([]);
+        $revoked = $this->repository->revokedRecipients([]);
 
         $this->assertCount(0, $pendingAfter);
         $this->assertCount(1, $revoked);
@@ -411,7 +411,7 @@ final class ReportRepositoryTest extends TestCase
         ]);
         AssistanceSubmission::create([
             'citizen_id' => $citizen2->id, 'program_id' => $data['program']->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
             'regency_id' => '6301', 'district_id' => '6301010', 'village_id' => '6301010001',
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
@@ -433,28 +433,28 @@ final class ReportRepositoryTest extends TestCase
         DB::table('districts')->insert(['id' => '6302010', 'regency_id' => '6302', 'name' => 'Kecamatan Lain']);
         DB::table('villages')->insert(['id' => '6302010001', 'district_id' => '6302010', 'name' => 'Desa Lain']);
 
-        $otherRegency  = Regency::find('6302');
+        $otherRegency = Regency::find('6302');
         $otherDistrict = District::find('6302010');
-        $otherVillage  = Village::find('6302010001');
+        $otherVillage = Village::find('6302010001');
 
         $otherCitizen = Citizen::create([
             'nik' => fake()->unique()->numerify('6302###########'), 'family_card_number' => fake()->unique()->numerify('6302###########'),
             'full_name' => 'Warga Lain', 'whatsapp_number' => '089999999999', 'pin' => bcrypt('123456'),
         ]);
         $otherProgram = AssistanceProgram::create([
-            'name' => 'Other', 'slug' => 'other-' . fake()->randomNumber(4, true),
+            'name' => 'Other', 'slug' => 'other-'.fake()->randomNumber(4, true),
             'description' => 'Other', 'status' => 'active', 'benefit_amount' => 100000, 'quota_total' => 10,
         ]);
         $otherSub = AssistanceSubmission::create([
             'citizen_id' => $otherCitizen->id, 'program_id' => $otherProgram->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
             'regency_id' => '6302', 'district_id' => '6302010', 'village_id' => '6302010001',
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
         Disbursement::create([
             'submission_id' => $otherSub->id, 'program_id' => $otherProgram->id, 'citizen_id' => $otherCitizen->id,
             'amount' => 999999, 'disbursed_at' => now(), 'method' => 'village_cash',
-            'reference_number' => 'SBN-DSB-' . fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
+            'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
         ]);
 
         $result = $this->repository->programRecipients(['program_id' => $data['program']->id]);

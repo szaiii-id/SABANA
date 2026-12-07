@@ -6,8 +6,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Jobs\IndexCitizenJob;
+use App\Jobs\SendWhatsAppJob;
 use App\Models\Admin;
 use App\Models\Citizen;
+use App\Repositories\CitizenRegistrationRepository;
 use App\Services\Admin\CitizenRegistrationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -19,6 +22,7 @@ final class CitizenRegistrationServiceTest extends TestCase
     use RefreshDatabase;
 
     private CitizenRegistrationService $service;
+
     private Admin $admin;
 
     protected function setUp(): void
@@ -35,7 +39,7 @@ final class CitizenRegistrationServiceTest extends TestCase
         ]);
 
         $this->service = new CitizenRegistrationService(
-            new \App\Repositories\CitizenRegistrationRepository(null)
+            new CitizenRegistrationRepository(null)
         );
     }
 
@@ -62,8 +66,8 @@ final class CitizenRegistrationServiceTest extends TestCase
         $this->assertEquals(6, strlen($result['access_pin']));
         $this->assertDatabaseHas('citizens', ['nik' => '6371012508900001', 'is_verified' => true]);
 
-        Queue::assertPushed(\App\Jobs\SendWhatsAppJob::class);
-        Queue::assertPushed(\App\Jobs\IndexCitizenJob::class);
+        Queue::assertPushed(SendWhatsAppJob::class);
+        Queue::assertPushed(IndexCitizenJob::class);
     }
 
     public function test_register_without_pin_berhasil(): void

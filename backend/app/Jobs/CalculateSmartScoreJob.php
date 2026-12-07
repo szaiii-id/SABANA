@@ -14,7 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
-final class CalculateSmartScoreJob implements ShouldQueue, ShouldBeUnique
+final class CalculateSmartScoreJob implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -51,19 +51,21 @@ final class CalculateSmartScoreJob implements ShouldQueue, ShouldBeUnique
             $submission = AssistanceSubmission::with('program')
                 ->find($this->submissionId);
 
-            if (!$submission) {
+            if (! $submission) {
                 Log::warning('SMART Job: Submission not found', [
                     'id' => $this->submissionId,
                 ]);
+
                 return;
             }
 
             // Skip jika program tidak punya criteria
-            if (!$submission->program?->criteria) {
+            if (! $submission->program?->criteria) {
                 Log::info('SMART Job: No criteria for program', [
                     'submission_id' => $submission->id,
-                    'program_id'    => $submission->program_id,
+                    'program_id' => $submission->program_id,
                 ]);
+
                 return;
             }
 
@@ -73,19 +75,20 @@ final class CalculateSmartScoreJob implements ShouldQueue, ShouldBeUnique
 
             Log::info('SMART Job: Score calculated', [
                 'submission_id' => $submission->id,
-                'score'         => $score,
+                'score' => $score,
             ]);
 
         } catch (\Exception $e) {
             Log::error('SMART Job Failed', [
                 'submission_id' => $this->submissionId,
-                'error'         => $e->getMessage(),
-                'trace'         => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             // Retry dengan jitter
             if ($this->attempts() < $this->tries) {
                 $this->release($this->backoff[$this->attempts() - 1] ?? 30);
+
                 return;
             }
 
@@ -108,7 +111,7 @@ final class CalculateSmartScoreJob implements ShouldQueue, ShouldBeUnique
     {
         Log::critical('SMART Job Permanent Failure', [
             'submission_id' => $this->submissionId,
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

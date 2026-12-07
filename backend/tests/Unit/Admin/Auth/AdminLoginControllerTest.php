@@ -35,6 +35,7 @@ final class AdminLoginControllerTest extends TestCase
     private function loginPath(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/gate/verify-nip";
     }
 

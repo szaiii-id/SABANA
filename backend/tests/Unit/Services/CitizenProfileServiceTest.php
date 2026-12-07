@@ -10,7 +10,6 @@ use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenProfileService;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -20,6 +19,7 @@ use Tests\TestCase;
 final class CitizenProfileServiceTest extends TestCase
 {
     private CitizenProfileService $service;
+
     private CitizenRepositoryInterface $repositoryMock;
 
     protected function setUp(): void
@@ -99,7 +99,7 @@ final class CitizenProfileServiceTest extends TestCase
             Mockery::mock(['delete' => true])
         );
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $this->repositoryMock
             ->shouldReceive('update')
@@ -117,7 +117,7 @@ final class CitizenProfileServiceTest extends TestCase
     public function test_ganti_whatsapp_kena_rate_limit(): void
     {
         $citizen = $this->mockCitizen();
-        $key = 'change-wa:' . $citizen->id;
+        $key = 'change-wa:'.$citizen->id;
 
         RateLimiter::hit($key, 3600);
         RateLimiter::hit($key, 3600);
@@ -139,7 +139,7 @@ final class CitizenProfileServiceTest extends TestCase
         $citizen = $this->mockCitizen(['whatsapp_number' => '6281234567890']);
         $citizen->shouldReceive('tokens')->andReturn(Mockery::mock(['delete' => true]));
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $this->repositoryMock->shouldReceive('update');
 
@@ -149,7 +149,7 @@ final class CitizenProfileServiceTest extends TestCase
         } catch (ValidationException $e) {
         }
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         // Kedua — harusnya masih bisa (max 2)
         try {
@@ -236,7 +236,7 @@ final class CitizenProfileServiceTest extends TestCase
         $citizen = $this->mockCitizen(['whatsapp_number' => '6281234567890']);
         $citizen->shouldReceive('tokens')->andReturn(Mockery::mock(['delete' => true]));
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $this->repositoryMock->shouldReceive('update');
 
@@ -259,13 +259,14 @@ final class CitizenProfileServiceTest extends TestCase
         ]);
         $citizen->shouldReceive('tokens')->andReturn(Mockery::mock(['delete' => true]));
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $capturedData = null;
         $this->repositoryMock
             ->shouldReceive('update')
             ->with($citizen->id, Mockery::on(function ($arg) use (&$capturedData) {
                 $capturedData = $arg;
+
                 return true;
             }))
             ->andReturn($citizen);
@@ -285,7 +286,7 @@ final class CitizenProfileServiceTest extends TestCase
     public function test_rate_limiter_mencegah_spam_ganti_whatsapp(): void
     {
         $citizen = $this->mockCitizen();
-        $key = 'change-wa:' . $citizen->id;
+        $key = 'change-wa:'.$citizen->id;
 
         RateLimiter::hit($key, 3600);
         RateLimiter::hit($key, 3600);
@@ -308,7 +309,7 @@ final class CitizenProfileServiceTest extends TestCase
         $tokensMock->shouldReceive('delete')->once()->andReturn(true);
         $citizen->shouldReceive('tokens')->andReturn($tokensMock);
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $this->repositoryMock->shouldReceive('update');
 
@@ -328,13 +329,14 @@ final class CitizenProfileServiceTest extends TestCase
         $citizen = $this->mockCitizen(['whatsapp_number' => '6281234567890']);
         $citizen->shouldReceive('tokens')->andReturn(Mockery::mock(['delete' => true]));
 
-        RateLimiter::clear('change-wa:' . $citizen->id);
+        RateLimiter::clear('change-wa:'.$citizen->id);
 
         $capturedData = null;
         $this->repositoryMock
             ->shouldReceive('update')
             ->with($citizen->id, Mockery::on(function ($arg) use (&$capturedData) {
                 $capturedData = $arg;
+
                 return true;
             }));
 

@@ -21,7 +21,7 @@ final class AspirasiServiceTest extends TestCase
         config()->set('services.brevo.api_key', 'test-api-key');
         config()->set('mail.from.address', 'admin@sabana.go.id');
 
-        $this->service = new AspirasiService();
+        $this->service = new AspirasiService;
     }
 
     // ===== [DATA HELPERS] =====
@@ -195,7 +195,7 @@ final class AspirasiServiceTest extends TestCase
 
             try {
                 $this->service->prosesDanKirimAspirasi($this->validPayload());
-                $this->fail('Expected exception for status ' . $status);
+                $this->fail('Expected exception for status '.$status);
             } catch (\Exception $e) {
                 $this->assertStringContainsString('Gagal mengirim email', $e->getMessage());
             }

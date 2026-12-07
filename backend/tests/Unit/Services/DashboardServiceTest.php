@@ -12,6 +12,7 @@ use Tests\TestCase;
 final class DashboardServiceTest extends TestCase
 {
     private DashboardRepositoryInterface $repository;
+
     private DashboardService $service;
 
     protected function setUp(): void

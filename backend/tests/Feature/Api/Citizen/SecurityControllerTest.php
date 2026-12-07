@@ -17,6 +17,7 @@ final class SecurityControllerTest extends TestCase
     use RefreshDatabase;
 
     private Citizen $citizen;
+
     private string $token;
 
     protected function setUp(): void
@@ -39,7 +40,7 @@ final class SecurityControllerTest extends TestCase
 
         $this->token = $loginResponse->json('data.token');
 
-        RateLimiter::clear('change-pin:' . $this->citizen->id);
+        RateLimiter::clear('change-pin:'.$this->citizen->id);
     }
 
     // ===== URL & HEADERS =====
@@ -51,7 +52,7 @@ final class SecurityControllerTest extends TestCase
 
     private function authHeader(): array
     {
-        return ['Authorization' => 'Bearer ' . $this->token];
+        return ['Authorization' => 'Bearer '.$this->token];
     }
 
     private function validPinData(array $overrides = []): array
@@ -227,7 +228,7 @@ final class SecurityControllerTest extends TestCase
 
     public function test_rate_limit_update_pin_mencegah_brute_force(): void
     {
-        $key = 'change-pin:' . $this->citizen->id;
+        $key = 'change-pin:'.$this->citizen->id;
         RateLimiter::hit($key, 900);
         RateLimiter::hit($key, 900);
         RateLimiter::hit($key, 900);
@@ -236,7 +237,7 @@ final class SecurityControllerTest extends TestCase
             ->putJson($this->updatePinUrl(), $this->validPinData(['current_pin' => '000000']));
 
         $response->assertStatus(422);
-         $response->assertJsonFragment(['Terlalu banyak percobaan. Silakan coba lagi dalam 15 menit.']);
+        $response->assertJsonFragment(['Terlalu banyak percobaan. Silakan coba lagi dalam 15 menit.']);
     }
 
     // ============================================================

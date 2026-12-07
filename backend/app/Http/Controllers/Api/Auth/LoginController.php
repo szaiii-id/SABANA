@@ -21,7 +21,7 @@ final class LoginController extends Controller
 
     /**
      * Authenticate citizen with NIK + PIN.
-     * 
+     *
      * Security:
      * - IP-based rate limiting (via AuthService)
      * - Admin-registered citizens forced to change PIN
@@ -52,25 +52,25 @@ final class LoginController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Login berhasil.',
-                'data'    => [
-                    'citizen'            => $results['citizen'],
-                    'token'              => $results['token'],
+                'data' => [
+                    'citizen' => $results['citizen'],
+                    'token' => $results['token'],
                     'require_pin_change' => $results['require_pin_change'] ?? false,
                 ],
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

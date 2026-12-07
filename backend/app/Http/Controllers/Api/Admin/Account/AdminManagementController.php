@@ -10,12 +10,12 @@ use App\Http\Requests\Admin\UpdateAdminRequest;
 use App\Http\Resources\Admin\AdminResource;
 use App\Models\ActivityLog;
 use App\Services\Admin\AdminManagementService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Throwable;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 
 final class AdminManagementController extends Controller
 {
@@ -32,18 +32,19 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status'       => 'success',
-                'data'         => AdminResource::collection($admins),
+                'status' => 'success',
+                'data' => AdminResource::collection($admins),
                 'current_page' => $admins->currentPage(),
-                'total'        => $admins->total(),
-                'last_page'    => $admins->lastPage(),
-                'per_page'     => $admins->perPage(),
+                'total' => $admins->total(),
+                'last_page' => $admins->lastPage(),
+                'per_page' => $admins->perPage(),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -61,9 +62,9 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Akun admin berhasil dibuat.',
-                'data'    => new AdminResource($admin),
+                'data' => new AdminResource($admin),
             ], 201);
 
         } catch (AccessDeniedHttpException $e) {
@@ -72,6 +73,7 @@ final class AdminManagementController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -88,9 +90,9 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Data admin berhasil diperbarui.',
-                'data'    => new AdminResource($admin),
+                'data' => new AdminResource($admin),
             ], 200);
 
         } catch (NotFoundHttpException $e) {
@@ -101,6 +103,7 @@ final class AdminManagementController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -126,6 +129,7 @@ final class AdminManagementController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -149,6 +153,7 @@ final class AdminManagementController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -174,6 +179,7 @@ final class AdminManagementController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }

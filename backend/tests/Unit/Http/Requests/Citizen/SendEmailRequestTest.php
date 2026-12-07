@@ -2,26 +2,27 @@
 
 namespace Tests\Unit\Http\Requests\Citizen;
 
-use Tests\TestCase;
 use App\Http\Requests\Citizen\SendEmailRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class SendEmailRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new SendEmailRequest();
+        $request = new SendEmailRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nama'   => 'Muhammad Noor',
-            'email'  => 'test@email.com',
+            'nama' => 'Muhammad Noor',
+            'email' => 'test@email.com',
             'subjek' => 'Subjek Laporan',
-            'pesan'  => 'Pesan laporan yang cukup panjang',
+            'pesan' => 'Pesan laporan yang cukup panjang',
         ];
     }
 

@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 #[Group('elasticsearch')]
@@ -17,8 +18,9 @@ class ElasticsearchRobustnessTest extends TestCase
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 $callback();
+
                 return;
-            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+            } catch (AssertionFailedError $e) {
                 $lastException = $e;
                 if ($attempt < $maxAttempts) {
                     usleep($delayMs * 1000);
@@ -46,7 +48,7 @@ class ElasticsearchRobustnessTest extends TestCase
     private function getBaseUrl(): string
     {
         $hosts = config('services.elasticsearch.hosts', env('ELASTICSEARCH_HOST', 'http://sabana_search:9200'));
-        
+
         // Jika multiple hosts (comma-separated), ambil yang pertama
         if (is_string($hosts)) {
             $hosts = explode(',', $hosts);
@@ -134,7 +136,7 @@ class ElasticsearchRobustnessTest extends TestCase
         $auth = $this->getAuth();
 
         $response = Http::withBasicAuth($auth['user'], $auth['pass'])
-            ->get($url . '/_cluster/health');
+            ->get($url.'/_cluster/health');
 
         // Skip jika auth gagal
         if ($response->status() === 401) {
@@ -142,7 +144,7 @@ class ElasticsearchRobustnessTest extends TestCase
         }
 
         $this->assertEquals(200, $response->status());
-        
+
         $health = $response->json();
         $status = $health['status'];
 
@@ -179,7 +181,7 @@ class ElasticsearchRobustnessTest extends TestCase
         $this->assertLessThan(
             150, // Docker environment: lebih realistis
             $averageLatency,
-            sprintf("ES Latency: %.2fms (Max: %.2fms, Min: %.2fms)", $averageLatency, max($samples), min($samples))
+            sprintf('ES Latency: %.2fms (Max: %.2fms, Min: %.2fms)', $averageLatency, max($samples), min($samples))
         );
     }
 
@@ -194,7 +196,7 @@ class ElasticsearchRobustnessTest extends TestCase
         $auth = $this->getAuth();
 
         $response = Http::withBasicAuth($auth['user'], $auth['pass'])
-            ->get($url . '/index_fiktif_sabana_xyz/_search');
+            ->get($url.'/index_fiktif_sabana_xyz/_search');
 
         // Skip jika auth gagal
         if ($response->status() === 401) {
@@ -202,7 +204,7 @@ class ElasticsearchRobustnessTest extends TestCase
         }
 
         $this->assertEquals(404, $response->status());
-        
+
         $json = $response->json();
         $this->assertArrayHasKey('error', $json, 'Response 404 harus mengandung error object.');
         $this->assertStringContainsString('index_not_found_exception', json_encode($json));
@@ -223,10 +225,10 @@ class ElasticsearchRobustnessTest extends TestCase
         if ($response->status() === 200) {
             $this->markTestSkipped(
                 sprintf(
-                    "⚠️  PERINGATAN KEAMANAN: Elasticsearch TIDAK memerlukan autentikasi!\n" .
-                    "URL: %s\n" .
-                    "Ini BERBAHAYA untuk production.\n" .
-                    "Enable xpack.security.enabled=true di konfigurasi Elasticsearch.",
+                    "⚠️  PERINGATAN KEAMANAN: Elasticsearch TIDAK memerlukan autentikasi!\n".
+                    "URL: %s\n".
+                    "Ini BERBAHAYA untuk production.\n".
+                    'Enable xpack.security.enabled=true di konfigurasi Elasticsearch.',
                     $url
                 )
             );
@@ -235,7 +237,7 @@ class ElasticsearchRobustnessTest extends TestCase
         $this->assertEquals(
             401,
             $response->status(),
-            'ES harusnya menolak akses tanpa auth (401), tapi dapat: ' . $response->status()
+            'ES harusnya menolak akses tanpa auth (401), tapi dapat: '.$response->status()
         );
     }
 }

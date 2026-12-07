@@ -7,17 +7,17 @@ namespace App\Enums;
 enum EvaluationStatus: string
 {
     case TRIGGERED = 'triggered';
-    case UPDATED   = 'updated';
-    case APPROVED  = 'approved';
-    case REVOKED   = 'revoked';
+    case UPDATED = 'updated';
+    case APPROVED = 'approved';
+    case REVOKED = 'revoked';
 
     public function label(): string
     {
         return match ($this) {
             self::TRIGGERED => 'Menunggu Warga',
-            self::UPDATED   => 'Menunggu Verifikasi',
-            self::APPROVED  => 'Disetujui',
-            self::REVOKED   => 'Ditolak',
+            self::UPDATED => 'Menunggu Verifikasi',
+            self::APPROVED => 'Disetujui',
+            self::REVOKED => 'Ditolak',
         };
     }
 
@@ -25,9 +25,9 @@ enum EvaluationStatus: string
     {
         return match ($this) {
             self::TRIGGERED => 'yellow',
-            self::UPDATED   => 'blue',
-            self::APPROVED  => 'green',
-            self::REVOKED   => 'red',
+            self::UPDATED => 'blue',
+            self::APPROVED => 'green',
+            self::REVOKED => 'red',
         };
     }
 

@@ -40,9 +40,9 @@ final class AdminLoginController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Login berhasil. Selamat bertugas.',
-                'data'    => [
+                'data' => [
                     'admin' => new AdminResource($result['admin']),
                     'token' => $result['token'],
                 ],
@@ -52,12 +52,11 @@ final class AdminLoginController extends Controller
             $decayMinutes = config('sabana.rate_limit.decay_minutes', 5);
             RateLimiter::hit($request->throttleKey(), $decayMinutes * 60);
             throw $e;
-
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

@@ -21,7 +21,7 @@ final class DashboardController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data,
+            'data' => $data,
         ]);
     }
 
@@ -34,7 +34,7 @@ final class DashboardController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data,
+            'data' => $data,
         ]);
     }
 
@@ -47,7 +47,7 @@ final class DashboardController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data,
+            'data' => $data,
         ]);
     }
 
@@ -57,7 +57,7 @@ final class DashboardController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data,
+            'data' => $data,
         ]);
     }
 
@@ -70,7 +70,7 @@ final class DashboardController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data,
+            'data' => $data,
         ]);
     }
 
@@ -78,7 +78,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getDistrictStats($districtId),
+            'data' => $this->dashboardService->getDistrictStats($districtId),
         ]);
     }
 
@@ -86,7 +86,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getVillageDistribution($districtId, $request->only(['tgl_mulai', 'tgl_akhir'])),
+            'data' => $this->dashboardService->getVillageDistribution($districtId, $request->only(['tgl_mulai', 'tgl_akhir'])),
         ]);
     }
 
@@ -94,7 +94,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getDistrictMonthlyTrend($districtId, $request->only(['tgl_mulai', 'tgl_akhir'])),
+            'data' => $this->dashboardService->getDistrictMonthlyTrend($districtId, $request->only(['tgl_mulai', 'tgl_akhir'])),
         ]);
     }
 
@@ -102,7 +102,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getDistrictVerificationStatus($districtId),
+            'data' => $this->dashboardService->getDistrictVerificationStatus($districtId),
         ]);
     }
 
@@ -110,7 +110,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getVillageStats($villageId),
+            'data' => $this->dashboardService->getVillageStats($villageId),
         ]);
     }
 
@@ -118,8 +118,7 @@ final class DashboardController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $this->dashboardService->getRecentCitizens($villageId),
+            'data' => $this->dashboardService->getRecentCitizens($villageId),
         ]);
     }
-
 }

@@ -12,6 +12,7 @@ use App\Services\Admin\CitizenRegistrationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class CitizenRegistrationController extends Controller
@@ -30,17 +31,18 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status'       => 'success',
-                'data'         => RegisteredCitizenResource::collection($citizens),
+                'status' => 'success',
+                'data' => RegisteredCitizenResource::collection($citizens),
                 'current_page' => $citizens->currentPage(),
-                'total'        => $citizens->total(),
-                'last_page'    => $citizens->lastPage(),
-                'per_page'     => $citizens->perPage(),
+                'total' => $citizens->total(),
+                'last_page' => $citizens->lastPage(),
+                'per_page' => $citizens->perPage(),
             ], 200);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -59,18 +61,19 @@ class CitizenRegistrationController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $results,
+                'data' => $results,
             ], 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Parameter pencarian minimal 1 karakter.',
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -82,8 +85,8 @@ class CitizenRegistrationController extends Controller
     {
         try {
             $request->validate([
-                'q'        => 'required|string|min:1|max:100',
-                'page'     => 'nullable|integer|min:1',
+                'q' => 'required|string|min:1|max:100',
+                'page' => 'nullable|integer|min:1',
                 'per_page' => 'nullable|integer|min:5|max:50',
             ]);
 
@@ -95,18 +98,19 @@ class CitizenRegistrationController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $results,
+                'data' => $results,
             ], 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Parameter pencarian minimal 1 karakter.',
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -124,10 +128,10 @@ class CitizenRegistrationController extends Controller
                 );
 
                 return response()->json([
-                    'status'  => 'success',
+                    'status' => 'success',
                     'message' => 'Warga berhasil didaftarkan. PIN akses telah dikirim via WhatsApp.',
-                    'data'    => [
-                        'citizen'    => new RegisteredCitizenResource($result['citizen']),
+                    'data' => [
+                        'citizen' => new RegisteredCitizenResource($result['citizen']),
                         'access_pin' => $result['access_pin'],
                     ],
                 ], 201);
@@ -139,24 +143,25 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Warga berhasil didaftarkan.',
-                'data'    => [
-                    'citizen'    => new RegisteredCitizenResource($result['citizen']),
+                'data' => [
+                    'citizen' => new RegisteredCitizenResource($result['citizen']),
                     'access_pin' => $result['access_pin'],
                 ],
             ], 201);
         } catch (Throwable $e) {
             if ($e instanceof \Exception) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $e->getMessage(),
                 ], 422);
             }
 
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -169,21 +174,22 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
 
             return response()->json([
                 'status' => 'success',
-                'data'   => new RegisteredCitizenResource($citizen),
+                'data' => new RegisteredCitizenResource($citizen),
             ], 200);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -196,18 +202,18 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
 
             $request->validate([
-                'nik'                => 'sometimes|string|size:16|regex:/^63[0-9]{14}$/',
-                'full_name'          => 'sometimes|string|min:3|max:255|regex:/^[a-zA-Z\s\.\,\-\'\/]+$/',
+                'nik' => 'sometimes|string|size:16|regex:/^63[0-9]{14}$/',
+                'full_name' => 'sometimes|string|min:3|max:255|regex:/^[a-zA-Z\s\.\,\-\'\/]+$/',
                 'family_card_number' => 'sometimes|string|size:16|regex:/^[0-9]+$/',
-                'whatsapp_number'    => 'sometimes|string|min:10|max:15|regex:/^[0-9]+$/',
+                'whatsapp_number' => 'sometimes|string|min:10|max:15|regex:/^[0-9]+$/',
             ]);
 
             $citizen = $this->registrationService->updateCitizen(
@@ -217,21 +223,22 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Data warga berhasil diperbarui.',
-                'data'    => new RegisteredCitizenResource($citizen),
+                'data' => new RegisteredCitizenResource($citizen),
             ], 200);
         } catch (Throwable $e) {
             if ($e instanceof \Exception) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $e->getMessage(),
                 ], 422);
             }
 
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -244,9 +251,9 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -257,21 +264,22 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'PIN akses baru telah dikirim via WhatsApp.',
-                'data'    => $result,
+                'data' => $result,
             ], 200);
         } catch (Throwable $e) {
             if ($e instanceof \Exception) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $e->getMessage(),
                 ], 422);
             }
 
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -284,9 +292,9 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -296,23 +304,24 @@ class CitizenRegistrationController extends Controller
                 ->get()
                 ->map(function ($log) {
                     return [
-                        'id'         => $log->id,
+                        'id' => $log->id,
                         'admin_name' => $log->admin_name,
                         'admin_role' => $log->admin_role,
-                        'action'     => $log->action,
-                        'metadata'   => $log->metadata,
+                        'action' => $log->action,
+                        'metadata' => $log->metadata,
                         'created_at' => $log->created_at->format('Y-m-d H:i:s'),
                     ];
                 });
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $logs,
+                'data' => $logs,
             ], 200);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -325,9 +334,9 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -338,25 +347,26 @@ class CitizenRegistrationController extends Controller
                 ->get()
                 ->map(function ($sub) {
                     return [
-                        'id'                  => $sub->id,
+                        'id' => $sub->id,
                         'registration_number' => $sub->registration_number,
-                        'status'              => $sub->status,
-                        'program'             => [
-                            'id'   => $sub->program->id ?? null,
+                        'status' => $sub->status,
+                        'program' => [
+                            'id' => $sub->program->id ?? null,
                             'name' => $sub->program->name ?? null,
                         ],
-                        'created_at'          => $sub->created_at?->format('Y-m-d H:i:s'),
+                        'created_at' => $sub->created_at?->format('Y-m-d H:i:s'),
                     ];
                 });
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $submissions,
+                'data' => $submissions,
             ], 200);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -369,9 +379,9 @@ class CitizenRegistrationController extends Controller
         try {
             $citizen = Citizen::find($id);
 
-            if (!$citizen) {
+            if (! $citizen) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -382,26 +392,27 @@ class CitizenRegistrationController extends Controller
             );
 
             $pdf = Pdf::loadView('pdf.citizen_access_card', [
-                'citizen'   => $result['citizen'],
+                'citizen' => $result['citizen'],
                 'accessPin' => $result['access_pin'],
                 'adminName' => $request->user()->name,
-                'date'      => now()->format('d M Y H:i'),
+                'date' => now()->format('d M Y H:i'),
             ]);
 
             $pdf->setPaper([0, 0, 297.64, 209.76], 'landscape');
 
-            return $pdf->stream('Kartu_Akses_' . $result['citizen']->full_name . '.pdf');
+            return $pdf->stream('Kartu_Akses_'.$result['citizen']->full_name.'.pdf');
         } catch (Throwable $e) {
             if ($e instanceof \Exception) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $e->getMessage(),
                 ], 422);
             }
 
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

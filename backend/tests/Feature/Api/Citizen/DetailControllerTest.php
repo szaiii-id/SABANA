@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Api\Citizen;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Tests\TestCase;
 
 class DetailControllerTest extends TestCase
 {
@@ -16,17 +16,19 @@ class DetailControllerTest extends TestCase
     private function authenticate(): Citizen
     {
         $citizen = Citizen::factory()->create();
-        $this->withHeader('Authorization', 'Bearer ' . $citizen->createToken('test')->plainTextToken);
+        $this->withHeader('Authorization', 'Bearer '.$citizen->createToken('test')->plainTextToken);
+
         return $citizen;
     }
 
     private function createSubmission(Citizen $citizen, string $status = 'validated'): AssistanceSubmission
     {
         $program = AssistanceProgram::factory()->create(['name' => 'BLT']);
+
         return AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => $status,
+            'status' => $status,
         ]);
     }
 

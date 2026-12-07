@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\RejectSubmissionRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class RejectSubmissionRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new RejectSubmissionRequest();
+        $request = new RejectSubmissionRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
@@ -27,7 +28,7 @@ final class RejectSubmissionRequestTest extends TestCase
     public function test_notes_with_revision_items_passes(): void
     {
         $errors = $this->validate([
-            'notes'          => 'Perbaiki dokumen yang diupload.',
+            'notes' => 'Perbaiki dokumen yang diupload.',
             'revision_items' => ['ktp', 'kk'],
         ]);
         $this->assertEmpty($errors);
@@ -85,7 +86,7 @@ final class RejectSubmissionRequestTest extends TestCase
     public function test_revision_items_must_be_array(): void
     {
         $errors = $this->validate([
-            'notes'          => 'Perbaiki dokumen.',
+            'notes' => 'Perbaiki dokumen.',
             'revision_items' => 'bukan_array',
         ]);
         $this->assertArrayHasKey('revision_items', $errors);
@@ -94,7 +95,7 @@ final class RejectSubmissionRequestTest extends TestCase
     public function test_revision_items_each_must_be_string(): void
     {
         $errors = $this->validate([
-            'notes'          => 'Perbaiki dokumen.',
+            'notes' => 'Perbaiki dokumen.',
             'revision_items' => [123, 456],
         ]);
         $this->assertArrayHasKey('revision_items.0', $errors);

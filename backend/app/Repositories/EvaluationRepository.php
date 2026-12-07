@@ -24,7 +24,7 @@ final class EvaluationRepository implements EvaluationRepositoryInterface
                 'newSubmission',
             ]);
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         } else {
             if ($admin->isVillageOfficer() || $admin->isSuperAdmin()) {

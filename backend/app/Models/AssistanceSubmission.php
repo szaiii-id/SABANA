@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AssistanceSubmission extends Model
 {
-    use HasUuids, SoftDeletes, HasFactory;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /*
     |--------------------------------------------------------------------------
@@ -20,12 +20,18 @@ class AssistanceSubmission extends Model
     |--------------------------------------------------------------------------
     */
 
-    public const STATUS_PENDING        = 'pending';
-    public const STATUS_VALIDATED      = 'validated';
-    public const STATUS_REJECTED       = 'rejected';
-    public const STATUS_COMPLETED      = 'completed';
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_VALIDATED = 'validated';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_NEEDS_REVISION = 'needs_revision';
+
     public const STATUS_EVALUATION_PENDING = 'evaluation_pending';
+
     public const STATUS_REVOKED = 'revoked';
 
     public const ACTIVE_STATUSES = [
@@ -75,11 +81,11 @@ class AssistanceSubmission extends Model
     ];
 
     protected $casts = [
-        'submission_data'      => 'array',
-        'smart_score'            => 'double',
-        'needs_data_update'    => 'boolean',
+        'submission_data' => 'array',
+        'smart_score' => 'double',
+        'needs_data_update' => 'boolean',
         'last_submission_date' => 'datetime',
-        'submitted_at'         => 'datetime',
+        'submitted_at' => 'datetime',
     ];
 
     /*
@@ -133,7 +139,6 @@ class AssistanceSubmission extends Model
         return $this->hasOne(EvaluationLog::class, 'submission_id');
     }
 
-
     public function disbursement(): HasOne
     {
         return $this->hasOne(Disbursement::class, 'submission_id');
@@ -156,45 +161,45 @@ class AssistanceSubmission extends Model
             ->whereIn('status', ['triggered', 'updated'])
             ->exists();
     }
-    
+
     public function getVerifiedByNameAttribute(): ?string
     {
         return $this->verifications()
-                    ->whereIn('action_type', ['approved', 'rejected', 'completed', 'evaluation_approved', 'evaluation_revoked'])
-                    ->latest()
-                    ->value('admin_name');
+            ->whereIn('action_type', ['approved', 'rejected', 'completed', 'evaluation_approved', 'evaluation_revoked'])
+            ->latest()
+            ->value('admin_name');
     }
 
     public function getVerifiedAtAttribute(): ?string
     {
         return $this->verifications()
-                    ->whereIn('action_type', ['approved', 'rejected', 'completed', 'evaluation_approved', 'evaluation_revoked'])
-                    ->latest()
-                    ->value('created_at');
+            ->whereIn('action_type', ['approved', 'rejected', 'completed', 'evaluation_approved', 'evaluation_revoked'])
+            ->latest()
+            ->value('created_at');
     }
 
     public function getRevisionByNameAttribute(): ?string
     {
         return $this->verifications()
-                    ->where('action_type', 'revision_requested')
-                    ->latest()
-                    ->value('admin_name');
+            ->where('action_type', 'revision_requested')
+            ->latest()
+            ->value('admin_name');
     }
 
     public function getRevisionAtAttribute(): ?string
     {
         return $this->verifications()
-                    ->where('action_type', 'revision_requested')
-                    ->latest()
-                    ->value('created_at');
+            ->where('action_type', 'revision_requested')
+            ->latest()
+            ->value('created_at');
     }
 
     public function getRevisionItemsAttribute(): ?array
     {
         return $this->verifications()
-                    ->where('action_type', 'revision_requested')
-                    ->latest()
-                    ->value('revision_items');
+            ->where('action_type', 'revision_requested')
+            ->latest()
+            ->value('revision_items');
     }
 
     public function getIsDisbursedAttribute(): bool
@@ -210,15 +215,15 @@ class AssistanceSubmission extends Model
     public function getRecommendationLabelAttribute(): array
     {
         $score = $this->smart_score;
-        
+
         if ($score === null) {
             return ['label' => 'Belum Dinilai', 'color' => 'gray'];
         }
 
         $thresholds = config('sabana.smart.thresholds', [
             'highly_recommended' => 70,
-            'recommended'        => 50,
-            'considered'         => 30,
+            'recommended' => 50,
+            'considered' => 30,
         ]);
 
         if ($score >= $thresholds['highly_recommended']) {
@@ -230,6 +235,7 @@ class AssistanceSubmission extends Model
         if ($score >= $thresholds['considered']) {
             return ['label' => 'Dipertimbangkan', 'color' => 'orange'];
         }
+
         return ['label' => 'Tidak Direkomendasikan', 'color' => 'red'];
     }
 
@@ -258,8 +264,8 @@ class AssistanceSubmission extends Model
     {
         return $query->whereNotIn('id', function ($subQuery) {
             $subQuery->select('new_submission_id')
-                  ->from('evaluation_logs')
-                  ->whereNotNull('new_submission_id');
+                ->from('evaluation_logs')
+                ->whereNotNull('new_submission_id');
         });
     }
 

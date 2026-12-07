@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\BulkStoreDisbursementRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class BulkStoreDisbursementRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new BulkStoreDisbursementRequest();
+        $request = new BulkStoreDisbursementRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 

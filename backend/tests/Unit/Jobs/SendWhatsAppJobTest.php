@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\Jobs;
 
-use Tests\TestCase;
 use App\Jobs\SendWhatsAppJob;
 use App\Services\FonnteService;
+use Exception;
 use Illuminate\Support\Facades\Log;
 use Mockery;
-use Exception;
+use Tests\TestCase;
 
 class SendWhatsAppJobTest extends TestCase
 {

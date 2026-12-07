@@ -25,9 +25,13 @@ final class AdminReportControllerTest extends TestCase
     use RefreshDatabase;
 
     private Admin $admin;
+
     private Regency $regency;
+
     private District $district;
+
     private Village $village;
+
     private string $prefix;
 
     protected function setUp(): void
@@ -46,14 +50,14 @@ final class AdminReportControllerTest extends TestCase
         $this->village = Village::find('6301010001');
 
         $this->admin = Admin::create([
-            'nip'         => fake()->unique()->numerify('##################'),
-            'name'        => 'Test Admin',
-            'password'    => bcrypt('password'),
-            'role'        => 'regency_admin',
-            'regency_id'  => '6301',
+            'nip' => fake()->unique()->numerify('##################'),
+            'name' => 'Test Admin',
+            'password' => bcrypt('password'),
+            'role' => 'regency_admin',
+            'regency_id' => '6301',
             'district_id' => '6301010',
-            'village_id'  => '6301010001',
-            'is_active'   => true,
+            'village_id' => '6301010001',
+            'is_active' => true,
         ]);
 
         Sanctum::actingAs($this->admin, ['*'], 'admin-api');
@@ -62,50 +66,50 @@ final class AdminReportControllerTest extends TestCase
     private function validData(): array
     {
         $citizen = Citizen::create([
-            'nik'                => fake()->unique()->numerify('630101##########'),
+            'nik' => fake()->unique()->numerify('630101##########'),
             'family_card_number' => fake()->unique()->numerify('630101##########'),
-            'full_name'          => 'Ahmad Test',
-            'whatsapp_number'    => '081234567890',
-            'pin'                => bcrypt('123456'),
+            'full_name' => 'Ahmad Test',
+            'whatsapp_number' => '081234567890',
+            'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::create([
-            'name'           => 'PKH',
-            'slug'           => 'pkh-' . fake()->randomNumber(4, true),
-            'description'    => 'Program Keluarga Harapan',
-            'status'         => 'active',
+            'name' => 'PKH',
+            'slug' => 'pkh-'.fake()->randomNumber(4, true),
+            'description' => 'Program Keluarga Harapan',
+            'status' => 'active',
             'benefit_amount' => 600000,
-            'quota_total'    => 100,
+            'quota_total' => 100,
         ]);
 
         $submission = AssistanceSubmission::create([
-            'citizen_id'          => $citizen->id,
-            'program_id'          => $program->id,
-            'registration_number' => 'REG-' . fake()->unique()->randomNumber(6, true),
-            'regency_id'          => '6301',
-            'district_id'         => '6301010',
-            'village_id'          => '6301010001',
-            'status'              => 'validated',
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $citizen->id,
+            'program_id' => $program->id,
+            'registration_number' => 'REG-'.fake()->unique()->randomNumber(6, true),
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'status' => 'validated',
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
         ]);
 
         Disbursement::create([
-            'submission_id'   => $submission->id,
-            'program_id'      => $program->id,
-            'citizen_id'      => $citizen->id,
-            'amount'          => 600000,
-            'disbursed_at'    => now(),
-            'method'          => 'village_cash',
-            'reference_number' => 'SBN-DSB-' . fake()->unique()->randomNumber(8, true),
-            'disbursed_by'    => $this->admin->id,
+            'submission_id' => $submission->id,
+            'program_id' => $program->id,
+            'citizen_id' => $citizen->id,
+            'amount' => 600000,
+            'disbursed_at' => now(),
+            'method' => 'village_cash',
+            'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true),
+            'disbursed_by' => $this->admin->id,
         ]);
 
         SubmissionVerification::create([
             'submission_id' => $submission->id,
-            'admin_id'      => $this->admin->id,
-            'admin_name'    => $this->admin->name,
-            'action_type'   => 'approved',
+            'admin_id' => $this->admin->id,
+            'admin_name' => $this->admin->name,
+            'action_type' => 'approved',
         ]);
 
         return compact('citizen', 'program', 'submission');
@@ -141,10 +145,10 @@ final class AdminReportControllerTest extends TestCase
         $data = $this->validData();
         CitizenRegistrationLog::create([
             'citizen_id' => $data['citizen']->id,
-            'admin_id'   => $this->admin->id,
+            'admin_id' => $this->admin->id,
             'admin_name' => $this->admin->name,
             'admin_role' => $this->admin->role,
-            'action'     => 'register_with_pin',
+            'action' => 'register_with_pin',
         ]);
 
         $response = $this->get("/api/v1/{$this->prefix}/reports/citizen-registered-by-admin");
@@ -163,12 +167,12 @@ final class AdminReportControllerTest extends TestCase
         $data = $this->validData();
         EvaluationLog::create([
             'submission_id' => $data['submission']->id,
-            'program_id'    => $data['program']->id,
-            'citizen_id'    => $data['citizen']->id,
-            'village_id'    => '6301010001',
-            'district_id'   => '6301010',
-            'regency_id'    => '6301',
-            'status'        => 'triggered',
+            'program_id' => $data['program']->id,
+            'citizen_id' => $data['citizen']->id,
+            'village_id' => '6301010001',
+            'district_id' => '6301010',
+            'regency_id' => '6301',
+            'status' => 'triggered',
         ]);
 
         $response = $this->get("/api/v1/{$this->prefix}/reports/pending-evaluation");
@@ -180,14 +184,14 @@ final class AdminReportControllerTest extends TestCase
         $data = $this->validData();
         EvaluationLog::create([
             'submission_id' => $data['submission']->id,
-            'program_id'    => $data['program']->id,
-            'citizen_id'    => $data['citizen']->id,
-            'village_id'    => '6301010001',
-            'district_id'   => '6301010',
-            'regency_id'    => '6301',
-            'status'        => 'revoked',
+            'program_id' => $data['program']->id,
+            'citizen_id' => $data['citizen']->id,
+            'village_id' => '6301010001',
+            'district_id' => '6301010',
+            'regency_id' => '6301',
+            'status' => 'revoked',
             'decision_notes' => 'Tidak layak',
-            'decided_by'    => $this->admin->id,
+            'decided_by' => $this->admin->id,
         ]);
 
         $response = $this->get("/api/v1/{$this->prefix}/reports/revoked-recipients");
@@ -199,13 +203,13 @@ final class AdminReportControllerTest extends TestCase
         $data = $this->validData();
         EvaluationLog::create([
             'submission_id' => $data['submission']->id,
-            'program_id'    => $data['program']->id,
-            'citizen_id'    => $data['citizen']->id,
-            'village_id'    => '6301010001',
-            'district_id'   => '6301010',
-            'regency_id'    => '6301',
-            'status'        => 'approved',
-            'decided_by'    => $this->admin->id,
+            'program_id' => $data['program']->id,
+            'citizen_id' => $data['citizen']->id,
+            'village_id' => '6301010001',
+            'district_id' => '6301010',
+            'regency_id' => '6301',
+            'status' => 'approved',
+            'decided_by' => $this->admin->id,
         ]);
 
         $response = $this->get("/api/v1/{$this->prefix}/reports/approved-recipients");
@@ -317,7 +321,7 @@ final class AdminReportControllerTest extends TestCase
     {
         $data = $this->validData();
         $program2 = AssistanceProgram::create([
-            'name' => 'BLT', 'slug' => 'blt-' . fake()->randomNumber(4, true),
+            'name' => 'BLT', 'slug' => 'blt-'.fake()->randomNumber(4, true),
             'description' => 'BLT', 'status' => 'active', 'benefit_amount' => 300000, 'quota_total' => 50,
         ]);
 
@@ -337,12 +341,12 @@ final class AdminReportControllerTest extends TestCase
         $data = $this->validData();
         EvaluationLog::create([
             'submission_id' => $data['submission']->id,
-            'program_id'    => $data['program']->id,
-            'citizen_id'    => $data['citizen']->id,
-            'village_id'    => '6301010001',
-            'district_id'   => '6301010',
-            'regency_id'    => '6301',
-            'status'        => 'triggered',
+            'program_id' => $data['program']->id,
+            'citizen_id' => $data['citizen']->id,
+            'village_id' => '6301010001',
+            'district_id' => '6301010',
+            'regency_id' => '6301',
+            'status' => 'triggered',
         ]);
 
         $response1 = $this->get("/api/v1/{$this->prefix}/reports/pending-evaluation");

@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Assistance;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Models\AssistanceSubmission;
-use App\Services\Assistance\AssistanceSubmissionService;
-use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Contracts\Storage\FileStorageInterface;
+use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
+use App\Services\Assistance\AssistanceSubmissionService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('service')]
 final class AssistanceSubmissionServiceHistoryTest extends TestCase
 {
     private AssistanceSubmissionService $service;
+
     private AssistanceRepositoryInterface $repositoryMock;
 
     protected function setUp(): void
@@ -92,7 +91,7 @@ final class AssistanceSubmissionServiceHistoryTest extends TestCase
             ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10));
 
         $result = $this->service->getCitizenHistory('uuid-citizen-123');
-        
+
         $this->assertInstanceOf(LengthAwarePaginator::class, $result);
     }
 
@@ -154,7 +153,7 @@ final class AssistanceSubmissionServiceHistoryTest extends TestCase
 
         $result1 = $this->service->getCitizenHistory('uuid-citizen-123');
         $result2 = $this->service->getCitizenHistory('uuid-citizen-123');
-        
+
         $this->assertInstanceOf(LengthAwarePaginator::class, $result1);
         $this->assertInstanceOf(LengthAwarePaginator::class, $result2);
     }

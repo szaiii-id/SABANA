@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Repositories;
 
+use App\Enums\EvaluationStatus;
 use App\Models\Admin;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Models\EvaluationLog;
-use App\Enums\EvaluationStatus;
 use App\Repositories\EvaluationRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -46,12 +46,12 @@ final class EvaluationRepositoryTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Eval Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::query()->create([
-            'name' => 'Eval Program ' . uniqid(),
+            'name' => 'Eval Program '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -63,7 +63,7 @@ final class EvaluationRepositoryTest extends TestCase
         $submission = AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'SBN-EVAL-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-EVAL-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -176,7 +176,7 @@ final class EvaluationRepositoryTest extends TestCase
         $newSubmission = AssistanceSubmission::query()->create([
             'citizen_id' => $log->citizen_id,
             'program_id' => $log->program_id,
-            'registration_number' => 'SBN-NEW-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-NEW-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',

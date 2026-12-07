@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Models\Citizen;
-use App\Models\ActivityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
@@ -280,17 +279,17 @@ final class LoginControllerTest extends TestCase
         $pins = ['000000', '123456', '999999'];
 
         foreach ($pins as $pin) {
-            $nik = '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT);
+            $nik = '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT);
             Citizen::create([
                 'nik' => $nik,
                 'family_card_number' => $nik,
                 'full_name' => 'Test',
-                'whatsapp_number' => '628' . str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
+                'whatsapp_number' => '628'.str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
                 'pin' => Hash::make($pin),
                 'is_verified' => true,
             ]);
 
-            RateLimiter::clear('login:' . $nik);
+            RateLimiter::clear('login:'.$nik);
             RateLimiter::clear('login-ip:127.0.0.1');
 
             $response = $this->postJson($this->loginUrl(), ['nik' => $nik, 'pin' => $pin]);

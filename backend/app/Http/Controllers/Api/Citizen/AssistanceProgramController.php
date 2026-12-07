@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 
 final class AssistanceProgramController extends Controller
 {
-    public function index(Request $request): JsonResponse 
+    public function index(Request $request): JsonResponse
     {
         $citizenId = $request->user()->id;
 
@@ -27,7 +27,7 @@ final class AssistanceProgramController extends Controller
                     ->where('start_date', '<=', now())
                     ->where(function ($q) {
                         $q->whereNull('end_date')
-                          ->orWhere('end_date', '>=', now());
+                            ->orWhere('end_date', '>=', now());
                     })
                     ->pluck('id')
                     ->toArray();
@@ -52,7 +52,7 @@ final class AssistanceProgramController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => AssistanceProgramResource::collection($programs),
+            'data' => AssistanceProgramResource::collection($programs),
         ]);
     }
 }

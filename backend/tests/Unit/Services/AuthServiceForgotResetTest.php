@@ -4,22 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Services\AuthService;
-use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Jobs\SendWhatsAppJob;
+use App\Models\Citizen;
+use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 final class AuthServiceForgotResetTest extends TestCase
 {
     use RefreshDatabase;
 
     private AuthService $service;
+
     private string $testIp = '127.0.0.1';
 
     protected function setUp(): void
@@ -37,10 +38,10 @@ final class AuthServiceForgotResetTest extends TestCase
     private function createCitizen(): Citizen
     {
         return Citizen::factory()->create([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
-            'is_verified'     => true,
-            'pin'             => Hash::make('oldpin'),
+            'is_verified' => true,
+            'pin' => Hash::make('oldpin'),
         ]);
     }
 
@@ -53,7 +54,7 @@ final class AuthServiceForgotResetTest extends TestCase
         $this->createCitizen();
 
         $this->service->requestOtp([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp); // ✅ Passing IP
 
@@ -66,7 +67,7 @@ final class AuthServiceForgotResetTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $this->service->requestOtp([
-            'nik'             => '6309999999999999',
+            'nik' => '6309999999999999',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp); // ✅ Passing IP
     }
@@ -83,7 +84,7 @@ final class AuthServiceForgotResetTest extends TestCase
         }
 
         $this->service->requestOtp([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp);
     }
@@ -95,7 +96,7 @@ final class AuthServiceForgotResetTest extends TestCase
         $this->createCitizen();
 
         $this->service->requestOtp([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp);
 
@@ -110,13 +111,13 @@ final class AuthServiceForgotResetTest extends TestCase
         $this->expectException(ValidationException::class);
 
         Citizen::factory()->create([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
-            'is_verified'     => false,
+            'is_verified' => false,
         ]);
 
         $this->service->requestOtp([
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp);
     }
@@ -129,15 +130,15 @@ final class AuthServiceForgotResetTest extends TestCase
         $otp = '654321';
         $citizen = $this->createCitizen();
         $citizen->update([
-            'temporary_pin'            => Hash::make($otp),
+            'temporary_pin' => Hash::make($otp),
             'temporary_pin_expired_at' => now()->addMinutes(10),
         ]);
 
         $this->service->resetPin([
-            'nik'                  => '6301234567890123',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => $otp,
-            'new_pin'              => '999999',
+            'nik' => '6301234567890123',
+            'whatsapp_number' => '6281234567890',
+            'otp' => $otp,
+            'new_pin' => '999999',
             'new_pin_confirmation' => '999999',
         ]);
 
@@ -153,15 +154,15 @@ final class AuthServiceForgotResetTest extends TestCase
 
         $citizen = $this->createCitizen();
         $citizen->update([
-            'temporary_pin'            => Hash::make('111111'),
+            'temporary_pin' => Hash::make('111111'),
             'temporary_pin_expired_at' => now()->addMinutes(10),
         ]);
 
         $this->service->resetPin([
-            'nik'                  => '6301234567890123',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => '999999',
-            'new_pin'              => '654321',
+            'nik' => '6301234567890123',
+            'whatsapp_number' => '6281234567890',
+            'otp' => '999999',
+            'new_pin' => '654321',
             'new_pin_confirmation' => '654321',
         ]);
     }
@@ -174,15 +175,15 @@ final class AuthServiceForgotResetTest extends TestCase
         $otp = '654321';
         $citizen = $this->createCitizen();
         $citizen->update([
-            'temporary_pin'            => Hash::make($otp),
+            'temporary_pin' => Hash::make($otp),
             'temporary_pin_expired_at' => now()->subMinutes(5),
         ]);
 
         $this->service->resetPin([
-            'nik'                  => '6301234567890123',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => $otp,
-            'new_pin'              => '999999',
+            'nik' => '6301234567890123',
+            'whatsapp_number' => '6281234567890',
+            'otp' => $otp,
+            'new_pin' => '999999',
             'new_pin_confirmation' => '999999',
         ]);
     }
@@ -193,10 +194,10 @@ final class AuthServiceForgotResetTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $this->service->resetPin([
-            'nik'                  => '6309999999999999',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => '123456',
-            'new_pin'              => '999999',
+            'nik' => '6309999999999999',
+            'whatsapp_number' => '6281234567890',
+            'otp' => '123456',
+            'new_pin' => '999999',
             'new_pin_confirmation' => '999999',
         ]);
     }
@@ -208,15 +209,15 @@ final class AuthServiceForgotResetTest extends TestCase
         $citizen = $this->createCitizen();
         $citizen->createToken('test');
         $citizen->update([
-            'temporary_pin'            => Hash::make($otp),
+            'temporary_pin' => Hash::make($otp),
             'temporary_pin_expired_at' => now()->addMinutes(10),
         ]);
 
         $this->service->resetPin([
-            'nik'                  => '6301234567890123',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => $otp,
-            'new_pin'              => '999999',
+            'nik' => '6301234567890123',
+            'whatsapp_number' => '6281234567890',
+            'otp' => $otp,
+            'new_pin' => '999999',
             'new_pin_confirmation' => '999999',
         ]);
 

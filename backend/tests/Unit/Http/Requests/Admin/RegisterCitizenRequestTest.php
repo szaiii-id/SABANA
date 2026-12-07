@@ -2,27 +2,28 @@
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\RegisterCitizenRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class RegisterCitizenRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new RegisterCitizenRequest();
+        $request = new RegisterCitizenRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'                => '6301234567890123',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'full_name'          => 'Joko Widodo',
-            'whatsapp_number'    => '6281234567890',
-            'with_pin'           => true,
+            'full_name' => 'Joko Widodo',
+            'whatsapp_number' => '6281234567890',
+            'with_pin' => true,
         ];
     }
 
@@ -229,7 +230,6 @@ class RegisterCitizenRequestTest extends TestCase
         $errors = $this->validate($data);
         $this->assertArrayNotHasKey('with_pin', $errors);
     }
-
 
     // =============================================
     // ALL VALID

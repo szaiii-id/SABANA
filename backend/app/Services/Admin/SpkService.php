@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 final readonly class SpkService
 {
-    public function getActivePrograms(?string $search = null): Collection 
+    public function getActivePrograms(?string $search = null): Collection
     {
         $query = AssistanceProgram::query()
             ->withCount('submissions')
@@ -19,7 +19,7 @@ final readonly class SpkService
             ->where('start_date', '<=', now())
             ->where(function ($q) {
                 $q->whereNull('end_date')
-                  ->orWhere('end_date', '>=', now());
+                    ->orWhere('end_date', '>=', now());
             })
             ->whereNull('deleted_at');
 
@@ -35,12 +35,12 @@ final readonly class SpkService
      */
     public function getSpkSummary(string $programId, array $filters = []): array
     {
-        $cacheKey = 'spk_summary:' . $programId . ':' . md5(serialize($filters));
+        $cacheKey = 'spk_summary:'.$programId.':'.md5(serialize($filters));
 
         return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $filters) {
             $program = AssistanceProgram::withTrashed()->find($programId);
 
-            if (!$program) {
+            if (! $program) {
                 throw new \RuntimeException('Program tidak ditemukan.');
             }
 
@@ -56,15 +56,15 @@ final readonly class SpkService
                 ->whereNotNull('smart_score')
                 ->whereNull('deleted_at');
 
-            if (!empty($filters['village_id'])) {
+            if (! empty($filters['village_id'])) {
                 $baseQuery->where('village_id', $filters['village_id']);
-            } elseif (!empty($filters['district_id'])) {
+            } elseif (! empty($filters['district_id'])) {
                 $baseQuery->where('district_id', $filters['district_id']);
-            } elseif (!empty($filters['regency_id'])) {
+            } elseif (! empty($filters['regency_id'])) {
                 $baseQuery->where('regency_id', $filters['regency_id']);
             }
 
-            if (!empty($filters['status'])) {
+            if (! empty($filters['status'])) {
                 $baseQuery->where('status', $filters['status']);
             }
 
@@ -72,17 +72,17 @@ final readonly class SpkService
 
             return [
                 'program' => [
-                    'id'          => $program->id,
-                    'name'        => $program->name,
+                    'id' => $program->id,
+                    'name' => $program->name,
                     'quota_total' => $program->quota_total,
                 ],
-                'criteria'          => $smartInputs,
-                'summary'           => [
-                    'total'    => $totalAlternatives,
-                    'quota'    => $program->quota_total ?? 0,
-                    'highest'  => round((float) ($baseQuery->max('smart_score') ?? 0), 4),
-                    'lowest'   => round((float) ($baseQuery->min('smart_score') ?? 0), 4),
-                    'average'  => round((float) ($baseQuery->avg('smart_score') ?? 0), 4),
+                'criteria' => $smartInputs,
+                'summary' => [
+                    'total' => $totalAlternatives,
+                    'quota' => $program->quota_total ?? 0,
+                    'highest' => round((float) ($baseQuery->max('smart_score') ?? 0), 4),
+                    'lowest' => round((float) ($baseQuery->min('smart_score') ?? 0), 4),
+                    'average' => round((float) ($baseQuery->avg('smart_score') ?? 0), 4),
                     'eligible' => $baseQuery->where('smart_score', '>=', 0.50)->count(),
                 ],
                 'total_alternatives' => $totalAlternatives,
@@ -95,7 +95,7 @@ final readonly class SpkService
      */
     public function getSpkRankingPage(string $programId, int $page, int $perPage, array $filters = []): array
     {
-        $cacheKey = "spk_ranking:{$programId}:{$page}:{$perPage}:" . md5(serialize($filters));
+        $cacheKey = "spk_ranking:{$programId}:{$page}:{$perPage}:".md5(serialize($filters));
 
         return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $page, $perPage, $filters) {
             $query = AssistanceSubmission::query()
@@ -107,15 +107,15 @@ final readonly class SpkService
                 ->whereNotNull('smart_score')
                 ->whereNull('deleted_at');
 
-            if (!empty($filters['village_id'])) {
+            if (! empty($filters['village_id'])) {
                 $query->where('village_id', $filters['village_id']);
-            } elseif (!empty($filters['district_id'])) {
+            } elseif (! empty($filters['district_id'])) {
                 $query->where('district_id', $filters['district_id']);
-            } elseif (!empty($filters['regency_id'])) {
+            } elseif (! empty($filters['regency_id'])) {
                 $query->where('regency_id', $filters['regency_id']);
             }
 
-            if (!empty($filters['status'])) {
+            if (! empty($filters['status'])) {
                 $query->where('status', $filters['status']);
             }
 
@@ -129,28 +129,28 @@ final readonly class SpkService
 
             $thresholds = config('sabana.smart.thresholds', [
                 'highly_recommended' => 0.70,
-                'recommended'        => 0.50,
-                'considered'         => 0.30,
+                'recommended' => 0.50,
+                'considered' => 0.30,
             ]);
 
             $ranking = [];
             foreach ($submissions as $index => $sub) {
                 $score = (float) ($sub->smart_score ?? 0);
                 $ranking[] = [
-                    'rank'           => $offset + $index + 1,
-                    'id'             => $sub->id,
-                    'name'           => $sub->citizen->full_name ?? '-',
-                    'total'          => $score,
-                    'status'         => $sub->status,
+                    'rank' => $offset + $index + 1,
+                    'id' => $sub->id,
+                    'name' => $sub->citizen->full_name ?? '-',
+                    'total' => $score,
+                    'status' => $sub->status,
                     'recommendation' => $this->getRecommendation($score, $thresholds),
                 ];
             }
 
             return [
-                'data'        => $ranking,
-                'total'       => $total,
-                'page'        => $page,
-                'per_page'    => $perPage,
+                'data' => $ranking,
+                'total' => $total,
+                'page' => $page,
+                'per_page' => $perPage,
                 'total_pages' => (int) ceil($total / $perPage),
             ];
         });
@@ -161,12 +161,12 @@ final readonly class SpkService
      */
     public function getSpkMatrixPage(string $programId, string $step, int $page, int $perPage, array $filters = []): array
     {
-        $cacheKey = "spk_matrix:{$programId}:{$step}:{$page}:{$perPage}:" . md5(serialize($filters));
+        $cacheKey = "spk_matrix:{$programId}:{$step}:{$page}:{$perPage}:".md5(serialize($filters));
 
         return Cache::tags(['spk'])->remember($cacheKey, now()->addMinutes(10), function () use ($programId, $step, $page, $perPage, $filters) {
             $program = AssistanceProgram::withTrashed()->find($programId);
 
-            if (!$program) {
+            if (! $program) {
                 throw new \RuntimeException('Program tidak ditemukan.');
             }
 
@@ -177,14 +177,13 @@ final readonly class SpkService
                 throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
             }
 
-
             $criteriaMap = [];
             foreach ($smartInputs as $c) {
                 $criteriaMap[$c['key']] = [
-                    'type'    => $c['type'] ?? 'number',
-                    'sifat'   => $c['sifat'] ?? 'benefit',
-                    'weight'  => ((float) ($c['weight'] ?? 0)) / 100,
-                    'ideal'   => $this->getIdealValue($c),
+                    'type' => $c['type'] ?? 'number',
+                    'sifat' => $c['sifat'] ?? 'benefit',
+                    'weight' => ((float) ($c['weight'] ?? 0)) / 100,
+                    'ideal' => $this->getIdealValue($c),
                     'options' => $c['options'] ?? null,
                 ];
             }
@@ -197,15 +196,15 @@ final readonly class SpkService
                 ->where('program_id', $programId)
                 ->whereNull('deleted_at');
 
-            if (!empty($filters['village_id'])) {
+            if (! empty($filters['village_id'])) {
                 $query->where('village_id', $filters['village_id']);
-            } elseif (!empty($filters['district_id'])) {
+            } elseif (! empty($filters['district_id'])) {
                 $query->where('district_id', $filters['district_id']);
-            } elseif (!empty($filters['regency_id'])) {
+            } elseif (! empty($filters['regency_id'])) {
                 $query->where('regency_id', $filters['regency_id']);
             }
 
-            if (!empty($filters['status'])) {
+            if (! empty($filters['status'])) {
                 $query->where('status', $filters['status']);
             }
 
@@ -217,7 +216,7 @@ final readonly class SpkService
                 ->offset($offset)
                 ->limit($perPage)
                 ->get();
-                
+
             $rows = [];
 
             foreach ($submissions as $submission) {
@@ -229,9 +228,9 @@ final readonly class SpkService
                 $data = $submission->submission_data ?? [];
 
                 $row = [
-                    'id'     => $submission->id,
-                    'nik'    => $submission->citizen->nik ?? '-',
-                    'name'   => $submission->citizen->full_name ?? '-',
+                    'id' => $submission->id,
+                    'nik' => $submission->citizen->nik ?? '-',
+                    'name' => $submission->citizen->full_name ?? '-',
                     'status' => $submission->status,
                 ];
 
@@ -241,34 +240,34 @@ final readonly class SpkService
                     $key = $c['key'];
                     $raw = $data[$key] ?? 0;
 
-                    if (($c['type'] ?? '') === 'select' && !empty($c['options'])) {
-                        $option  = collect($c['options'])->firstWhere('value', $raw);
-                        $value   = (float) ($option['score'] ?? 0);
+                    if (($c['type'] ?? '') === 'select' && ! empty($c['options'])) {
+                        $option = collect($c['options'])->firstWhere('value', $raw);
+                        $value = (float) ($option['score'] ?? 0);
                         $display = (string) $raw;
                     } else {
-                        $value   = (float) $raw;
+                        $value = (float) $raw;
                         $display = $c['type'] === 'currency'
-                            ? 'Rp ' . number_format($value, 0, ',', '.')
+                            ? 'Rp '.number_format($value, 0, ',', '.')
                             : (string) $raw;
                     }
 
-                    $cm    = $criteriaMap[$key];
-                    $norm  = $this->normalize($value, $cm['ideal'], $cm['sifat'], $cm['type']);
+                    $cm = $criteriaMap[$key];
+                    $norm = $this->normalize($value, $cm['ideal'], $cm['sifat'], $cm['type']);
                     $score = $norm * $cm['weight'];
 
                     if ($step === 'decision') {
                         $row[$key] = [
-                            'raw'     => $raw,
-                            'value'   => $value,
+                            'raw' => $raw,
+                            'value' => $value,
                             'display' => $display,
                         ];
                     } elseif ($step === 'normalized') {
                         $row[$key] = $norm;
-                        $row[$key . '_raw'] = $value;
+                        $row[$key.'_raw'] = $value;
                     } elseif ($step === 'weighted') {
-                        $row[$key . '_weighted'] = round($score, 4);
-                        $row[$key . '_norm'] = $norm;
-                        $row[$key . '_weight'] = round($cm['weight'], 4);
+                        $row[$key.'_weighted'] = round($score, 4);
+                        $row[$key.'_norm'] = $norm;
+                        $row[$key.'_weight'] = round($cm['weight'], 4);
                     }
 
                     $totalScore += $score;
@@ -282,10 +281,10 @@ final readonly class SpkService
             }
 
             return [
-                'data'        => $rows,
-                'total'       => $total,
-                'page'        => $page,
-                'per_page'    => $perPage,
+                'data' => $rows,
+                'total' => $total,
+                'page' => $page,
+                'per_page' => $perPage,
                 'total_pages' => (int) ceil($total / $perPage),
             ];
         });
@@ -294,13 +293,19 @@ final readonly class SpkService
     private function filterSmartInputs(array $inputs): array
     {
         return array_values(array_filter($inputs, function (array $input): bool {
-            $sifat  = $input['sifat'] ?? 'none';
+            $sifat = $input['sifat'] ?? 'none';
             $weight = (float) ($input['weight'] ?? 0);
-            $type   = $input['type'] ?? '';
+            $type = $input['type'] ?? '';
 
-            if (!in_array($sifat, ['benefit', 'cost'], true)) return false;
-            if ($weight <= 0) return false;
-            if (!in_array($type, ['number', 'decimal', 'currency', 'select'], true)) return false;
+            if (! in_array($sifat, ['benefit', 'cost'], true)) {
+                return false;
+            }
+            if ($weight <= 0) {
+                return false;
+            }
+            if (! in_array($type, ['number', 'decimal', 'currency', 'select'], true)) {
+                return false;
+            }
 
             return true;
         }));
@@ -310,7 +315,8 @@ final readonly class SpkService
     {
         if (($criteria['type'] ?? '') === 'select') {
             $options = $criteria['options'] ?? [];
-            $max = !empty($options) ? collect($options)->max('score') : 100;
+            $max = ! empty($options) ? collect($options)->max('score') : 100;
+
             return (float) ($max ?: 100);
         }
 
@@ -319,7 +325,9 @@ final readonly class SpkService
 
     private function normalize(float $value, float $ideal, string $sifat, string $type): float
     {
-        if ($ideal <= 0) return 0.0;
+        if ($ideal <= 0) {
+            return 0.0;
+        }
 
         if ($type === 'select') {
             return round(min($value / $ideal, 1.0), 4);
@@ -343,6 +351,7 @@ final readonly class SpkService
         if ($score >= $thresholds['considered']) {
             return ['label' => 'Dipertimbangkan', 'color' => 'orange'];
         }
+
         return ['label' => 'Tidak Direkomendasikan', 'color' => 'red'];
     }
 }

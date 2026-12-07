@@ -19,7 +19,7 @@ final class LogoutController extends Controller
 
     /**
      * Logout citizen - revoke current token.
-     * 
+     *
      * Middleware auth:api ensures user is authenticated.
      */
     public function __invoke(Request $request): JsonResponse
@@ -42,14 +42,14 @@ final class LogoutController extends Controller
             $this->authService->logout($user);
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Anda telah keluar dari sistem.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

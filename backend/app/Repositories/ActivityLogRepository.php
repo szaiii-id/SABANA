@@ -35,14 +35,14 @@ final class ActivityLogRepository
 
         $allLogs = $allLogs->sortByDesc('created_at')->values();
 
-        if (!empty($filters['actor_name'])) {
-            $allLogs = $allLogs->filter(fn($log) => str_contains(strtolower($log['actor_name']), strtolower($filters['actor_name'])));
+        if (! empty($filters['actor_name'])) {
+            $allLogs = $allLogs->filter(fn ($log) => str_contains(strtolower($log['actor_name']), strtolower($filters['actor_name'])));
         }
-        if (!empty($filters['actor_role'])) {
-            $allLogs = $allLogs->filter(fn($log) => ($log['actor_role'] ?? '') === $filters['actor_role']);
+        if (! empty($filters['actor_role'])) {
+            $allLogs = $allLogs->filter(fn ($log) => ($log['actor_role'] ?? '') === $filters['actor_role']);
         }
-        if (!empty($filters['module'])) {
-            $allLogs = $allLogs->filter(fn($log) => $log['module'] === $filters['module']);
+        if (! empty($filters['module'])) {
+            $allLogs = $allLogs->filter(fn ($log) => $log['module'] === $filters['module']);
         }
 
         $allLogs = $allLogs->values();
@@ -70,6 +70,6 @@ final class ActivityLogRepository
             $query->with(['submission', 'decider']);
         }
 
-        return $query->get()->map(fn(Loggable $model) => $model->toActivityLog());
+        return $query->get()->map(fn (Loggable $model) => $model->toActivityLog());
     }
 }

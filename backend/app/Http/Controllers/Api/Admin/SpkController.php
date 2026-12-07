@@ -17,20 +17,20 @@ final class SpkController extends Controller
 
     public function programs(Request $request): JsonResponse
     {
-        $search   = $request->query('search');
+        $search = $request->query('search');
         $programs = $this->spkService->getActivePrograms($search);
 
         return response()->json([
             'status' => 'success',
-            'data'   => $programs->map(fn($p) => [
-                'id'                => $p->id,
-                'name'              => $p->name,
-                'description'       => $p->description,
-                'quota_total'       => $p->quota_total,
-                'criteria_count'    => count($p->criteria['inputs'] ?? []),
+            'data' => $programs->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'description' => $p->description,
+                'quota_total' => $p->quota_total,
+                'criteria_count' => count($p->criteria['inputs'] ?? []),
                 'submissions_count' => $p->submissions_count ?? 0,
-                'status'            => $p->status,
-                'banner_url'        => $p->banner_url,
+                'status' => $p->status,
+                'banner_url' => $p->banner_url,
             ]),
         ]);
     }
@@ -43,11 +43,11 @@ final class SpkController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $data,
+                'data' => $data,
             ]);
         } catch (\RuntimeException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
             ], 422);
         }
@@ -57,18 +57,18 @@ final class SpkController extends Controller
     {
         try {
             $filters = $request->only(['regency_id', 'district_id', 'village_id', 'status']);
-            $page    = (int) $request->query('page', 1);
+            $page = (int) $request->query('page', 1);
             $perPage = (int) $request->query('per_page', 20);
 
             $data = $this->spkService->getSpkRankingPage($programId, $page, $perPage, $filters);
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $data,
+                'data' => $data,
             ]);
         } catch (\RuntimeException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
             ], 422);
         }
@@ -78,18 +78,18 @@ final class SpkController extends Controller
     {
         try {
             $filters = $request->only(['regency_id', 'district_id', 'village_id', 'status']);
-            $page    = (int) $request->query('page', 1);
+            $page = (int) $request->query('page', 1);
             $perPage = (int) $request->query('per_page', 20);
 
             $data = $this->spkService->getSpkMatrixPage($programId, $step, $page, $perPage, $filters);
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $data,
+                'data' => $data,
             ]);
         } catch (\RuntimeException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
             ], 422);
         }

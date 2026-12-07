@@ -36,6 +36,7 @@ final class AdminProfileControllerTest extends TestCase
     private function baseUrl(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/profile";
     }
 

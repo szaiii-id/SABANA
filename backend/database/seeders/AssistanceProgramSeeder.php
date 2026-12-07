@@ -324,10 +324,10 @@ class AssistanceProgramSeeder extends Seeder
             AssistanceProgram::updateOrCreate(['slug' => $data['slug']], $data);
         }
 
-        $this->command->info('✅ ' . count($programs) . ' program bansos created!');
-        $this->command->info('📊 Active: ' . AssistanceProgram::where('status', 'active')->count());
-        $this->command->info('📋 Draft: ' . AssistanceProgram::where('status', 'draft')->count());
-        $this->command->info('🔒 Closed: ' . AssistanceProgram::where('status', 'closed')->count());
-        $this->command->info('✅ Completed: ' . AssistanceProgram::where('status', 'completed')->count());
+        $this->command->info('✅ '.count($programs).' program bansos created!');
+        $this->command->info('📊 Active: '.AssistanceProgram::where('status', 'active')->count());
+        $this->command->info('📋 Draft: '.AssistanceProgram::where('status', 'draft')->count());
+        $this->command->info('🔒 Closed: '.AssistanceProgram::where('status', 'closed')->count());
+        $this->command->info('✅ Completed: '.AssistanceProgram::where('status', 'completed')->count());
     }
 }

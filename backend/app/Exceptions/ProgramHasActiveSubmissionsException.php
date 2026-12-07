@@ -14,7 +14,7 @@ final class ProgramHasActiveSubmissionsException extends RuntimeException
     ) {
         parent::__construct(
             sprintf(
-                "Tidak dapat menghapus program dengan %d pengajuan aktif. Tutup program terlebih dahulu.",
+                'Tidak dapat menghapus program dengan %d pengajuan aktif. Tutup program terlebih dahulu.',
                 $this->activeSubmissionsCount
             )
         );

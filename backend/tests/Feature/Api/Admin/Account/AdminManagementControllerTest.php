@@ -15,7 +15,9 @@ final class AdminManagementControllerTest extends TestCase
     use RefreshDatabase;
 
     private Admin $superAdmin;
+
     private Admin $regencyAdmin;
+
     private Admin $villageOfficer;
 
     protected function setUp(): void
@@ -49,6 +51,7 @@ final class AdminManagementControllerTest extends TestCase
     private function baseUrl(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/accounts";
     }
 
@@ -285,7 +288,7 @@ final class AdminManagementControllerTest extends TestCase
     {
         $this->actingAsAdmin($this->superAdmin);
 
-        $response = $this->getJson($this->baseUrl() . '?role=village_officer');
+        $response = $this->getJson($this->baseUrl().'?role=village_officer');
 
         $response->assertStatus(200);
         $response->assertJsonPath('status', 'success');
@@ -295,7 +298,7 @@ final class AdminManagementControllerTest extends TestCase
     {
         $this->actingAsAdmin($this->superAdmin);
 
-        $response = $this->getJson($this->baseUrl() . '?is_active=1');
+        $response = $this->getJson($this->baseUrl().'?is_active=1');
 
         $response->assertStatus(200);
         $response->assertJsonPath('status', 'success');

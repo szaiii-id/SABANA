@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 #[Group('database')]
@@ -21,8 +22,9 @@ class DatabaseRobustnessTest extends TestCase
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 $callback();
+
                 return; // Sukses, keluar
-            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+            } catch (AssertionFailedError $e) {
                 $lastException = $e;
                 if ($attempt < $maxAttempts) {
                     usleep($delayMs * 1000); // Tunggu sebelum retry
@@ -98,7 +100,6 @@ class DatabaseRobustnessTest extends TestCase
             );
         }
     }
-    
 
     // ========================================================================
     // PILAR 2: PERFORMANCE & LATENCY
@@ -146,7 +147,7 @@ class DatabaseRobustnessTest extends TestCase
                 $result = DB::select('SELECT 1');
                 $this->assertNotEmpty($result);
             } catch (\Exception $e) {
-                $errors[] = "Request #{$i} gagal: " . $e->getMessage();
+                $errors[] = "Request #{$i} gagal: ".$e->getMessage();
             }
         }
 
@@ -160,7 +161,7 @@ class DatabaseRobustnessTest extends TestCase
         $this->assertLessThan(
             5000,
             $duration,
-            sprintf("50 sequential requests terlalu lambat: %.2fms", $duration)
+            sprintf('50 sequential requests terlalu lambat: %.2fms', $duration)
         );
     }
 
@@ -173,7 +174,7 @@ class DatabaseRobustnessTest extends TestCase
     {
         $appTimezone = config('app.timezone');
 
-        $dbResult = DB::select("SHOW TIMEZONE");
+        $dbResult = DB::select('SHOW TIMEZONE');
         $this->assertNotEmpty($dbResult, 'Query SHOW TIMEZONE tidak mengembalikan hasil.');
 
         $dbTimezone = $dbResult[0]->TimeZone;
@@ -194,9 +195,9 @@ class DatabaseRobustnessTest extends TestCase
     public function test_6_db_utf8_encoding_integrity(): void
     {
         $testCases = [
-            'emoji'   => '🗳️ Sabana ID - Banjarmasin 🏠',
-            'arabic'  => 'بسم الله الرحمن الرحيم',
-            'banjar'  => 'Kada tapi ulun handak mendaftar bantuan',
+            'emoji' => '🗳️ Sabana ID - Banjarmasin 🏠',
+            'arabic' => 'بسم الله الرحمن الرحيم',
+            'banjar' => 'Kada tapi ulun handak mendaftar bantuan',
             'special' => 'NIK: 63°01\'23" N, KK: <>&"\'',
         ];
 
@@ -204,12 +205,12 @@ class DatabaseRobustnessTest extends TestCase
 
         foreach ($testCases as $type => $text) {
             try {
-                $result = DB::select("SELECT ? AS val", [$text]);
+                $result = DB::select('SELECT ? AS val', [$text]);
                 if ($result[0]->val !== $text) {
                     $errors[] = "{$type}: Encoding RUSAK!\nExpected: {$text}\nGot: {$result[0]->val}";
                 }
             } catch (\Exception $e) {
-                $errors[] = "{$type}: Exception - " . $e->getMessage();
+                $errors[] = "{$type}: Exception - ".$e->getMessage();
             }
         }
 

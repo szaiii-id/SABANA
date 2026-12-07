@@ -11,17 +11,18 @@ class AiAnalysisService
     {
         $this->ocrUrl = config('services.ocr.url');
         $this->nlpUrl = config('services.nlp.url');
-        
+
         if (empty($this->ocrUrl)) {
             Log::warning('OCR Service URL is not configured. Check SERVICES_OCR_URL in .env');
         }
-        
+
         if (empty($this->nlpUrl)) {
             Log::warning('NLP Service URL is not configured. Check SERVICES_NLP_URL in .env');
         }
     }
 
     private string $ocrUrl;
+
     private string $nlpUrl;
 
     public function extractText(string $imageUrl, array $fieldLabels = []): array
@@ -29,20 +30,23 @@ class AiAnalysisService
         try {
             $response = Http::timeout(30)
                 ->post("{$this->ocrUrl}/ocr/extract", [
-                    'image_url'    => $imageUrl,
+                    'image_url' => $imageUrl,
                     'field_labels' => $fieldLabels,
                 ]);
 
             if ($response->successful()) {
                 Log::info('OCR berhasil', ['url' => $imageUrl]);
+
                 return $response->json();
             }
 
             Log::warning('OCR gagal', ['status' => $response->status()]);
+
             return $this->emptyOcrResult();
 
         } catch (\Exception $e) {
-            Log::error('OCR error: ' . $e->getMessage());
+            Log::error('OCR error: '.$e->getMessage());
+
             return $this->emptyOcrResult();
         }
     }
@@ -53,7 +57,7 @@ class AiAnalysisService
             $response = Http::timeout(15)
                 ->post("{$this->nlpUrl}/nlp/match", [
                     'ocr_text' => $ocrText,
-                    'fields'   => $fields,
+                    'fields' => $fields,
                 ]);
 
             if ($response->successful()) {
@@ -62,14 +66,17 @@ class AiAnalysisService
                     $result['results'] ?? [],
                     $fields
                 );
+
                 return $result;
             }
 
             Log::warning('NLP match gagal', ['status' => $response->status()]);
+
             return $this->emptyNlpResult();
 
         } catch (\Exception $e) {
-            Log::error('NLP error: ' . $e->getMessage());
+            Log::error('NLP error: '.$e->getMessage());
+
             return $this->emptyNlpResult();
         }
     }
@@ -78,22 +85,22 @@ class AiAnalysisService
     {
         $ocrResult = $this->extractText($imageUrl, array_column($fields, 'label'));
 
-        if (!$ocrResult['success']) {
+        if (! $ocrResult['success']) {
             return [
-                'success'  => false,
+                'success' => false,
                 'ocr_text' => null,
-                'matches'  => [],
-                'summary'  => null,
+                'matches' => [],
+                'summary' => null,
             ];
         }
 
         $nlpResult = $this->matchFields($ocrResult['full_text'], $fields);
 
         return [
-            'success'  => true,
+            'success' => true,
             'ocr_text' => $ocrResult['full_text'],
-            'matches'  => $nlpResult['results'] ?? [],
-            'summary'  => $nlpResult['summary'] ?? null,
+            'matches' => $nlpResult['results'] ?? [],
+            'summary' => $nlpResult['summary'] ?? null,
         ];
     }
 

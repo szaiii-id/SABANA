@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Assistance;
 
-use App\Models\AssistanceProgram;
-use App\Models\Citizen;
-use App\Models\AssistanceSubmission;
-use App\Services\Assistance\AssistanceSubmissionService;
 use App\Exceptions\SubmissionException;
+use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
+use App\Services\Assistance\AssistanceSubmissionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
@@ -20,7 +20,9 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
     use RefreshDatabase;
 
     private AssistanceSubmissionService $service;
+
     private Citizen $citizen;
+
     private AssistanceProgram $program;
 
     protected function setUp(): void
@@ -35,12 +37,12 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Integration Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $this->program = AssistanceProgram::query()->create([
-            'name' => 'Integration Program ' . uniqid(),
+            'name' => 'Integration Program '.uniqid(),
             'description' => 'Deskripsi integration',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -147,7 +149,7 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
     public function test_submit_throws_when_quota_full(): void
     {
         $fullProgram = AssistanceProgram::query()->create([
-            'name' => 'Full Quota Program ' . uniqid(),
+            'name' => 'Full Quota Program '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -188,7 +190,7 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
     public function test_submit_throws_for_program_not_started(): void
     {
         $futureProgram = AssistanceProgram::query()->create([
-            'name' => 'Future Program ' . uniqid(),
+            'name' => 'Future Program '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->addDays(10),
             'end_date' => now()->addDays(30),
@@ -235,6 +237,4 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
 
         $this->service->submit($this->citizen, $payload, [], 'IDEMPOTENCY-KEY-001');
     }
-
-
 }

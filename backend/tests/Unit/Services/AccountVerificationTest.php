@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Services\AuthService;
+use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
-use App\Jobs\SendWhatsAppJob;
-use Illuminate\Validation\ValidationException;
+use App\Services\AuthService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Mockery;
-use Exception;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
-
+use Tests\TestCase;
 
 final class AccountVerificationTest extends TestCase
 {
-    use MockeryPHPUnitIntegration; 
+    use MockeryPHPUnitIntegration;
+
     private CitizenRepositoryInterface $citizenRepo;
+
     private AuthService $authService;
+
     private Citizen $unverifiedCitizen;
+
     private string $testIp = '127.0.0.1';
-    
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -36,13 +38,13 @@ final class AccountVerificationTest extends TestCase
         $this->authService = new AuthService($this->citizenRepo);
 
         $this->unverifiedCitizen = Citizen::factory()->make([
-            'id'                       => 1,
-            'nik'                      => '6301012345678901',
-            'whatsapp_number'          => '08123456789',
-            'full_name'                => 'Akhmad Jainudin',
-            'temporary_pin'            => Hash::make('123456'),
+            'id' => 1,
+            'nik' => '6301012345678901',
+            'whatsapp_number' => '08123456789',
+            'full_name' => 'Akhmad Jainudin',
+            'temporary_pin' => Hash::make('123456'),
             'temporary_pin_expired_at' => now()->addMinutes(10),
-            'is_verified'              => false,
+            'is_verified' => false,
         ]);
 
         RateLimiter::clear('verify-otp:6301012345678901');
@@ -58,16 +60,15 @@ final class AccountVerificationTest extends TestCase
         parent::tearDown();
     }
 
-
     // ===== VERIFIKASI OTP =====
 
     /** @test */
     public function test_verify_otp_successfully(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'otp'             => '123456',
+            'otp' => '123456',
         ];
 
         // AuthService pakai findByNikWithLock (bukan findByNikAndWhatsapp)
@@ -82,8 +83,8 @@ final class AccountVerificationTest extends TestCase
         $this->citizenRepo->shouldReceive('update')
             ->once()
             ->with(1, [
-                'is_verified'              => true,
-                'temporary_pin'            => null,
+                'is_verified' => true,
+                'temporary_pin' => null,
                 'temporary_pin_expired_at' => null,
             ])
             ->andReturn(true);
@@ -98,9 +99,9 @@ final class AccountVerificationTest extends TestCase
     public function test_verify_otp_fails_if_otp_is_wrong(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'otp'             => '999999',
+            'otp' => '999999',
         ];
 
         $this->citizenRepo->shouldReceive('findByNikWithLock')
@@ -116,9 +117,9 @@ final class AccountVerificationTest extends TestCase
     public function test_verify_otp_fails_if_otp_is_expired(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'otp'             => '123456',
+            'otp' => '123456',
         ];
 
         $this->citizenRepo->shouldReceive('findByNikWithLock')
@@ -138,16 +139,16 @@ final class AccountVerificationTest extends TestCase
     public function test_verify_otp_fails_if_account_already_verified(): void
     {
         $verifiedCitizen = Citizen::factory()->make([
-            'id'              => 2,
-            'nik'             => '6301012345678901',
-            'is_verified'     => true,
+            'id' => 2,
+            'nik' => '6301012345678901',
+            'is_verified' => true,
             'whatsapp_number' => '08123456789',
         ]);
 
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'otp'             => '123456',
+            'otp' => '123456',
         ];
 
         $this->citizenRepo->shouldReceive('findByNikWithLock')
@@ -163,9 +164,9 @@ final class AccountVerificationTest extends TestCase
     public function test_verify_otp_fails_when_citizen_not_found(): void
     {
         $data = [
-            'nik'             => '6309999999999999',
+            'nik' => '6309999999999999',
             'whatsapp_number' => '08123456789',
-            'otp'             => '123456',
+            'otp' => '123456',
         ];
 
         $this->citizenRepo->shouldReceive('findByNikWithLock')
@@ -183,7 +184,7 @@ final class AccountVerificationTest extends TestCase
     public function test_resend_otp_successfully(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
 
@@ -209,10 +210,10 @@ final class AccountVerificationTest extends TestCase
     public function test_resend_otp_blocked_by_rate_limiter(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
-        $key = 'resend-otp:' . $data['nik'];
+        $key = 'resend-otp:'.$data['nik'];
 
         // Hit rate limiter 3x
         for ($i = 0; $i < 3; $i++) {
@@ -229,7 +230,7 @@ final class AccountVerificationTest extends TestCase
     public function test_resend_otp_blocked_when_otp_still_active(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
 
@@ -251,14 +252,14 @@ final class AccountVerificationTest extends TestCase
     public function test_resend_otp_fails_when_already_verified(): void
     {
         $verifiedCitizen = Citizen::factory()->make([
-            'id'              => 2,
-            'nik'             => '6301012345678901',
-            'is_verified'     => true,
+            'id' => 2,
+            'nik' => '6301012345678901',
+            'is_verified' => true,
             'whatsapp_number' => '08123456789',
         ]);
 
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Contracts\ActivityLogs\Loggable;
 use App\Contracts\ActivityLogs\HasDateFilter;
+use App\Contracts\ActivityLogs\Loggable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SubmissionVerification extends Model implements Loggable
 {
-    use HasUuids, HasFactory, HasDateFilter;
+    use HasDateFilter, HasFactory, HasUuids;
 
     protected $table = 'submission_verifications';
 
@@ -53,34 +53,34 @@ class SubmissionVerification extends Model implements Loggable
     public function toActivityLog(): array
     {
         return [
-            'id'           => $this->id,
-            'actor_type'   => 'admin',
-            'actor_name'   => $this->admin_name,
-            'actor_role'   => null,
-            'module'       => 'verification',
-            'action'       => $this->action_type,
+            'id' => $this->id,
+            'actor_type' => 'admin',
+            'actor_name' => $this->admin_name,
+            'actor_role' => null,
+            'module' => 'verification',
+            'action' => $this->action_type,
             'action_label' => $this->verificationLabel(),
-            'target_type'  => 'submission',
-            'target_name'  => $this->submission?->registration_number,
-            'metadata'     => ['notes' => $this->notes],
-            'ip_address'   => null,
-            'created_at'   => $this->created_at->toDateTimeString(),
-            'source'       => 'submission_verifications',
+            'target_type' => 'submission',
+            'target_name' => $this->submission?->registration_number,
+            'metadata' => ['notes' => $this->notes],
+            'ip_address' => null,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'source' => 'submission_verifications',
         ];
     }
 
     public function verificationLabel(): string
     {
         return match ($this->action_type) {
-            'approved'             => 'Menyetujui Pengajuan',
-            'rejected'             => 'Menolak Pengajuan',
-            'revision_requested'   => 'Meminta Perbaikan',
-            'completed'            => 'Menandai Selesai',
-            'unvalidated'          => 'Membatalkan Persetujuan',
+            'approved' => 'Menyetujui Pengajuan',
+            'rejected' => 'Menolak Pengajuan',
+            'revision_requested' => 'Meminta Perbaikan',
+            'completed' => 'Menandai Selesai',
+            'unvalidated' => 'Membatalkan Persetujuan',
             'evaluation_triggered' => 'Trigger Evaluasi',
-            'evaluation_approved'  => 'Evaluasi Disetujui',
-            'evaluation_revoked'   => 'Evaluasi Ditolak',
-            default                => $this->action_type,
+            'evaluation_approved' => 'Evaluasi Disetujui',
+            'evaluation_revoked' => 'Evaluasi Ditolak',
+            default => $this->action_type,
         };
     }
 }

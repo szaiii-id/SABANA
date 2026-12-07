@@ -2,24 +2,25 @@
 
 namespace Tests\Unit\Http\Requests\Citizen;
 
-use Tests\TestCase;
 use App\Http\Requests\Citizen\UpdatePinRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class UpdatePinRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new UpdatePinRequest();
+        $request = new UpdatePinRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'current_pin'          => '123456',
-            'new_pin'              => '654321',
+            'current_pin' => '123456',
+            'new_pin' => '654321',
             'new_pin_confirmation' => '654321',
         ];
     }

@@ -35,6 +35,7 @@ final class ProgramControllerTest extends TestCase
     private function baseUrl(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/programs";
     }
 
@@ -46,7 +47,7 @@ final class ProgramControllerTest extends TestCase
     private function createProgram(array $overrides = []): AssistanceProgram
     {
         return AssistanceProgram::query()->create(array_merge([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi program test',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),

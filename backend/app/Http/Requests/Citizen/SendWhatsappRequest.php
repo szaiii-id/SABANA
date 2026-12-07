@@ -29,8 +29,8 @@ class SendWhatsappRequest extends FormRequest
     {
         return [
             'pesan.required' => 'Pesan laporan wajib diisi.',
-            'pesan.min'      => 'Pesan laporan minimal 10 karakter.',
-            'pesan.max'      => 'Pesan laporan maksimal 1000 karakter.',
+            'pesan.min' => 'Pesan laporan minimal 10 karakter.',
+            'pesan.max' => 'Pesan laporan maksimal 1000 karakter.',
         ];
     }
 }

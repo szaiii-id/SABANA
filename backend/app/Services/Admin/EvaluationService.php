@@ -29,10 +29,10 @@ final readonly class EvaluationService
 
     public function getList(Admin $admin, array $filters): LengthAwarePaginator
     {
-        $cacheKey = 'evaluations:list:' . md5(serialize([
+        $cacheKey = 'evaluations:list:'.md5(serialize([
             'admin_id' => $admin->id,
-            'role'     => $admin->role,
-            'filters'  => $filters,
+            'role' => $admin->role,
+            'filters' => $filters,
         ]));
 
         return Cache::tags(['evaluations'])->remember($cacheKey, 60, function () use ($admin, $filters) {
@@ -57,11 +57,11 @@ final readonly class EvaluationService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$evaluationLog) {
+            if (! $evaluationLog) {
                 throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
-            if (!$evaluationLog->new_submission_id) {
+            if (! $evaluationLog->new_submission_id) {
                 throw new \Exception('Submission evaluasi belum tersedia.');
             }
 
@@ -69,7 +69,7 @@ final readonly class EvaluationService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$submission) {
+            if (! $submission) {
                 throw new \Exception('Submission tidak ditemukan.');
             }
 
@@ -78,13 +78,13 @@ final readonly class EvaluationService
 
             // Update submission
             $submission->update([
-                'status'              => 'validated',
+                'status' => 'validated',
                 'last_submission_date' => now(),
             ]);
 
             // Update evaluation log
             $this->repository->updateStatus($evaluationLog, [
-                'status'     => 'approved',
+                'status' => 'approved',
                 'decided_by' => $actor->id,
                 'decided_at' => now(),
             ]);
@@ -92,7 +92,7 @@ final readonly class EvaluationService
             Log::info('Evaluation approved', [
                 'evaluation_id' => $evaluationLogId,
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
+                'admin_id' => $actor->id,
             ]);
 
             return $submission;
@@ -130,11 +130,11 @@ final readonly class EvaluationService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$evaluationLog) {
+            if (! $evaluationLog) {
                 throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
-            if (!$evaluationLog->new_submission_id) {
+            if (! $evaluationLog->new_submission_id) {
                 throw new \Exception('Submission evaluasi belum tersedia.');
             }
 
@@ -146,13 +146,13 @@ final readonly class EvaluationService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$submission) {
+            if (! $submission) {
                 throw new \Exception('Submission tidak ditemukan.');
             }
 
             // Update submission baru → rejected
             $submission->update([
-                'status'              => 'rejected',
+                'status' => 'rejected',
                 'last_submission_date' => now(),
             ]);
 
@@ -169,16 +169,16 @@ final readonly class EvaluationService
 
             // Update evaluation log
             $this->repository->updateStatus($evaluationLog, [
-                'status'         => 'revoked',
+                'status' => 'revoked',
                 'decision_notes' => trim($notes),
-                'decided_by'     => $actor->id,
-                'decided_at'     => now(),
+                'decided_by' => $actor->id,
+                'decided_at' => now(),
             ]);
 
             Log::info('Evaluation revoked', [
                 'evaluation_id' => $evaluationLogId,
                 'submission_id' => $submission->id,
-                'admin_id'      => $actor->id,
+                'admin_id' => $actor->id,
             ]);
 
             return $submission;
@@ -209,7 +209,7 @@ final readonly class EvaluationService
     {
         $program = $submission->program;
 
-        if (!$program) {
+        if (! $program) {
             throw new \Exception('Program tidak ditemukan.');
         }
 
@@ -233,18 +233,18 @@ final readonly class EvaluationService
     private function buildApprovedMessage(AssistanceSubmission $submission): string
     {
         return "*[SABANA KALSEL - EVALUASI]*\n\n"
-            . "Halo {$submission->citizen->full_name},\n\n"
-            . "Hasil evaluasi program *{$submission->program->name}* Anda telah *DISETUJUI*.\n\n"
-            . "Bantuan Anda akan dilanjutkan. Silakan cek aplikasi SABANA untuk informasi lebih lanjut.";
+            ."Halo {$submission->citizen->full_name},\n\n"
+            ."Hasil evaluasi program *{$submission->program->name}* Anda telah *DISETUJUI*.\n\n"
+            .'Bantuan Anda akan dilanjutkan. Silakan cek aplikasi SABANA untuk informasi lebih lanjut.';
     }
 
     private function buildRevokedMessage(AssistanceSubmission $submission, string $notes): string
     {
         return "*[SABANA KALSEL - EVALUASI]*\n\n"
-            . "Halo {$submission->citizen->full_name},\n\n"
-            . "Hasil evaluasi program *{$submission->program->name}* Anda telah *DITOLAK dan DIHENTIKAN*.\n\n"
-            . "Catatan: {$notes}\n\n"
-            . "Bantuan Anda dihentikan. Silakan hubungi Petugas Desa.";
+            ."Halo {$submission->citizen->full_name},\n\n"
+            ."Hasil evaluasi program *{$submission->program->name}* Anda telah *DITOLAK dan DIHENTIKAN*.\n\n"
+            ."Catatan: {$notes}\n\n"
+            .'Bantuan Anda dihentikan. Silakan hubungi Petugas Desa.';
     }
 
     /*

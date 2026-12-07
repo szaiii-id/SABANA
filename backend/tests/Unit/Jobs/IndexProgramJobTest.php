@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Jobs;
 
-use Tests\TestCase;
 use App\Jobs\IndexProgramJob;
-use App\Models\AssistanceProgram;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use ReflectionProperty;
+use Tests\TestCase;
 
 final class IndexProgramJobTest extends TestCase
 {
@@ -17,6 +18,7 @@ final class IndexProgramJobTest extends TestCase
     private function getPrivateProperty(object $object, string $property): mixed
     {
         $ref = new ReflectionProperty($object, $property);
+
         return $ref->getValue($object);
     }
 
@@ -63,13 +65,13 @@ final class IndexProgramJobTest extends TestCase
     {
         $job = new IndexProgramJob('test-id');
 
-        $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $job);
+        $this->assertInstanceOf(ShouldQueue::class, $job);
     }
 
     public function test_job_uses_queueable_trait(): void
     {
         $job = new IndexProgramJob('test-id');
 
-        $this->assertContains(\Illuminate\Foundation\Queue\Queueable::class, class_uses($job));
+        $this->assertContains(Queueable::class, class_uses($job));
     }
 }

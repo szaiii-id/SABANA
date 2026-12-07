@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\Http\Resources;
 
-use Tests\TestCase;
-use App\Models\AssistanceSubmission;
-use App\Models\AssistanceProgram;
-use App\Models\Citizen;
 use App\Http\Resources\SubmissionResource;
+use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class SubmissionResourceTest extends TestCase
 {
@@ -19,10 +19,10 @@ class SubmissionResourceTest extends TestCase
         $program = AssistanceProgram::factory()->create(['name' => 'BLT Dana Desa']);
 
         return AssistanceSubmission::factory()->create([
-            'citizen_id'          => $citizen->id,
-            'program_id'          => $program->id,
+            'citizen_id' => $citizen->id,
+            'program_id' => $program->id,
             'registration_number' => 'SBN-ABC12345',
-            'status'              => $status,
+            'status' => $status,
         ]);
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\AssistanceProgram;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -85,7 +86,7 @@ final class AssistanceProgramTest extends TestCase
     {
         $this->createProgram(['name' => 'Bantuan', 'slug' => 'bantuan']);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         $this->createProgram(['name' => 'Bantuan', 'slug' => 'bantuan']);
     }

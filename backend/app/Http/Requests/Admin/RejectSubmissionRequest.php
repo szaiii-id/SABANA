@@ -21,8 +21,8 @@ class RejectSubmissionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'notes'            => 'required|string|min:10|max:500',
-            'revision_items'   => 'sometimes|array',
+            'notes' => 'required|string|min:10|max:500',
+            'revision_items' => 'sometimes|array',
             'revision_items.*' => 'string',
         ];
     }
@@ -31,8 +31,8 @@ class RejectSubmissionRequest extends FormRequest
     {
         return [
             'notes.required' => 'Alasan wajib diisi.',
-            'notes.min'      => 'Alasan minimal 10 karakter.',
-            'notes.max'      => 'Alasan maksimal 500 karakter.',
+            'notes.min' => 'Alasan minimal 10 karakter.',
+            'notes.max' => 'Alasan maksimal 500 karakter.',
         ];
     }
 }

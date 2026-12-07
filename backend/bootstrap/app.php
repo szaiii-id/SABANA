@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'abilities' => CheckAbilities::class,
-            'ability'   => CheckForAnyAbility::class,
+            'ability' => CheckForAnyAbility::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -26,9 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 $firstError = collect($e->errors())->flatten()->first();
 
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $firstError,
-                    'errors'  => $e->errors(),
+                    'errors' => $e->errors(),
                 ], 422);
             }
         });

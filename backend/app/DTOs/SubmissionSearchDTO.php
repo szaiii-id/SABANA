@@ -44,18 +44,18 @@ final readonly class SubmissionSearchDTO
     public function toArray(): array
     {
         return array_filter([
-            'search'         => $this->search,
-            'status'         => $this->status,
-            'program_id'     => $this->programId,
-            'village_id'     => $this->villageId,
-            'district_id'    => $this->districtId,
-            'regency_id'     => $this->regencyId,
-            'sort_by'        => $this->sortBy,
+            'search' => $this->search,
+            'status' => $this->status,
+            'program_id' => $this->programId,
+            'village_id' => $this->villageId,
+            'district_id' => $this->districtId,
+            'regency_id' => $this->regencyId,
+            'sort_by' => $this->sortBy,
             'sort_direction' => $this->sortDirection,
-            'page'           => $this->page,
-            'per_page'       => $this->perPage,
+            'page' => $this->page,
+            'per_page' => $this->perPage,
             'recommendation' => $this->recommendation,
-            'smart_sort'       => $this->smartSort,
+            'smart_sort' => $this->smartSort,
         ], fn ($value) => $value !== null);
     }
 
@@ -66,11 +66,11 @@ final readonly class SubmissionSearchDTO
     {
         return match ($this->recommendation) {
             'highly_recommended' => ['gte' => 0.70, 'lte' => 1.00],
-            'recommended'        => ['gte' => 0.50, 'lt'  => 0.70],
-            'considered'         => ['gte' => 0.30, 'lt'  => 0.50],
-            'not_recommended'    => ['gte' => 0.00, 'lt'  => 0.30],
-            'unscored'           => null, // null score
-            default              => null,
+            'recommended' => ['gte' => 0.50, 'lt' => 0.70],
+            'considered' => ['gte' => 0.30, 'lt' => 0.50],
+            'not_recommended' => ['gte' => 0.00, 'lt' => 0.30],
+            'unscored' => null, // null score
+            default => null,
         };
     }
 }

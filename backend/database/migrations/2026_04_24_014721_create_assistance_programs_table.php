@@ -15,7 +15,7 @@ return new class extends Migration
             $table->text('description');
             $table->jsonb('criteria')->nullable();
             $table->jsonb('ai_config')->nullable();
-            
+
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
             $table->integer('quota_total')->nullable();
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('banner_url')->nullable();
             $table->string('banner_public_id')->nullable();
             $table->enum('status', ['draft', 'active', 'closed', 'completed'])->default('draft');
-            
+
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();

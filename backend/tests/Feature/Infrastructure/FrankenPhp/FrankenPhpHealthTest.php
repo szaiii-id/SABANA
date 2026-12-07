@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Infrastructure\FrankenPhp;
 
-use Tests\TestCase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 class FrankenPhpHealthTest extends TestCase
@@ -50,7 +50,7 @@ class FrankenPhpHealthTest extends TestCase
     /** @test */
     public function test_sad_path_invalid_route_returns_404(): void
     {
-        $response = Http::get('http://backend:80/non-existent-route-' . uniqid());
+        $response = Http::get('http://backend:80/non-existent-route-'.uniqid());
 
         $this->assertEquals(404, $response->status());
     }

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\RevokeEvaluationRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class RevokeEvaluationRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new RevokeEvaluationRequest();
+        $request = new RevokeEvaluationRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
 
         return $validator->errors()->toArray();
@@ -97,7 +97,7 @@ final class RevokeEvaluationRequestTest extends TestCase
     // ===== EQUIVALENCE PARTITION =====
     public function test_notes_with_whitespace_only_fails(): void
     {
-        $errors = $this->validate(['notes' => '          ']); 
+        $errors = $this->validate(['notes' => '          ']);
         $this->assertArrayHasKey('notes', $errors);
     }
 
@@ -119,7 +119,7 @@ final class RevokeEvaluationRequestTest extends TestCase
 
     public function test_sql_injection_in_notes_passes_string_validation(): void
     {
-        $errors = $this->validate(['notes' => "DROP TABLE users; -- dan teks tambahan"]);
+        $errors = $this->validate(['notes' => 'DROP TABLE users; -- dan teks tambahan']);
 
         $this->assertEmpty($errors);
     }

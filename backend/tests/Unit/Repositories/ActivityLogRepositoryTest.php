@@ -5,11 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Repositories;
 
 use App\Models\ActivityLog;
-use App\Models\SubmissionVerification;
-use App\Models\AssistanceSubmission;
-use App\Models\AssistanceProgram;
-use App\Models\Citizen;
-use App\Models\Admin;
 use App\Repositories\ActivityLogRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;

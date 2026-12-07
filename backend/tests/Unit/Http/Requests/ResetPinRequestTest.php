@@ -2,26 +2,27 @@
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\ResetPinRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class ResetPinRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new ResetPinRequest();
+        $request = new ResetPinRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'                  => '6301234567890123',
-            'whatsapp_number'      => '6281234567890',
-            'otp'                  => '123456',
-            'new_pin'              => '654321',
+            'nik' => '6301234567890123',
+            'whatsapp_number' => '6281234567890',
+            'otp' => '123456',
+            'new_pin' => '654321',
             'new_pin_confirmation' => '654321',
         ];
     }

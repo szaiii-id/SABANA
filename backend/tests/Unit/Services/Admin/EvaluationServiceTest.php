@@ -18,6 +18,7 @@ final class EvaluationServiceTest extends TestCase
     use RefreshDatabase;
 
     private EvaluationRepositoryInterface $repository;
+
     private EvaluationService $service;
 
     protected function setUp(): void

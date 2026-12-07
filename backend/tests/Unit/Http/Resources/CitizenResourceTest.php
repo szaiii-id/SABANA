@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Http\Resources;
 
-use Tests\TestCase;
-use App\Models\Citizen;
 use App\Http\Resources\CitizenResource;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Tests\TestCase;
 
 class CitizenResourceTest extends TestCase
 {
@@ -19,16 +19,16 @@ class CitizenResourceTest extends TestCase
     public function test_resource_has_required_keys()
     {
         $citizen = Citizen::factory()->create([
-            'nik'                => '6301234567890123',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'full_name'          => 'Muhammad Noor',
-            'whatsapp_number'    => '6281234567890',
-            'is_verified'        => false,
-            'last_login_at'      => null,
+            'full_name' => 'Muhammad Noor',
+            'whatsapp_number' => '6281234567890',
+            'is_verified' => false,
+            'last_login_at' => null,
         ]);
 
         $resource = new CitizenResource($citizen);
-        $response = $resource->toArray(new Request());
+        $response = $resource->toArray(new Request);
 
         $this->assertArrayHasKey('nik', $response);
         $this->assertArrayHasKey('family_card_number', $response);
@@ -45,15 +45,15 @@ class CitizenResourceTest extends TestCase
     public function test_resource_returns_correct_values()
     {
         $citizen = Citizen::factory()->create([
-            'nik'                => '6301234567890123',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'full_name'          => 'Muhammad Noor',
-            'whatsapp_number'    => '6281234567890',
-            'is_verified'        => false,
+            'full_name' => 'Muhammad Noor',
+            'whatsapp_number' => '6281234567890',
+            'is_verified' => false,
         ]);
 
         $resource = new CitizenResource($citizen);
-        $response = $resource->toArray(new Request());
+        $response = $resource->toArray(new Request);
 
         $this->assertEquals('6301234567890123', $response['nik']);
         $this->assertEquals('Muhammad Noor', $response['full_name']);
@@ -72,7 +72,7 @@ class CitizenResourceTest extends TestCase
         ]);
 
         $resource = new CitizenResource($citizen);
-        $response = $resource->toArray(new Request());
+        $response = $resource->toArray(new Request);
 
         $this->assertNull($response['last_login']);
     }
@@ -84,7 +84,7 @@ class CitizenResourceTest extends TestCase
         ]);
 
         $resource = new CitizenResource($citizen);
-        $response = $resource->toArray(new Request());
+        $response = $resource->toArray(new Request);
 
         $this->assertNotNull($response['last_login']);
         $this->assertStringContainsString('2024', $response['last_login']);
@@ -101,7 +101,7 @@ class CitizenResourceTest extends TestCase
         ]);
 
         $resource = new CitizenResource($citizen);
-        $response = $resource->toArray(new Request());
+        $response = $resource->toArray(new Request);
 
         $this->assertArrayNotHasKey('pin', $response);
         $this->assertArrayNotHasKey('temporary_pin', $response);

@@ -7,6 +7,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Citizen;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -53,14 +56,14 @@ final class CitizenModelTest extends TestCase
         $citizen = $this->createCitizen();
 
         $this->assertCount(0, $citizen->assistanceSubmissions);
-        $this->assertInstanceOf(\Illuminate\Database\Eloquent\Collection::class, $citizen->assistanceSubmissions);
+        $this->assertInstanceOf(Collection::class, $citizen->assistanceSubmissions);
     }
 
     // ===== (2) SAD PATH =====
 
     public function test_gagal_membuat_citizen_tanpa_nik(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Citizen::create(['full_name' => 'Tanpa NIK']);
     }
@@ -69,14 +72,14 @@ final class CitizenModelTest extends TestCase
     {
         $this->createCitizen(['nik' => '6371012508900001']);
 
-        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        $this->expectException(UniqueConstraintViolationException::class);
 
         $this->createCitizen(['nik' => '6371012508900001']);
     }
 
     public function test_gagal_membuat_citizen_tanpa_family_card_number_karena_db_not_null(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Citizen::create([
             'nik' => '6371012508900008',
@@ -158,7 +161,7 @@ final class CitizenModelTest extends TestCase
 
     public function test_family_card_number_tidak_boleh_null_karena_db_constraint(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         $this->createCitizen(['family_card_number' => null]);
     }
@@ -170,9 +173,9 @@ final class CitizenModelTest extends TestCase
         try {
             $citizen = $this->createCitizen(['family_card_number' => '']);
             $this->assertEquals('', $citizen->family_card_number);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             $this->markTestSkipped(
-                '⚠️ DB menolak string kosong di family_card_number. ' .
+                '⚠️ DB menolak string kosong di family_card_number. '.
                 'Pertimbangkan: $table->string("family_card_number")->default("")->change();'
             );
         }
@@ -310,14 +313,14 @@ final class CitizenModelTest extends TestCase
 
         DB::transaction(function () use ($citizen) {
             $locked = Citizen::where('id', $citizen->id)->lockForUpdate()->first();
-            if (!$locked->is_verified) {
+            if (! $locked->is_verified) {
                 $locked->update(['is_verified' => true]);
             }
         });
 
         DB::transaction(function () use ($citizen) {
             $locked = Citizen::where('id', $citizen->id)->lockForUpdate()->first();
-            if (!$locked->is_verified) {
+            if (! $locked->is_verified) {
                 $locked->update(['is_verified' => true]);
             }
         });
@@ -327,7 +330,7 @@ final class CitizenModelTest extends TestCase
 
     // ===== (10) SECURITY =====
 
-    public function test_pin_tidak_muncul_di_toArray(): void
+    public function test_pin_tidak_muncul_di_to_array(): void
     {
         $citizen = $this->createCitizen(['pin' => Hash::make('rahasia123')]);
 
@@ -336,7 +339,7 @@ final class CitizenModelTest extends TestCase
         $this->assertArrayNotHasKey('pin', $array);
     }
 
-    public function test_temporary_pin_tidak_muncul_di_toArray(): void
+    public function test_temporary_pin_tidak_muncul_di_to_array(): void
     {
         $citizen = $this->createCitizen(['temporary_pin' => Hash::make('otp123')]);
 

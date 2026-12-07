@@ -16,25 +16,25 @@ final class ProgramRepository implements ProgramRepositoryInterface
         private readonly ProgramSearchService $searchService
     ) {}
 
-public function getAll(array $filters, int $perPage = 15): LengthAwarePaginator
-{
-    if (!empty($filters['search'])) {
-        return $this->searchService->search($filters, $perPage);
+    public function getAll(array $filters, int $perPage = 15): LengthAwarePaginator
+    {
+        if (! empty($filters['search'])) {
+            return $this->searchService->search($filters, $perPage);
+        }
+
+        $query = AssistanceProgram::query();
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        return $query->latest()->paginate($perPage);
     }
 
-    $query = AssistanceProgram::query();
-
-    if (!empty($filters['status'])) {
-        $query->where('status', $filters['status']);
+    public function findById(string $id): ?AssistanceProgram
+    {
+        return AssistanceProgram::find($id);
     }
-
-    return $query->latest()->paginate($perPage);
-}
-
-public function findById(string $id): ?AssistanceProgram
-{
-    return AssistanceProgram::find($id);
-}
 
     public function create(array $data): AssistanceProgram
     {
@@ -57,7 +57,7 @@ public function findById(string $id): ?AssistanceProgram
             ->where('start_date', '<=', now())
             ->where(function ($q) {
                 $q->whereNull('end_date')
-                  ->orWhere('end_date', '>=', now());
+                    ->orWhere('end_date', '>=', now());
             })
             ->latest()
             ->get();

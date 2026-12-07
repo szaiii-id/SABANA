@@ -9,7 +9,7 @@ use Cloudinary\Cloudinary;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
-final class CloudinaryStorageProvider implements FileStorageInterface 
+final class CloudinaryStorageProvider implements FileStorageInterface
 {
     public function __construct(
         private readonly Cloudinary $cloudinary,
@@ -21,22 +21,22 @@ final class CloudinaryStorageProvider implements FileStorageInterface
     public static function createFromEnv(): self
     {
         $url = env('CLOUDINARY_URL');
-        
-        if (!$url) {
+
+        if (! $url) {
             throw new RuntimeException('Koneksi Cloudinary gagal: URL tidak ditemukan di .env');
         }
 
         return new self(new Cloudinary($url));
     }
 
-    public function upload(UploadedFile $file, string $folder): array 
+    public function upload(UploadedFile $file, string $folder): array
     {
-        $environment = config('app.env'); 
-        $rootFolder = 'sabana_' . $environment;
+        $environment = config('app.env');
+        $rootFolder = 'sabana_'.$environment;
 
         $response = $this->cloudinary->uploadApi()->upload($file->getRealPath(), [
-            'folder' => $rootFolder . '/' . $folder,
-            'secure' => true, 
+            'folder' => $rootFolder.'/'.$folder,
+            'secure' => true,
             'fetch_format' => 'auto',
             'quality' => 'auto',
         ]);
@@ -47,10 +47,10 @@ final class CloudinaryStorageProvider implements FileStorageInterface
         ];
     }
 
-    public function delete(string $publicId): bool 
+    public function delete(string $publicId): bool
     {
         $response = $this->cloudinary->uploadApi()->destroy($publicId);
-        
+
         return $response['result'] === 'ok';
     }
 }

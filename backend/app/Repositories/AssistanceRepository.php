@@ -2,9 +2,9 @@
 
 namespace App\Repositories;
 
-use App\Repositories\Contracts\AssistanceRepositoryInterface;
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceEvidence;
+use App\Models\AssistanceSubmission;
+use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -58,7 +58,7 @@ class AssistanceRepository implements AssistanceRepositoryInterface
             'evaluationLog', 'evaluationLogAsNew',
         ])->findOrFail($id);
     }
-    
+
     public function deleteByRegistrationNumber(string $registrationNumber, string $citizenId): bool
     {
         $submission = AssistanceSubmission::where('registration_number', $registrationNumber)
@@ -67,7 +67,7 @@ class AssistanceRepository implements AssistanceRepositoryInterface
 
         // Soft delete evidence dulu
         $submission->evidences()->delete();
-        
+
         // Baru soft delete submission
         return $submission->delete();
     }

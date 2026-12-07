@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
-use App\Models\AssistanceSubmission;
 use App\DTOs\SubmissionSearchDTO;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Log;
+use App\Models\AssistanceSubmission;
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\Exception\ClientResponseException;
 use Elastic\Elasticsearch\Exception\ServerResponseException;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
 
 final readonly class SubmissionSearchService
 {
     private const INDEX = 'sabana_submissions';
+
     private const PER_PAGE = 15;
 
     public function __construct(
@@ -32,18 +33,18 @@ final readonly class SubmissionSearchService
 
             $body = [
                 'query' => $this->buildQuery($dto),
-                'sort'  => $this->buildSort($dto),
+                'sort' => $this->buildSort($dto),
             ];
 
-            if (!empty($aggs)) {
+            if (! empty($aggs)) {
                 $body['aggs'] = $aggs;
             }
 
             $params = [
                 'index' => self::INDEX,
-                'from'  => $from,
-                'size'  => $perPage,
-                'body'  => $body,
+                'from' => $from,
+                'size' => $perPage,
+                'body' => $body,
             ];
 
             $response = $this->elasticsearch->search($params);
@@ -77,11 +78,13 @@ final readonly class SubmissionSearchService
         } catch (ClientResponseException $e) {
             Log::error('Elasticsearch search error', [
                 'error' => $e->getMessage(),
-                'dto'   => $dto->toArray(),
+                'dto' => $dto->toArray(),
             ]);
+
             return $this->fallbackDbQuery($dto);
         } catch (ServerResponseException $e) {
             Log::error('Elasticsearch server error', ['error' => $e->getMessage()]);
+
             return $this->fallbackDbQuery($dto);
         }
     }
@@ -91,30 +94,30 @@ final readonly class SubmissionSearchService
         try {
             $this->elasticsearch->index([
                 'index' => self::INDEX,
-                'id'    => $submission->id,
-                'body'  => [
-                    'id'                  => $submission->id,
-                    'citizen_id'          => $submission->citizen_id,
-                    'citizen_nik'         => $submission->citizen?->nik,
-                    'citizen_name'        => $submission->citizen?->full_name,
-                    'citizen_whatsapp'    => $submission->citizen?->whatsapp_number,
-                    'program_id'          => $submission->program_id,
-                    'program_name'        => $submission->program?->name,
+                'id' => $submission->id,
+                'body' => [
+                    'id' => $submission->id,
+                    'citizen_id' => $submission->citizen_id,
+                    'citizen_nik' => $submission->citizen?->nik,
+                    'citizen_name' => $submission->citizen?->full_name,
+                    'citizen_whatsapp' => $submission->citizen?->whatsapp_number,
+                    'program_id' => $submission->program_id,
+                    'program_name' => $submission->program?->name,
                     'registration_number' => $submission->registration_number,
-                    'status'              => $submission->status,
-                    'smart_score'           => $submission->smart_score,
-                    'village_id'          => $submission->village_id,
-                    'district_id'         => $submission->district_id,
-                    'regency_id'          => $submission->regency_id,
+                    'status' => $submission->status,
+                    'smart_score' => $submission->smart_score,
+                    'village_id' => $submission->village_id,
+                    'district_id' => $submission->district_id,
+                    'regency_id' => $submission->regency_id,
                     'disbursement_method' => $submission->disbursement_method,
-                    'created_at'          => $submission->created_at?->toIso8601String(),
-                    'updated_at'          => $submission->updated_at?->toIso8601String(),
+                    'created_at' => $submission->created_at?->toIso8601String(),
+                    'updated_at' => $submission->updated_at?->toIso8601String(),
                 ],
             ]);
         } catch (\Exception $e) {
             Log::error('Elasticsearch indexing error', [
                 'submission_id' => $submission->id,
-                'error'         => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -132,27 +135,29 @@ final readonly class SubmissionSearchService
 
     public function bulkIndex(array $submissions): void
     {
-        if (empty($submissions)) return;
+        if (empty($submissions)) {
+            return;
+        }
 
         $body = [];
         foreach ($submissions as $submission) {
             $body[] = ['index' => ['_index' => self::INDEX, '_id' => $submission->id]];
             $body[] = [
-                'id'                  => $submission->id,
-                'citizen_id'          => $submission->citizen_id,
-                'citizen_nik'         => $submission->citizen?->nik,
-                'citizen_name'        => $submission->citizen?->full_name,
-                'program_id'          => $submission->program_id,
-                'program_name'        => $submission->program?->name,
+                'id' => $submission->id,
+                'citizen_id' => $submission->citizen_id,
+                'citizen_nik' => $submission->citizen?->nik,
+                'citizen_name' => $submission->citizen?->full_name,
+                'program_id' => $submission->program_id,
+                'program_name' => $submission->program?->name,
                 'registration_number' => $submission->registration_number,
-                'status'              => $submission->status,
-                'smart_score'           => $submission->smart_score,
-                'village_id'          => $submission->village_id,
-                'district_id'         => $submission->district_id,
-                'regency_id'          => $submission->regency_id,
+                'status' => $submission->status,
+                'smart_score' => $submission->smart_score,
+                'village_id' => $submission->village_id,
+                'district_id' => $submission->district_id,
+                'regency_id' => $submission->regency_id,
                 'disbursement_method' => $submission->disbursement_method,
-                'created_at'          => $submission->created_at?->toIso8601String(),
-                'updated_at'          => $submission->updated_at?->toIso8601String(),
+                'created_at' => $submission->created_at?->toIso8601String(),
+                'updated_at' => $submission->updated_at?->toIso8601String(),
             ];
         }
 
@@ -168,10 +173,10 @@ final readonly class SubmissionSearchService
         try {
             $response = $this->elasticsearch->search([
                 'index' => self::INDEX,
-                'body'  => [
-                    'size'  => 0,
+                'body' => [
+                    'size' => 0,
                     'query' => $this->buildFilterQuery($filters),
-                    'aggs'  => ['by_status' => ['terms' => ['field' => 'status', 'size' => 20]]],
+                    'aggs' => ['by_status' => ['terms' => ['field' => 'status', 'size' => 20]]],
                 ],
             ]);
 
@@ -180,9 +185,11 @@ final readonly class SubmissionSearchService
             foreach ($buckets as $bucket) {
                 $counts[$bucket['key']] = $bucket['doc_count'];
             }
+
             return $counts;
         } catch (\Exception $e) {
             Log::error('ES aggregation error', ['error' => $e->getMessage()]);
+
             return [];
         }
     }
@@ -192,8 +199,8 @@ final readonly class SubmissionSearchService
         try {
             $response = $this->elasticsearch->search([
                 'index' => self::INDEX,
-                'body'  => [
-                    'size'  => 0,
+                'body' => [
+                    'size' => 0,
                     'query' => [
                         'bool' => [
                             'must' => [
@@ -207,9 +214,11 @@ final readonly class SubmissionSearchService
             ]);
 
             $avg = $response['aggregations']['avg_score']['value'] ?? null;
+
             return $avg !== null ? round((float) $avg, 2) : null;
         } catch (\Exception $e) {
             Log::error('ES avg SMART error', ['error' => $e->getMessage()]);
+
             return null;
         }
     }
@@ -241,9 +250,9 @@ final readonly class SubmissionSearchService
             $filter[] = [
                 'bool' => [
                     'must_not' => [
-                        'term' => ['status' => 'evaluation_pending']
-                    ]
-                ]
+                        'term' => ['status' => 'evaluation_pending'],
+                    ],
+                ],
             ];
         }
 
@@ -285,37 +294,37 @@ final readonly class SubmissionSearchService
                         [
                             'match' => [
                                 'citizen_name' => [
-                                    'query'    => $searchTerm,
+                                    'query' => $searchTerm,
                                     'fuzziness' => 'AUTO',
-                                    'analyzer'  => 'standard',
+                                    'analyzer' => 'standard',
                                 ],
                             ],
                         ],
                         [
                             'wildcard' => [
-                                'citizen_name' => '*' . $lowerSearch . '*',
+                                'citizen_name' => '*'.$lowerSearch.'*',
                             ],
                         ],
                         [
                             'match' => [
                                 'citizen_nik' => [
-                                    'query'    => $searchTerm,
+                                    'query' => $searchTerm,
                                     'fuzziness' => 'AUTO',
-                                    'analyzer'  => 'standard',
+                                    'analyzer' => 'standard',
                                 ],
                             ],
                         ],
                         [
                             'wildcard' => [
-                                'citizen_nik' => '*' . $searchTerm . '*',
+                                'citizen_nik' => '*'.$searchTerm.'*',
                             ],
                         ],
                         [
                             'match' => [
                                 'registration_number' => [
-                                    'query'    => $searchTerm,
+                                    'query' => $searchTerm,
                                     'fuzziness' => 'AUTO',
-                                    'analyzer'  => 'standard',
+                                    'analyzer' => 'standard',
                                 ],
                             ],
                         ],
@@ -332,16 +341,16 @@ final readonly class SubmissionSearchService
     {
         $query = ['bool' => ['must' => [], 'filter' => []]];
 
-        if (!empty($filters['village_id'])) {
+        if (! empty($filters['village_id'])) {
             $query['bool']['filter'][] = ['term' => ['village_id' => $filters['village_id']]];
         }
-        if (!empty($filters['district_id'])) {
+        if (! empty($filters['district_id'])) {
             $query['bool']['filter'][] = ['term' => ['district_id' => $filters['district_id']]];
         }
-        if (!empty($filters['regency_id'])) {
+        if (! empty($filters['regency_id'])) {
             $query['bool']['filter'][] = ['term' => ['regency_id' => $filters['regency_id']]];
         }
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query['bool']['filter'][] = ['term' => ['status' => $filters['status']]];
         }
 
@@ -371,7 +380,7 @@ final readonly class SubmissionSearchService
 
     private function buildAggregations(SubmissionSearchDTO $dto): array
     {
-        if (!$dto->includeAggregations) {
+        if (! $dto->includeAggregations) {
             return [];
         }
 
@@ -392,10 +401,10 @@ final readonly class SubmissionSearchService
         }
 
         $quotedIds = array_map(function (string $id): string {
-            return "'" . preg_replace('/[^a-f0-9\-]/i', '', $id) . "'";
+            return "'".preg_replace('/[^a-f0-9\-]/i', '', $id)."'";
         }, $ids);
 
-        $idsArray = 'ARRAY[' . implode(',', $quotedIds) . ']::uuid[]';
+        $idsArray = 'ARRAY['.implode(',', $quotedIds).']::uuid[]';
 
         return "array_position({$idsArray}, id::uuid)";
     }
@@ -406,7 +415,7 @@ final readonly class SubmissionSearchService
 
         $query = AssistanceSubmission::query()
             ->with(['citizen', 'program', 'village', 'district', 'regency'])
-            ->whereHas('program', fn($q) => $q->whereNull('deleted_at'))
+            ->whereHas('program', fn ($q) => $q->whereNull('deleted_at'))
             ->whereHas('citizen');
 
         if ($dto->villageId) {
@@ -450,22 +459,22 @@ final readonly class SubmissionSearchService
         if ($dto->search) {
             $query->where(function ($q) use ($dto) {
                 $q->where('registration_number', 'like', "%{$dto->search}%")
-                  ->orWhereHas('citizen', function ($cq) use ($dto) {
-                      $cq->where('full_name', 'like', "%{$dto->search}%")
-                         ->orWhere('nik', 'like', "%{$dto->search}%");
-                  });
+                    ->orWhereHas('citizen', function ($cq) use ($dto) {
+                        $cq->where('full_name', 'like', "%{$dto->search}%")
+                            ->orWhere('nik', 'like', "%{$dto->search}%");
+                    });
             });
         }
 
         if ($dto->smartSort === 'asc') {
             return $query->orderBy('smart_score', 'asc')
-                         ->orderBy('created_at', 'asc')
-                         ->paginate($dto->perPage ?? self::PER_PAGE);
+                ->orderBy('created_at', 'asc')
+                ->paginate($dto->perPage ?? self::PER_PAGE);
         }
 
         return $query->orderBy('smart_score', 'desc')
-                     ->orderBy('created_at', 'asc')
-                     ->paginate($dto->perPage ?? self::PER_PAGE);
+            ->orderBy('created_at', 'asc')
+            ->paginate($dto->perPage ?? self::PER_PAGE);
     }
 
     public function ensureIndexExists(): void
@@ -473,47 +482,47 @@ final readonly class SubmissionSearchService
         try {
             $exists = $this->elasticsearch->indices()->exists(['index' => self::INDEX]);
 
-            if (!$exists) {
+            if (! $exists) {
                 $this->elasticsearch->indices()->create([
                     'index' => self::INDEX,
-                    'body'  => [
+                    'body' => [
                         'settings' => [
-                            'number_of_shards'   => 1,
+                            'number_of_shards' => 1,
                             'number_of_replicas' => 0,
                             'analysis' => [
                                 'analyzer' => [
                                     'nik_analyzer' => [
-                                        'type'      => 'custom',
+                                        'type' => 'custom',
                                         'tokenizer' => 'standard',
-                                        'filter'    => ['lowercase', 'asciifolding'],
+                                        'filter' => ['lowercase', 'asciifolding'],
                                     ],
                                 ],
                             ],
                         ],
                         'mappings' => [
                             'properties' => [
-                                'id'                  => ['type' => 'keyword'],
-                                'citizen_id'          => ['type' => 'keyword'],
-                                'citizen_nik'         => ['type' => 'text', 'analyzer' => 'nik_analyzer'],
-                                'citizen_name'        => ['type' => 'text', 'analyzer' => 'standard'],
-                                'citizen_whatsapp'    => ['type' => 'keyword'],
-                                'program_id'          => ['type' => 'keyword'],
-                                'program_name'        => ['type' => 'text'],
+                                'id' => ['type' => 'keyword'],
+                                'citizen_id' => ['type' => 'keyword'],
+                                'citizen_nik' => ['type' => 'text', 'analyzer' => 'nik_analyzer'],
+                                'citizen_name' => ['type' => 'text', 'analyzer' => 'standard'],
+                                'citizen_whatsapp' => ['type' => 'keyword'],
+                                'program_id' => ['type' => 'keyword'],
+                                'program_name' => ['type' => 'text'],
                                 'registration_number' => ['type' => 'text'],
-                                'status'              => ['type' => 'keyword'],
-                                'smart_score'         => ['type' => 'float'],
-                                'village_id'          => ['type' => 'keyword'],
-                                'district_id'         => ['type' => 'keyword'],
-                                'regency_id'          => ['type' => 'keyword'],
+                                'status' => ['type' => 'keyword'],
+                                'smart_score' => ['type' => 'float'],
+                                'village_id' => ['type' => 'keyword'],
+                                'district_id' => ['type' => 'keyword'],
+                                'regency_id' => ['type' => 'keyword'],
                                 'disbursement_method' => ['type' => 'keyword'],
-                                'created_at'          => ['type' => 'date'],
-                                'updated_at'          => ['type' => 'date'],
+                                'created_at' => ['type' => 'date'],
+                                'updated_at' => ['type' => 'date'],
                             ],
                         ],
                     ],
                 ]);
 
-                Log::info('Elasticsearch index created: ' . self::INDEX);
+                Log::info('Elasticsearch index created: '.self::INDEX);
             }
         } catch (\Exception $e) {
             Log::error('Failed to create Elasticsearch index', ['index' => self::INDEX, 'error' => $e->getMessage()]);
@@ -531,6 +540,7 @@ final readonly class SubmissionSearchService
             });
 
         Log::info('Reindex completed', ['total' => $count]);
+
         return $count;
     }
 }

@@ -69,13 +69,12 @@ class RepositoryServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            DashboardRepositoryInterface::class, 
+            DashboardRepositoryInterface::class,
             DashboardRepository::class
         );
 
-
         $this->app->bind(
-            ProgramRepositoryInterface::class, 
+            ProgramRepositoryInterface::class,
             ProgramRepository::class
         );
     }

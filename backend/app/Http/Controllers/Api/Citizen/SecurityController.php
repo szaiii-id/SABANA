@@ -12,7 +12,6 @@ use App\Services\CitizenAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Throwable;
-use Exception;
 
 final class SecurityController extends Controller
 {
@@ -22,7 +21,7 @@ final class SecurityController extends Controller
 
     /**
      * Update PIN for authenticated citizen.
-     * 
+     *
      * Security:
      * - Rate limited by citizen ID
      * - Current PIN must match
@@ -48,20 +47,20 @@ final class SecurityController extends Controller
             CitizenRegistrationLog::where('citizen_id', $request->user()->id)->delete();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'PIN berhasil diperbarui. Silakan login ulang.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

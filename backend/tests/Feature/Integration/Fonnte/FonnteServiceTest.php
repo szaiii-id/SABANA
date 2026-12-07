@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Fonnte;
 
-use Tests\TestCase;
 use App\Services\FonnteService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
 final class FonnteServiceTest extends TestCase
 {
     private FonnteService $service;
+
     private string $testTarget = '6281234567890';
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new FonnteService();
+        $this->service = new FonnteService;
         Http::preventStrayRequests(); // Cegah request beneran
     }
 
@@ -76,7 +78,7 @@ final class FonnteServiceTest extends TestCase
     {
         Http::fake([
             'api.fonnte.com/*' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException('Connection timeout');
+                throw new ConnectionException('Connection timeout');
             },
         ]);
 

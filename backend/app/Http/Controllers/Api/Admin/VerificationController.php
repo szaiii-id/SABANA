@@ -40,18 +40,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'       => 'success',
-                'data'         => $submissions->map(fn($s) => $this->verificationResource($s)),
+                'status' => 'success',
+                'data' => $submissions->map(fn ($s) => $this->verificationResource($s)),
                 'current_page' => $submissions->currentPage(),
-                'total'        => $submissions->total(),
-                'last_page'    => $submissions->lastPage(),
-                'per_page'     => $submissions->perPage(),
+                'total' => $submissions->total(),
+                'last_page' => $submissions->lastPage(),
+                'per_page' => $submissions->perPage(),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -62,29 +63,30 @@ final class VerificationController extends Controller
         try {
             $submission = $this->verificationService->getDetail($id);
 
-            if (!$submission) {
+            if (! $submission) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Pengajuan tidak ditemukan.',
                 ], 404);
             }
 
             Log::info('Verification detail viewed', [
                 'submission_id' => $id,
-                'admin_id'      => $request->user()?->id,
-                'admin_name'    => $request->user()?->name,
-                'ip'            => $request->ip(),
+                'admin_id' => $request->user()?->id,
+                'admin_name' => $request->user()?->name,
+                'ip' => $request->ip(),
             ]);
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $this->verificationDetailResource($submission),
+                'data' => $this->verificationDetailResource($submission),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -102,15 +104,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Pengajuan berhasil disetujui.',
-                'data'    => $this->verificationResource($submission),
+                'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -129,15 +132,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Pengajuan berhasil ditolak.',
-                'data'    => $this->verificationResource($submission),
+                'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -159,15 +163,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Permintaan perbaikan berhasil dikirim.',
-                'data'    => $this->verificationResource($submission),
+                'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -184,15 +189,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Pengajuan berhasil ditandai selesai.',
-                'data'    => $this->verificationResource($submission),
+                'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -211,15 +217,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Persetujuan berhasil dibatalkan. Pengajuan kembali ke pending.',
-                'data'    => $this->verificationResource($submission),
+                'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -227,7 +234,7 @@ final class VerificationController extends Controller
     public function bulkComplete(Request $request): JsonResponse
     {
         $request->validate([
-            'ids'   => 'required|array|min:1',
+            'ids' => 'required|array|min:1',
             'ids.*' => 'string|exists:assistance_submissions,id',
         ]);
 
@@ -238,15 +245,16 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => "{$count} pengajuan berhasil ditandai selesai.",
-                'data'    => ['count' => $count],
+                'data' => ['count' => $count],
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }

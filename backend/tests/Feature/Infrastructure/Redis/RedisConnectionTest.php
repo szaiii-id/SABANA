@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Infrastructure\Redis;
 
-use Tests\TestCase;
-use Illuminate\Support\Facades\Redis;
+use App\Jobs\SendWhatsAppJob;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
-use App\Jobs\SendWhatsAppJob;
+use Illuminate\Support\Facades\Redis;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 class RedisConnectionTest extends TestCase
@@ -22,9 +22,9 @@ class RedisConnectionTest extends TestCase
 
     protected function tearDown(): void
     {
-        $keys = Redis::connection()->command('KEYS', [$this->testPrefix . '*']);
+        $keys = Redis::connection()->command('KEYS', [$this->testPrefix.'*']);
 
-        if (!empty($keys)) {
+        if (! empty($keys)) {
             foreach ($keys as $key) {
                 Redis::connection()->command('DEL', [$key]);
             }
@@ -38,7 +38,7 @@ class RedisConnectionTest extends TestCase
     private function validData(): array
     {
         return [
-            'key' => $this->testPrefix . uniqid(),
+            'key' => $this->testPrefix.uniqid(),
             'value' => [
                 'nik' => '6371012305900001',
                 'nama' => 'Test User',
@@ -46,8 +46,6 @@ class RedisConnectionTest extends TestCase
             ],
         ];
     }
-
- 
 
     // ===== SCENARIO 1: HAPPY PATH =====
 
@@ -89,7 +87,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_sad_path_cache_miss_returns_null_not_exception(): void
     {
-        $nonExistentKey = $this->testPrefix . 'nonexistent:' . uniqid();
+        $nonExistentKey = $this->testPrefix.'nonexistent:'.uniqid();
 
         $result = Cache::get($nonExistentKey);
 
@@ -109,7 +107,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_boundary_large_value_100kb_stored_and_retrieved(): void
     {
-        $key = $this->testPrefix . 'large:' . uniqid();
+        $key = $this->testPrefix.'large:'.uniqid();
         $largeValue = str_repeat('x', 1024 * 100); // 100KB
 
         Cache::put($key, $largeValue, 60);
@@ -123,7 +121,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_boundary_max_key_length_accepted(): void
     {
-        $key = $this->testPrefix . str_repeat('k', 200);
+        $key = $this->testPrefix.str_repeat('k', 200);
 
         Cache::put($key, 'boundary_test', 10);
 
@@ -133,7 +131,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_boundary_zero_ttl_does_not_store(): void
     {
-        $key = $this->testPrefix . 'zero_ttl:' . uniqid();
+        $key = $this->testPrefix.'zero_ttl:'.uniqid();
 
         Cache::put($key, 'should_not_exist', 0);
 
@@ -146,7 +144,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_edge_case_special_characters_in_key(): void
     {
-        $key = $this->testPrefix . 'user:profile:123:中文:emoji_🎉';
+        $key = $this->testPrefix.'user:profile:123:中文:emoji_🎉';
 
         Cache::put($key, 'special_chars', 60);
 
@@ -156,7 +154,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_edge_case_very_frequent_reads_on_same_key(): void
     {
-        $key = $this->testPrefix . 'frequent:' . uniqid();
+        $key = $this->testPrefix.'frequent:'.uniqid();
 
         Cache::put($key, 'cached_value', 60);
 
@@ -170,7 +168,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_null_empty_store_null_value_retrieves_null(): void
     {
-        $key = $this->testPrefix . 'null:' . uniqid();
+        $key = $this->testPrefix.'null:'.uniqid();
 
         Cache::put($key, null, 60);
 
@@ -180,7 +178,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_null_empty_store_empty_string_retrieves_empty(): void
     {
-        $key = $this->testPrefix . 'empty:' . uniqid();
+        $key = $this->testPrefix.'empty:'.uniqid();
 
         Cache::put($key, '', 60);
 
@@ -190,7 +188,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_null_empty_store_empty_array_retrieves_empty_array(): void
     {
-        $key = $this->testPrefix . 'empty_arr:' . uniqid();
+        $key = $this->testPrefix.'empty_arr:'.uniqid();
 
         Cache::put($key, [], 60);
 
@@ -202,7 +200,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_data_type_boolean_false_preserved(): void
     {
-        $key = $this->testPrefix . 'bool:' . uniqid();
+        $key = $this->testPrefix.'bool:'.uniqid();
 
         Cache::put($key, false, 60);
 
@@ -212,7 +210,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_data_type_integer_zero_preserved(): void
     {
-        $key = $this->testPrefix . 'zero:' . uniqid();
+        $key = $this->testPrefix.'zero:'.uniqid();
 
         Cache::put($key, 0, 60);
 
@@ -223,7 +221,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_data_type_float_preserved(): void
     {
-        $key = $this->testPrefix . 'float:' . uniqid();
+        $key = $this->testPrefix.'float:'.uniqid();
 
         Cache::put($key, 3.14, 60);
 
@@ -233,7 +231,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_data_type_nested_array_preserved(): void
     {
-        $key = $this->testPrefix . 'nested:' . uniqid();
+        $key = $this->testPrefix.'nested:'.uniqid();
         $nested = ['a' => 1, 'b' => ['c' => 2, 'd' => [3, 4]]];
 
         Cache::put($key, $nested, 60);
@@ -246,7 +244,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_equivalence_short_ttl_1_second_expires_after_duration(): void
     {
-        $key = $this->testPrefix . 'short_ttl:' . uniqid();
+        $key = $this->testPrefix.'short_ttl:'.uniqid();
 
         Cache::put($key, 'ephemeral', 1);
 
@@ -260,7 +258,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_equivalence_long_ttl_3600_seconds_still_exists(): void
     {
-        $key = $this->testPrefix . 'long_ttl:' . uniqid();
+        $key = $this->testPrefix.'long_ttl:'.uniqid();
 
         Cache::put($key, 'persistent', 3600);
 
@@ -272,7 +270,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_equivalence_forever_store_never_expires(): void
     {
-        $key = $this->testPrefix . 'forever:' . uniqid();
+        $key = $this->testPrefix.'forever:'.uniqid();
 
         Cache::forever($key, 'eternal');
 
@@ -286,7 +284,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_state_transition_cache_put_update_delete_cycle(): void
     {
-        $key = $this->testPrefix . 'state:' . uniqid();
+        $key = $this->testPrefix.'state:'.uniqid();
 
         // State 1: Tidak ada
         $this->assertNull(Cache::get($key));
@@ -321,7 +319,7 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_concurrency_cache_increment_is_atomic(): void
     {
-        $key = $this->testPrefix . 'counter:' . uniqid();
+        $key = $this->testPrefix.'counter:'.uniqid();
 
         Cache::put($key, 0, 60);
 
@@ -363,8 +361,8 @@ class RedisConnectionTest extends TestCase
     /** @test */
     public function test_security_key_isolation_between_tags(): void
     {
-        $adminKey = $this->testPrefix . 'admin:' . uniqid();
-        $citizenKey = $this->testPrefix . 'citizen:' . uniqid();
+        $adminKey = $this->testPrefix.'admin:'.uniqid();
+        $citizenKey = $this->testPrefix.'citizen:'.uniqid();
 
         Cache::put($adminKey, 'admin_secret', 60);
         Cache::put($citizenKey, 'citizen_public', 60);

@@ -15,7 +15,6 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,14 +22,14 @@ class AppServiceProvider extends ServiceProvider
      * Register any application services.
      */
     public function register(): void
-    {   
+    {
         // Tambahkan di method register():
         $this->app->bind(FileStorageInterface::class, CloudinaryStorageProvider::class);
         $this->app->bind(AssistanceRepositoryInterface::class, AssistanceRepository::class);
         $this->app->bind(SearchEngineInterface::class, ElasticsearchAdapter::class);
 
         $this->app->singleton(CitizenSearchService::class);
-        
+
         $this->app->singleton(Client::class, function ($app) {
             // Ambil data dari config (yang datanya ditarik dari .env)
             $host = config('services.elasticsearch.host', 'http://sabana_search:9200');

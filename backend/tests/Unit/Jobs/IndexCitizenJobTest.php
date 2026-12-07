@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Jobs;
 
-use Tests\TestCase;
-use App\Jobs\IndexCitizenJob;
 use App\Contracts\SearchEngineInterface;
+use App\Jobs\IndexCitizenJob;
 use App\Models\Citizen;
+use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Mockery;
-use Exception;
+use Tests\TestCase;
 
 final class IndexCitizenJobTest extends TestCase
 {
@@ -30,10 +30,10 @@ final class IndexCitizenJobTest extends TestCase
     public function test_handle_indexes_citizen_to_elasticsearch(): void
     {
         $citizen = Citizen::factory()->create([
-            'full_name'          => 'Joko Widodo',
-            'nik'                => '6301234567890123',
+            'full_name' => 'Joko Widodo',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'whatsapp_number'    => '6281234567890',
+            'whatsapp_number' => '6281234567890',
         ]);
 
         $elasticsearch = Mockery::mock(SearchEngineInterface::class);
@@ -41,13 +41,13 @@ final class IndexCitizenJobTest extends TestCase
             ->once()
             ->with([
                 'index' => 'citizens',
-                'id'    => (string) $citizen->id, // ✅ Cast UUID ke string
-                'body'  => [
-                    'full_name'          => 'Joko Widodo',
-                    'nik'                => '6301234567890123',
+                'id' => (string) $citizen->id, // ✅ Cast UUID ke string
+                'body' => [
+                    'full_name' => 'Joko Widodo',
+                    'nik' => '6301234567890123',
                     'family_card_number' => '6301234567890123',
-                    'whatsapp_number'    => '6281234567890',
-                    'created_at'         => $citizen->created_at?->toDateTimeString(),
+                    'whatsapp_number' => '6281234567890',
+                    'created_at' => $citizen->created_at?->toDateTimeString(),
                 ],
             ])
             ->andReturn(true);
@@ -88,7 +88,7 @@ final class IndexCitizenJobTest extends TestCase
     public function test_handle_retries_on_elasticsearch_failure(): void
     {
         $this->markTestSkipped(
-            'Retry logic (release/attempts) cannot be unit tested on final class. ' .
+            'Retry logic (release/attempts) cannot be unit tested on final class. '.
             'Covered by: test_handle_throws_after_max_attempts + queue worker integration test.'
         );
     }

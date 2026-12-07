@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
 use App\Jobs\SendWhatsAppJob;
+use App\Models\Admin;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -14,11 +14,15 @@ use Illuminate\Support\Str;
 class CitizenSeeder extends Seeder
 {
     private const TOTAL_CITIZENS = 200000;
+
     private const CHUNK_SIZE = 5000;
+
     private const KALSEL_CODE = '63';
 
     private const MODE_SELF_REGISTER = 'self_register';
+
     private const MODE_ADMIN_WITH_PIN = 'admin_with_pin';
+
     private const MODE_ADMIN_WITHOUT_PIN = 'admin_without_pin';
 
     private array $maleFirstNames = [
@@ -54,7 +58,7 @@ class CitizenSeeder extends Seeder
         $startTime = microtime(true);
 
         $this->command->info('🚀 Citizen Seeder - NIK 16 DIGIT FINAL');
-        $this->command->info('📊 ' . number_format(self::TOTAL_CITIZENS) . ' citizens');
+        $this->command->info('📊 '.number_format(self::TOTAL_CITIZENS).' citizens');
 
         Queue::fake([SendWhatsAppJob::class]);
         $this->loadAdminPool();
@@ -64,7 +68,8 @@ class CitizenSeeder extends Seeder
             DB::statement('SET synchronous_commit = OFF');
             DB::statement('ALTER TABLE citizens DISABLE TRIGGER ALL');
             DB::statement('ALTER TABLE citizen_registration_logs DISABLE TRIGGER ALL');
-        } catch (\Throwable) {}
+        } catch (\Throwable) {
+        }
 
         // Generate pools
         $this->command->info('🔢 Generating pools...');
@@ -74,7 +79,7 @@ class CitizenSeeder extends Seeder
 
         // Verify NIK
         $sampleNik = $nikPool[0];
-        $this->command->info('  📌 Sample NIK: ' . $sampleNik . ' (' . strlen($sampleNik) . ' digits)');
+        $this->command->info('  📌 Sample NIK: '.$sampleNik.' ('.strlen($sampleNik).' digits)');
 
         // Insert
         $selfRegisterCount = (int) (self::TOTAL_CITIZENS * 0.8);
@@ -122,36 +127,36 @@ class CitizenSeeder extends Seeder
 
                 $daysAgo = random_int(1, 365);
                 $createdAt = date('Y-m-d H:i:s', strtotime("-{$daysAgo} days"));
-                
-                $lastLogin = random_int(1, 100) <= 70 
-                    ? date('Y-m-d H:i:s', strtotime("-" . random_int(0, 30) . " days"))
+
+                $lastLogin = random_int(1, 100) <= 70
+                    ? date('Y-m-d H:i:s', strtotime('-'.random_int(0, 30).' days'))
                     : null;
 
                 $citizenData[] = [
-                    'id'                       => $citizenId,
-                    'nik'                      => $nik,
-                    'family_card_number'       => $kk,
-                    'full_name'                => $this->generateName(random_int(0, 1) ? 'male' : 'female'),
-                    'whatsapp_number'          => $whatsapp,
-                    'is_verified'              => true,
-                    'pin'                      => $hashedPin,
-                    'temporary_pin'            => null,
+                    'id' => $citizenId,
+                    'nik' => $nik,
+                    'family_card_number' => $kk,
+                    'full_name' => $this->generateName(random_int(0, 1) ? 'male' : 'female'),
+                    'whatsapp_number' => $whatsapp,
+                    'is_verified' => true,
+                    'pin' => $hashedPin,
+                    'temporary_pin' => null,
                     'temporary_pin_expired_at' => null,
-                    'last_login_at'            => $lastLogin,
-                    'created_at'               => $createdAt,
-                    'updated_at'               => $now,
+                    'last_login_at' => $lastLogin,
+                    'created_at' => $createdAt,
+                    'updated_at' => $now,
                 ];
 
                 if ($mode !== self::MODE_SELF_REGISTER) {
                     $admin = $this->availableAdmins[array_rand($this->availableAdmins)];
                     $registrationLogs[] = [
-                        'id'         => (string) Str::uuid(),
+                        'id' => (string) Str::uuid(),
                         'citizen_id' => $citizenId,
-                        'admin_id'   => $admin['id'],
+                        'admin_id' => $admin['id'],
                         'admin_name' => $admin['name'],
                         'admin_role' => $admin['role'],
-                        'action'     => $mode === self::MODE_ADMIN_WITH_PIN ? 'register_with_pin' : 'register_without_pin',
-                        'metadata'   => json_encode(['nik' => $nik, 'whatsapp_number' => $whatsapp]),
+                        'action' => $mode === self::MODE_ADMIN_WITH_PIN ? 'register_with_pin' : 'register_without_pin',
+                        'metadata' => json_encode(['nik' => $nik, 'whatsapp_number' => $whatsapp]),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ];
@@ -166,7 +171,7 @@ class CitizenSeeder extends Seeder
                 DB::table('citizen_registration_logs')->insert($registrationLogs);
             }
 
-            $this->command->info("  ↳ Chunk " . ($chunk + 1) . "/{$totalChunks} OK");
+            $this->command->info('  ↳ Chunk '.($chunk + 1)."/{$totalChunks} OK");
 
             unset($citizenData, $registrationLogs);
             gc_collect_cycles();
@@ -180,15 +185,16 @@ class CitizenSeeder extends Seeder
             DB::statement('ALTER TABLE citizens ENABLE TRIGGER ALL');
             DB::statement('ALTER TABLE citizen_registration_logs ENABLE TRIGGER ALL');
             DB::statement('SET synchronous_commit = ON');
-        } catch (\Throwable) {}
+        } catch (\Throwable) {
+        }
 
         // Summary
         $duration = round(microtime(true) - $startTime, 2);
-        $this->command->info('✅ DONE in ' . $duration . 's');
-        $this->command->info('👥 ' . number_format(self::TOTAL_CITIZENS) . ' citizens');
-        $this->command->info('📱 WA: ' . number_format(self::TOTAL_CITIZENS - $totalWithoutWA));
-        $this->command->info('📵 No WA: ' . number_format($totalWithoutWA));
-        $this->command->info('📝 Logs: ' . number_format($totalLogs));
+        $this->command->info('✅ DONE in '.$duration.'s');
+        $this->command->info('👥 '.number_format(self::TOTAL_CITIZENS).' citizens');
+        $this->command->info('📱 WA: '.number_format(self::TOTAL_CITIZENS - $totalWithoutWA));
+        $this->command->info('📵 No WA: '.number_format($totalWithoutWA));
+        $this->command->info('📝 Logs: '.number_format($totalLogs));
     }
 
     private function generateNikPool(int $count): array
@@ -207,8 +213,8 @@ class CitizenSeeder extends Seeder
                 $thn = str_pad((string) random_int(40, 99), 2, '0', STR_PAD_LEFT);
                 $urut = str_pad((string) random_int(1, 99), 2, '0', STR_PAD_LEFT); // 2 DIGIT!
 
-                $nik = '63' . $kab . $kec . $desa . $tgl . $bln . $thn . $urut;
-                
+                $nik = '63'.$kab.$kec.$desa.$tgl.$bln.$thn.$urut;
+
             } while (isset($generated[$nik]));
 
             $generated[$nik] = true;
@@ -226,10 +232,10 @@ class CitizenSeeder extends Seeder
         for ($i = 0; $i < $count; $i++) {
             do {
                 $kk = self::KALSEL_CODE
-                    . str_pad((string) random_int(1, 13), 2, '0', STR_PAD_LEFT)
-                    . str_pad((string) random_int(1, 99), 2, '0', STR_PAD_LEFT)
-                    . str_pad((string) random_int(1, 99), 2, '0', STR_PAD_LEFT)
-                    . str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                    .str_pad((string) random_int(1, 13), 2, '0', STR_PAD_LEFT)
+                    .str_pad((string) random_int(1, 99), 2, '0', STR_PAD_LEFT)
+                    .str_pad((string) random_int(1, 99), 2, '0', STR_PAD_LEFT)
+                    .str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             } while (isset($generated[$kk]));
 
             $generated[$kk] = true;
@@ -246,7 +252,7 @@ class CitizenSeeder extends Seeder
 
         for ($i = 0; $i < $count; $i++) {
             do {
-                $wa = '08' . str_pad((string) random_int(10000000, 99999999), 10, '0', STR_PAD_LEFT);
+                $wa = '08'.str_pad((string) random_int(10000000, 99999999), 10, '0', STR_PAD_LEFT);
             } while (isset($generated[$wa]));
 
             $generated[$wa] = true;
@@ -258,15 +264,15 @@ class CitizenSeeder extends Seeder
 
     private function generateName(string $gender): string
     {
-        $first = $gender === 'male' 
+        $first = $gender === 'male'
             ? $this->maleFirstNames[array_rand($this->maleFirstNames)]
             : $this->femaleFirstNames[array_rand($this->femaleFirstNames)];
-        
+
         $last = $gender === 'male'
             ? $this->maleLastNames[array_rand($this->maleLastNames)]
             : $this->femaleLastNames[array_rand($this->femaleLastNames)];
 
-        return trim($first . ' ' . $last);
+        return trim($first.' '.$last);
     }
 
     private function loadAdminPool(): void
@@ -277,7 +283,7 @@ class CitizenSeeder extends Seeder
             ->toArray();
 
         $this->availableAdmins = $admins ?: [[
-            'id'   => (string) Str::uuid(),
+            'id' => (string) Str::uuid(),
             'name' => 'System',
             'role' => 'super_admin',
         ]];

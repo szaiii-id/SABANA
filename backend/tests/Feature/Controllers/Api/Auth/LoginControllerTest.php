@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Controllers\Api\Auth;
 
-use Tests\TestCase;
 use App\Models\Citizen;
 use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\MockInterface;
+use Tests\TestCase;
 
 final class LoginControllerTest extends TestCase
 {
@@ -42,7 +42,7 @@ final class LoginControllerTest extends TestCase
             ->once()
             ->with($credentials)
             ->andReturn([
-                'user'  => new Citizen(['nik' => '6301234567890123', 'full_name' => 'John Doe']),
+                'user' => new Citizen(['nik' => '6301234567890123', 'full_name' => 'John Doe']),
                 'token' => 'test-token-abc',
             ]);
 
@@ -50,7 +50,7 @@ final class LoginControllerTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJson([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Login successful',
             ])
             ->assertJsonPath('data.token', 'test-token-abc');
@@ -129,7 +129,7 @@ final class LoginControllerTest extends TestCase
             ->once()
             ->with($credentials)
             ->andThrow(ValidationException::withMessages([
-                'is_verified'     => ['Akun belum aktif. Silakan verifikasi nomor WhatsApp Anda.'],
+                'is_verified' => ['Akun belum aktif. Silakan verifikasi nomor WhatsApp Anda.'],
                 'whatsapp_number' => '081234567890',
             ]));
 
@@ -161,7 +161,7 @@ final class LoginControllerTest extends TestCase
             ->shouldReceive('login')
             ->once()
             ->andReturn([
-                'user'  => new Citizen(['nik' => '6301234567890123']),
+                'user' => new Citizen(['nik' => '6301234567890123']),
                 'token' => 'test-token',
             ]);
 

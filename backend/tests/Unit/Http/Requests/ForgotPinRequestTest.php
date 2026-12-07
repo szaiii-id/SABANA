@@ -2,23 +2,24 @@
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\ForgotPinRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class ForgotPinRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new ForgotPinRequest();
+        $request = new ForgotPinRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ];
     }

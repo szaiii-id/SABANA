@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Assistance;
 
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Services\Assistance\AssistanceExportService;
+use Barryvdh\DomPDF\PDF;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,7 +21,7 @@ final class AssistanceExportServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new AssistanceExportService();
+        $this->service = new AssistanceExportService;
     }
 
     // ===== HELPER =====
@@ -31,12 +32,12 @@ final class AssistanceExportServiceTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::query()->create([
-            'name' => 'Program PDF ' . uniqid(),
+            'name' => 'Program PDF '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -48,7 +49,7 @@ final class AssistanceExportServiceTest extends TestCase
         return AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'SBN-PDF' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-PDF'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -66,7 +67,7 @@ final class AssistanceExportServiceTest extends TestCase
 
         $pdf = $this->service->generateReceiptPdf($submission->id);
 
-        $this->assertInstanceOf(\Barryvdh\DomPDF\PDF::class, $pdf);
+        $this->assertInstanceOf(PDF::class, $pdf);
     }
 
     // ===== SAD PATH (2 test) =====
@@ -100,7 +101,7 @@ final class AssistanceExportServiceTest extends TestCase
 
             $pdf = $this->service->generateReceiptPdf($submission->id);
 
-            $this->assertInstanceOf(\Barryvdh\DomPDF\PDF::class, $pdf);
+            $this->assertInstanceOf(PDF::class, $pdf);
         }
     }
 

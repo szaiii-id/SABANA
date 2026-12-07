@@ -29,22 +29,22 @@ final class AdminRepository implements AdminRepositoryInterface
 
         if ($actor->isRegencyAdmin()) {
             $query->where('regency_id', $actor->regency_id)
-                  ->whereIn('role', ['district_admin', 'village_officer']);
+                ->whereIn('role', ['district_admin', 'village_officer']);
         } elseif ($actor->isDistrictAdmin()) {
             $query->where('district_id', $actor->district_id)
-                  ->where('role', 'village_officer');
+                ->where('role', 'village_officer');
         }
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = strtolower($filters['search']);
 
             $query->where(function ($q) use ($filters, $search) {
                 $q->where('nip', 'like', "%{$filters['search']}%")
-                  ->orWhere(DB::raw('LOWER(name)'), 'like', "%{$search}%");
+                    ->orWhere(DB::raw('LOWER(name)'), 'like', "%{$search}%");
             });
         }
 
-        if (!empty($filters['role'])) {
+        if (! empty($filters['role'])) {
             $query->where('role', $filters['role']);
         }
 

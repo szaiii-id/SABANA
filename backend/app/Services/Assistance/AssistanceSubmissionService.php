@@ -34,7 +34,7 @@ final class AssistanceSubmissionService
 
     public function submit(object $citizen, array $payload, array $files, ?string $idempotencyKey = null): mixed
     {
-        $rateLimitKey = 'submit-assistance:' . $citizen->id;
+        $rateLimitKey = 'submit-assistance:'.$citizen->id;
 
         if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
             $minutes = ceil(RateLimiter::availableIn($rateLimitKey) / 60);
@@ -57,7 +57,7 @@ final class AssistanceSubmissionService
                     ->lockForUpdate()
                     ->first();
 
-                if (!$program) {
+                if (! $program) {
                     throw new SubmissionException('Program tidak ditemukan.');
                 }
 
@@ -86,8 +86,8 @@ final class AssistanceSubmissionService
 
                 $dynamicData = collect($payload)
                     ->except($staticKeys)
-                    ->filter(fn($value) => !($value instanceof UploadedFile))
-                    ->only($allowedInputKeys) 
+                    ->filter(fn ($value) => ! ($value instanceof UploadedFile))
+                    ->only($allowedInputKeys)
                     ->toArray();
 
                 $dynamicData['nik'] = $citizen->nik;
@@ -96,16 +96,16 @@ final class AssistanceSubmissionService
                 $dynamicData['_idempotency_key'] = $idempotencyKey;
 
                 $submission = $this->repository->createSubmission([
-                    'citizen_id'           => $citizen->id,
-                    'program_id'           => $payload['program_id'],
-                    'regency_id'           => $payload['regency_id'],
-                    'district_id'          => $payload['district_id'],
-                    'village_id'           => $payload['village_id'],
-                    'registration_number'  => 'SBN-' . strtoupper(str()->random(8)),
-                    'status'               => 'pending',
-                    'submission_data'      => $dynamicData,
-                    'disbursement_method'  => $payload['disbursement_method'],
-                    'bank_account_number'  => $payload['bank_account_number'] ?? null,
+                    'citizen_id' => $citizen->id,
+                    'program_id' => $payload['program_id'],
+                    'regency_id' => $payload['regency_id'],
+                    'district_id' => $payload['district_id'],
+                    'village_id' => $payload['village_id'],
+                    'registration_number' => 'SBN-'.strtoupper(str()->random(8)),
+                    'status' => 'pending',
+                    'submission_data' => $dynamicData,
+                    'disbursement_method' => $payload['disbursement_method'],
+                    'bank_account_number' => $payload['bank_account_number'] ?? null,
                     'last_submission_date' => now(),
                 ]);
 
@@ -114,12 +114,12 @@ final class AssistanceSubmissionService
                         if ($file->getSize() > 2048 * 1024) {
                             throw new SubmissionException("Ukuran file {$fileKey} melebihi batas 2MB.");
                         }
-                        $upload = $this->storage->upload($file, 'submissions/' . $submission->registration_number);
+                        $upload = $this->storage->upload($file, 'submissions/'.$submission->registration_number);
                         $uploadedPublicIds[] = $upload['public_id'];
                         $this->repository->storeEvidence([
-                            'submission_id'   => $submission->id,
-                            'image_type'      => $fileKey,
-                            'image_url'       => $upload['url'],
+                            'submission_id' => $submission->id,
+                            'image_type' => $fileKey,
+                            'image_url' => $upload['url'],
                             'cloud_public_id' => $upload['public_id'],
                         ]);
                     }
@@ -144,8 +144,8 @@ final class AssistanceSubmissionService
             throw $e;
         } catch (\Throwable $e) {
             $this->cleanupUploads($uploadedPublicIds);
-            Log::error('SUBMISSION_FAILED: ' . $e->getMessage());
-            throw new SubmissionException('Gagal memproses pengajuan: ' . $e->getMessage());
+            Log::error('SUBMISSION_FAILED: '.$e->getMessage());
+            throw new SubmissionException('Gagal memproses pengajuan: '.$e->getMessage());
         }
     }
 
@@ -180,11 +180,11 @@ final class AssistanceSubmissionService
     public function getCitizenHistory(string $citizenId, int $perPage = 10): LengthAwarePaginator
     {
         $allSubmissions = $this->repository->getAllHistoryByCitizenId($citizenId);
-        
+
         $grouped = $this->groupAndBuildTimeline($allSubmissions);
-        
+
         $page = (int) request()->get('page', 1);
-        
+
         return new LengthAwarePaginator(
             $grouped->forPage($page, $perPage)->values(),
             $grouped->count(),
@@ -198,7 +198,7 @@ final class AssistanceSubmissionService
     public function update(string $id, array $payload, array $files): mixed
     {
         $submission = $this->repository->findById($id);
-        $key = 'update-assistance:' . $submission->citizen_id;
+        $key = 'update-assistance:'.$submission->citizen_id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $minutes = ceil(RateLimiter::availableIn($key) / 60);
@@ -220,7 +220,7 @@ final class AssistanceSubmissionService
             $allowedInputKeys = collect($submission->program->criteria['inputs'] ?? [])->pluck('key')->toArray();
 
             $dynamicData = collect($payload)->except($staticKeys)
-                ->filter(fn($v) => !($v instanceof UploadedFile))
+                ->filter(fn ($v) => ! ($v instanceof UploadedFile))
                 ->only($allowedInputKeys)
                 ->toArray();
 
@@ -232,16 +232,16 @@ final class AssistanceSubmissionService
             // ===== EVALUASI: Buat submission BARU =====
             if ($isEvaluation) {
                 $newSubmission = $this->repository->createSubmission([
-                    'citizen_id'           => $citizen->id,
-                    'program_id'           => $submission->program_id,
-                    'regency_id'           => $payload['regency_id'],
-                    'district_id'          => $payload['district_id'],
-                    'village_id'           => $payload['village_id'],
-                    'registration_number'  => 'SBN-' . strtoupper(str()->random(8)),
-                    'status'               => 'pending',
-                    'submission_data'      => $dynamicData,
-                    'disbursement_method'  => $payload['disbursement_method'],
-                    'bank_account_number'  => $payload['bank_account_number'] ?? null,
+                    'citizen_id' => $citizen->id,
+                    'program_id' => $submission->program_id,
+                    'regency_id' => $payload['regency_id'],
+                    'district_id' => $payload['district_id'],
+                    'village_id' => $payload['village_id'],
+                    'registration_number' => 'SBN-'.strtoupper(str()->random(8)),
+                    'status' => 'pending',
+                    'submission_data' => $dynamicData,
+                    'disbursement_method' => $payload['disbursement_method'],
+                    'bank_account_number' => $payload['bank_account_number'] ?? null,
                     'last_submission_date' => now(),
                 ]);
 
@@ -251,11 +251,11 @@ final class AssistanceSubmissionService
                         if ($file->getSize() > 2048 * 1024) {
                             throw new SubmissionException("Ukuran file {$key} melebihi batas 2MB.");
                         }
-                        $upload = $this->storage->upload($file, 'submissions/' . $newSubmission->registration_number);
+                        $upload = $this->storage->upload($file, 'submissions/'.$newSubmission->registration_number);
                         $this->repository->storeEvidence([
-                            'submission_id'   => $newSubmission->id,
-                            'image_type'      => $key,
-                            'image_url'       => $upload['url'],
+                            'submission_id' => $newSubmission->id,
+                            'image_type' => $key,
+                            'image_url' => $upload['url'],
                             'cloud_public_id' => $upload['public_id'],
                         ]);
                     }
@@ -265,7 +265,7 @@ final class AssistanceSubmissionService
                 EvaluationLog::where('submission_id', $submission->id)
                     ->where('status', 'triggered')
                     ->update([
-                        'status'            => 'updated',
+                        'status' => 'updated',
                         'new_submission_id' => $newSubmission->id,
                     ]);
 
@@ -275,10 +275,10 @@ final class AssistanceSubmissionService
                 // Notif WA
                 if ($citizen->whatsapp_number) {
                     $message = "*[SABANA KALSEL - EVALUASI]*\n\n"
-                        . "Halo {$citizen->full_name},\n\n"
-                        . "Data evaluasi program *{$submission->program->name}* Anda telah diterima.\n"
-                        . "Menunggu verifikasi selanjutnya.\n\n"
-                        . "Terima kasih.";
+                        ."Halo {$citizen->full_name},\n\n"
+                        ."Data evaluasi program *{$submission->program->name}* Anda telah diterima.\n"
+                        ."Menunggu verifikasi selanjutnya.\n\n"
+                        .'Terima kasih.';
 
                     SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
                         ->afterCommit();
@@ -289,11 +289,11 @@ final class AssistanceSubmissionService
 
             // ===== REVISI: Update submission yang SAMA =====
             $submission->update([
-                'regency_id'          => $payload['regency_id'],
-                'district_id'         => $payload['district_id'],
-                'village_id'          => $payload['village_id'],
-                'status'              => 'pending',
-                'submission_data'     => $dynamicData,
+                'regency_id' => $payload['regency_id'],
+                'district_id' => $payload['district_id'],
+                'village_id' => $payload['village_id'],
+                'status' => 'pending',
+                'submission_data' => $dynamicData,
                 'disbursement_method' => $payload['disbursement_method'],
                 'bank_account_number' => $payload['bank_account_number'] ?? null,
             ]);
@@ -307,16 +307,16 @@ final class AssistanceSubmissionService
                         try {
                             $this->storage->delete($oldEvidence->cloud_public_id);
                         } catch (\Exception $e) {
-                            Log::warning("Gagal menghapus foto lama: " . $oldEvidence->cloud_public_id);
+                            Log::warning('Gagal menghapus foto lama: '.$oldEvidence->cloud_public_id);
                         }
                     }
 
-                    $upload = $this->storage->upload($file, 'submissions/' . $submission->registration_number);
+                    $upload = $this->storage->upload($file, 'submissions/'.$submission->registration_number);
 
                     $submission->evidences()->updateOrCreate(
                         ['image_type' => $key],
                         [
-                            'image_url'       => $upload['url'],
+                            'image_url' => $upload['url'],
                             'cloud_public_id' => $upload['public_id'],
                         ]
                     );
@@ -373,7 +373,7 @@ final class AssistanceSubmissionService
         foreach ($inputs as $input) {
             $fields[] = [
                 'label' => $input['label'],
-                'key'   => $input['key'],
+                'key' => $input['key'],
                 'value' => $submissionData[$input['key']] ?? '',
             ];
         }
@@ -387,7 +387,7 @@ final class AssistanceSubmissionService
             try {
                 $this->storage->delete($publicId);
             } catch (\Exception $e) {
-                Log::warning('Gagal membersihkan: ' . $publicId);
+                Log::warning('Gagal membersihkan: '.$publicId);
             }
         }
     }
@@ -397,94 +397,94 @@ final class AssistanceSubmissionService
         return $allSubmissions
             ->groupBy('program_id')
             ->map(function (Collection $submissions) {
-                
+
                 $sorted = $submissions->sortBy('created_at');
                 $first = $sorted->first();
                 $latest = $sorted->last();
-                
+
                 // Build timeline dari semua status
                 $timeline = $sorted->map(function ($sub) {
                     return [
-                        'id'     => $sub->id,
+                        'id' => $sub->id,
                         'status' => $sub->status,
-                        'label'  => $this->getTimelineLabel($sub->status),
-                        'date'   => $sub->created_at->format('Y-m-d'),
-                        'color'  => $this->getTimelineColor($sub->status),
+                        'label' => $this->getTimelineLabel($sub->status),
+                        'date' => $sub->created_at->format('Y-m-d'),
+                        'color' => $this->getTimelineColor($sub->status),
                     ];
                 })->values()->toArray();
-                
+
                 // Tambahkan node akhir jika hasil evaluasi
                 if ($latest->id !== $first->id) {
                     if ($latest->status === 'validated') {
                         $timeline[] = [
-                            'id'     => $latest->id,
+                            'id' => $latest->id,
                             'status' => 'evaluation_approved',
-                            'label'  => 'Dilanjutkan',
-                            'date'   => $latest->created_at->format('Y-m-d'),
-                            'color'  => 'green',
+                            'label' => 'Dilanjutkan',
+                            'date' => $latest->created_at->format('Y-m-d'),
+                            'color' => 'green',
                         ];
                     } elseif (in_array($latest->status, ['rejected', 'revoked'])) {
                         $timeline[] = [
-                            'id'     => $latest->id,
+                            'id' => $latest->id,
                             'status' => 'evaluation_revoked',
-                            'label'  => 'Dihentikan',
-                            'date'   => $latest->created_at->format('Y-m-d'),
-                            'color'  => 'red',
+                            'label' => 'Dihentikan',
+                            'date' => $latest->created_at->format('Y-m-d'),
+                            'color' => 'red',
                         ];
                     }
                 }
-                
+
                 return [
-                    'program_id'           => $first->program_id,
-                    'program_name'         => $first->program->name ?? null,
-                    'registration_number'  => $first->registration_number,
-                    'current_status'       => $latest->status,
+                    'program_id' => $first->program_id,
+                    'program_name' => $first->program->name ?? null,
+                    'registration_number' => $first->registration_number,
+                    'current_status' => $latest->status,
                     'current_status_label' => $this->getTimelineLabel($latest->status),
-                    'is_evaluation'        => $first->status === 'evaluation_pending',
-                    'timeline'             => $timeline,
+                    'is_evaluation' => $first->status === 'evaluation_pending',
+                    'timeline' => $timeline,
                     'latest_submission_id' => $latest->id,
-                    'latest_submission'    => $latest,
-                    'program'              => $first->program,
+                    'latest_submission' => $latest,
+                    'program' => $first->program,
                     'revision_items' => $latest->revision_items ?? [],
-                    'admin_note'     => $latest->verifications()
-                                            ->whereIn('action_type', ['revision_requested', 'rejected'])
-                                            ->latest()
-                                            ->value('notes'),
-                                    ];
+                    'admin_note' => $latest->verifications()
+                        ->whereIn('action_type', ['revision_requested', 'rejected'])
+                        ->latest()
+                        ->value('notes'),
+                ];
             })
-            ->sortByDesc(fn($item) => $item['latest_submission']->created_at ?? '0')
+            ->sortByDesc(fn ($item) => $item['latest_submission']->created_at ?? '0')
             ->values();
     }
 
     private function getTimelineLabel(string $status): string
     {
         return match ($status) {
-            'pending'              => 'Diajukan',
-            'needs_revision'       => 'Perlu Revisi',
-            'validated'            => 'Disetujui',
-            'completed'            => 'Disalurkan',
-            'rejected'             => 'Ditolak',
-            'evaluation_pending'   => 'Evaluasi 6 Bulan',
-            'revoked'              => 'Dihentikan',
-            'evaluation_approved'  => 'Dilanjutkan',
-            'evaluation_revoked'   => 'Dihentikan',
-            default                => $status,
+            'pending' => 'Diajukan',
+            'needs_revision' => 'Perlu Revisi',
+            'validated' => 'Disetujui',
+            'completed' => 'Disalurkan',
+            'rejected' => 'Ditolak',
+            'evaluation_pending' => 'Evaluasi 6 Bulan',
+            'revoked' => 'Dihentikan',
+            'evaluation_approved' => 'Dilanjutkan',
+            'evaluation_revoked' => 'Dihentikan',
+            default => $status,
         };
     }
 
     private function getTimelineColor(string $status): string
     {
         return match ($status) {
-            'pending'              => 'blue',
-            'needs_revision'       => 'yellow',
-            'validated'            => 'green',
-            'completed'            => 'green',
-            'rejected'             => 'red',
-            'evaluation_pending'   => 'orange',
-            'revoked'              => 'red',
-            'evaluation_approved'  => 'green',
-            'evaluation_revoked'   => 'red',
-            default                => 'gray',
+            'pending' => 'blue',
+            'needs_revision' => 'yellow',
+            'validated' => 'green',
+            'completed' => 'green',
+            'rejected' => 'red',
+            'evaluation_pending' => 'orange',
+            'revoked' => 'red',
+            'evaluation_approved' => 'green',
+            'evaluation_revoked' => 'red',
+            default => 'gray',
         };
     }
 }

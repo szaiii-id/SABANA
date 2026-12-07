@@ -330,7 +330,7 @@ final class ForgotPinControllerTest extends TestCase
         $whatsapps = ['0812345678', '6281234567890', '628123456789012'];
 
         foreach ($whatsapps as $wa) {
-            $nik = '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT);
+            $nik = '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT);
             Citizen::create([
                 'nik' => $nik,
                 'family_card_number' => $nik,
@@ -340,7 +340,7 @@ final class ForgotPinControllerTest extends TestCase
                 'is_verified' => true,
             ]);
 
-            RateLimiter::clear('otp-request:' . $nik);
+            RateLimiter::clear('otp-request:'.$nik);
             RateLimiter::clear('otp-request-ip:127.0.0.1');
 
             $response = $this->postJson($this->sendOtpUrl(), [

@@ -18,7 +18,7 @@ final class CitizenAuthService
 
     public function updatePin(Citizen $citizen, string $currentPin, string $newPin): bool
     {
-        $key = 'change-pin:' . $citizen->id;
+        $key = 'change-pin:'.$citizen->id;
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $minutes = ceil(RateLimiter::availableIn($key) / 60);
@@ -27,7 +27,7 @@ final class CitizenAuthService
             ]);
         }
 
-        if (!Hash::check($currentPin, $citizen->pin)) {
+        if (! Hash::check($currentPin, $citizen->pin)) {
             RateLimiter::hit($key, 900);
             throw ValidationException::withMessages([
                 'current_pin' => ['PIN lama tidak sesuai.'],

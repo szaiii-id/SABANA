@@ -12,13 +12,13 @@ return new class extends Migration
             $table->uuid('id')->primary();
 
             $table->foreignUuid('submission_id')
-                  ->constrained('assistance_submissions')
-                  ->cascadeOnDelete();
+                ->constrained('assistance_submissions')
+                ->cascadeOnDelete();
 
             $table->foreignUuid('admin_id')
-                  ->nullable()
-                  ->constrained('admins')
-                  ->nullOnDelete();
+                ->nullable()
+                ->constrained('admins')
+                ->nullOnDelete();
 
             $table->string('admin_name')->nullable();
 

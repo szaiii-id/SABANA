@@ -20,7 +20,9 @@ use Tests\TestCase;
 final class CitizenServiceTest extends TestCase
 {
     private CitizenService $service;
+
     private CitizenRepositoryInterface $repositoryMock;
+
     private SearchEngineInterface $elasticsearchMock;
 
     protected function setUp(): void
@@ -477,6 +479,7 @@ final class CitizenServiceTest extends TestCase
             ->shouldReceive('create')
             ->with(Mockery::on(function ($arg) use (&$capturedData) {
                 $capturedData = $arg;
+
                 return true;
             }))
             ->andReturn($citizen);

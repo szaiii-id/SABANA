@@ -49,7 +49,7 @@ final class ActivityLogTest extends TestCase
         $this->assertEquals('value', $log->metadata['key']);
     }
 
-   public function test_static_log_creates_record(): void
+    public function test_static_log_creates_record(): void
     {
         $log = ActivityLog::log(
             'admin',

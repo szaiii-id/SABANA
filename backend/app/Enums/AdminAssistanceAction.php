@@ -4,16 +4,16 @@ namespace App\Enums;
 
 enum AdminAssistanceAction: string
 {
-    case SUBMIT   = 'submit';
+    case SUBMIT = 'submit';
     case RESUBMIT = 'resubmit';
-    case CANCEL   = 'cancel';
+    case CANCEL = 'cancel';
 
     public function label(): string
     {
         return match ($this) {
-            self::SUBMIT   => 'Mengajukan bantuan',
+            self::SUBMIT => 'Mengajukan bantuan',
             self::RESUBMIT => 'Mengajukan ulang bantuan',
-            self::CANCEL   => 'Membatalkan pengajuan',
+            self::CANCEL => 'Membatalkan pengajuan',
         };
     }
 }

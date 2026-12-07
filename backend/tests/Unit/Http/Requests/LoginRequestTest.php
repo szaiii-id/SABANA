@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\LoginRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class LoginRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new LoginRequest();
+        $request = new LoginRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
@@ -22,8 +23,9 @@ final class LoginRequestTest extends TestCase
      */
     private function validateRaw(array $data): array
     {
-        $request = new LoginRequest();
+        $request = new LoginRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
@@ -131,8 +133,8 @@ final class LoginRequestTest extends TestCase
         // ✅ Bypass prepareForValidation — test rule regex langsung
         $validator = Validator::make(
             ['nik' => '6301234567890123', 'pin' => '12ab56'],
-            (new LoginRequest())->rules(),
-            (new LoginRequest())->messages()
+            (new LoginRequest)->rules(),
+            (new LoginRequest)->messages()
         );
 
         $errors = $validator->errors()->toArray();

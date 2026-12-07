@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contracts;
 
+use Elastic\Elasticsearch\Response\Elasticsearch;
+
 interface SearchEngineInterface
 {
     /**
@@ -14,7 +16,6 @@ interface SearchEngineInterface
      *     id: string,
      *     body: array<string, mixed>,
      * } $params
-     * @return void
      */
     public function index(array $params): void;
 
@@ -27,14 +28,11 @@ interface SearchEngineInterface
      *     from?: int,
      *     size?: int,
      * } $params
-     * @return \Elastic\Elasticsearch\Response\Elasticsearch|array
      */
-    public function search(array $params): \Elastic\Elasticsearch\Response\Elasticsearch|array;
+    public function search(array $params): Elasticsearch|array;
 
     /**
      * Get the indices management client.
-     *
-     * @return object
      */
     public function indices(): object;
 }

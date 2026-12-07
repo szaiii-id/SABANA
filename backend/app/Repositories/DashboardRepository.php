@@ -40,10 +40,10 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->count();
 
         return [
-            'totalPenerima'       => $totalPenerima,
+            'totalPenerima' => $totalPenerima,
             'totalDanaTersalurkan' => (float) $totalDana,
-            'programAktif'         => $programAktif,
-            'antreanVerifikasi'    => $antreanVerifikasi,
+            'programAktif' => $programAktif,
+            'antreanVerifikasi' => $antreanVerifikasi,
         ];
     }
 
@@ -54,8 +54,8 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->join('districts as dis', 's.district_id', '=', 'dis.id')
             ->select('dis.name', DB::raw('COUNT(DISTINCT s.citizen_id) as count'), DB::raw('SUM(disbursements.amount) as amount'))
             ->where('s.regency_id', $regencyId)
-            ->when(isset($filters['tgl_mulai']), fn($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
-            ->when(isset($filters['tgl_akhir']), fn($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
+            ->when(isset($filters['tgl_mulai']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
+            ->when(isset($filters['tgl_akhir']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
             ->groupBy('dis.id', 'dis.name')
             ->orderByDesc('count')
             ->get()
@@ -71,10 +71,10 @@ final class DashboardRepository implements DashboardRepositoryInterface
                 DB::raw('SUM(disbursements.amount) as amount')
             )
             ->where('s.regency_id', $regencyId)
-            ->when(isset($filters['tgl_mulai']), fn($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
-            ->when(isset($filters['tgl_akhir']), fn($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
+            ->when(isset($filters['tgl_mulai']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
+            ->when(isset($filters['tgl_akhir']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
             ->groupBy(DB::raw("TO_CHAR(disbursements.disbursed_at, 'Mon YYYY')"))
-            ->orderBy(DB::raw("MIN(disbursements.disbursed_at)"))
+            ->orderBy(DB::raw('MIN(disbursements.disbursed_at)'))
             ->get()
             ->toArray();
     }
@@ -89,26 +89,26 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->get();
 
         $colors = [
-            'pending'            => '#fef3c7',
-            'validated'          => '#dcfce7',
-            'rejected'           => '#fee2e2',
-            'completed'          => '#bbf7d0',
-            'needs_revision'     => '#dbeafe',
+            'pending' => '#fef3c7',
+            'validated' => '#dcfce7',
+            'rejected' => '#fee2e2',
+            'completed' => '#bbf7d0',
+            'needs_revision' => '#dbeafe',
             'evaluation_pending' => '#e0e7ff',
-            'revoked'            => '#fecaca',
+            'revoked' => '#fecaca',
         ];
 
         $labels = [
-            'pending'            => 'Pending',
-            'validated'          => 'Disetujui',
-            'rejected'           => 'Ditolak',
-            'completed'          => 'Selesai',
-            'needs_revision'     => 'Revisi',
+            'pending' => 'Pending',
+            'validated' => 'Disetujui',
+            'rejected' => 'Ditolak',
+            'completed' => 'Selesai',
+            'needs_revision' => 'Revisi',
             'evaluation_pending' => 'Evaluasi',
-            'revoked'            => 'Dicabut',
+            'revoked' => 'Dicabut',
         ];
 
-        return $statuses->map(fn($s) => [
+        return $statuses->map(fn ($s) => [
             'label' => $labels[$s->status] ?? $s->status,
             'count' => (int) $s->count,
             'color' => $colors[$s->status] ?? '#e2e8f0',
@@ -122,8 +122,8 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->join('villages as v', 's.village_id', '=', 'v.id')
             ->select('v.name', DB::raw('COUNT(DISTINCT s.citizen_id) as count'))
             ->where('s.regency_id', $regencyId)
-            ->when(isset($filters['tgl_mulai']), fn($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
-            ->when(isset($filters['tgl_akhir']), fn($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
+            ->when(isset($filters['tgl_mulai']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
+            ->when(isset($filters['tgl_akhir']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
             ->groupBy('v.id', 'v.name')
             ->orderByDesc('count')
             ->limit(10)
@@ -160,10 +160,10 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->count();
 
         return [
-            'totalPenerima'        => $totalPenerima,
+            'totalPenerima' => $totalPenerima,
             'totalDanaTersalurkan' => (float) $totalDana,
-            'antreanVerifikasi'    => $antrean,
-            'pengajuanBulanIni'    => $pengajuanBulanIni,
+            'antreanVerifikasi' => $antrean,
+            'pengajuanBulanIni' => $pengajuanBulanIni,
         ];
     }
 
@@ -174,8 +174,8 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->join('villages as v', 's.village_id', '=', 'v.id')
             ->select('v.name', DB::raw('COUNT(DISTINCT s.citizen_id) as count'), DB::raw('SUM(disbursements.amount) as amount'))
             ->where('s.district_id', $districtId)
-            ->when(isset($filters['tgl_mulai']), fn($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
-            ->when(isset($filters['tgl_akhir']), fn($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
+            ->when(isset($filters['tgl_mulai']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
+            ->when(isset($filters['tgl_akhir']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
             ->groupBy('v.id', 'v.name')
             ->orderByDesc('count')
             ->get()
@@ -191,10 +191,10 @@ final class DashboardRepository implements DashboardRepositoryInterface
                 DB::raw('SUM(disbursements.amount) as amount')
             )
             ->where('s.district_id', $districtId)
-            ->when(isset($filters['tgl_mulai']), fn($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
-            ->when(isset($filters['tgl_akhir']), fn($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
+            ->when(isset($filters['tgl_mulai']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '>=', $filters['tgl_mulai']))
+            ->when(isset($filters['tgl_akhir']), fn ($q) => $q->whereDate('disbursements.disbursed_at', '<=', $filters['tgl_akhir']))
             ->groupBy(DB::raw("TO_CHAR(disbursements.disbursed_at, 'Mon YYYY')"))
-            ->orderBy(DB::raw("MIN(disbursements.disbursed_at)"))
+            ->orderBy(DB::raw('MIN(disbursements.disbursed_at)'))
             ->get()
             ->toArray();
     }
@@ -209,22 +209,22 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->get();
 
         $colors = [
-            'pending'          => '#fef3c7',
-            'validated'        => '#dcfce7',
-            'rejected'         => '#fee2e2',
-            'completed'        => '#bbf7d0',
-            'needs_revision'   => '#dbeafe',
+            'pending' => '#fef3c7',
+            'validated' => '#dcfce7',
+            'rejected' => '#fee2e2',
+            'completed' => '#bbf7d0',
+            'needs_revision' => '#dbeafe',
         ];
 
         $labels = [
-            'pending'        => 'Pending',
-            'validated'      => 'Disetujui',
-            'rejected'       => 'Ditolak',
-            'completed'      => 'Selesai',
+            'pending' => 'Pending',
+            'validated' => 'Disetujui',
+            'rejected' => 'Ditolak',
+            'completed' => 'Selesai',
             'needs_revision' => 'Revisi',
         ];
 
-        return $statuses->map(fn($s) => [
+        return $statuses->map(fn ($s) => [
             'label' => $labels[$s->status] ?? $s->status,
             'count' => (int) $s->count,
             'color' => $colors[$s->status] ?? '#e2e8f0',
@@ -263,10 +263,10 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->count();
 
         return [
-            'totalWarga'        => $totalWarga,
+            'totalWarga' => $totalWarga,
             'pengajuanBulanIni' => $pengajuanBulanIni,
-            'disetujui'         => $disetujui,
-            'disalurkan'        => $disalurkan,
+            'disetujui' => $disetujui,
+            'disalurkan' => $disalurkan,
         ];
     }
 
@@ -280,9 +280,9 @@ final class DashboardRepository implements DashboardRepositoryInterface
             ->orderByDesc('s.created_at')
             ->limit(10)
             ->get()
-            ->map(fn($c) => [
-                'nik'        => $c->nik,
-                'full_name'  => $c->full_name,
+            ->map(fn ($c) => [
+                'nik' => $c->nik,
+                'full_name' => $c->full_name,
                 'created_at' => $c->created_at->format('d-m-Y H:i'),
             ])
             ->toArray();

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Resources;
 
-use Tests\TestCase;
+use App\Http\Resources\DisbursementReceiptResource;
 use App\Models\Admin;
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Models\Disbursement;
-use App\Http\Resources\DisbursementReceiptResource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 final class DisbursementReceiptResourceTest extends TestCase
 {
@@ -23,8 +23,8 @@ final class DisbursementReceiptResourceTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = new Admin();
-        $this->admin->nip = '1990010120200110' . random_int(10, 99);
+        $this->admin = new Admin;
+        $this->admin->nip = '1990010120200110'.random_int(10, 99);
         $this->admin->name = 'Admin Test';
         $this->admin->password = bcrypt('password');
         $this->admin->role = 'super_admin';
@@ -34,7 +34,7 @@ final class DisbursementReceiptResourceTest extends TestCase
 
     private function submissionWithDisbursement(): AssistanceSubmission
     {
-        $citizen = new Citizen();
+        $citizen = new Citizen;
         $citizen->nik = '6301234567890123';
         $citizen->family_card_number = '6301234567890123';
         $citizen->whatsapp_number = '6281234567890';
@@ -42,13 +42,13 @@ final class DisbursementReceiptResourceTest extends TestCase
         $citizen->pin = bcrypt('123456');
         $citizen->save();
 
-        $program = new AssistanceProgram();
+        $program = new AssistanceProgram;
         $program->name = 'BLT Dana Desa';
         $program->description = 'Program test';
         $program->status = 'active';
         $program->save();
 
-        $submission = new AssistanceSubmission();
+        $submission = new AssistanceSubmission;
         $submission->citizen_id = $citizen->id;
         $submission->program_id = $program->id;
         $submission->registration_number = 'SBN-RCPT001';
@@ -60,13 +60,13 @@ final class DisbursementReceiptResourceTest extends TestCase
         $submission->submission_data = json_encode([]);
         $submission->save();
 
-        $d = new Disbursement();
+        $d = new Disbursement;
         $d->submission_id = $submission->id;
         $d->program_id = $program->id;
         $d->citizen_id = $citizen->id;
         $d->amount = 500000;
         $d->method = 'village_cash';
-        $d->reference_number = 'REF-' . uniqid();
+        $d->reference_number = 'REF-'.uniqid();
         $d->disbursed_at = now();
         $d->disbursed_by = $this->admin->id;
         $d->save();

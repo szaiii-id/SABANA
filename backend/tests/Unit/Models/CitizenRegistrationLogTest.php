@@ -8,7 +8,6 @@ namespace Tests\Unit\Models;
 
 use App\Models\Citizen;
 use App\Models\CitizenRegistrationLog;
-use App\Models\Admin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -92,8 +91,6 @@ final class CitizenRegistrationLogTest extends TestCase
         $this->assertIsArray($log->metadata);
     }
 
-
-
     // ============================================================
     // ===== (5) NULL / EMPTY =====
     // ============================================================
@@ -141,10 +138,10 @@ final class CitizenRegistrationLogTest extends TestCase
 
         foreach ($actions as $action => $label) {
             $citizen = Citizen::create([
-                'nik' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
-                'family_card_number' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+                'nik' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+                'family_card_number' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
                 'full_name' => 'Test',
-                'whatsapp_number' => '628' . str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
+                'whatsapp_number' => '628'.str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
                 'pin' => bcrypt('123456'),
                 'is_verified' => true,
             ]);
@@ -183,19 +180,19 @@ final class CitizenRegistrationLogTest extends TestCase
     public function test_create_dua_log_bersamaan_tidak_konflik(): void
     {
         $c1 = Citizen::create([
-            'nik' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
-            'family_card_number' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+            'nik' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+            'family_card_number' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
             'full_name' => 'Test',
-            'whatsapp_number' => '628' . str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
+            'whatsapp_number' => '628'.str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
             'pin' => bcrypt('123456'),
             'is_verified' => true,
         ]);
 
         $c2 = Citizen::create([
-            'nik' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
-            'family_card_number' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+            'nik' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+            'family_card_number' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
             'full_name' => 'Test',
-            'whatsapp_number' => '628' . str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
+            'whatsapp_number' => '628'.str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
             'pin' => bcrypt('123456'),
             'is_verified' => true,
         ]);

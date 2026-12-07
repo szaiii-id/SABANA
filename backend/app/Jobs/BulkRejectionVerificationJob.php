@@ -23,13 +23,13 @@ final class BulkRejectionVerificationJob implements ShouldQueue
 
     public function handle(): void
     {
-        $records = array_map(fn(string $id): array => [
+        $records = array_map(fn (string $id): array => [
             'submission_id' => $id,
-            'admin_name'    => 'Sistem',
-            'action_type'   => 'rejected',
-            'notes'         => $this->notes,
-            'created_at'    => now(),
-            'updated_at'    => now(),
+            'admin_name' => 'Sistem',
+            'action_type' => 'rejected',
+            'notes' => $this->notes,
+            'created_at' => now(),
+            'updated_at' => now(),
         ], $this->submissionIds);
 
         // Batch insert — 1 query

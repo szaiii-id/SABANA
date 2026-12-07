@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Assistance;
 
 use App\Contracts\Storage\FileStorageInterface;
-use App\Models\AssistanceSubmission;
+use App\Exceptions\SubmissionException;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
@@ -18,7 +19,9 @@ use Tests\TestCase;
 final class AssistanceSubmissionServiceTest extends TestCase
 {
     private AssistanceRepositoryInterface $repository;
+
     private FileStorageInterface $storage;
+
     private AssistanceSubmissionService $service;
 
     protected function setUp(): void
@@ -48,6 +51,7 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $submission->shouldReceive('load')->andReturnSelf();
         $submission->shouldReceive('getAttribute')->with('revision_items')->andReturn([]);
         $submission->shouldReceive('getAttribute')->with('verifications')->andReturn(collect([]));
+
         return $submission;
     }
 
@@ -90,7 +94,7 @@ final class AssistanceSubmissionServiceTest extends TestCase
 
     public function test_attach_submission_status(): void
     {
-        $program = new AssistanceProgram();
+        $program = new AssistanceProgram;
         $program->id = '550e8400-e29b-41d4-a716-446655440002';
         $programs = collect([$program]);
 
@@ -115,7 +119,7 @@ final class AssistanceSubmissionServiceTest extends TestCase
             ->once()
             ->andThrow(new \Exception('Not found'));
 
-        $this->expectException(\App\Exceptions\SubmissionException::class);
+        $this->expectException(SubmissionException::class);
 
         $this->service->getById('550e8400-e29b-41d4-a716-446655449999');
     }

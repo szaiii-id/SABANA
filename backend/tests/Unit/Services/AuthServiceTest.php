@@ -20,6 +20,7 @@ use Tests\TestCase;
 final class AuthServiceTest extends TestCase
 {
     private AuthService $service;
+
     private CitizenRepositoryInterface $repositoryMock;
 
     protected function setUp(): void
@@ -571,6 +572,7 @@ final class AuthServiceTest extends TestCase
             ->shouldReceive('update')
             ->with($citizen->id, Mockery::on(function ($arg) use (&$capturedData) {
                 $capturedData = $arg;
+
                 return true;
             }))
             ->andReturn($citizen);

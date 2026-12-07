@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Repositories;
 
 use App\Models\Admin;
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Repositories\VerificationRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -49,12 +49,12 @@ final class VerificationRepositoryTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::query()->create([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -66,7 +66,7 @@ final class VerificationRepositoryTest extends TestCase
         return AssistanceSubmission::query()->create(array_merge([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'SBN-' . strtoupper(substr(uniqid(), -8)),
+            'registration_number' => 'SBN-'.strtoupper(substr(uniqid(), -8)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -127,10 +127,11 @@ final class VerificationRepositoryTest extends TestCase
 
     public function test_clear_verification_list_cache_flushes(): void
     {
-        \Illuminate\Support\Facades\Cache::shouldReceive('tags')
+        Cache::shouldReceive('tags')
             ->with(['verification-list'])
             ->once()
-            ->andReturn(new class {
+            ->andReturn(new class
+            {
                 public function flush() {}
             });
 

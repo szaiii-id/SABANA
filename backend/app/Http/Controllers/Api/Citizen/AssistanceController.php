@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Citizen;
 
+use App\Exceptions\SubmissionException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Citizen\StoreAssistanceRequest;
 use App\Http\Resources\SubmissionDetailResource;
-use App\Http\Resources\SubmissionResource;
+use App\Http\Resources\SubmissionHistoryResource;
 use App\Models\Citizen;
 use App\Services\Assistance\AssistanceExportService;
 use App\Services\Assistance\AssistanceSubmissionService;
-use App\Exceptions\SubmissionException;
-use App\Http\Resources\SubmissionHistoryResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -38,9 +37,9 @@ final class AssistanceController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Pendaftaran bantuan berhasil diajukan.',
-                'data'    => [
+                'data' => [
                     'registration_number' => $submission->registration_number,
-                    'status'              => $submission->status,
+                    'status' => $submission->status,
                 ],
             ], 201);
 
@@ -48,6 +47,7 @@ final class AssistanceController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -59,7 +59,7 @@ final class AssistanceController extends Controller
         try {
             return response()->json([
                 'success' => true,
-                'data'    => $this->submissionService->getByRegistrationNumber($registrationNumber),
+                'data' => $this->submissionService->getByRegistrationNumber($registrationNumber),
             ]);
         } catch (Throwable) {
             return response()->json(['success' => false, 'message' => 'Data pengajuan tidak ditemukan.'], 404);
@@ -94,12 +94,13 @@ final class AssistanceController extends Controller
                 'data' => SubmissionHistoryResource::collection($result),
                 'meta' => [
                     'current_page' => $result->currentPage(),
-                    'last_page'    => $result->lastPage(),
-                    'total'        => $result->total(),
+                    'last_page' => $result->lastPage(),
+                    'total' => $result->total(),
                 ],
             ]);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -114,12 +115,13 @@ final class AssistanceController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Perbaikan data berhasil disimpan.',
-                'data'    => ['registration_number' => $submission->registration_number, 'status' => $submission->status],
+                'data' => ['registration_number' => $submission->registration_number, 'status' => $submission->status],
             ]);
         } catch (SubmissionException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -131,7 +133,7 @@ final class AssistanceController extends Controller
         try {
             return response()->json([
                 'success' => true,
-                'data'    => new SubmissionDetailResource($this->submissionService->getById($id)),
+                'data' => new SubmissionDetailResource($this->submissionService->getById($id)),
             ]);
         } catch (Throwable) {
             return response()->json(['success' => false, 'message' => 'Data pengajuan tidak ditemukan.'], 404);
@@ -143,7 +145,7 @@ final class AssistanceController extends Controller
     public function downloadReceipt(string $id, AssistanceExportService $exportService): mixed
     {
         try {
-            return $exportService->generateReceiptPdf($id)->download('BUKTI_SABANA_' . $id . '.pdf');
+            return $exportService->generateReceiptPdf($id)->download('BUKTI_SABANA_'.$id.'.pdf');
         } catch (Throwable $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getCode() === 403 ? 403 : 404);
         }

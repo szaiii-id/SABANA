@@ -21,12 +21,12 @@ final class ActivityLogController extends Controller
     {
         try {
             $validated = $request->validate([
-                'module'     => 'nullable|string',
+                'module' => 'nullable|string',
                 'actor_name' => 'nullable|string',
                 'actor_role' => 'nullable|string',
-                'from'       => 'nullable|date',
-                'to'         => 'nullable|date',
-                'per_page'   => 'nullable|integer|min:10|max:100',
+                'from' => 'nullable|date',
+                'to' => 'nullable|date',
+                'per_page' => 'nullable|integer|min:10|max:100',
             ]);
 
             $logs = $this->activityLogService->getAll(
@@ -36,24 +36,25 @@ final class ActivityLogController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => $logs->items(),
-                'meta'   => [
+                'data' => $logs->items(),
+                'meta' => [
                     'current_page' => $logs->currentPage(),
-                    'total'        => $logs->total(),
-                    'last_page'    => $logs->lastPage(),
-                    'per_page'     => $logs->perPage(),
+                    'total' => $logs->total(),
+                    'last_page' => $logs->lastPage(),
+                    'per_page' => $logs->perPage(),
                 ],
             ]);
         } catch (ValidationException $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Data filter tidak valid.',
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

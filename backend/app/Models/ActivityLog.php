@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Contracts\ActivityLogs\Loggable;
 use App\Contracts\ActivityLogs\HasDateFilter;
+use App\Contracts\ActivityLogs\Loggable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 final class ActivityLog extends Model implements Loggable
 {
-    use HasUuids, HasDateFilter;
+    use HasDateFilter, HasUuids;
 
     public $timestamps = false;
 
@@ -24,26 +24,26 @@ final class ActivityLog extends Model implements Loggable
     ];
 
     protected $casts = [
-        'metadata'   => 'array',
+        'metadata' => 'array',
         'created_at' => 'datetime',
     ];
 
     public function toActivityLog(): array
     {
         return [
-            'id'           => $this->id,
-            'actor_type'   => $this->actor_type,
-            'actor_name'   => $this->actor_name,
-            'actor_role'   => $this->actor_role,
-            'module'       => $this->module,
-            'action'       => $this->action,
+            'id' => $this->id,
+            'actor_type' => $this->actor_type,
+            'actor_name' => $this->actor_name,
+            'actor_role' => $this->actor_role,
+            'module' => $this->module,
+            'action' => $this->action,
             'action_label' => $this->action_label,
-            'target_type'  => $this->target_type,
-            'target_name'  => $this->target_name,
-            'metadata'     => $this->metadata,
-            'ip_address'   => $this->ip_address,
-            'created_at'   => $this->created_at->toDateTimeString(),
-            'source'       => 'activity_logs',
+            'target_type' => $this->target_type,
+            'target_name' => $this->target_name,
+            'metadata' => $this->metadata,
+            'ip_address' => $this->ip_address,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'source' => 'activity_logs',
         ];
     }
 
@@ -91,20 +91,20 @@ final class ActivityLog extends Model implements Loggable
         ?array $metadata = null,
     ): self {
         return self::create([
-            'actor_type'   => $actorType,
-            'actor_id'     => $actorId,
-            'actor_name'   => $actorName,
-            'actor_role'   => $actorRole,
-            'module'       => $module,
-            'action'       => $action,
+            'actor_type' => $actorType,
+            'actor_id' => $actorId,
+            'actor_name' => $actorName,
+            'actor_role' => $actorRole,
+            'module' => $module,
+            'action' => $action,
             'action_label' => $actionLabel,
-            'target_type'  => $targetType,
-            'target_id'    => $targetId,
-            'target_name'  => $targetName,
-            'metadata'     => $metadata,
-            'ip_address'   => request()->ip(),
-            'user_agent'   => request()->userAgent(),
-            'created_at'   => now(),
+            'target_type' => $targetType,
+            'target_id' => $targetId,
+            'target_name' => $targetName,
+            'metadata' => $metadata,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'created_at' => now(),
         ]);
     }
 }

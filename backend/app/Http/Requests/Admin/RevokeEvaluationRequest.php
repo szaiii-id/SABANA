@@ -24,9 +24,9 @@ final class RevokeEvaluationRequest extends FormRequest
     {
         return [
             'notes.required' => 'Alasan penolakan evaluasi wajib diisi.',
-            'notes.min'      => 'Alasan minimal 10 karakter.',
-            'notes.max'      => 'Alasan maksimal 500 karakter.',
-            'notes.regex'    => 'Alasan tidak boleh hanya spasi.',
+            'notes.min' => 'Alasan minimal 10 karakter.',
+            'notes.max' => 'Alasan maksimal 500 karakter.',
+            'notes.regex' => 'Alasan tidak boleh hanya spasi.',
         ];
     }
 }

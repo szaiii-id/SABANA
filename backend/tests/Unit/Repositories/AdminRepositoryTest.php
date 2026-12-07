@@ -20,7 +20,7 @@ final class AdminRepositoryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new AdminRepository();
+        $this->repository = new AdminRepository;
     }
 
     // ===== HELPER =====
@@ -292,12 +292,12 @@ final class AdminRepositoryTest extends TestCase
 
     // ===== SECURITY (2 test) =====
 
-   public function test_search_does_not_expose_password(): void
+    public function test_search_does_not_expose_password(): void
     {
         $actor = $this->createAdmin(['role' => 'super_admin', 'nip' => '100000000000000012']);
-        
+
         // PASTIKAN ROLE BUKAN super_admin
-        $uniqueName = 'targetadmin' . uniqid();
+        $uniqueName = 'targetadmin'.uniqid();
         $this->createAdmin([
             'name' => $uniqueName,
             'nip' => '100000000000000013',
@@ -307,7 +307,7 @@ final class AdminRepositoryTest extends TestCase
         $result = $this->repository->getHierarchicalAdmins($actor, ['search' => $uniqueName], 10);
 
         $this->assertGreaterThan(0, $result->total(), 'Search harus menemukan admin');
-        
+
         $adminArray = $result->first()->toArray();
         $this->assertArrayNotHasKey('password', $adminArray);
     }

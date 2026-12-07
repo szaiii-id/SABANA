@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api\Admin\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Services\Admin\AdminAuthService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Throwable;
 
 class AdminLogoutController extends Controller
@@ -23,9 +23,9 @@ class AdminLogoutController extends Controller
         try {
             $user = $request->user();
 
-            if (!$user) {
+            if (! $user) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Tidak ada sesi aktif.',
                 ], 401);
             }
@@ -43,7 +43,7 @@ class AdminLogoutController extends Controller
             $this->authService->logout($user);
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Sesi telah berakhir.',
             ], 200);
 
@@ -51,7 +51,7 @@ class AdminLogoutController extends Controller
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

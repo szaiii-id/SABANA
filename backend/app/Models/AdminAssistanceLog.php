@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Contracts\ActivityLogs\Loggable;
 use App\Contracts\ActivityLogs\HasDateFilter;
-use Illuminate\Database\Eloquent\Model;
+use App\Contracts\ActivityLogs\Loggable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class AdminAssistanceLog extends Model implements Loggable
 {
-    use HasUuids, HasDateFilter;
+    use HasDateFilter, HasUuids;
 
     protected $fillable = [
         'admin_id',
@@ -82,43 +82,46 @@ final class AdminAssistanceLog extends Model implements Loggable
     public function getActionLabelAttribute(): string
     {
         return match ($this->action) {
-            'submit'              => 'Mengajukan bantuan',
-            'resubmit'            => 'Mengajukan ulang bantuan',
-            'cancel'              => 'Membatalkan pengajuan',
+            'submit' => 'Mengajukan bantuan',
+            'resubmit' => 'Mengajukan ulang bantuan',
+            'cancel' => 'Membatalkan pengajuan',
             'evaluation_resubmit' => 'Mengajukan evaluasi',
-            default               => $this->action,
+            default => $this->action,
         };
     }
 
     public function getFormattedMetadataAttribute(): string
     {
-        if (!$this->metadata) return '-';
+        if (! $this->metadata) {
+            return '-';
+        }
         $parts = [];
         if (isset($this->metadata['registration_number'])) {
-            $parts[] = 'No: ' . $this->metadata['registration_number'];
+            $parts[] = 'No: '.$this->metadata['registration_number'];
         }
         if (isset($this->metadata['program_name'])) {
-            $parts[] = 'Program: ' . $this->metadata['program_name'];
+            $parts[] = 'Program: '.$this->metadata['program_name'];
         }
+
         return implode(' | ', $parts) ?: '-';
     }
 
     public function toActivityLog(): array
     {
         return [
-            'id'           => $this->id,
-            'actor_type'   => 'admin',
-            'actor_name'   => $this->admin_name,
-            'actor_role'   => $this->admin_role,
-            'module'       => 'submission',
-            'action'       => $this->action,
+            'id' => $this->id,
+            'actor_type' => 'admin',
+            'actor_name' => $this->admin_name,
+            'actor_role' => $this->admin_role,
+            'module' => 'submission',
+            'action' => $this->action,
             'action_label' => $this->action_label,
-            'target_type'  => 'submission',
-            'target_name'  => $this->metadata['registration_number'] ?? null,
-            'metadata'     => $this->metadata,
-            'ip_address'   => null,
-            'created_at'   => $this->created_at->toDateTimeString(),
-            'source'       => 'admin_assistance_logs',
+            'target_type' => 'submission',
+            'target_name' => $this->metadata['registration_number'] ?? null,
+            'metadata' => $this->metadata,
+            'ip_address' => null,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'source' => 'admin_assistance_logs',
         ];
     }
 }

@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Assistance;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Services\Assistance\AssistanceSubmissionService;
-use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Contracts\Storage\FileStorageInterface;
+use App\Exceptions\SubmissionException;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
+use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
+use App\Services\Assistance\AssistanceSubmissionService;
 use Illuminate\Support\Facades\RateLimiter;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('service')]
 final class AssistanceSubmissionServiceSubmitTest extends TestCase
 {
     private AssistanceSubmissionService $service;
+
     private AssistanceRepositoryInterface $repositoryMock;
 
     protected function setUp(): void
@@ -40,11 +43,12 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
 
     private function makeCitizen(string $id = 'uuid-citizen-123'): Citizen
     {
-        $citizen = new Citizen();
+        $citizen = new Citizen;
         $citizen->id = $id;
         $citizen->nik = '6301234567890123';
         $citizen->full_name = 'AKHMAD WARGA';
         $citizen->whatsapp_number = '081234567890';
+
         return $citizen;
     }
 
@@ -63,9 +67,9 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
     public function test_submit_rejects_duplicate_idempotency_key(): void
     {
         $citizen = $this->makeCitizen();
-        RateLimiter::clear('submit-assistance:' . $citizen->id);
+        RateLimiter::clear('submit-assistance:'.$citizen->id);
 
-        $existing = new \App\Models\AssistanceSubmission();
+        $existing = new AssistanceSubmission;
 
         $this->repositoryMock
             ->shouldReceive('findByIdempotencyKey')
@@ -73,7 +77,7 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
             ->with('uuid-citizen-123', 'key-duplicate')
             ->andReturn($existing);
 
-        $this->expectException(\App\Exceptions\SubmissionException::class);
+        $this->expectException(SubmissionException::class);
         $this->expectExceptionMessage('Pengajuan sedang diproses.');
 
         $this->service->submit($citizen, ['program_id' => 'any'], [], 'key-duplicate');
@@ -84,14 +88,14 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
     public function test_submit_rate_limited_after_3_attempts(): void
     {
         $citizen = $this->makeCitizen('citizen-rate-limited');
-        RateLimiter::clear('submit-assistance:' . $citizen->id);
+        RateLimiter::clear('submit-assistance:'.$citizen->id);
 
-        $key = 'submit-assistance:' . $citizen->id;
+        $key = 'submit-assistance:'.$citizen->id;
         for ($i = 0; $i < 3; $i++) {
             RateLimiter::hit($key, 3600);
         }
 
-        $this->expectException(\App\Exceptions\SubmissionException::class);
+        $this->expectException(SubmissionException::class);
         $this->expectExceptionMessage('Terlalu banyak pengajuan.');
 
         $this->service->submit($citizen, ['program_id' => 'any'], []);
@@ -102,15 +106,15 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
     public function test_update_rate_limited_after_5_attempts(): void
     {
         $citizen = $this->makeCitizen('citizen-update-limited');
-        RateLimiter::clear('update-assistance:' . $citizen->id);
+        RateLimiter::clear('update-assistance:'.$citizen->id);
 
-        $key = 'update-assistance:' . $citizen->id;
+        $key = 'update-assistance:'.$citizen->id;
         for ($i = 0; $i < 5; $i++) {
             RateLimiter::hit($key, 1800);
         }
 
         // Mock findById untuk update
-        $submission = new \App\Models\AssistanceSubmission();
+        $submission = new AssistanceSubmission;
         $submission->id = 'uuid-sub-123';
         $submission->citizen_id = 'citizen-update-limited';
 
@@ -120,7 +124,7 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
             ->with('uuid-sub-123')
             ->andReturn($submission);
 
-        $this->expectException(\App\Exceptions\SubmissionException::class);
+        $this->expectException(SubmissionException::class);
         $this->expectExceptionMessage('Terlalu banyak perubahan.');
 
         $this->service->update('uuid-sub-123', ['regency_id' => '6301'], []);

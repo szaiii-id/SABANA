@@ -24,7 +24,7 @@ class UpdateProfileRequest extends FormRequest
             $data['whatsapp_number'] = preg_replace('/[^0-9]/', '', $this->whatsapp_number);
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $this->merge($data);
         }
     }
@@ -59,11 +59,11 @@ class UpdateProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'full_name.regex'        => 'Nama lengkap hanya boleh berisi huruf, spasi, titik, koma, dan strip.',
+            'full_name.regex' => 'Nama lengkap hanya boleh berisi huruf, spasi, titik, koma, dan strip.',
             'whatsapp_number.unique' => 'Nomor WhatsApp ini sudah digunakan oleh akun lain.',
-            'whatsapp_number.regex'  => 'Nomor WhatsApp hanya boleh berisi angka.',
-            'whatsapp_number.min'    => 'Nomor WhatsApp minimal 10 digit.',
-            'whatsapp_number.max'    => 'Nomor WhatsApp maksimal 15 digit.',
+            'whatsapp_number.regex' => 'Nomor WhatsApp hanya boleh berisi angka.',
+            'whatsapp_number.min' => 'Nomor WhatsApp minimal 10 digit.',
+            'whatsapp_number.max' => 'Nomor WhatsApp maksimal 15 digit.',
         ];
     }
 }

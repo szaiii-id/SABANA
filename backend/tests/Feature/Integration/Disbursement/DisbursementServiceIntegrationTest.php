@@ -9,6 +9,7 @@ use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Services\Admin\DisbursementService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Tests\TestCase;
@@ -18,7 +19,9 @@ final class DisbursementServiceIntegrationTest extends TestCase
     use RefreshDatabase;
 
     private DisbursementService $service;
+
     private Admin $admin;
+
     private AssistanceProgram $program;
 
     protected function setUp(): void
@@ -37,7 +40,7 @@ final class DisbursementServiceIntegrationTest extends TestCase
         ]);
 
         $this->program = AssistanceProgram::query()->create([
-            'name' => 'Disbursement Program ' . uniqid(),
+            'name' => 'Disbursement Program '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -53,14 +56,14 @@ final class DisbursementServiceIntegrationTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Disburse Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         return AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $this->program->id,
-            'registration_number' => 'SBN-DSB-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-DSB-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -101,7 +104,7 @@ final class DisbursementServiceIntegrationTest extends TestCase
         $this->service->disburse($submission->id, $this->admin);
     }
 
-   /** @test */
+    /** @test */
     public function test_cannot_disburse_twice(): void
     {
         $submission = $this->createSubmission('validated');
@@ -123,7 +126,7 @@ final class DisbursementServiceIntegrationTest extends TestCase
     /** @test */
     public function test_disburse_throws_for_nonexistent(): void
     {
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->service->disburse('00000000-0000-0000-0000-000000000000', $this->admin);
     }

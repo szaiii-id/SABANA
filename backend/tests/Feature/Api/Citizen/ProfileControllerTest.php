@@ -18,6 +18,7 @@ final class ProfileControllerTest extends TestCase
     use RefreshDatabase;
 
     private Citizen $citizen;
+
     private string $token;
 
     protected function setUp(): void
@@ -41,7 +42,7 @@ final class ProfileControllerTest extends TestCase
 
         $this->token = $loginResponse->json('data.token');
 
-        RateLimiter::clear('change-wa:' . $this->citizen->id);
+        RateLimiter::clear('change-wa:'.$this->citizen->id);
     }
 
     // ===== URL HELPERS =====
@@ -53,7 +54,7 @@ final class ProfileControllerTest extends TestCase
 
     private function authHeader(): array
     {
-        return ['Authorization' => 'Bearer ' . $this->token];
+        return ['Authorization' => 'Bearer '.$this->token];
     }
 
     // ============================================================
@@ -166,7 +167,7 @@ final class ProfileControllerTest extends TestCase
 
     public function test_update_whatsapp_tepat_10_digit(): void
     {
-        RateLimiter::clear('change-wa:' . $this->citizen->id);
+        RateLimiter::clear('change-wa:'.$this->citizen->id);
 
         $response = $this->withHeaders($this->authHeader())
             ->patchJson($this->profileUrl(), ['whatsapp_number' => '0812345678']);
@@ -190,7 +191,7 @@ final class ProfileControllerTest extends TestCase
 
     public function test_ganti_whatsapp_memicu_otp_verifikasi(): void
     {
-        RateLimiter::clear('change-wa:' . $this->citizen->id);
+        RateLimiter::clear('change-wa:'.$this->citizen->id);
 
         $response = $this->withHeaders($this->authHeader())
             ->patchJson($this->profileUrl(), ['whatsapp_number' => '6289999999999']);
@@ -239,7 +240,7 @@ final class ProfileControllerTest extends TestCase
 
     public function test_grup_update_whatsapp_saja_memicu_verifikasi(): void
     {
-        RateLimiter::clear('change-wa:' . $this->citizen->id);
+        RateLimiter::clear('change-wa:'.$this->citizen->id);
 
         $response = $this->withHeaders($this->authHeader())
             ->patchJson($this->profileUrl(), ['whatsapp_number' => '6288888888888']);
@@ -253,7 +254,7 @@ final class ProfileControllerTest extends TestCase
 
     public function test_ganti_whatsapp_mengubah_is_verified_ke_false(): void
     {
-        RateLimiter::clear('change-wa:' . $this->citizen->id);
+        RateLimiter::clear('change-wa:'.$this->citizen->id);
 
         $this->withHeaders($this->authHeader())
             ->patchJson($this->profileUrl(), ['whatsapp_number' => '6289999999999']);
@@ -270,7 +271,7 @@ final class ProfileControllerTest extends TestCase
 
     public function test_rate_limit_ganti_whatsapp_3x_dalam_sejam(): void
     {
-        $key = 'change-wa:' . $this->citizen->id;
+        $key = 'change-wa:'.$this->citizen->id;
         RateLimiter::hit($key, 3600);
         RateLimiter::hit($key, 3600);
 

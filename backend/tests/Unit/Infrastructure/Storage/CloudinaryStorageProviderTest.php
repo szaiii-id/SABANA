@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Infrastructure\Storage;
 
-use Tests\TestCase;
-use App\Infrastructure\Storage\CloudinaryStorageProvider;
 use App\Contracts\Storage\FileStorageInterface;
+use App\Infrastructure\Storage\CloudinaryStorageProvider;
 use Cloudinary\Cloudinary;
 use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('cloudinary')]
@@ -21,7 +21,7 @@ final class CloudinaryStorageProviderTest extends TestCase
     {
         parent::setUp();
 
-        if (!env('CLOUDINARY_URL')) {
+        if (! env('CLOUDINARY_URL')) {
             putenv('CLOUDINARY_URL=cloudinary://test_key:test_secret@test_cloud');
         }
 
@@ -68,7 +68,7 @@ final class CloudinaryStorageProviderTest extends TestCase
     public function test_create_from_env_throws_exception_when_url_empty(): void
     {
         $originalUrl = env('CLOUDINARY_URL');
-        
+
         putenv('CLOUDINARY_URL');
         $_ENV['CLOUDINARY_URL'] = null;
         $_SERVER['CLOUDINARY_URL'] = null;
@@ -80,7 +80,7 @@ final class CloudinaryStorageProviderTest extends TestCase
         try {
             CloudinaryStorageProvider::createFromEnv();
         } finally {
-            putenv('CLOUDINARY_URL=' . $originalUrl);
+            putenv('CLOUDINARY_URL='.$originalUrl);
             $_ENV['CLOUDINARY_URL'] = $originalUrl;
             $_SERVER['CLOUDINARY_URL'] = $originalUrl;
         }
@@ -118,7 +118,7 @@ final class CloudinaryStorageProviderTest extends TestCase
 
         $result = $this->provider->upload($file, 'env_check');
 
-        $expectedPath = 'sabana_' . config('app.env') . '/env_check';
+        $expectedPath = 'sabana_'.config('app.env').'/env_check';
         $this->assertStringContainsString($expectedPath, $result['url']);
 
         if (isset($result['public_id'])) {
@@ -195,6 +195,7 @@ final class CloudinaryStorageProviderTest extends TestCase
     private function isFakeUrl(): bool
     {
         $url = env('CLOUDINARY_URL', '');
-        return !$url || str_contains($url, 'test_key') || str_contains($url, 'test@test');
+
+        return ! $url || str_contains($url, 'test_key') || str_contains($url, 'test@test');
     }
 }

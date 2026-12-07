@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Regency extends Model
 {
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $fillable = ['id', 'province_id', 'name'];
 
     public function province(): BelongsTo

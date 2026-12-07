@@ -18,6 +18,7 @@ final class DisbursementControllerTest extends TestCase
     use RefreshDatabase;
 
     private Admin $admin;
+
     private AssistanceProgram $program;
 
     protected function setUp(): void
@@ -34,7 +35,7 @@ final class DisbursementControllerTest extends TestCase
         ]);
 
         $this->program = AssistanceProgram::query()->create([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -49,6 +50,7 @@ final class DisbursementControllerTest extends TestCase
     private function baseUrl(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/disbursements";
     }
 
@@ -58,14 +60,14 @@ final class DisbursementControllerTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         return AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $this->program->id,
-            'registration_number' => 'SBN-DSB-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'SBN-DSB-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',

@@ -2,10 +2,10 @@
 
 namespace Tests\Unit\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\Citizen\UpdatePinRequest;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('request')]
@@ -13,15 +13,16 @@ final class UpdatePinRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new UpdatePinRequest();
+        $request = new UpdatePinRequest;
+
         return Validator::make($data, $request->rules())->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'current_pin'          => '123456',
-            'new_pin'              => '654321',
+            'current_pin' => '123456',
+            'new_pin' => '654321',
             'new_pin_confirmation' => '654321',
         ];
     }
@@ -47,7 +48,7 @@ final class UpdatePinRequestTest extends TestCase
     public function test_new_pin_different_from_current(): void
     {
         $errors = $this->validate(array_merge($this->validData(), [
-            'new_pin'              => '123456',
+            'new_pin' => '123456',
             'new_pin_confirmation' => '123456',
         ]));
         $this->assertArrayHasKey('new_pin', $errors);

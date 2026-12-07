@@ -45,17 +45,17 @@ class SendEmailJob implements ShouldQueue
     /**
      * Create a new job instance.
      *
-     * @param array       $payload     Data email [nama, email, subjek, pesan]
-     * @param string|null $targetName  Nama penerima auto-reply (opsional)
-     * @param string|null $targetEmail Email penerima auto-reply (opsional)
+     * @param  array  $payload  Data email [nama, email, subjek, pesan]
+     * @param  string|null  $targetName  Nama penerima auto-reply (opsional)
+     * @param  string|null  $targetEmail  Email penerima auto-reply (opsional)
      */
     public function __construct(
         array $payload,
         ?string $targetName = null,
         ?string $targetEmail = null
     ) {
-        $this->payload     = $payload;
-        $this->targetName  = $targetName;
+        $this->payload = $payload;
+        $this->targetName = $targetName;
         $this->targetEmail = $targetEmail;
     }
 
@@ -79,7 +79,7 @@ class SendEmailJob implements ShouldQueue
 
         } catch (\Exception $e) {
             Log::error('SendEmailJob Failed', [
-                'error'   => $e->getMessage(),
+                'error' => $e->getMessage(),
                 'payload' => $this->payload,
                 'attempt' => $this->attempts(),
             ]);
@@ -100,8 +100,8 @@ class SendEmailJob implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::critical('SendEmailJob Permanent Failure', [
-            'error'   => $exception->getMessage(),
+            'error' => $exception->getMessage(),
             'payload' => $this->payload,
         ]);
     }
-}   
+}

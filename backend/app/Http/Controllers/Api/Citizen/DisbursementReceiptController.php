@@ -7,7 +7,6 @@ use App\Http\Resources\DisbursementReceiptResource;
 use App\Services\Assistance\DisbursementReceiptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use Throwable;
 
 class DisbursementReceiptController extends Controller
 {
@@ -25,12 +24,12 @@ class DisbursementReceiptController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => new DisbursementReceiptResource($submission),
+                'data' => new DisbursementReceiptResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
             ], 404);
         }
@@ -45,7 +44,7 @@ class DisbursementReceiptController extends Controller
             );
 
             return $result['pdf']->download(
-                'Bukti_Penyaluran_' . $result['registration_number'] . '.pdf'
+                'Bukti_Penyaluran_'.$result['registration_number'].'.pdf'
             );
 
         } catch (\Exception $e) {

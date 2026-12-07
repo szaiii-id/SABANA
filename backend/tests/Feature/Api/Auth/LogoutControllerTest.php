@@ -56,7 +56,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $response->assertStatus(200);
@@ -75,7 +75,7 @@ final class LogoutControllerTest extends TestCase
             'tokenable_type' => Citizen::class,
         ]);
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $this->assertDatabaseMissing('personal_access_tokens', [
@@ -88,7 +88,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl())
             ->assertStatus(200);
 
@@ -124,7 +124,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl())
             ->assertStatus(200);
 
@@ -144,7 +144,7 @@ final class LogoutControllerTest extends TestCase
 
         $this->assertDatabaseCount('personal_access_tokens', 2);
 
-        $this->withHeader('Authorization', 'Bearer ' . $token1)
+        $this->withHeader('Authorization', 'Bearer '.$token1)
             ->postJson($this->logoutUrl())
             ->assertStatus(200);
 
@@ -171,7 +171,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $this->assertIsString($response->json('status'));
@@ -186,7 +186,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $response->assertStatus(200);
@@ -207,11 +207,11 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/v1/citizen/profile')
             ->assertStatus(200);
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl())
             ->assertStatus(200);
 
@@ -228,7 +228,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl())
             ->assertStatus(200);
 
@@ -243,7 +243,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $response->assertJsonMissing(['pin']);
@@ -255,7 +255,7 @@ final class LogoutControllerTest extends TestCase
     {
         $token = $this->getToken();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
         $response->assertJsonMissing(['nik']);

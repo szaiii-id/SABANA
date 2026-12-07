@@ -24,8 +24,11 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     ];
 
     private const CACHE_TTL_SECONDS = 300; // 5 menit
+
     private const CACHE_PREFIX_LIST = 'citizen_list:';
+
     private const CACHE_PREFIX_SEARCH = 'citizen_search:';
+
     private const ELASTICSEARCH_INDEX = 'citizens';
 
     public function __construct(
@@ -53,6 +56,7 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     {
         $citizen = Citizen::create($data);
         $this->invalidateListCache();
+
         return $citizen;
     }
 
@@ -60,7 +64,8 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     {
         $citizen->update($data);
         $this->invalidateListCache();
-        $this->forgetCache(self::CACHE_PREFIX_SEARCH . md5($citizen->nik));
+        $this->forgetCache(self::CACHE_PREFIX_SEARCH.md5($citizen->nik));
+
         return $citizen->fresh();
     }
 
@@ -68,7 +73,7 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
     public function search(string $query): array
     {
-        $cacheKey = self::CACHE_PREFIX_SEARCH . md5($query);
+        $cacheKey = self::CACHE_PREFIX_SEARCH.md5($query);
 
         return $this->rememberCache($cacheKey, function () use ($query) {
             // Coba Elasticsearch dulu
@@ -91,7 +96,7 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
     public function searchPaginated(string $query, int $page = 1, int $perPage = 10): array
     {
-        $cacheKey = self::CACHE_PREFIX_SEARCH . md5("{$query}:{$page}:{$perPage}");
+        $cacheKey = self::CACHE_PREFIX_SEARCH.md5("{$query}:{$page}:{$perPage}");
 
         return $this->rememberCache($cacheKey, function () use ($query, $page, $perPage) {
             $from = ($page - 1) * $perPage;
@@ -101,12 +106,13 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
             if ($esResult !== null) {
                 $total = $esResult['total'] ?? 0;
+
                 return [
-                    'data'         => $esResult['hits'],
+                    'data' => $esResult['hits'],
                     'current_page' => $page,
-                    'per_page'     => $perPage,
-                    'total'        => $total,
-                    'has_more'     => ($from + $perPage) < $total,
+                    'per_page' => $perPage,
+                    'total' => $total,
+                    'has_more' => ($from + $perPage) < $total,
                 ];
             }
 
@@ -140,7 +146,7 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
         }
 
         // Fallback ke direct Client (code lama)
-        if (!$this->elasticsearch) {
+        if (! $this->elasticsearch) {
             return null;
         }
 
@@ -149,24 +155,24 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
             $response = $this->elasticsearch->search([
                 'index' => self::ELASTICSEARCH_INDEX,
-                'body'  => [
+                'body' => [
                     'query' => [
                         'bool' => [
                             'should' => [
                                 [
                                     'match' => [
                                         'nik' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 3.0,
+                                            'boost' => 3.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'nik' => [
-                                            'value'            => "*{$query}*",
-                                            'boost'            => 3.0,
+                                            'value' => "*{$query}*",
+                                            'boost' => 3.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -182,17 +188,17 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
                                 [
                                     'match' => [
                                         'full_name' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 2.0,
+                                            'boost' => 2.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'full_name' => [
-                                            'value'            => "*{$lowerQuery}*",
-                                            'boost'            => 2.0,
+                                            'value' => "*{$lowerQuery}*",
+                                            'boost' => 2.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -200,17 +206,17 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
                                 [
                                     'match' => [
                                         'family_card_number' => [
-                                            'query'    => $query,
+                                            'query' => $query,
                                             'analyzer' => 'standard',
-                                            'boost'    => 1.0,
+                                            'boost' => 1.0,
                                         ],
                                     ],
                                 ],
                                 [
                                     'wildcard' => [
                                         'family_card_number' => [
-                                            'value'            => "*{$query}*",
-                                            'boost'            => 1.0,
+                                            'value' => "*{$query}*",
+                                            'boost' => 1.0,
                                             'case_insensitive' => true,
                                         ],
                                     ],
@@ -220,17 +226,17 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
                         ],
                     ],
                     '_source' => self::SEARCHABLE_COLUMNS,
-                    'from'    => $from,
-                    'size'    => $size,
-                    'sort'    => [
+                    'from' => $from,
+                    'size' => $size,
+                    'sort' => [
                         '_score' => ['order' => 'desc'],
                     ],
                 ],
             ]);
 
             return [
-                'hits'  => array_map(
-                    fn(array $hit): array => $hit['_source'],
+                'hits' => array_map(
+                    fn (array $hit): array => $hit['_source'],
                     $response['hits']['hits']
                 ),
                 'total' => $response['hits']['total']['value'] ?? 0,
@@ -240,6 +246,7 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -279,11 +286,11 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
             ->toArray();
 
         return [
-            'data'         => $results,
+            'data' => $results,
             'current_page' => $page,
-            'per_page'     => $perPage,
-            'total'        => $total,
-            'has_more'     => ($offset + $perPage) < $total,
+            'per_page' => $perPage,
+            'total' => $total,
+            'has_more' => ($offset + $perPage) < $total,
         ];
     }
 
@@ -293,11 +300,11 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     {
         $query = Citizen::query();
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $searchTerm = $filters['search'];
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('nik', 'like', "%{$searchTerm}%")
-                  ->orWhere('full_name', 'like', "%{$searchTerm}%");
+                    ->orWhere('full_name', 'like', "%{$searchTerm}%");
             });
         }
 
@@ -316,9 +323,10 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
             return Cache::remember($key, self::CACHE_TTL_SECONDS, $callback);
         } catch (\Exception $e) {
             Log::warning('Cache failed, using direct query', [
-                'key'   => $key,
+                'key' => $key,
                 'error' => $e->getMessage(),
             ]);
+
             return $callback();
         }
     }

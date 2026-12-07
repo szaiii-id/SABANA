@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Citizen;
 
-use Tests\TestCase;
-use App\Models\Citizen;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('feature')]
 #[Group('controller')]
@@ -24,8 +23,8 @@ final class AssistanceControllerSubmitTest extends TestCase
     private function authenticate(): Citizen
     {
         $citizen = Citizen::factory()->create();
-        $this->withHeader('Authorization', 'Bearer ' . $citizen->createToken('test')->plainTextToken);
-        RateLimiter::clear('submit-assistance:' . $citizen->id);
+        $this->withHeader('Authorization', 'Bearer '.$citizen->createToken('test')->plainTextToken);
+        RateLimiter::clear('submit-assistance:'.$citizen->id);
 
         return $citizen;
     }
@@ -38,10 +37,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create(['status' => 'active']);
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -57,9 +56,9 @@ final class AssistanceControllerSubmitTest extends TestCase
         $this->authenticate();
 
         $response = $this->postJson($this->endpoint, [
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -73,10 +72,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create();
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '63',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '63',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -90,10 +89,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create();
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -107,10 +106,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create();
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -124,10 +123,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create();
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'invalid_method',
         ]);
 
@@ -145,14 +144,14 @@ final class AssistanceControllerSubmitTest extends TestCase
         AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => AssistanceSubmission::STATUS_PENDING,
+            'status' => AssistanceSubmission::STATUS_PENDING,
         ]);
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -167,10 +166,10 @@ final class AssistanceControllerSubmitTest extends TestCase
         $program = AssistanceProgram::factory()->create();
 
         $response = $this->postJson($this->endpoint, [
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'bpd_transfer',
         ]);
 

@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Requests;
 
-use Tests\TestCase;
-use App\Models\Citizen;
 use App\Http\Requests\Citizen\StoreAssistanceRequest;
+use App\Models\Citizen;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('request')]
@@ -14,8 +14,8 @@ final class StoreAssistanceRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new StoreAssistanceRequest();
-        $request->setUserResolver(fn() => new Citizen(['id' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890']));
+        $request = new StoreAssistanceRequest;
+        $request->setUserResolver(fn () => new Citizen(['id' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890']));
 
         $validator = Validator::make($data, $request->rules(), $request->messages());
 
@@ -30,10 +30,10 @@ final class StoreAssistanceRequestTest extends TestCase
     private function validData(): array
     {
         return [
-            'program_id'          => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-            'regency_id'          => '6301',
-            'district_id'         => '6301001',
-            'village_id'          => '6301001001',
+            'program_id' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+            'regency_id' => '6301',
+            'district_id' => '6301001',
+            'village_id' => '6301001001',
             'disbursement_method' => 'village_cash',
         ];
     }

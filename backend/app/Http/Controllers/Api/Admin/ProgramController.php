@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\ProgramHasActiveSubmissionsException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProgramRequest;
 use App\Http\Requests\Admin\UpdateProgramRequest;
@@ -28,18 +29,19 @@ final class ProgramController extends Controller
             );
 
             return response()->json([
-                'status'       => 'success',
-                'data'         => ProgramResource::collection($programs),
+                'status' => 'success',
+                'data' => ProgramResource::collection($programs),
                 'current_page' => $programs->currentPage(),
-                'total'        => $programs->total(),
-                'last_page'    => $programs->lastPage(),
-                'per_page'     => $programs->perPage(),
+                'total' => $programs->total(),
+                'last_page' => $programs->lastPage(),
+                'per_page' => $programs->perPage(),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -54,36 +56,38 @@ final class ProgramController extends Controller
             );
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => $request->user()->id,
-                'actor_name'   => $request->user()->name,
-                'actor_role'   => $request->user()->role,
-                'module'       => 'program',
-                'action'       => 'create',
+                'actor_type' => 'admin',
+                'actor_id' => $request->user()->id,
+                'actor_name' => $request->user()->name,
+                'actor_role' => $request->user()->role,
+                'module' => 'program',
+                'action' => 'create',
                 'action_label' => 'Membuat Program',
-                'target_type'  => 'program',
-                'target_id'    => $program->id,
-                'target_name'  => $program->name,
-                'ip_address'   => $request->ip(),
-                'user_agent'   => $request->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $program->id,
+                'target_name' => $program->name,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Program berhasil dibuat.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 201);
 
-        } catch (\App\Exceptions\ProgramHasActiveSubmissionsException $e) {
+        } catch (ProgramHasActiveSubmissionsException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -96,36 +100,38 @@ final class ProgramController extends Controller
             );
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => $request->user()->id,
-                'actor_name'   => $request->user()->name,
-                'actor_role'   => $request->user()->role,
-                'module'       => 'program',
-                'action'       => 'update',
+                'actor_type' => 'admin',
+                'actor_id' => $request->user()->id,
+                'actor_name' => $request->user()->name,
+                'actor_role' => $request->user()->role,
+                'module' => 'program',
+                'action' => 'update',
                 'action_label' => 'Mengubah Program',
-                'target_type'  => 'program',
-                'target_id'    => $program->id,
-                'target_name'  => $program->name,
-                'ip_address'   => $request->ip(),
-                'user_agent'   => $request->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $program->id,
+                'target_name' => $program->name,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Program berhasil diperbarui.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -136,34 +142,36 @@ final class ProgramController extends Controller
             $this->programService->deleteProgram($id);
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => $request->user()->id,
-                'actor_name'   => $request->user()->name,
-                'actor_role'   => $request->user()->role,
-                'module'       => 'program',
-                'action'       => 'delete',
+                'actor_type' => 'admin',
+                'actor_id' => $request->user()->id,
+                'actor_name' => $request->user()->name,
+                'actor_role' => $request->user()->role,
+                'module' => 'program',
+                'action' => 'delete',
                 'action_label' => 'Menghapus Program',
-                'target_type'  => 'program',
-                'target_id'    => $id,
-                'target_name'  => null,
-                'ip_address'   => $request->ip(),
-                'user_agent'   => $request->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $id,
+                'target_name' => null,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json(['status' => 'success', 'message' => 'Program berhasil dihapus.'], 200);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
-        } catch (\App\Exceptions\ProgramHasActiveSubmissionsException $e) {
+        } catch (ProgramHasActiveSubmissionsException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -178,36 +186,38 @@ final class ProgramController extends Controller
             $program = $this->programService->uploadBanner($id, $request->file('banner'));
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => $request->user()->id,
-                'actor_name'   => $request->user()->name,
-                'actor_role'   => $request->user()->role,
-                'module'       => 'program',
-                'action'       => 'upload_banner',
+                'actor_type' => 'admin',
+                'actor_id' => $request->user()->id,
+                'actor_name' => $request->user()->name,
+                'actor_role' => $request->user()->role,
+                'module' => 'program',
+                'action' => 'upload_banner',
                 'action_label' => 'Mengunggah Banner',
-                'target_type'  => 'program',
-                'target_id'    => $id,
-                'target_name'  => $program->name,
-                'ip_address'   => $request->ip(),
-                'user_agent'   => $request->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $id,
+                'target_name' => $program->name,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Banner berhasil diunggah.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -218,36 +228,38 @@ final class ProgramController extends Controller
             $program = $this->programService->closeProgram($id);
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => request()->user()->id,
-                'actor_name'   => request()->user()->name,
-                'actor_role'   => request()->user()->role,
-                'module'       => 'program',
-                'action'       => 'close',
+                'actor_type' => 'admin',
+                'actor_id' => request()->user()->id,
+                'actor_name' => request()->user()->name,
+                'actor_role' => request()->user()->role,
+                'module' => 'program',
+                'action' => 'close',
                 'action_label' => 'Menutup Program',
-                'target_type'  => 'program',
-                'target_id'    => $id,
-                'target_name'  => $program->name,
-                'ip_address'   => request()->ip(),
-                'user_agent'   => request()->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $id,
+                'target_name' => $program->name,
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Program berhasil ditutup.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -258,36 +270,38 @@ final class ProgramController extends Controller
             $program = $this->programService->reopenProgram($id);
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => request()->user()->id,
-                'actor_name'   => request()->user()->name,
-                'actor_role'   => request()->user()->role,
-                'module'       => 'program',
-                'action'       => 'reopen',
+                'actor_type' => 'admin',
+                'actor_id' => request()->user()->id,
+                'actor_name' => request()->user()->name,
+                'actor_role' => request()->user()->role,
+                'module' => 'program',
+                'action' => 'reopen',
                 'action_label' => 'Membuka Kembali Program',
-                'target_type'  => 'program',
-                'target_id'    => $id,
-                'target_name'  => $program->name,
-                'ip_address'   => request()->ip(),
-                'user_agent'   => request()->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $id,
+                'target_name' => $program->name,
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Program berhasil dibuka kembali.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -298,36 +312,38 @@ final class ProgramController extends Controller
             $program = $this->programService->duplicateProgram($id);
 
             dispatch(new LogActivityJob([
-                'actor_type'   => 'admin',
-                'actor_id'     => request()->user()->id,
-                'actor_name'   => request()->user()->name,
-                'actor_role'   => request()->user()->role,
-                'module'       => 'program',
-                'action'       => 'duplicate',
+                'actor_type' => 'admin',
+                'actor_id' => request()->user()->id,
+                'actor_name' => request()->user()->name,
+                'actor_role' => request()->user()->role,
+                'module' => 'program',
+                'action' => 'duplicate',
                 'action_label' => 'Menduplikasi Program',
-                'target_type'  => 'program',
-                'target_id'    => $program->id,
-                'target_name'  => $program->name,
-                'ip_address'   => request()->ip(),
-                'user_agent'   => request()->userAgent(),
-                'created_at'   => now(),
+                'target_type' => 'program',
+                'target_id' => $program->id,
+                'target_name' => $program->name,
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'created_at' => now(),
             ]))->afterCommit();
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Program berhasil diduplikasi.',
-                'data'    => new ProgramResource($program),
+                'data' => new ProgramResource($program),
             ], 201);
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -341,11 +357,12 @@ final class ProgramController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => ProgramResource::collection($programs),
+                'data' => ProgramResource::collection($programs),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }

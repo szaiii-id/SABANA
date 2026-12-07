@@ -15,22 +15,22 @@ interface VerificationRepositoryInterface
      * Uses Elasticsearch for search, falls back to DB if ES is down.
      */
     public function getByWilayah(Admin $admin, array $filters, int $perPage = 15): LengthAwarePaginator;
-    
+
     /**
      * Find submission by ID with all relations.
      */
     public function findById(string $id): ?AssistanceSubmission;
-    
+
     /**
      * Find submission by ID with pessimistic lock for race condition prevention.
      */
     public function findByIdWithLock(string $id): ?AssistanceSubmission;
-    
+
     /**
      * Update submission status.
      */
     public function updateStatus(AssistanceSubmission $submission, string $status): bool;
-    
+
     /**
      * Create verification audit record.
      */

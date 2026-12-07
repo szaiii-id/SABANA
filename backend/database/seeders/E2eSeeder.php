@@ -18,8 +18,11 @@ use Illuminate\Support\Facades\Hash;
 final class E2eSeeder extends Seeder
 {
     public const ADMIN_NIP = '198001012026000001';
+
     public const ADMIN_PASSWORD = 'E2EPass123!';
+
     public const CITIZEN_NIK = '6301010101010001';
+
     public const CITIZEN_PIN = '123456';
 
     public function run(): void

@@ -6,6 +6,4 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-final class SubmissionException extends RuntimeException
-{
-}
+final class SubmissionException extends RuntimeException {}

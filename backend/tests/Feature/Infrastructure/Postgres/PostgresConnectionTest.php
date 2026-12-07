@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Infrastructure\Postgres;
 
-use Tests\TestCase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
 class PostgresConnectionTest extends TestCase
 {
@@ -57,9 +58,9 @@ class PostgresConnectionTest extends TestCase
     /** @test */
     public function test_sad_path_query_non_existent_table_throws_exception(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
-        DB::table('non_existent_table_' . uniqid())->get();
+        DB::table('non_existent_table_'.uniqid())->get();
     }
 
     /** @test */
@@ -68,7 +69,7 @@ class PostgresConnectionTest extends TestCase
         DB::statement('CREATE TEMP TABLE test_dup (id INTEGER PRIMARY KEY, val TEXT)');
         DB::insert('INSERT INTO test_dup (id, val) VALUES (?, ?)', [1, 'first']);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         DB::insert('INSERT INTO test_dup (id, val) VALUES (?, ?)', [1, 'duplicate']);
     }
@@ -305,12 +306,13 @@ class PostgresConnectionTest extends TestCase
         // Skip SSL check di local/development
         if (app()->environment('local', 'testing', 'development')) {
             $this->markTestSkipped('SSL not required in local/development environment.');
+
             return;
         }
 
         $this->assertTrue($sslEnabled, 'Production database harus menggunakan SSL');
     }
-    
+
     /** @test */
     public function test_security_sql_injection_prevented_by_parameter_binding(): void
     {

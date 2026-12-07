@@ -3,17 +3,17 @@
 use App\Http\Controllers\Api\Admin\Account\AdminManagementController;
 use App\Http\Controllers\Api\Admin\Account\AdminProfileController;
 use App\Http\Controllers\Api\Admin\ActivityLogController;
+use App\Http\Controllers\Api\Admin\AdminReportController;
 use App\Http\Controllers\Api\Admin\Auth\AdminLoginController;
 use App\Http\Controllers\Api\Admin\Auth\AdminLogoutController;
 use App\Http\Controllers\Api\Admin\CitizenAssistanceController;
 use App\Http\Controllers\Api\Admin\CitizenRegistrationController;
+use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\DisbursementController;
 use App\Http\Controllers\Api\Admin\EvaluationController;
 use App\Http\Controllers\Api\Admin\ProgramController;
-use App\Http\Controllers\Api\Admin\VerificationController;
-use App\Http\Controllers\Api\Admin\AdminReportController;
-use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\SpkController;
+use App\Http\Controllers\Api\Admin\VerificationController;
 use App\Http\Controllers\Api\AspirasiController;
 use App\Http\Controllers\Api\Auth\AccountVerificationController;
 use App\Http\Controllers\Api\Auth\ForgotPinController;
@@ -29,14 +29,14 @@ use App\Http\Controllers\Api\Citizen\SecurityController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Middleware\CheckAdminStatus;
 
-if (!defined('UUID_PATTERN')) {
+if (! defined('UUID_PATTERN')) {
     define('UUID_PATTERN', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
 }
 
 Route::prefix('v1')->as('api.v1.')->group(function () {
 
     Route::post('/kontak', [AspirasiController::class, 'store']);
-    
+
     Route::prefix('auth')->as('auth.')->group(function () {
         Route::post('/register', RegisterController::class)->name('register');
         Route::post('/login', LoginController::class)->name('login');
@@ -44,14 +44,13 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
 
         Route::post('/verify-registration', [AccountVerificationController::class, 'verify']);
         Route::post('/resend-registration-otp', [AccountVerificationController::class, 'resend']);
-        
+
         Route::post('/forgot-pin', [ForgotPinController::class, 'sendOtp'])->name('forgot-pin');
         Route::post('/reset-pin', [ForgotPinController::class, 'resetPin'])->name('reset-pin');
     });
 
-
     Route::middleware(['auth:api'])->prefix('citizen')->group(function () {
-        
+
         Route::prefix('report')->group(function () {
             Route::post('/whatsapp', [ReportController::class, 'whatsapp']);
             Route::post('/email', [ReportController::class, 'email']);
@@ -62,7 +61,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
             Route::get('/villages', [RegionController::class, 'villages']);
         });
         Route::get('/assistance-categories', [AssistanceProgramController::class, 'index']);
-        Route::post('/assistance/submit', [AssistanceController::class, 'store'])->middleware('throttle:submissions'); 
+        Route::post('/assistance/submit', [AssistanceController::class, 'store'])->middleware('throttle:submissions');
         Route::get('/assistance/submissions', [AssistanceController::class, 'history']);
         Route::get('/assistance/submissions/{id}/receipt', [DisbursementReceiptController::class, 'show']);
         Route::get('/assistance/submissions/{id}/receipt/pdf', [DisbursementReceiptController::class, 'pdf']);
@@ -70,7 +69,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
         Route::get('/assistance/submissions/{id}', [AssistanceController::class, 'showById']);
         Route::put('/assistance/submissions/{id}', [AssistanceController::class, 'update']);
         Route::get('/assistance/{registration_number}', [AssistanceController::class, 'show']);
-        Route::delete('/assistance/{registration_number}', [AssistanceController::class, 'destroy']); 
+        Route::delete('/assistance/{registration_number}', [AssistanceController::class, 'destroy']);
 
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::patch('/profile', [ProfileController::class, 'update']);
@@ -79,7 +78,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
     });
 
     Route::prefix(config('sabana.portal_prefix'))->as('internal.')->group(function () {
-        
+
         Route::prefix('gate')->as('auth.')->group(function () {
             Route::post('/verify-nip', AdminLoginController::class)->name('login');
         });
@@ -131,37 +130,37 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
             Route::prefix('programs')->as('programs.')->group(function () {
                 Route::get('/', [ProgramController::class, 'index'])->name('index');
                 Route::get('/active', [ProgramController::class, 'activePrograms'])->name('active');
-                
+
                 // Rate-limited: 10 request per menit
                 Route::post('/', [ProgramController::class, 'store'])
                     ->middleware('throttle:10,1')
                     ->name('store');
-                    
+
                 Route::put('/{id}', [ProgramController::class, 'update'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:10,1')
                     ->name('update');
-                    
+
                 Route::delete('/{id}', [ProgramController::class, 'destroy'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:10,1')
                     ->name('destroy');
-                    
+
                 Route::post('/{id}/banner', [ProgramController::class, 'uploadBanner'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:5,1')
                     ->name('upload_banner');
-                    
+
                 Route::post('/{id}/close', [ProgramController::class, 'close'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:10,1')
                     ->name('close');
-                    
+
                 Route::post('/{id}/reopen', [ProgramController::class, 'reopen'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:10,1')
                     ->name('reopen');
-                    
+
                 Route::post('/{id}/duplicate', [ProgramController::class, 'duplicate'])
                     ->where('id', UUID_PATTERN)
                     ->middleware('throttle:10,1')
@@ -203,7 +202,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                 Route::post('/citizens/{id}/reset-pin-card', [CitizenRegistrationController::class, 'resetAndPreviewCard'])
                     ->where('id', UUID_PATTERN)->name('citizens.reset_pin_card');
             });
-            
+
             Route::prefix('citizen-assistance')->as('citizen_assistance.')->group(function () {
                 Route::post('/submit', [CitizenAssistanceController::class, 'store'])->name('store');
             });
@@ -243,10 +242,10 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
             });
 
             Route::prefix('spk')->group(function () {
-                Route::get('programs', [\App\Http\Controllers\Api\Admin\SpkController::class, 'programs']);
-                Route::get('{programId}', [\App\Http\Controllers\Api\Admin\SpkController::class, 'show']);
-                Route::get('{programId}/ranking', [\App\Http\Controllers\Api\Admin\SpkController::class, 'ranking']);
-                Route::get('{programId}/matrix/{step}', [\App\Http\Controllers\Api\Admin\SpkController::class, 'matrix']);
+                Route::get('programs', [SpkController::class, 'programs']);
+                Route::get('{programId}', [SpkController::class, 'show']);
+                Route::get('{programId}/ranking', [SpkController::class, 'ranking']);
+                Route::get('{programId}/matrix/{step}', [SpkController::class, 'matrix']);
             });
         });
     });

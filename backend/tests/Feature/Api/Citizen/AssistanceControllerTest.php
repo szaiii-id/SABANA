@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Citizen;
 
-use App\Models\Citizen;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +18,7 @@ final class AssistanceControllerTest extends TestCase
     use RefreshDatabase;
 
     private Citizen $citizen;
+
     private AssistanceProgram $program;
 
     protected function setUp(): void
@@ -30,13 +31,13 @@ final class AssistanceControllerTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
             'is_verified' => true,
         ]);
 
         $this->program = AssistanceProgram::query()->create([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -65,7 +66,7 @@ final class AssistanceControllerTest extends TestCase
         return AssistanceSubmission::query()->create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $this->program->id,
-            'registration_number' => 'SBN-' . strtoupper(substr(uniqid(), -8)),
+            'registration_number' => 'SBN-'.strtoupper(substr(uniqid(), -8)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',

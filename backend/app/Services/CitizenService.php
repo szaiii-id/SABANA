@@ -9,16 +9,19 @@ use App\Jobs\IndexCitizenJob;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 final class CitizenService
 {
     private const OTP_EXPIRY_MINUTES = 10;
+
     private const OTP_LENGTH = 6;
+
     private const OTP_MIN = 100000;
+
     private const OTP_MAX = 999999;
 
     public function __construct(
@@ -28,7 +31,7 @@ final class CitizenService
 
     /**
      * Register a new citizen or re-register an unverified one.
-     * 
+     *
      * Flow:
      * 1. Lock row by NIK (prevents race condition)
      * 2. Validate state (verified / OTP still active)
@@ -36,8 +39,8 @@ final class CitizenService
      * 4. Commit transaction
      * 5. Dispatch async jobs (WhatsApp + Elasticsearch indexing)
      *
-     * @param array<string, string> $data Validated request data
-     * @return Citizen
+     * @param  array<string, string>  $data  Validated request data
+     *
      * @throws Exception
      */
     public function registerCitizen(array $data): Citizen
@@ -47,14 +50,14 @@ final class CitizenService
         $hashedOtp = Hash::make($plainOtp);
         $otpExpiry = now()->addMinutes(self::OTP_EXPIRY_MINUTES);
 
-        $citizen = DB::transaction(function () use ($data, $hashedPin, $hashedOtp, $otpExpiry, $plainOtp) {
+        $citizen = DB::transaction(function () use ($data, $hashedPin, $hashedOtp, $otpExpiry) {
             $existingCitizen = $this->citizenRepository->findByNikWithLock($data['nik']);
 
             if ($existingCitizen) {
                 $this->validateExistingCitizen($existingCitizen);
-                
+
                 $this->reRegisterExpiredCitizen($existingCitizen, $data, $hashedPin, $hashedOtp, $otpExpiry);
-                
+
                 return $existingCitizen->refresh();
             }
 
@@ -73,15 +76,15 @@ final class CitizenService
      * Get registration prefill data for unverified citizen.
      * Used when user wants to fix incorrect WhatsApp number.
      *
-     * @param string $nik
      * @return array<string, string>
+     *
      * @throws Exception
      */
     public function getRegistrationData(string $nik): array
     {
         $citizen = $this->citizenRepository->findByNik($nik);
 
-        if (!$citizen) {
+        if (! $citizen) {
             throw new Exception('Data pendaftar tidak ditemukan.');
         }
 
@@ -90,10 +93,10 @@ final class CitizenService
         }
 
         return [
-            'nik'                => $citizen->nik,
+            'nik' => $citizen->nik,
             'family_card_number' => $citizen->family_card_number,
-            'full_name'          => $citizen->full_name,
-            'whatsapp_number'    => $citizen->whatsapp_number,
+            'full_name' => $citizen->full_name,
+            'whatsapp_number' => $citizen->whatsapp_number,
         ];
     }
 
@@ -112,16 +115,16 @@ final class CitizenService
             );
         }
 
-        if (!$this->citizenRepository->isOtpExpired($citizen)) {
+        if (! $this->citizenRepository->isOtpExpired($citizen)) {
             $waitSeconds = (int) now()->diffInSeconds($citizen->temporary_pin_expired_at);
-            
+
             if ($waitSeconds > 60) {
                 $waitMinutes = (int) ceil($waitSeconds / 60);
                 $waitMessage = "{$waitMinutes} menit";
             } else {
                 $waitMessage = "{$waitSeconds} detik";
             }
-            
+
             throw new Exception(
                 "Kode verifikasi masih berlaku. Cek WhatsApp Anda atau tunggu {$waitMessage} untuk kirim ulang."
             );
@@ -136,18 +139,18 @@ final class CitizenService
         $otpExpiry
     ): void {
         Log::info('Citizen re-registration', [
-            'nik'            => $data['nik'],
-            'old_whatsapp'   => $citizen->whatsapp_number,
-            'new_whatsapp'   => $data['whatsapp_number'],
-            'reason'         => 'OTP expired, re-register with new data',
+            'nik' => $data['nik'],
+            'old_whatsapp' => $citizen->whatsapp_number,
+            'new_whatsapp' => $data['whatsapp_number'],
+            'reason' => 'OTP expired, re-register with new data',
         ]);
 
         $this->citizenRepository->update($citizen->id, [
-            'family_card_number'       => $data['family_card_number'],
-            'full_name'                => $data['full_name'],
-            'whatsapp_number'          => $data['whatsapp_number'],
-            'pin'                      => $hashedPin,
-            'temporary_pin'            => $hashedOtp,
+            'family_card_number' => $data['family_card_number'],
+            'full_name' => $data['full_name'],
+            'whatsapp_number' => $data['whatsapp_number'],
+            'pin' => $hashedPin,
+            'temporary_pin' => $hashedOtp,
             'temporary_pin_expired_at' => $otpExpiry,
         ]);
     }
@@ -159,21 +162,21 @@ final class CitizenService
         $otpExpiry
     ): Citizen {
         return $this->citizenRepository->create([
-            'nik'                      => $data['nik'],
-            'family_card_number'       => $data['family_card_number'],
-            'full_name'                => $data['full_name'],
-            'whatsapp_number'          => $data['whatsapp_number'],
-            'pin'                      => $hashedPin,
-            'temporary_pin'            => $hashedOtp,
+            'nik' => $data['nik'],
+            'family_card_number' => $data['family_card_number'],
+            'full_name' => $data['full_name'],
+            'whatsapp_number' => $data['whatsapp_number'],
+            'pin' => $hashedPin,
+            'temporary_pin' => $hashedOtp,
             'temporary_pin_expired_at' => $otpExpiry,
-            'is_verified'              => false,
+            'is_verified' => false,
         ]);
     }
 
     private function dispatchWhatsAppMessage(Citizen $citizen, string $plainOtp): void
     {
         $message = $this->buildOtpMessage($citizen->full_name, $plainOtp);
-        
+
         SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
             ->afterCommit();
     }
@@ -181,10 +184,10 @@ final class CitizenService
     private function buildOtpMessage(string $fullName, string $plainOtp): string
     {
         return "*[SABANA KALSEL]*\n\n"
-            . "Halo {$fullName},\n\n"
-            . "Kode verifikasi akun Anda adalah:\n\n"
-            . "*{$plainOtp}*\n\n"
-            . 'Kode berlaku ' . self::OTP_EXPIRY_MINUTES . " menit. Jangan berikan kode ini kepada siapa pun.";
+            ."Halo {$fullName},\n\n"
+            ."Kode verifikasi akun Anda adalah:\n\n"
+            ."*{$plainOtp}*\n\n"
+            .'Kode berlaku '.self::OTP_EXPIRY_MINUTES.' menit. Jangan berikan kode ini kepada siapa pun.';
     }
 
     private function dispatchElasticsearchIndexing(Citizen $citizen): void

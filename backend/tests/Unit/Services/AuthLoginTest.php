@@ -2,30 +2,34 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Services\AuthService;
-use App\Services\FonnteService;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
-use Illuminate\Validation\ValidationException;
+use App\Services\AuthService;
+use App\Services\FonnteService;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Mockery;
+use Tests\TestCase;
 
 class AuthLoginTest extends TestCase
 {
     protected $citizenRepo;
+
     protected $fonnte;
+
     protected $authService;
+
     protected $verifiedCitizen;
+
     protected $unverifiedCitizen;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->citizenRepo = Mockery::mock(CitizenRepositoryInterface::class);
         $this->fonnte = Mockery::mock(FonnteService::class);
-        
+
         $this->authService = new AuthService(
             $this->citizenRepo,
             $this->fonnte
@@ -61,9 +65,9 @@ class AuthLoginTest extends TestCase
         $credentials = ['nik' => '6301012345678901', 'pin' => '123456'];
 
         $this->citizenRepo->shouldReceive('findByNik')->with($credentials['nik'])->andReturn($this->verifiedCitizen);
-        
+
         // Memastikan sistem mencatat waktu login terakhir
-        $this->citizenRepo->shouldReceive('update')->once()->with(1, \Mockery::type('array'))->andReturn(true);
+        $this->citizenRepo->shouldReceive('update')->once()->with(1, Mockery::type('array'))->andReturn(true);
 
         // Mocking pembuatan Token Sanctum
         $tokenMock = (object) ['plainTextToken' => 'sabana-super-secret-token'];
@@ -122,7 +126,7 @@ class AuthLoginTest extends TestCase
             $errors = $e->errors();
             $this->assertArrayHasKey('is_verified', $errors);
             $this->assertEquals('Akun belum aktif. Silakan verifikasi nomor WhatsApp Anda.', $errors['is_verified'][0]);
-            
+
             // Memastikan frontend mendapat nomor WA untuk diarahkan ke layar OTP
             $this->assertEquals('08123456789', $errors['whatsapp_number'][0]);
         }

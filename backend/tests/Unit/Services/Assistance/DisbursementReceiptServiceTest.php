@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Assistance;
 
 use App\Models\AssistanceSubmission;
+use App\Models\Disbursement;
 use App\Repositories\Contracts\DisbursementReceiptRepositoryInterface;
 use App\Services\Assistance\DisbursementReceiptService;
 use Mockery;
@@ -13,6 +14,7 @@ use Tests\TestCase;
 final class DisbursementReceiptServiceTest extends TestCase
 {
     private DisbursementReceiptRepositoryInterface $repository;
+
     private DisbursementReceiptService $service;
 
     protected function setUp(): void
@@ -33,7 +35,7 @@ final class DisbursementReceiptServiceTest extends TestCase
         $submission->citizen_id = 'citizen-uuid';
 
         if ($withDisbursement) {
-            $disbursement = new \App\Models\Disbursement();
+            $disbursement = new Disbursement;
             $disbursement->id = 'disb-uuid';
             $disbursement->amount = '500000.00';
             $disbursement->reference_number = 'REF-001';

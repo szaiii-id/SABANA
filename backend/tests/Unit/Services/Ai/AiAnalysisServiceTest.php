@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Ai;
 
-use Tests\TestCase;
 use App\Services\Ai\AiAnalysisService;
 use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
 final class AiAnalysisServiceTest extends TestCase
 {
@@ -15,7 +15,7 @@ final class AiAnalysisServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new AiAnalysisService();
+        $this->service = new AiAnalysisService;
     }
 
     // ===== [1] HAPPY PATH =====
@@ -23,9 +23,9 @@ final class AiAnalysisServiceTest extends TestCase
     {
         Http::fake([
             '*/ocr/extract' => Http::response([
-                'success'   => true,
+                'success' => true,
                 'full_text' => 'NIK: 6301234567890123',
-                'matches'   => [],
+                'matches' => [],
             ], 200),
         ]);
 
@@ -59,9 +59,9 @@ final class AiAnalysisServiceTest extends TestCase
     {
         Http::fake([
             '*/ocr/extract' => Http::response([
-                'success'   => true,
+                'success' => true,
                 'full_text' => 'NIK: 6301234567890123',
-                'matches'   => [],
+                'matches' => [],
             ], 200),
             '*/nlp/match' => Http::response([
                 'success' => true,

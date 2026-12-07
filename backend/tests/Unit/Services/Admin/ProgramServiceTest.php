@@ -8,6 +8,7 @@ use App\Contracts\Storage\FileStorageInterface;
 use App\Models\AssistanceProgram;
 use App\Repositories\Contracts\ProgramRepositoryInterface;
 use App\Services\Admin\ProgramService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Bus;
@@ -18,7 +19,9 @@ use Tests\TestCase;
 final class ProgramServiceTest extends TestCase
 {
     private ProgramRepositoryInterface $programRepository;
+
     private FileStorageInterface $storage;
+
     private ProgramService $service;
 
     protected function setUp(): void
@@ -33,7 +36,7 @@ final class ProgramServiceTest extends TestCase
 
     private function makeProgram(array $attributes = []): AssistanceProgram
     {
-        $program = new AssistanceProgram();
+        $program = new AssistanceProgram;
         $program->setAttribute('id', $attributes['id'] ?? '550e8400-e29b-41d4-a716-446655440000');
         $program->setAttribute('name', $attributes['name'] ?? 'Program Test');
         $program->setAttribute('slug', $attributes['slug'] ?? 'program-test');
@@ -49,6 +52,7 @@ final class ProgramServiceTest extends TestCase
         $program->setAttribute('start_date', $attributes['start_date'] ?? null);
         $program->setAttribute('end_date', $attributes['end_date'] ?? null);
         $program->syncOriginal();
+
         return $program;
     }
 
@@ -93,7 +97,7 @@ final class ProgramServiceTest extends TestCase
             ->shouldReceive('create')
             ->once()
             ->with(Mockery::on(function (array $data) {
-                return !empty($data['slug']);
+                return ! empty($data['slug']);
             }))
             ->andReturn($this->makeProgram(['slug' => 'bantuan-beras']));
 
@@ -288,7 +292,7 @@ final class ProgramServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->service->closeProgram('nonexistent');
     }
@@ -301,7 +305,7 @@ final class ProgramServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->service->deleteProgram('nonexistent');
     }
@@ -353,10 +357,12 @@ final class ProgramServiceTest extends TestCase
 
     public function test_create_program_flushes_cache(): void
     {
-        Cache::shouldReceive('tags')->with(['programs'])->andReturn(new class {
+        Cache::shouldReceive('tags')->with(['programs'])->andReturn(new class
+        {
             public function flush() {}
         });
-        Cache::shouldReceive('tags')->with(['spk'])->andReturn(new class {
+        Cache::shouldReceive('tags')->with(['spk'])->andReturn(new class
+        {
             public function flush() {}
         });
         Cache::shouldReceive('forget')->with('citizen_active_programs')->andReturn(true);
@@ -384,7 +390,7 @@ final class ProgramServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->service->updateProgram('nonexistent', ['name' => 'Test']);
     }

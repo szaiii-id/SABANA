@@ -30,13 +30,14 @@ final class EvaluationController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'data'   => EvaluationResource::collection($evaluations),
-                'meta'   => ['current_role' => $request->user()->role],
+                'data' => EvaluationResource::collection($evaluations),
+                'meta' => ['current_role' => $request->user()->role],
             ], 200);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -46,23 +47,22 @@ final class EvaluationController extends Controller
     {
         try {
             $this->evaluationService->approve($id, $request->user());
-            
+
             ActivityLog::log(
                 'admin', $request->user()->id, $request->user()->name, $request->user()->role,
                 'evaluation', 'approve', 'Menyetujui Evaluasi',
                 'evaluation', $id, null,
             );
 
-
-
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Evaluasi disetujui. Bantuan dilanjutkan.',
             ], 200);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -79,13 +79,14 @@ final class EvaluationController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Evaluasi ditolak. Bantuan dihentikan.',
             ], 200);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }

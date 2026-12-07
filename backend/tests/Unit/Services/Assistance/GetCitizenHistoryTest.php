@@ -4,28 +4,32 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Assistance;
 
-use Tests\TestCase;
-use App\Models\AssistanceSubmission;
-use App\Models\AssistanceProgram;
-use App\Models\Citizen;
-use App\Services\Assistance\AssistanceSubmissionService;
-use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Contracts\Storage\FileStorageInterface;
+use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
+use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
+use App\Services\Assistance\AssistanceSubmissionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Mockery;
+use Tests\TestCase;
 
 final class GetCitizenHistoryTest extends TestCase
 {
     use RefreshDatabase;
 
     private AssistanceSubmissionService $service;
+
     private AssistanceRepositoryInterface $repository;
+
     private FileStorageInterface $storage;
+
     private SmartCalculationService $smartService;
+
     private Citizen $citizen;
+
     private AssistanceProgram $program;
 
     protected function setUp(): void
@@ -37,7 +41,7 @@ final class GetCitizenHistoryTest extends TestCase
         $this->repository = $this->createMock(AssistanceRepositoryInterface::class);
         $this->service = new AssistanceSubmissionService($this->repository, $this->storage, $this->smartService);
 
-        $this->citizen = new Citizen();
+        $this->citizen = new Citizen;
         $this->citizen->nik = str_pad((string) random_int(0, 9999999999999999), 16, '0', STR_PAD_LEFT);
         $this->citizen->family_card_number = str_pad((string) random_int(0, 9999999999999999), 16, '0', STR_PAD_LEFT);
         $this->citizen->full_name = 'Test Citizen';
@@ -45,7 +49,7 @@ final class GetCitizenHistoryTest extends TestCase
         $this->citizen->pin = bcrypt('123456');
         $this->citizen->save();
 
-        $this->program = new AssistanceProgram();
+        $this->program = new AssistanceProgram;
         $this->program->name = 'BLT Test';
         $this->program->description = 'Program test';
         $this->program->status = 'active';
@@ -54,20 +58,20 @@ final class GetCitizenHistoryTest extends TestCase
 
     private function createSubmission(string $status = 'pending'): AssistanceSubmission
     {
-        $submission = new AssistanceSubmission();
+        $submission = new AssistanceSubmission;
         $submission->citizen_id = $this->citizen->id;
         $submission->program_id = $this->program->id;
         $submission->status = $status;
-        $submission->registration_number = 'REG-' . uniqid();
+        $submission->registration_number = 'REG-'.uniqid();
         $submission->submission_data = json_encode(['pekerjaan' => 'Petani']);
         $submission->disbursement_method = 'village_cash';
         $submission->created_at = match ($status) {
-            'pending'              => now()->subDays(10),
-            'validated'            => now()->subDays(5),
-            'completed'            => now()->subDays(3),
-            'evaluation_pending'   => now()->subDay(),
-            'rejected'             => now()->subDay(),
-            default                => now(),
+            'pending' => now()->subDays(10),
+            'validated' => now()->subDays(5),
+            'completed' => now()->subDays(3),
+            'evaluation_pending' => now()->subDay(),
+            'rejected' => now()->subDay(),
+            default => now(),
         };
         $submission->save();
 
@@ -99,13 +103,13 @@ final class GetCitizenHistoryTest extends TestCase
     {
         $sub1 = $this->createSubmission('pending');
         $sub2 = AssistanceSubmission::create([
-            'citizen_id'          => $this->citizen->id,
-            'program_id'          => $this->program->id,
-            'status'              => 'validated',
-            'registration_number' => 'REG-VALID-' . uniqid(),
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $this->program->id,
+            'status' => 'validated',
+            'registration_number' => 'REG-VALID-'.uniqid(),
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
-            'created_at'          => now()->subDays(2),
+            'created_at' => now()->subDays(2),
         ]);
 
         $result = $this->service->getCitizenHistory($this->citizen->id);
@@ -134,13 +138,13 @@ final class GetCitizenHistoryTest extends TestCase
     {
         $sub1 = $this->createSubmission('evaluation_pending');
         $sub2 = AssistanceSubmission::create([
-            'citizen_id'          => $this->citizen->id,
-            'program_id'          => $this->program->id,
-            'status'              => 'validated',
-            'registration_number' => 'REG-EVAL-' . uniqid(),
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $this->program->id,
+            'status' => 'validated',
+            'registration_number' => 'REG-EVAL-'.uniqid(),
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
-            'created_at'          => now(),
+            'created_at' => now(),
         ]);
 
         $result = $this->service->getCitizenHistory($this->citizen->id);
@@ -158,13 +162,13 @@ final class GetCitizenHistoryTest extends TestCase
     {
         $sub1 = $this->createSubmission('evaluation_pending');
         $sub2 = AssistanceSubmission::create([
-            'citizen_id'          => $this->citizen->id,
-            'program_id'          => $this->program->id,
-            'status'              => 'rejected',
-            'registration_number' => 'REG-REVOKED-' . uniqid(),
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $this->program->id,
+            'status' => 'rejected',
+            'registration_number' => 'REG-REVOKED-'.uniqid(),
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
-            'created_at'          => now(),
+            'created_at' => now(),
         ]);
 
         $result = $this->service->getCitizenHistory($this->citizen->id);
@@ -181,18 +185,18 @@ final class GetCitizenHistoryTest extends TestCase
     {
         $this->createSubmission('pending');
 
-        $program2 = new AssistanceProgram();
+        $program2 = new AssistanceProgram;
         $program2->name = 'Beasiswa';
         $program2->description = 'Program beasiswa';
         $program2->status = 'active';
         $program2->save();
 
         AssistanceSubmission::create([
-            'citizen_id'          => $this->citizen->id,
-            'program_id'          => $program2->id,
-            'status'              => 'pending',
-            'registration_number' => 'REG-PROG2-' . uniqid(),
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $program2->id,
+            'status' => 'pending',
+            'registration_number' => 'REG-PROG2-'.uniqid(),
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
         ]);
 
@@ -216,13 +220,13 @@ final class GetCitizenHistoryTest extends TestCase
     {
         $sub1 = $this->createSubmission('pending');
         $sub2 = AssistanceSubmission::create([
-            'citizen_id'          => $this->citizen->id,
-            'program_id'          => $this->program->id,
-            'status'              => 'completed',
-            'registration_number' => 'REG-COMP-' . uniqid(),
-            'submission_data'     => json_encode([]),
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $this->program->id,
+            'status' => 'completed',
+            'registration_number' => 'REG-COMP-'.uniqid(),
+            'submission_data' => json_encode([]),
             'disbursement_method' => 'village_cash',
-            'created_at'          => now(),
+            'created_at' => now(),
         ]);
 
         $result = $this->service->getCitizenHistory($this->citizen->id);
@@ -238,18 +242,18 @@ final class GetCitizenHistoryTest extends TestCase
     public function test_history_respects_pagination(): void
     {
         for ($i = 0; $i < 5; $i++) {
-            $program = new AssistanceProgram();
-            $program->name = 'Program ' . $i;
+            $program = new AssistanceProgram;
+            $program->name = 'Program '.$i;
             $program->description = 'Test';
             $program->status = 'active';
             $program->save();
 
             AssistanceSubmission::create([
-                'citizen_id'          => $this->citizen->id,
-                'program_id'          => $program->id,
-                'status'              => 'pending',
-                'registration_number' => 'REG-PG-' . uniqid(),
-                'submission_data'     => json_encode([]),
+                'citizen_id' => $this->citizen->id,
+                'program_id' => $program->id,
+                'status' => 'pending',
+                'registration_number' => 'REG-PG-'.uniqid(),
+                'submission_data' => json_encode([]),
                 'disbursement_method' => 'village_cash',
             ]);
         }

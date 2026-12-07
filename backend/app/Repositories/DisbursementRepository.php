@@ -27,15 +27,15 @@ final class DisbursementRepository implements DisbursementRepositoryInterface
             $query->where('regency_id', $admin->regency_id);
         }
 
-        if (!empty($filters['program_id'])) {
+        if (! empty($filters['program_id'])) {
             $query->where('program_id', $filters['program_id']);
         }
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->whereHas('citizen', function ($cq) use ($filters) {
                     $cq->where('full_name', 'like', "%{$filters['search']}%")
-                       ->orWhere('nik', 'like', "%{$filters['search']}%");
+                        ->orWhere('nik', 'like', "%{$filters['search']}%");
                 });
             });
         }

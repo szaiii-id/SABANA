@@ -14,7 +14,7 @@ use Laravel\Scout\Searchable;
  */
 class Citizen extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, Searchable, HasUuids;
+    use HasApiTokens, HasFactory, HasUuids, Notifiable, Searchable;
 
     protected $fillable = [
         'nik',
@@ -46,8 +46,8 @@ class Citizen extends Authenticatable
         return $this->hasMany(AssistanceSubmission::class, 'citizen_id');
     }
 
-    public function syncWithSearchUsingQueue() {
-        return true; 
+    public function syncWithSearchUsingQueue()
+    {
+        return true;
     }
-
 }

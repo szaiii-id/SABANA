@@ -23,8 +23,9 @@ final readonly class SmartCalculationService
         if ($criteria === null) {
             Log::warning('SMART: Program not found or criteria empty', [
                 'submission_id' => $submission->id,
-                'program_id'    => $submission->program_id,
+                'program_id' => $submission->program_id,
             ]);
+
             return null;
         }
 
@@ -34,6 +35,7 @@ final readonly class SmartCalculationService
 
         if ($inputs->isEmpty()) {
             Log::info('SMART: No normalizable inputs configured', ['submission_id' => $submission->id]);
+
             return null;
         }
 
@@ -42,13 +44,13 @@ final readonly class SmartCalculationService
         $processedCount = 0;
 
         foreach ($inputs as $input) {
-            $sifat  = $input['sifat'] ?? 'benefit';
+            $sifat = $input['sifat'] ?? 'benefit';
             $weight = (float) ($input['weight'] ?? 0) / 100;
-            $type   = $input['type'] ?? 'number';
+            $type = $input['type'] ?? 'number';
 
             if ($type === 'select') {
                 $maxScore = collect($input['options'] ?? [])->max('score') ?: 100;
-                $ideal    = (float) $maxScore;
+                $ideal = (float) $maxScore;
             } else {
                 $ideal = (float) ($input['ideal_value'] ?? 0);
             }
@@ -57,7 +59,7 @@ final readonly class SmartCalculationService
                 continue;
             }
 
-            $value      = $this->getValue($submissionData, $input);
+            $value = $this->getValue($submissionData, $input);
             $normalized = $this->normalizeWithIdeal($value, $ideal, $sifat, $type);
 
             $totalScore += $normalized * $weight;
@@ -68,6 +70,7 @@ final readonly class SmartCalculationService
             Log::warning('SMART: All inputs skipped due to invalid weight/ideal', [
                 'submission_id' => $submission->id,
             ]);
+
             return null;
         }
 
@@ -102,29 +105,32 @@ final readonly class SmartCalculationService
     {
         $program = AssistanceProgram::find($programId);
 
-        if (!$program) {
+        if (! $program) {
             Log::warning('SMART: Program not found in database', [
                 'program_id' => $programId,
             ]);
+
             return null;
         }
 
-        if (!$program->criteria) {
+        if (! $program->criteria) {
             Log::warning('SMART: Program found but criteria is empty', [
-                'program_id'   => $programId,
+                'program_id' => $programId,
                 'program_name' => $program->name,
             ]);
+
             return null;
         }
 
         $criteria = $program->criteria;
+
         return is_array($criteria) ? $criteria : json_decode($criteria, true);
     }
 
     private function isNormalizable(array $input): bool
     {
         $sifat = $input['sifat'] ?? 'none';
-        if (!in_array($sifat, ['benefit', 'cost'], true)) {
+        if (! in_array($sifat, ['benefit', 'cost'], true)) {
             return false;
         }
 
@@ -133,11 +139,11 @@ final readonly class SmartCalculationService
         }
 
         $type = $input['type'] ?? '';
-        if (!in_array($type, ['number', 'decimal', 'currency', 'select'], true)) {
+        if (! in_array($type, ['number', 'decimal', 'currency', 'select'], true)) {
             return false;
         }
 
-        if ($type === 'select' && !empty($input['options'])) {
+        if ($type === 'select' && ! empty($input['options'])) {
             return true;
         }
 
@@ -172,15 +178,16 @@ final readonly class SmartCalculationService
         $key = $input['key'];
         $raw = $data[$key] ?? 0;
 
-        if (!array_key_exists($key, $data)) {
+        if (! array_key_exists($key, $data)) {
             Log::warning('SMART: Input key not found in submission_data', [
-                'key'   => $key,
+                'key' => $key,
                 'label' => $input['label'] ?? $key,
             ]);
         }
 
-        if (($input['type'] ?? '') === 'select' && !empty($input['options'])) {
+        if (($input['type'] ?? '') === 'select' && ! empty($input['options'])) {
             $option = collect($input['options'])->firstWhere('value', $raw);
+
             return floatval($option['score'] ?? 0);
         }
 

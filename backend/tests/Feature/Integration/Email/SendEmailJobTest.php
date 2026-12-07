@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Email;
 
-use Tests\TestCase;
 use App\Jobs\SendEmailJob;
 use App\Services\AspirasiService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
+use Tests\TestCase;
 
 final class SendEmailJobTest extends TestCase
 {
@@ -27,10 +27,10 @@ final class SendEmailJobTest extends TestCase
         Queue::fake();
 
         $payload = [
-            'nama'   => 'Muhammad Noor',
-            'email'  => 'test@email.com',
+            'nama' => 'Muhammad Noor',
+            'email' => 'test@email.com',
             'subjek' => 'Subjek Laporan',
-            'pesan'  => 'Pesan laporan test',
+            'pesan' => 'Pesan laporan test',
         ];
 
         SendEmailJob::dispatch($payload, 'Muhammad Noor', 'test@email.com');
@@ -46,10 +46,10 @@ final class SendEmailJobTest extends TestCase
     public function test_job_handle_calls_aspirasi_service(): void
     {
         $payload = [
-            'nama'   => 'Muhammad Noor',
-            'email'  => 'test@email.com',
+            'nama' => 'Muhammad Noor',
+            'email' => 'test@email.com',
             'subjek' => 'Subjek',
-            'pesan'  => 'Pesan laporan',
+            'pesan' => 'Pesan laporan',
         ];
 
         $aspirasiService = Mockery::mock(AspirasiService::class);
@@ -71,10 +71,10 @@ final class SendEmailJobTest extends TestCase
     public function test_job_handle_without_auto_reply(): void
     {
         $payload = [
-            'nama'   => 'Anonim',
-            'email'  => 'anonim@email.com',
+            'nama' => 'Anonim',
+            'email' => 'anonim@email.com',
             'subjek' => 'Subjek',
-            'pesan'  => 'Pesan',
+            'pesan' => 'Pesan',
         ];
 
         $aspirasiService = Mockery::mock(AspirasiService::class);
@@ -96,10 +96,10 @@ final class SendEmailJobTest extends TestCase
     public function test_job_retries_on_failure(): void
     {
         $payload = [
-            'nama'   => 'Test',
-            'email'  => 'test@email.com',
+            'nama' => 'Test',
+            'email' => 'test@email.com',
             'subjek' => 'Subjek',
-            'pesan'  => 'Pesan',
+            'pesan' => 'Pesan',
         ];
 
         $aspirasiService = Mockery::mock(AspirasiService::class);
@@ -133,10 +133,10 @@ final class SendEmailJobTest extends TestCase
         $this->expectException(\Exception::class);
 
         $payload = [
-            'nama'   => 'Test',
-            'email'  => 'test@email.com',
+            'nama' => 'Test',
+            'email' => 'test@email.com',
             'subjek' => 'Subjek',
-            'pesan'  => 'Pesan',
+            'pesan' => 'Pesan',
         ];
 
         $aspirasiService = Mockery::mock(AspirasiService::class);

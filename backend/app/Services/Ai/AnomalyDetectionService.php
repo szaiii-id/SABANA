@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Ai;
 
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceEvidence;
+use App\Models\AssistanceSubmission;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -26,28 +26,44 @@ final class AnomalyDetectionService
         $anomalies = [];
 
         $doubleSubmit = $this->detectDoubleSubmit($submission);
-        if ($doubleSubmit) $anomalies[] = $doubleSubmit;
+        if ($doubleSubmit) {
+            $anomalies[] = $doubleSubmit;
+        }
 
         $duplicateNIK = $this->detectDuplicateNIK($submission);
-        if ($duplicateNIK) $anomalies[] = $duplicateNIK;
+        if ($duplicateNIK) {
+            $anomalies[] = $duplicateNIK;
+        }
 
         $duplicateKK = $this->detectDuplicateKK($submission);
-        if ($duplicateKK) $anomalies[] = $duplicateKK;
+        if ($duplicateKK) {
+            $anomalies[] = $duplicateKK;
+        }
 
         $ocrMismatch = $this->detectOcrMismatch($submission);
-        if ($ocrMismatch) $anomalies = array_merge($anomalies, $ocrMismatch);
+        if ($ocrMismatch) {
+            $anomalies = array_merge($anomalies, $ocrMismatch);
+        }
 
         $blurryDocument = $this->detectBlurryDocument($submission);
-        if ($blurryDocument) $anomalies[] = $blurryDocument;
+        if ($blurryDocument) {
+            $anomalies[] = $blurryDocument;
+        }
 
         $duplicatePhoto = $this->detectDuplicatePhoto($submission);
-        if ($duplicatePhoto) $anomalies[] = $duplicatePhoto;
+        if ($duplicatePhoto) {
+            $anomalies[] = $duplicatePhoto;
+        }
 
         $outlierValues = $this->detectOutlierValues($submission);
-        if ($outlierValues) $anomalies = array_merge($anomalies, $outlierValues);
+        if ($outlierValues) {
+            $anomalies = array_merge($anomalies, $outlierValues);
+        }
 
         $financialAnomalies = $this->detectFinancialAnomalies($submission);
-        if ($financialAnomalies) $anomalies = array_merge($anomalies, $financialAnomalies);
+        if ($financialAnomalies) {
+            $anomalies = array_merge($anomalies, $financialAnomalies);
+        }
 
         return $anomalies;
     }
@@ -97,9 +113,9 @@ final class AnomalyDetectionService
             ->exists();
 
         return $exists ? [
-            'type'     => 'double_submit',
+            'type' => 'double_submit',
             'severity' => 'high',
-            'message'  => 'Warga sudah memiliki pengajuan aktif di program ini.',
+            'message' => 'Warga sudah memiliki pengajuan aktif di program ini.',
         ] : null;
     }
 
@@ -112,7 +128,9 @@ final class AnomalyDetectionService
     private function detectDuplicateNIK(AssistanceSubmission $submission): ?array
     {
         $nik = $submission->submission_data['nik'] ?? null;
-        if (!$nik) return null;
+        if (! $nik) {
+            return null;
+        }
 
         $exists = AssistanceSubmission::where('citizen_id', '!=', $submission->citizen_id)
             ->where('submission_data->nik', $nik)
@@ -121,9 +139,9 @@ final class AnomalyDetectionService
             ->exists();
 
         return $exists ? [
-            'type'     => 'duplicate_nik',
+            'type' => 'duplicate_nik',
             'severity' => 'high',
-            'message'  => 'NIK ini sudah digunakan oleh warga lain di pengajuan berbeda.',
+            'message' => 'NIK ini sudah digunakan oleh warga lain di pengajuan berbeda.',
         ] : null;
     }
 
@@ -136,7 +154,9 @@ final class AnomalyDetectionService
     private function detectDuplicateKK(AssistanceSubmission $submission): ?array
     {
         $kkNumber = $submission->submission_data['family_card_number'] ?? null;
-        if (!$kkNumber) return null;
+        if (! $kkNumber) {
+            return null;
+        }
 
         $exists = AssistanceSubmission::where('citizen_id', '!=', $submission->citizen_id)
             ->where('submission_data->family_card_number', $kkNumber)
@@ -145,9 +165,9 @@ final class AnomalyDetectionService
             ->exists();
 
         return $exists ? [
-            'type'     => 'duplicate_kk',
+            'type' => 'duplicate_kk',
             'severity' => 'high',
-            'message'  => 'KK ini sudah digunakan oleh warga lain dengan NIK berbeda.',
+            'message' => 'KK ini sudah digunakan oleh warga lain dengan NIK berbeda.',
         ] : null;
     }
 
@@ -165,32 +185,38 @@ final class AnomalyDetectionService
 
         $identityFields = ['nik', 'full_name', 'family_card_number'];
         $ktpFields = ['nik', 'full_name'];
-        $kkFields  = ['nik', 'full_name', 'family_card_number'];
+        $kkFields = ['nik', 'full_name', 'family_card_number'];
 
         foreach ($submission->evidences as $evidence) {
             $aiResult = $evidence->ai_result;
-            if (!$aiResult || !($aiResult['success'] ?? false)) continue;
+            if (! $aiResult || ! ($aiResult['success'] ?? false)) {
+                continue;
+            }
 
             $validKeys = match ($evidence->image_type) {
                 'ktp' => $ktpFields,
-                'kk'  => $kkFields,
+                'kk' => $kkFields,
                 default => $criteriaKeys,
             };
 
             foreach ($aiResult['matches'] ?? [] as $match) {
                 $fieldKey = $match['field'] ?? $match['key'] ?? '';
-                if (!in_array($fieldKey, $validKeys)) continue;
-                if (($match['match_status'] ?? '') === 'cocok' && ($match['match_score'] ?? 0) >= 90) continue;
+                if (! in_array($fieldKey, $validKeys)) {
+                    continue;
+                }
+                if (($match['match_status'] ?? '') === 'cocok' && ($match['match_score'] ?? 0) >= 90) {
+                    continue;
+                }
 
                 $anomalies[] = [
-                    'type'     => 'ocr_mismatch',
+                    'type' => 'ocr_mismatch',
                     'severity' => 'medium',
-                    'message'  => "Data {$match['label']} di dokumen {$evidence->image_type} tidak sesuai dengan input warga.",
-                    'extra'    => [
-                        'image_type'  => $evidence->image_type,
-                        'field'       => $match['label'],
+                    'message' => "Data {$match['label']} di dokumen {$evidence->image_type} tidak sesuai dengan input warga.",
+                    'extra' => [
+                        'image_type' => $evidence->image_type,
+                        'field' => $match['label'],
                         'input_value' => $match['input_value'] ?? null,
-                        'ocr_value'   => $match['ocr_value'] ?? null,
+                        'ocr_value' => $match['ocr_value'] ?? null,
                         'match_score' => $match['match_score'] ?? 0,
                     ],
                 ];
@@ -210,13 +236,15 @@ final class AnomalyDetectionService
     {
         foreach ($submission->evidences as $evidence) {
             $aiResult = $evidence->ai_result;
-            if (!$aiResult || !($aiResult['success'] ?? false)) continue;
+            if (! $aiResult || ! ($aiResult['success'] ?? false)) {
+                continue;
+            }
 
             if (strlen($aiResult['ocr_text'] ?? '') < 10) {
                 return [
-                    'type'     => 'blurry_document',
+                    'type' => 'blurry_document',
                     'severity' => 'low',
-                    'message'  => "Dokumen {$evidence->image_type} tidak terbaca dengan jelas oleh AI.",
+                    'message' => "Dokumen {$evidence->image_type} tidak terbaca dengan jelas oleh AI.",
                 ];
             }
         }
@@ -233,7 +261,9 @@ final class AnomalyDetectionService
     private function detectDuplicatePhoto(AssistanceSubmission $submission): ?array
     {
         $currentUrls = $submission->evidences->pluck('image_url')->toArray();
-        if (empty($currentUrls)) return null;
+        if (empty($currentUrls)) {
+            return null;
+        }
 
         $exists = AssistanceEvidence::whereNot('submission_id', $submission->id)
             ->whereHas('submission', fn ($q) => $q->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)->whereNull('deleted_at'))
@@ -241,9 +271,9 @@ final class AnomalyDetectionService
             ->exists();
 
         return $exists ? [
-            'type'     => 'duplicate_photo',
+            'type' => 'duplicate_photo',
             'severity' => 'high',
-            'message'  => 'Foto yang sama ditemukan di pengajuan lain.',
+            'message' => 'Foto yang sama ditemukan di pengajuan lain.',
         ] : null;
     }
 
@@ -260,11 +290,15 @@ final class AnomalyDetectionService
         $criteria = $submission->program->criteria['inputs'] ?? [];
 
         foreach ($criteria as $input) {
-            if (!in_array($input['type'] ?? '', ['number', 'decimal', 'currency'])) continue;
+            if (! in_array($input['type'] ?? '', ['number', 'decimal', 'currency'])) {
+                continue;
+            }
 
             $key = $input['key'];
             $value = $this->parseNumber($data[$key] ?? null);
-            if (!$value || $value <= 0) continue;
+            if (! $value || $value <= 0) {
+                continue;
+            }
 
             $avg = AssistanceSubmission::where('program_id', $submission->program_id)
                 ->where('id', '!=', $submission->id)
@@ -277,17 +311,17 @@ final class AnomalyDetectionService
 
             if ($avg && $avg > 0 && $value > $avg * 3) {
                 $anomalies[] = [
-                    'type'     => 'outlier_value',
+                    'type' => 'outlier_value',
                     'severity' => 'medium',
-                    'message'  => "Nilai {$input['label']} (" . number_format($value) . ") jauh di atas rata-rata (" . number_format($avg) . ").",
-                    'extra'    => ['field' => $key, 'value' => $value, 'average' => round($avg)],
+                    'message' => "Nilai {$input['label']} (".number_format($value).') jauh di atas rata-rata ('.number_format($avg).').',
+                    'extra' => ['field' => $key, 'value' => $value, 'average' => round($avg)],
                 ];
             }
         }
 
         return $anomalies;
     }
-    
+
     /*
     |--------------------------------------------------------------------------
     | 8. FINANCIAL ANOMALY (CONDITIONAL)
@@ -301,7 +335,9 @@ final class AnomalyDetectionService
         $criteria = $submission->program->criteria['inputs'] ?? [];
 
         $currencyFields = array_values(array_filter($criteria, fn ($i) => ($i['type'] ?? '') === 'currency'));
-        if (count($currencyFields) < 2) return [];
+        if (count($currencyFields) < 2) {
+            return [];
+        }
 
         $values = [];
         foreach ($currencyFields as $field) {
@@ -313,9 +349,9 @@ final class AnomalyDetectionService
 
         if (count($values) >= 2 && $values[1]['value'] > $values[0]['value']) {
             $anomalies[] = [
-                'type'     => 'expense_exceeds_income',
+                'type' => 'expense_exceeds_income',
                 'severity' => 'medium',
-                'message'  => "{$values[1]['label']} (Rp " . number_format($values[1]['value']) . ") melebihi {$values[0]['label']} (Rp " . number_format($values[0]['value']) . ").",
+                'message' => "{$values[1]['label']} (Rp ".number_format($values[1]['value']).") melebihi {$values[0]['label']} (Rp ".number_format($values[0]['value']).').',
             ];
         }
 
@@ -330,7 +366,10 @@ final class AnomalyDetectionService
 
     private function parseNumber(mixed $value): ?float
     {
-        if (is_numeric($value)) return floatval($value);
+        if (is_numeric($value)) {
+            return floatval($value);
+        }
+
         return null;
     }
 }

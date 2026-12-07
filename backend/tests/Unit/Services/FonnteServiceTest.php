@@ -17,7 +17,7 @@ final class FonnteServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new FonnteService();
+        $this->service = new FonnteService;
     }
 
     // ============================================================
@@ -206,6 +206,7 @@ final class FonnteServiceTest extends TestCase
         Http::fake([
             'api.fonnte.com/*' => function ($request) {
                 $this->assertNotEmpty($request->header('Authorization')[0] ?? null);
+
                 return Http::response(['status' => true], 200);
             },
         ]);

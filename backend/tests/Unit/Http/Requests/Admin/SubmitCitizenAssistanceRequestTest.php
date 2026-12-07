@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\SubmitCitizenAssistanceRequest;
 use App\Models\Admin;
-use App\Models\Citizen;
 use App\Models\AssistanceProgram;
+use App\Models\Citizen;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('request')]
@@ -22,44 +22,45 @@ final class SubmitCitizenAssistanceRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $admin = new Admin();
+        $admin = new Admin;
         $admin->role = 'super_admin';
 
-        $request = new SubmitCitizenAssistanceRequest();
+        $request = new SubmitCitizenAssistanceRequest;
         $request->setUserResolver(function () use ($admin) {
             return $admin;
         });
 
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         $citizen = Citizen::create([
-            'id'                       => Str::uuid()->toString(),
-            'nik'                      => '6301234567890123',
-            'family_card_number'       => '6301234567890123',
-            'full_name'                => 'Test Citizen',
-            'whatsapp_number'          => '6281234567890',
-            'is_verified'              => true,
-            'pin'                      => bcrypt('123456'),
+            'id' => Str::uuid()->toString(),
+            'nik' => '6301234567890123',
+            'family_card_number' => '6301234567890123',
+            'full_name' => 'Test Citizen',
+            'whatsapp_number' => '6281234567890',
+            'is_verified' => true,
+            'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::create([
-            'id'          => Str::uuid()->toString(),
-            'name'        => 'Test Program',
-            'slug'        => 'test-program',
+            'id' => Str::uuid()->toString(),
+            'name' => 'Test Program',
+            'slug' => 'test-program',
             'description' => 'Test description',
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         return [
-            'citizen_id'          => $citizen->id,
-            'program_id'          => $program->id,
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'citizen_id' => $citizen->id,
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ];
     }
@@ -162,20 +163,20 @@ final class SubmitCitizenAssistanceRequestTest extends TestCase
 
     public function test_prepare_for_validation_cleans_bank_account(): void
     {
-        $admin = new Admin();
+        $admin = new Admin;
         $admin->role = 'super_admin';
 
-        $request = new SubmitCitizenAssistanceRequest();
+        $request = new SubmitCitizenAssistanceRequest;
         $request->setUserResolver(function () use ($admin) {
             return $admin;
         });
         $request->replace([
             'bank_account_number' => '123-456-789',
-            'citizen_id'          => '550e8400-e29b-41d4-a716-446655440000',
-            'program_id'          => '660e8400-e29b-41d4-a716-446655440001',
-            'regency_id'          => '6301',
-            'district_id'         => '6301020',
-            'village_id'          => '6301020001',
+            'citizen_id' => '550e8400-e29b-41d4-a716-446655440000',
+            'program_id' => '660e8400-e29b-41d4-a716-446655440001',
+            'regency_id' => '6301',
+            'district_id' => '6301020',
+            'village_id' => '6301020001',
             'disbursement_method' => 'village_cash',
         ]);
 

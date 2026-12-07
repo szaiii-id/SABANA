@@ -17,7 +17,7 @@ class AssistanceRepositoryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new AssistanceRepository();
+        $this->repository = new AssistanceRepository;
     }
 
     public function test_find_active_submission_only_returns_pending_or_validated_status()
@@ -25,7 +25,7 @@ class AssistanceRepositoryTest extends TestCase
         $citizen = Citizen::factory()->create();
 
         AssistanceSubmission::factory()->create(['citizen_id' => $citizen->id, 'status' => 'rejected']);
-        
+
         $activeSubmission = AssistanceSubmission::factory()->create(['citizen_id' => $citizen->id, 'status' => 'validated']);
 
         $result = $this->repository->findActiveSubmission($citizen->id);
@@ -40,7 +40,7 @@ class AssistanceRepositoryTest extends TestCase
         $citizen = Citizen::factory()->create();
         $submission = AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
-            'registration_number' => 'REG-DELETE-001'
+            'registration_number' => 'REG-DELETE-001',
         ]);
 
         $isDeleted = $this->repository->deleteByRegistrationNumber('REG-DELETE-001', $citizen->id);

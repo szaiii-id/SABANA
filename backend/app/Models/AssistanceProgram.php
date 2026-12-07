@@ -7,18 +7,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 final class AssistanceProgram extends Model
 {
-    use HasUuids, SoftDeletes, HasFactory;
+    use HasFactory, HasUuids, SoftDeletes;
 
-    public const STATUS_DRAFT     = 'draft';
-    public const STATUS_ACTIVE    = 'active';
-    public const STATUS_CLOSED    = 'closed';
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_CLOSED = 'closed';
+
     public const STATUS_COMPLETED = 'completed';
 
     public const ALL_STATUSES = [
@@ -45,25 +48,25 @@ final class AssistanceProgram extends Model
     ];
 
     protected $casts = [
-        'criteria'        => 'json',
-        'ai_config'       => 'json',
-        'start_date'      => 'date',
-        'end_date'        => 'date',
-        'quota_total'     => 'integer',
-        'benefit_amount'  => 'decimal:2',
-        'is_active'       => 'boolean',
+        'criteria' => 'json',
+        'ai_config' => 'json',
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'quota_total' => 'integer',
+        'benefit_amount' => 'decimal:2',
+        'is_active' => 'boolean',
     ];
 
     protected static function booted(): void
     {
-        static::creating(function (self $program): void {
+        self::creating(function (self $program): void {
             if (empty($program->slug)) {
                 $program->slug = Str::slug($program->name);
             }
         });
 
-        static::updating(function (self $program): void {
-            if (!$program->isDirty('name')) {
+        self::updating(function (self $program): void {
+            if (! $program->isDirty('name')) {
                 return;
             }
 
@@ -121,7 +124,7 @@ final class AssistanceProgram extends Model
             && $this->ai_config['documents'][$documentKey]['nlp_match'] === true;
     }
 
-        /**
+    /**
      * ✅ TAMBAH INI: Submissions count dengan cache 1 jam.
      */
     public function getSubmissionsCountAttribute()
@@ -129,7 +132,7 @@ final class AssistanceProgram extends Model
         return Cache::remember(
             "program_{$this->id}_submissions_count",
             3600, // 1 jam
-            fn() => $this->submissions()->count()
+            fn () => $this->submissions()->count()
         );
     }
 

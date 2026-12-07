@@ -43,7 +43,7 @@ final class AdminReportController extends Controller
     private function streamPdf(string $view, array $data, string $filename): Response
     {
         $pdf = Pdf::loadView($view, $data);
-        $pdf->getDomPDF()->set_option("isPhpEnabled", true);
+        $pdf->getDomPDF()->set_option('isPhpEnabled', true);
 
         return $pdf->stream($filename);
     }
@@ -57,10 +57,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Detail Anggaran Program');
 
         return $this->streamPdf('reports.admin.budget-summary', [
-            'data'    => $data,
-            'judul'   => 'Detail Anggaran Program',
+            'data' => $data,
+            'judul' => 'Detail Anggaran Program',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'ringkasan-anggaran-program.pdf');
     }
 
@@ -73,10 +73,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Daftar Penerima per Program');
 
         return $this->streamPdf('reports.admin.program-recipients', [
-            'data'    => $data,
-            'judul'   => 'Daftar Penerima per Program',
+            'data' => $data,
+            'judul' => 'Daftar Penerima per Program',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'daftar-penerima-program.pdf');
     }
 
@@ -89,10 +89,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Program Paling Banyak Diminati');
 
         return $this->streamPdf('reports.admin.most-applied-programs', [
-            'data'    => $data,
-            'judul'   => 'Program Paling Banyak Diminati',
+            'data' => $data,
+            'judul' => 'Program Paling Banyak Diminati',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'program-paling-diminati.pdf');
     }
 
@@ -105,10 +105,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Pendaftaran Warga Dibantu Petugas');
 
         return $this->streamPdf('reports.admin.citizen-registered-by-admin', [
-            'data'    => $data,
-            'judul'   => 'Pendaftaran Warga Dibantu Petugas',
+            'data' => $data,
+            'judul' => 'Pendaftaran Warga Dibantu Petugas',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'warga-didaftarkan-admin.pdf');
     }
 
@@ -121,10 +121,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Data Warga Siap Disalurkan');
 
         return $this->streamPdf('reports.admin.ready-for-disbursement', [
-            'data'    => $data,
-            'judul'   => 'Data Warga Siap Disalurkan',
+            'data' => $data,
+            'judul' => 'Data Warga Siap Disalurkan',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'data-warga-siap-disalurkan.pdf');
     }
 
@@ -137,10 +137,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Data Warga Akan Dievaluasi');
 
         return $this->streamPdf('reports.admin.pending-evaluation', [
-            'data'    => $data,
-            'judul'   => 'Data Warga Akan Dievaluasi',
+            'data' => $data,
+            'judul' => 'Data Warga Akan Dievaluasi',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'data-warga-akan-dievaluasi.pdf');
     }
 
@@ -153,10 +153,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Data Warga Bantuan Dihentikan');
 
         return $this->streamPdf('reports.admin.revoked-recipients', [
-            'data'    => $data,
-            'judul'   => 'Data Warga Bantuan Dihentikan',
+            'data' => $data,
+            'judul' => 'Data Warga Bantuan Dihentikan',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'data-warga-bantuan-dihentikan.pdf');
     }
 
@@ -169,10 +169,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Data Warga Tetap Menerima Bantuan');
 
         return $this->streamPdf('reports.admin.approved-recipients', [
-            'data'    => $data,
-            'judul'   => 'Data Warga Tetap Menerima Bantuan',
+            'data' => $data,
+            'judul' => 'Data Warga Tetap Menerima Bantuan',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'data-warga-tetap-menerima.pdf');
     }
 
@@ -185,10 +185,10 @@ final class AdminReportController extends Controller
         $this->logActivity($request, 'Data Warga Sudah Disalurkan');
 
         return $this->streamPdf('reports.admin.disbursed-recipients', [
-            'data'    => $data,
-            'judul'   => 'Data Warga Sudah Disalurkan',
+            'data' => $data,
+            'judul' => 'Data Warga Sudah Disalurkan',
             'filters' => $filters,
-            'admin'   => $this->adminWithRegion($request),
+            'admin' => $this->adminWithRegion($request),
         ], 'data-warga-sudah-disalurkan.pdf');
     }
 }

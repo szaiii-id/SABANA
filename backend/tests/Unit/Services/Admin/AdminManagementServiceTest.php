@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Admin;
 
 use App\Models\Admin;
-use App\Services\Admin\AdminManagementService;
 use App\Repositories\Contracts\AdminRepositoryInterface;
+use App\Services\Admin\AdminManagementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +21,7 @@ final class AdminManagementServiceTest extends TestCase
     use RefreshDatabase;
 
     private AdminRepositoryInterface $adminRepository;
+
     private AdminManagementService $service;
 
     protected function setUp(): void
@@ -28,7 +29,7 @@ final class AdminManagementServiceTest extends TestCase
         parent::setUp();
         $this->adminRepository = Mockery::mock(AdminRepositoryInterface::class);
         $this->service = new AdminManagementService($this->adminRepository);
-        
+
         DB::table('provinces')->insert(['id' => '63', 'name' => 'Kalimantan Selatan']);
         DB::table('regencies')->insert(['id' => '6301', 'province_id' => '63', 'name' => 'Tanah Laut']);
         DB::table('districts')->insert(['id' => '6301010', 'regency_id' => '6301', 'name' => 'Pelaihari']);
@@ -39,7 +40,7 @@ final class AdminManagementServiceTest extends TestCase
 
     private function makeNip(string $prefix): string
     {
-        return substr($prefix . uniqid(), 0, 18);
+        return substr($prefix.uniqid(), 0, 18);
     }
 
     private function createActor(string $role = 'super_admin', ?string $regencyId = null, ?string $districtId = null): Admin
@@ -412,7 +413,7 @@ final class AdminManagementServiceTest extends TestCase
         $this->adminRepository
             ->shouldReceive('update')
             ->with($target, Mockery::on(function (array $data) {
-                return !array_key_exists('password', $data);
+                return ! array_key_exists('password', $data);
             }))
             ->once()
             ->andReturn(true);

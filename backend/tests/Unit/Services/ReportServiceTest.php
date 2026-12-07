@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 final class ReportServiceTest extends TestCase
 {
     private ReportService $service;
+
     private ReportRepositoryInterface $repository;
 
     protected function setUp(): void

@@ -17,6 +17,7 @@ final class ReportControllerTest extends TestCase
     use RefreshDatabase;
 
     private Citizen $citizen;
+
     private string $token;
 
     protected function setUp(): void
@@ -55,7 +56,7 @@ final class ReportControllerTest extends TestCase
 
     private function authHeader(): array
     {
-        return ['Authorization' => 'Bearer ' . $this->token];
+        return ['Authorization' => 'Bearer '.$this->token];
     }
 
     private function validWhatsappData(): array

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Repositories;
 
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Repositories\AssistanceRepository;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Tests\TestCase;
 
@@ -22,7 +23,7 @@ final class AssistanceRepositoryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new AssistanceRepository();
+        $this->repository = new AssistanceRepository;
     }
 
     // ===== HELPER =====
@@ -33,7 +34,7 @@ final class AssistanceRepositoryTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ], $overrides));
     }
@@ -41,7 +42,7 @@ final class AssistanceRepositoryTest extends TestCase
     private function createProgram(array $overrides = []): AssistanceProgram
     {
         return AssistanceProgram::query()->create(array_merge([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -59,7 +60,7 @@ final class AssistanceRepositoryTest extends TestCase
         return AssistanceSubmission::query()->create(array_merge([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'REG-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6)),
+            'registration_number' => 'REG-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -6)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -189,7 +190,7 @@ final class AssistanceRepositoryTest extends TestCase
             AssistanceSubmission::query()->create([
                 'citizen_id' => $citizen->id,
                 'program_id' => $program->id,
-                'registration_number' => 'REG-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6)) . $i,
+                'registration_number' => 'REG-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -6)).$i,
                 'regency_id' => '6301',
                 'district_id' => '6301010',
                 'village_id' => '6301010001',
@@ -267,7 +268,7 @@ final class AssistanceRepositoryTest extends TestCase
             AssistanceSubmission::query()->create([
                 'citizen_id' => $citizen->id,
                 'program_id' => $program->id,
-                'registration_number' => 'REG-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6)),
+                'registration_number' => 'REG-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -6)),
                 'regency_id' => '6301',
                 'district_id' => '6301010',
                 'village_id' => '6301010001',
@@ -305,7 +306,7 @@ final class AssistanceRepositoryTest extends TestCase
         $submission = $this->createSubmission(['registration_number' => 'REG-OWNER-001']);
         $otherCitizen = $this->createCitizen();
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         // Coba hapus submission dengan citizen_id yang salah
         $this->repository->deleteByRegistrationNumber('REG-OWNER-001', $otherCitizen->id);

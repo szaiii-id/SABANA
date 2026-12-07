@@ -20,7 +20,7 @@ final class AdminAuthService
     {
         $admin = $this->adminRepository->findByNip($credentials['nip']);
 
-        if (!$admin || !Hash::check($credentials['password'], $admin->password)) {
+        if (! $admin || ! Hash::check($credentials['password'], $admin->password)) {
             throw ValidationException::withMessages(['nip' => ['Kredensial tidak cocok.']]);
         }
 
@@ -28,7 +28,7 @@ final class AdminAuthService
             throw ValidationException::withMessages(['nip' => ['Akun Anda telah dinonaktifkan.']]);
         }
 
-        if (!$admin->is_active) {
+        if (! $admin->is_active) {
             throw ValidationException::withMessages(['nip' => ['Akun Anda dinonaktifkan.']]);
         }
 
@@ -45,6 +45,7 @@ final class AdminAuthService
 
         if ($token instanceof PersonalAccessToken) {
             $token->delete();
+
             return;
         }
 

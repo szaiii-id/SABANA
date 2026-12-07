@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Citizen;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Citizen\SendWhatsappRequest;
 use App\Http\Requests\Citizen\SendEmailRequest;
+use App\Http\Requests\Citizen\SendWhatsappRequest;
 use App\Services\CitizenReportService;
 use Illuminate\Http\JsonResponse;
 use Throwable;
@@ -28,14 +28,14 @@ final class ReportController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Laporan berhasil diteruskan ke WhatsApp Admin.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -54,14 +54,14 @@ final class ReportController extends Controller
             );
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Laporan berhasil dikirim ke Email Instansi.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

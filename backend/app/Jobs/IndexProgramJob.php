@@ -16,7 +16,7 @@ final class IndexProgramJob implements ShouldQueue
     use Queueable;
 
     public int $tries = 3;
-    
+
     public array $backoff = [5, 15, 30];
 
     public function __construct(
@@ -41,7 +41,7 @@ final class IndexProgramJob implements ShouldQueue
         try {
             match ($this->action) {
                 'delete' => $searchService->delete($this->programId),
-                default  => $this->indexProgram($searchService),
+                default => $this->indexProgram($searchService),
             };
 
             Log::info("SABANA: Elasticsearch index program [{$this->programId}] action [{$this->action}] berhasil.");
@@ -49,7 +49,7 @@ final class IndexProgramJob implements ShouldQueue
         } catch (\Throwable $e) {
             Log::error("SABANA: Gagal indexing program [{$this->programId}].", [
                 'action' => $this->action,
-                'error'  => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             throw $e; // Trigger retry
@@ -60,9 +60,10 @@ final class IndexProgramJob implements ShouldQueue
     {
         $program = AssistanceProgram::find($this->programId);
 
-        if (!$program) {
+        if (! $program) {
             // Program sudah dihapus sebelum job dijalankan
             $searchService->delete($this->programId);
+
             return;
         }
 

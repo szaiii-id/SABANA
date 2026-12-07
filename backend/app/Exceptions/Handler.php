@@ -44,7 +44,7 @@ final class Handler extends ExceptionHandler
         }
 
         return [
-            'status'  => 'error',
+            'status' => 'error',
             'message' => $this->getMessageForException($e),
         ];
     }

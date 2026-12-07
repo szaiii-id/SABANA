@@ -18,6 +18,7 @@ final class CalculateSpkJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $timeout = 600;
+
     public int $tries = 1;
 
     public function __construct(
@@ -27,23 +28,23 @@ final class CalculateSpkJob implements ShouldQueue
 
     public function handle(SpkService $spkService): void
     {
-        $cacheKey = 'spk_result:' . $this->programId . ':' . md5(serialize($this->filters));
-        
+        $cacheKey = 'spk_result:'.$this->programId.':'.md5(serialize($this->filters));
+
         try {
             Log::info('SPK Job started', ['program_id' => $this->programId]);
-            
+
             $data = $spkService->getSpkData($this->programId, $this->filters);
-            
+
             Cache::tags(['spk'])->put($cacheKey, $data, now()->addMinutes(30));
-            
+
             Log::info('SPK Job completed', [
                 'program_id' => $this->programId,
-                'total'      => $data['total_alternatives'] ?? 0
+                'total' => $data['total_alternatives'] ?? 0,
             ]);
         } catch (\Exception $e) {
             Log::error('SPK Job failed', [
                 'program_id' => $this->programId,
-                'error'      => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }

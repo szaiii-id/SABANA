@@ -14,7 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
-final class SubmissionIndexingJob implements ShouldQueue, ShouldBeUnique
+final class SubmissionIndexingJob implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -47,34 +47,37 @@ final class SubmissionIndexingJob implements ShouldQueue, ShouldBeUnique
             if ($this->action === 'delete') {
                 $searchService->delete($this->submissionId);
                 Log::info('SubmissionIndexingJob: deleted', ['id' => $this->submissionId]);
+
                 return;
             }
 
             $submission = AssistanceSubmission::with(['citizen', 'program'])->find($this->submissionId);
 
-            if (!$submission) {
+            if (! $submission) {
                 Log::warning('SubmissionIndexingJob: submission not found', [
                     'id' => $this->submissionId,
                 ]);
+
                 return;
             }
 
             $searchService->index($submission);
 
             Log::info('SubmissionIndexingJob: indexed', [
-                'id'     => $submission->id,
+                'id' => $submission->id,
                 'status' => $submission->status,
             ]);
         } catch (\Exception $e) {
             Log::error('SubmissionIndexingJob failed', [
                 'submission_id' => $this->submissionId,
-                'action'        => $this->action,
-                'error'         => $e->getMessage(),
-                'trace'         => $e->getTraceAsString(),
+                'action' => $this->action,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             if ($this->attempts() < $this->tries) {
                 $this->release($this->backoff[$this->attempts() - 1] ?? 30);
+
                 return;
             }
 
@@ -97,8 +100,8 @@ final class SubmissionIndexingJob implements ShouldQueue, ShouldBeUnique
     {
         Log::critical('SubmissionIndexingJob permanent failure', [
             'submission_id' => $this->submissionId,
-            'action'        => $this->action,
-            'error'         => $exception->getMessage(),
+            'action' => $this->action,
+            'error' => $exception->getMessage(),
         ]);
     }
 }

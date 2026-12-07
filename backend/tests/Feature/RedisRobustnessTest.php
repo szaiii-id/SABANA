@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use Illuminate\Support\Facades\Redis;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 #[Group('redis')]
@@ -20,8 +21,9 @@ class RedisRobustnessTest extends TestCase
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 $callback();
+
                 return;
-            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+            } catch (AssertionFailedError $e) {
                 $lastException = $e;
                 if ($attempt < $maxAttempts) {
                     usleep($delayMs * 1000);
@@ -48,8 +50,9 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group critical
-     * 
+     *
      * Memastikan Redis dapat dijangkau dan merespon PING.
      */
     #[Group('critical')]
@@ -72,8 +75,9 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group resilience
-     * 
+     *
      * Memastikan sistem melempar exception ketika password Redis salah.
      */
     #[Group('resilience')]
@@ -111,8 +115,9 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group performance
-     * 
+     *
      * Mengukur latency dasar Redis.
      * Threshold: < 5ms untuk local Docker network.
      */
@@ -130,7 +135,7 @@ class RedisRobustnessTest extends TestCase
         $averageLatency = array_sum($samples) / count($samples);
         $maxLatency = max($samples);
         $minLatency = min($samples);
-        $p95 = $samples[(int)(count($samples) * 0.95)] ?? $maxLatency;
+        $p95 = $samples[(int) (count($samples) * 0.95)] ?? $maxLatency;
 
         $this->assertLessThan(
             5,
@@ -151,15 +156,16 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group integrity
-     * 
+     *
      * Memastikan data dapat disimpan, dibaca, dan dihapus dengan benar.
      */
     #[Group('integrity')]
     public function test_4_redis_data_persistence(): void
     {
-        $key = 'sabana:test:persistence_' . uniqid();
-        $val = 'integrity_ok_' . date('YmdHis');
+        $key = 'sabana:test:persistence_'.uniqid();
+        $val = 'integrity_ok_'.date('YmdHis');
 
         // SET
         Redis::set($key, $val);
@@ -176,14 +182,15 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group integrity
-     * 
+     *
      * Memastikan TTL (Time-To-Live) berfungsi dengan benar.
      */
     #[Group('integrity')]
     public function test_5_redis_ttl_functionality(): void
     {
-        $key = 'sabana:test:ttl_' . uniqid();
+        $key = 'sabana:test:ttl_'.uniqid();
         $val = 'expire_test';
 
         // SET dengan EXPIRE 2 detik
@@ -201,8 +208,9 @@ class RedisRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group performance
-     * 
+     *
      * Memastikan Redis dapat menangani multiple keys sekaligus.
      */
     #[Group('performance')]
@@ -213,8 +221,8 @@ class RedisRobustnessTest extends TestCase
 
         // SET 50 keys
         for ($i = 0; $i < 50; $i++) {
-            $key = $prefix . $i;
-            $val = 'value_' . $i;
+            $key = $prefix.$i;
+            $val = 'value_'.$i;
             Redis::set($key, $val);
             $data[$key] = $val;
         }

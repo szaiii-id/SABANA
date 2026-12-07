@@ -10,6 +10,7 @@ use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 final class AccountVerificationControllerTest extends TestCase
@@ -20,10 +21,10 @@ final class AccountVerificationControllerTest extends TestCase
     {
         parent::setUp();
         Queue::fake();
-        
-        \Illuminate\Support\Facades\RateLimiter::clear('resend-otp:6371012508900001');
-        \Illuminate\Support\Facades\RateLimiter::clear('verify-otp:6371012508900001');
-        \Illuminate\Support\Facades\RateLimiter::clear('verify-otp-ip:127.0.0.1');
+
+        RateLimiter::clear('resend-otp:6371012508900001');
+        RateLimiter::clear('verify-otp:6371012508900001');
+        RateLimiter::clear('verify-otp-ip:127.0.0.1');
     }
 
     // ===== [DATA HELPERS] =====
@@ -95,16 +96,16 @@ final class AccountVerificationControllerTest extends TestCase
         ]);
     }
 
-   public function test_resend_otp_berhasil(): void
-{
-    $citizen = $this->seedUnverifiedCitizen([
-        'temporary_pin_expired_at' => now()->subMinutes(30),
-    ]);
+    public function test_resend_otp_berhasil(): void
+    {
+        $citizen = $this->seedUnverifiedCitizen([
+            'temporary_pin_expired_at' => now()->subMinutes(30),
+        ]);
 
-    $response = $this->postJson($this->resendUrl(), $this->validResendData());
-    $response->dump();
-    $response->assertStatus(200);
-}
+        $response = $this->postJson($this->resendUrl(), $this->validResendData());
+        $response->dump();
+        $response->assertStatus(200);
+    }
 
     // ============================================================
     // ===== (2) SAD PATH =====
@@ -299,10 +300,10 @@ final class AccountVerificationControllerTest extends TestCase
 
         foreach ($otpList as $otp) {
             $citizen = Citizen::create([
-                'nik' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
-                'family_card_number' => '63' . str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+                'nik' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
+                'family_card_number' => '63'.str_pad((string) random_int(1, 99999999999999), 14, '0', STR_PAD_LEFT),
                 'full_name' => 'Test User',
-                'whatsapp_number' => '628' . str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
+                'whatsapp_number' => '628'.str_pad((string) random_int(1, 9999999), 9, '0', STR_PAD_LEFT),
                 'pin' => Hash::make('123456'),
                 'temporary_pin' => Hash::make($otp),
                 'temporary_pin_expired_at' => now()->addMinutes(10),

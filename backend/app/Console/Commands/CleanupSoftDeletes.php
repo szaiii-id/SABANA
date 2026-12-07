@@ -2,18 +2,20 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AssistanceEvidence;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
-use App\Models\AssistanceEvidence;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 class CleanupSoftDeletes extends Command
 {
     protected $signature = 'sabana:cleanup-soft-deletes {--dry-run : Run without actually deleting}';
+
     protected $description = 'Permanently delete soft-deleted records older than threshold';
 
     private int $submissionRetentionDays = 30;
+
     private int $programRetentionDays = 90;
 
     public function handle(): void
@@ -41,7 +43,8 @@ class CleanupSoftDeletes extends Command
         $count = $query->count();
 
         if ($count === 0) {
-            $this->line("No submissions to cleanup.");
+            $this->line('No submissions to cleanup.');
+
             return;
         }
 
@@ -49,6 +52,7 @@ class CleanupSoftDeletes extends Command
 
         if ($isDryRun) {
             $this->line("Would delete {$count} submissions.");
+
             return;
         }
 
@@ -68,7 +72,8 @@ class CleanupSoftDeletes extends Command
         $count = $query->count();
 
         if ($count === 0) {
-            $this->line("No programs to cleanup.");
+            $this->line('No programs to cleanup.');
+
             return;
         }
 
@@ -76,6 +81,7 @@ class CleanupSoftDeletes extends Command
 
         if ($isDryRun) {
             $this->line("Would delete {$count} programs.");
+
             return;
         }
 
@@ -96,7 +102,8 @@ class CleanupSoftDeletes extends Command
         $count = $query->count();
 
         if ($count === 0) {
-            $this->line("No orphaned evidences to cleanup.");
+            $this->line('No orphaned evidences to cleanup.');
+
             return;
         }
 
@@ -104,6 +111,7 @@ class CleanupSoftDeletes extends Command
 
         if ($isDryRun) {
             $this->line("Would delete {$count} evidences.");
+
             return;
         }
 

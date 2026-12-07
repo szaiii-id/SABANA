@@ -26,7 +26,7 @@ final class ProgramRepositoryTest extends TestCase
     private function createProgram(array $overrides = []): AssistanceProgram
     {
         return AssistanceProgram::query()->create(array_merge([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'status' => 'active',
             'start_date' => now()->subDay(),

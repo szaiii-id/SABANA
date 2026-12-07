@@ -4,6 +4,7 @@ namespace Tests\Feature\Controllers\Api\Citizen;
 
 use App\Models\AssistanceProgram;
 use App\Models\Citizen;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,7 +14,7 @@ class AssistanceProgramControllerTest extends TestCase
 
     public function test_index_only_returns_active_programs()
     {
-        /** @var \App\Models\Citizen|\Illuminate\Contracts\Auth\Authenticatable $citizen */
+        /** @var Citizen|Authenticatable $citizen */
         $citizen = Citizen::factory()->create();
 
         AssistanceProgram::factory()->count(2)->create(['is_active' => true]);
@@ -23,8 +24,8 @@ class AssistanceProgramControllerTest extends TestCase
             ->getJson('/api/v1/citizen/assistance-categories'); // URL DISESUAIKAN
 
         $response->assertStatus(200)
-                 ->assertJson(['success' => true])
-                 ->assertJsonCount(2, 'data')
-                 ->assertJsonMissing(['name' => 'Program Tutup']); 
+            ->assertJson(['success' => true])
+            ->assertJsonCount(2, 'data')
+            ->assertJsonMissing(['name' => 'Program Tutup']);
     }
 }

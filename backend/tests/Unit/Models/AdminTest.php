@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Admin;
-use App\Models\Regency;
 use App\Models\District;
+use App\Models\Regency;
 use App\Models\Village;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -21,11 +24,11 @@ final class AdminTest extends TestCase
 
     public function test_admin_has_correct_fillable_attributes(): void
     {
-        $admin = new Admin();
+        $admin = new Admin;
         $expected = [
             'nip', 'name', 'password', 'role',
             'regency_id', 'district_id', 'village_id',
-            'is_active', 'last_login_at'
+            'is_active', 'last_login_at',
         ];
 
         $this->assertEqualsCanonicalizing($expected, $admin->getFillable());
@@ -33,7 +36,7 @@ final class AdminTest extends TestCase
 
     public function test_admin_has_correct_hidden_attributes(): void
     {
-        $admin = new Admin();
+        $admin = new Admin;
         $expected = ['password', 'remember_token'];
 
         $this->assertEqualsCanonicalizing($expected, $admin->getHidden());
@@ -54,7 +57,7 @@ final class AdminTest extends TestCase
         $this->assertTrue(password_verify('secret123', $admin->password));
         $this->assertTrue($admin->is_active);
         $this->assertIsBool($admin->is_active);
-        $this->assertInstanceOf(\Illuminate\Support\Carbon::class, $admin->last_login_at);
+        $this->assertInstanceOf(Carbon::class, $admin->last_login_at);
         $this->assertEquals('2025-01-01 12:00:00', $admin->last_login_at->format('Y-m-d H:i:s'));
     }
 
@@ -131,7 +134,7 @@ final class AdminTest extends TestCase
         ]);
 
         $this->assertInstanceOf(
-            \Illuminate\Database\Eloquent\Collection::class,
+            Collection::class,
             $admin->verifications
         );
     }
@@ -162,7 +165,7 @@ final class AdminTest extends TestCase
             'role' => 'super_admin',
         ]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Admin::query()->create([
             'nip' => '123456789012345678',
@@ -223,7 +226,7 @@ final class AdminTest extends TestCase
 
     public function test_admin_requires_nip_and_name(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Admin::query()->create([
             'nip' => null,
@@ -259,7 +262,7 @@ final class AdminTest extends TestCase
             'last_login_at' => now(),
         ]);
 
-        $this->assertInstanceOf(\Illuminate\Support\Carbon::class, $admin->last_login_at);
+        $this->assertInstanceOf(Carbon::class, $admin->last_login_at);
     }
 
     // ===== EQUIVALENCE PARTITION (2 test) =====
@@ -270,7 +273,7 @@ final class AdminTest extends TestCase
 
         foreach ($roles as $index => $role) {
             $admin = Admin::query()->create([
-                'nip' => '14' . str_pad((string) $index, 16, '1', STR_PAD_LEFT),
+                'nip' => '14'.str_pad((string) $index, 16, '1', STR_PAD_LEFT),
                 'name' => "Admin $role",
                 'password' => 'test',
                 'role' => $role,

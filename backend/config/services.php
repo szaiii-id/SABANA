@@ -36,7 +36,7 @@ return [
     ],
 
     'elasticsearch' => [
-        'host'     => env('ELASTICSEARCH_HOST', 'http://sabana_search:9200'),
+        'host' => env('ELASTICSEARCH_HOST', 'http://sabana_search:9200'),
         'username' => env('ELASTICSEARCH_USERNAME', 'elastic'),
         'password' => env('ELASTICSEARCH_PASSWORD'),
     ],

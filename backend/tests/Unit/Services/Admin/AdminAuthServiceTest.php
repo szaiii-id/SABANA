@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Admin;
 
 use App\Models\Admin;
-use App\Services\Admin\AdminAuthService;
 use App\Repositories\Contracts\AdminRepositoryInterface;
+use App\Services\Admin\AdminAuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 use Mockery;
@@ -20,6 +18,7 @@ final class AdminAuthServiceTest extends TestCase
     use RefreshDatabase;
 
     private AdminRepositoryInterface $adminRepository;
+
     private AdminAuthService $authService;
 
     protected function setUp(): void

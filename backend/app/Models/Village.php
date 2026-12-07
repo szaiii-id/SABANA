@@ -9,6 +9,7 @@ class Village extends Model
 {
     // Konfigurasi Primary Key Non-Incrementing
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = ['id', 'district_id', 'name'];

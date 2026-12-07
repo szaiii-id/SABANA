@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Contracts\ActivityLogs\Loggable;
 use App\Contracts\ActivityLogs\HasDateFilter;
+use App\Contracts\ActivityLogs\Loggable;
 use App\Enums\EvaluationStatus;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class EvaluationLog extends Model implements Loggable
 {
-    use HasUuids, HasDateFilter;
+    use HasDateFilter, HasUuids;
 
     protected $fillable = [
         'submission_id',
@@ -33,10 +33,10 @@ final class EvaluationLog extends Model implements Loggable
     ];
 
     protected $casts = [
-        'old_data'      => 'array',
-        'status'        => EvaluationStatus::class,
-        'triggered_at'  => 'datetime',
-        'decided_at'    => 'datetime',
+        'old_data' => 'array',
+        'status' => EvaluationStatus::class,
+        'triggered_at' => 'datetime',
+        'decided_at' => 'datetime',
     ];
 
     public function submission(): BelongsTo
@@ -102,19 +102,19 @@ final class EvaluationLog extends Model implements Loggable
     public function toActivityLog(): array
     {
         return [
-            'id'           => $this->id,
-            'actor_type'   => $this->triggered_by === 'system' ? 'system' : 'admin',
-            'actor_name'   => $this->triggered_by === 'system' ? 'Sistem' : $this->decider?->name,
-            'actor_role'   => $this->triggered_by === 'system' ? null : $this->decider?->role,
-            'module'       => 'evaluation',
-            'action'       => $this->status->value,
+            'id' => $this->id,
+            'actor_type' => $this->triggered_by === 'system' ? 'system' : 'admin',
+            'actor_name' => $this->triggered_by === 'system' ? 'Sistem' : $this->decider?->name,
+            'actor_role' => $this->triggered_by === 'system' ? null : $this->decider?->role,
+            'module' => 'evaluation',
+            'action' => $this->status->value,
             'action_label' => $this->status->label(),
-            'target_type'  => 'submission',
-            'target_name'  => $this->submission?->registration_number,
-            'metadata'     => ['decision_notes' => $this->decision_notes],
-            'ip_address'   => null,
-            'created_at'   => $this->created_at->toDateTimeString(),
-            'source'       => 'evaluation_logs',
+            'target_type' => 'submission',
+            'target_name' => $this->submission?->registration_number,
+            'metadata' => ['decision_notes' => $this->decision_notes],
+            'ip_address' => null,
+            'created_at' => $this->created_at->toDateTimeString(),
+            'source' => 'evaluation_logs',
         ];
     }
 }

@@ -10,6 +10,7 @@ class District extends Model
 {
     // Konfigurasi Primary Key Non-Incrementing
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = ['id', 'regency_id', 'name'];

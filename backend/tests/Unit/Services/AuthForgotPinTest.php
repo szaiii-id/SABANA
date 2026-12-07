@@ -4,22 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Services\AuthService;
+use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
-use App\Jobs\SendWhatsAppJob;
-use Illuminate\Validation\ValidationException;
+use App\Services\AuthService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Mockery;
+use Tests\TestCase;
 
 final class AuthForgotPinTest extends TestCase
 {
     private CitizenRepositoryInterface $citizenRepo;
+
     private AuthService $authService;
+
     private Citizen $citizen;
+
     private string $testIp = '127.0.0.1';
 
     protected function setUp(): void
@@ -33,13 +36,13 @@ final class AuthForgotPinTest extends TestCase
         $uuid = '019e7c38-9783-7102-acd7-3e661698867a';
 
         $this->citizen = Citizen::factory()->make([
-            'id'              => $uuid,
-            'nik'             => '6301012345678901',
+            'id' => $uuid,
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'full_name'       => 'Akhmad Jainudin',
-            'pin'             => Hash::make('123456'),
-            'temporary_pin'   => Hash::make('654321'),
-            'is_verified'     => true,
+            'full_name' => 'Akhmad Jainudin',
+            'pin' => Hash::make('123456'),
+            'temporary_pin' => Hash::make('654321'),
+            'is_verified' => true,
         ]);
 
         RateLimiter::clear('otp-request:6301012345678901');
@@ -60,7 +63,7 @@ final class AuthForgotPinTest extends TestCase
     public function test_request_otp_successfully(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
 
@@ -85,7 +88,7 @@ final class AuthForgotPinTest extends TestCase
     public function test_request_otp_blocked_by_rate_limiter(): void
     {
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
         $key = 'otp-request:6301012345678901';
@@ -105,7 +108,7 @@ final class AuthForgotPinTest extends TestCase
     public function test_request_otp_fails_if_citizen_not_found(): void
     {
         $data = [
-            'nik'             => '9999999999999999',
+            'nik' => '9999999999999999',
             'whatsapp_number' => '08123456789',
         ];
 
@@ -122,14 +125,14 @@ final class AuthForgotPinTest extends TestCase
     public function test_request_otp_fails_if_unverified(): void
     {
         $unverified = Citizen::factory()->make([
-            'id'              => 2,
-            'nik'             => '6301012345678901',
+            'id' => 2,
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
-            'is_verified'     => false,
+            'is_verified' => false,
         ]);
 
         $data = [
-            'nik'             => '6301012345678901',
+            'nik' => '6301012345678901',
             'whatsapp_number' => '08123456789',
         ];
 
@@ -148,10 +151,10 @@ final class AuthForgotPinTest extends TestCase
     public function test_reset_pin_successfully(): void
     {
         $data = [
-            'nik'                  => '6301012345678901',
-            'whatsapp_number'      => '08123456789',
-            'otp'                  => '654321',
-            'new_pin'              => '111222',
+            'nik' => '6301012345678901',
+            'whatsapp_number' => '08123456789',
+            'otp' => '654321',
+            'new_pin' => '111222',
             'new_pin_confirmation' => '111222',
         ];
 
@@ -181,10 +184,10 @@ final class AuthForgotPinTest extends TestCase
     public function test_reset_pin_fails_if_otp_is_wrong(): void
     {
         $data = [
-            'nik'                  => '6301012345678901',
-            'whatsapp_number'      => '08123456789',
-            'otp'                  => '000000',
-            'new_pin'              => '111222',
+            'nik' => '6301012345678901',
+            'whatsapp_number' => '08123456789',
+            'otp' => '000000',
+            'new_pin' => '111222',
             'new_pin_confirmation' => '111222',
         ];
 
@@ -201,10 +204,10 @@ final class AuthForgotPinTest extends TestCase
     public function test_reset_pin_fails_if_otp_is_expired(): void
     {
         $data = [
-            'nik'                  => '6301012345678901',
-            'whatsapp_number'      => '08123456789',
-            'otp'                  => '654321',
-            'new_pin'              => '111222',
+            'nik' => '6301012345678901',
+            'whatsapp_number' => '08123456789',
+            'otp' => '654321',
+            'new_pin' => '111222',
             'new_pin_confirmation' => '111222',
         ];
 
@@ -224,10 +227,10 @@ final class AuthForgotPinTest extends TestCase
     public function test_reset_pin_fails_if_not_found(): void
     {
         $data = [
-            'nik'                  => '9999999999999999',
-            'whatsapp_number'      => '08123456789',
-            'otp'                  => '654321',
-            'new_pin'              => '111222',
+            'nik' => '9999999999999999',
+            'whatsapp_number' => '08123456789',
+            'otp' => '654321',
+            'new_pin' => '111222',
             'new_pin_confirmation' => '111222',
         ];
 

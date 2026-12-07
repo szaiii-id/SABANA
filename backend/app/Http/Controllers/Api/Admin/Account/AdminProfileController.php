@@ -33,15 +33,16 @@ final class AdminProfileController extends Controller
             $admin->update(['name' => $validated['name']]);
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Profil berhasil diperbarui.',
-                'data'    => new AdminResource($admin->fresh(['regency', 'district', 'village'])),
+                'data' => new AdminResource($admin->fresh(['regency', 'district', 'village'])),
             ], 200);
 
         } catch (ValidationException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -51,12 +52,12 @@ final class AdminProfileController extends Controller
         try {
             $validated = $request->validate([
                 'current_password' => 'required|string',
-                'new_password'     => 'required|string|min:8',
+                'new_password' => 'required|string|min:8',
             ]);
 
             $admin = $request->user();
 
-            if (!Hash::check($validated['current_password'], $admin->password)) {
+            if (! Hash::check($validated['current_password'], $admin->password)) {
                 throw ValidationException::withMessages([
                     'current_password' => ['Password saat ini tidak sesuai.'],
                 ]);
@@ -65,7 +66,7 @@ final class AdminProfileController extends Controller
             $admin->update(['password' => Hash::make($validated['new_password'])]);
 
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'Password berhasil diubah.',
             ], 200);
 
@@ -73,6 +74,7 @@ final class AdminProfileController extends Controller
             return response()->json(['status' => 'error', 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
         } catch (Throwable $e) {
             report($e);
+
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }

@@ -20,12 +20,12 @@ class AspirasiService
         ])->post('https://api.brevo.com/v3/smtp/email', [
             'sender' => ['name' => 'SABANA Admin', 'email' => $senderEmail],
             'to' => [['email' => $senderEmail, 'name' => 'Aspirasi Sabana']],
-            'subject' => 'Aspirasi Baru: ' . $payload['subjek'],
+            'subject' => 'Aspirasi Baru: '.$payload['subjek'],
             'htmlContent' => view('emails.aspirasi', ['data' => $payload])->render(),
         ]);
 
         if ($response->failed()) {
-            Log::error('Brevo API Error: ' . $response->body());
+            Log::error('Brevo API Error: '.$response->body());
             throw new \Exception('Gagal mengirim email via API');
         }
 
@@ -45,7 +45,7 @@ class AspirasiService
         ])->post('https://api.brevo.com/v3/smtp/email', [
             'sender' => ['name' => 'SABANA Admin', 'email' => $senderEmail],
             'to' => [['email' => $targetEmail, 'name' => $targetName]],
-            'subject' => 'Konfirmasi Laporan: ' . $payload['subjek'],
+            'subject' => 'Konfirmasi Laporan: '.$payload['subjek'],
             'htmlContent' => "Halo {$targetName}, laporan Anda telah kami terima. Terima kasih.",
         ]);
     }

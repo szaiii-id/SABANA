@@ -8,6 +8,8 @@ namespace Tests\Unit\Repositories;
 
 use App\Models\Citizen;
 use App\Repositories\CitizenRepository;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -22,7 +24,7 @@ final class CitizenRepositoryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new CitizenRepository();
+        $this->repository = new CitizenRepository;
     }
 
     // ===== [DATA HELPER] =====
@@ -109,7 +111,7 @@ final class CitizenRepositoryTest extends TestCase
 
     public function test_update_gagal_jika_id_tidak_ditemukan(): void
     {
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
         $this->repository->update('019eba77-0000-0000-0000-000000000000', ['full_name' => 'Hantu']);
     }
@@ -189,7 +191,7 @@ final class CitizenRepositoryTest extends TestCase
 
         $this->assertTrue($this->repository->isOtpExpired($citizen));
     }
-    
+
     // ===== (6) DATA TYPE =====
 
     public function test_create_mengembalikan_citizen_dengan_id_bertipe_string_uuid(): void
@@ -208,7 +210,7 @@ final class CitizenRepositoryTest extends TestCase
         $result = $this->repository->findByNik('0000000000000000');
 
         $this->assertNull($result);
-        $this->assertNotInstanceOf(\Illuminate\Database\Eloquent\Collection::class, $result);
+        $this->assertNotInstanceOf(Collection::class, $result);
     }
 
     // ===== (7) EQUIVALENCE PARTITION =====

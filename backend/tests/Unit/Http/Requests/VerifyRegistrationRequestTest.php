@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
-use App\Models\Citizen;
 use App\Http\Requests\VerifyRegistrationRequest;
+use App\Models\Citizen;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class VerifyRegistrationRequestTest extends TestCase
 {
@@ -15,17 +15,18 @@ class VerifyRegistrationRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $request = new VerifyRegistrationRequest();
+        $request = new VerifyRegistrationRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'             => '6301234567890123',
+            'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
-            'otp'             => '123456',
+            'otp' => '123456',
         ];
     }
 
@@ -190,17 +191,17 @@ class VerifyRegistrationRequestTest extends TestCase
     {
         $otp = '654321';
         Citizen::factory()->create([
-            'nik'                      => '6301234567890456',
-            'whatsapp_number'          => '6281234567890',
-            'is_verified'              => false,
-            'temporary_pin'            => Hash::make($otp),
+            'nik' => '6301234567890456',
+            'whatsapp_number' => '6281234567890',
+            'is_verified' => false,
+            'temporary_pin' => Hash::make($otp),
             'temporary_pin_expired_at' => now()->addMinutes(10),
         ]);
 
         $response = $this->postJson('/api/v1/auth/verify-registration', [
-            'nik'             => '6301 2345 6789 0456',
+            'nik' => '6301 2345 6789 0456',
             'whatsapp_number' => '+62812-3456-7890',
-            'otp'             => '65 43 21',
+            'otp' => '65 43 21',
         ]);
 
         $response->assertStatus(200);

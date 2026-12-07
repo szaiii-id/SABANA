@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Resources\Admin;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Models\AssistanceSubmission;
-use App\Models\AssistanceProgram;
-use App\Models\EvaluationLog;
 use App\Http\Resources\Admin\EvaluationResource;
+use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
+use App\Models\EvaluationLog;
 use App\Services\Admin\VerificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\MissingValue;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
 final class EvaluationResourceTest extends TestCase
 {
     use RefreshDatabase;
 
     private EvaluationLog $evaluationLog;
+
     private VerificationService $verificationService;
 
     protected function setUp(): void
@@ -26,13 +29,13 @@ final class EvaluationResourceTest extends TestCase
         parent::setUp();
 
         // Wilayah
-        \Illuminate\Support\Facades\DB::table('provinces')->insert(['id' => '63', 'name' => 'Kalsel']);
-        \Illuminate\Support\Facades\DB::table('regencies')->insert(['id' => '6301', 'province_id' => '63', 'name' => 'Kabupaten Test']);
-        \Illuminate\Support\Facades\DB::table('districts')->insert(['id' => '630101', 'regency_id' => '6301', 'name' => 'Kecamatan Test']);
-        \Illuminate\Support\Facades\DB::table('villages')->insert(['id' => '6301010001', 'district_id' => '630101', 'name' => 'Desa Test']);
+        DB::table('provinces')->insert(['id' => '63', 'name' => 'Kalsel']);
+        DB::table('regencies')->insert(['id' => '6301', 'province_id' => '63', 'name' => 'Kabupaten Test']);
+        DB::table('districts')->insert(['id' => '630101', 'regency_id' => '6301', 'name' => 'Kecamatan Test']);
+        DB::table('villages')->insert(['id' => '6301010001', 'district_id' => '630101', 'name' => 'Desa Test']);
 
         // Citizen
-        $citizen = new Citizen();
+        $citizen = new Citizen;
         $citizen->nik = '1234567890123456';
         $citizen->family_card_number = '1234567890123456';
         $citizen->full_name = 'Test Citizen';
@@ -41,14 +44,14 @@ final class EvaluationResourceTest extends TestCase
         $citizen->save();
 
         // Program
-        $program = new AssistanceProgram();
+        $program = new AssistanceProgram;
         $program->name = 'BLT Evaluation Test';
         $program->description = 'Program test';
         $program->status = 'active';
         $program->save();
 
         // Old Submission
-        $oldSubmission = new AssistanceSubmission();
+        $oldSubmission = new AssistanceSubmission;
         $oldSubmission->citizen_id = $citizen->id;
         $oldSubmission->program_id = $program->id;
         $oldSubmission->registration_number = 'REG-OLD-001';
@@ -61,7 +64,7 @@ final class EvaluationResourceTest extends TestCase
         $oldSubmission->save();
 
         // New Submission
-        $newSubmission = new AssistanceSubmission();
+        $newSubmission = new AssistanceSubmission;
         $newSubmission->citizen_id = $citizen->id;
         $newSubmission->program_id = $program->id;
         $newSubmission->registration_number = 'REG-NEW-001';
@@ -75,7 +78,7 @@ final class EvaluationResourceTest extends TestCase
         $newSubmission->save();
 
         // EvaluationLog
-        $this->evaluationLog = new EvaluationLog();
+        $this->evaluationLog = new EvaluationLog;
         $this->evaluationLog->submission_id = $oldSubmission->id;
         $this->evaluationLog->new_submission_id = $newSubmission->id;
         $this->evaluationLog->program_id = $program->id;
@@ -95,7 +98,7 @@ final class EvaluationResourceTest extends TestCase
     public function test_resource_returns_correct_structure(): void
     {
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);
@@ -113,7 +116,7 @@ final class EvaluationResourceTest extends TestCase
     public function test_resource_falls_back_when_service_not_injected(): void
     {
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
@@ -129,7 +132,7 @@ final class EvaluationResourceTest extends TestCase
         $this->evaluationLog->newSubmission->save();
 
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);
@@ -145,7 +148,7 @@ final class EvaluationResourceTest extends TestCase
         $this->evaluationLog->save();
 
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);
@@ -158,20 +161,20 @@ final class EvaluationResourceTest extends TestCase
     public function test_village_officer_cannot_see_old_data(): void
     {
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'village_officer']);
+        $request->setUserResolver(fn () => (object) ['role' => 'village_officer']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);
 
         // MissingValue artinya field tidak muncul di response JSON
-        $this->assertInstanceOf(\Illuminate\Http\Resources\MissingValue::class, $data['old_data']);
+        $this->assertInstanceOf(MissingValue::class, $data['old_data']);
     }
 
     // ===== SECURITY — REGENCY ADMIN BISA LIHAT OLD_DATA =====
     public function test_regency_admin_can_see_old_data(): void
     {
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);
@@ -186,7 +189,7 @@ final class EvaluationResourceTest extends TestCase
         $this->evaluationLog->save();
 
         $request = Request::create('/api/test', 'GET');
-        $request->setUserResolver(fn() => (object) ['role' => 'regency_admin']);
+        $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
         $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
         $data = $resource->toArray($request);

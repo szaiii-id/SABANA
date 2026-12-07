@@ -25,9 +25,9 @@ final class BulkStoreDisbursementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'submission_ids'   => 'required|array|min:1|max:50',
+            'submission_ids' => 'required|array|min:1|max:50',
             'submission_ids.*' => 'string|exists:assistance_submissions,id',
-            'notes'            => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:500',
         ];
     }
 
@@ -35,10 +35,10 @@ final class BulkStoreDisbursementRequest extends FormRequest
     {
         return [
             'submission_ids.required' => 'Pilih minimal 1 submission.',
-            'submission_ids.min'      => 'Pilih minimal 1 submission.',
-            'submission_ids.max'      => 'Maksimal 50 submission per batch.',
+            'submission_ids.min' => 'Pilih minimal 1 submission.',
+            'submission_ids.max' => 'Maksimal 50 submission per batch.',
             'submission_ids.*.exists' => 'Beberapa submission tidak ditemukan.',
-            'notes.max'               => 'Catatan maksimal 500 karakter.',
+            'notes.max' => 'Catatan maksimal 500 karakter.',
         ];
     }
 }

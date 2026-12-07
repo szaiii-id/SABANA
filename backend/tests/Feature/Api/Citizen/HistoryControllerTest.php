@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Api\Citizen;
 
-use Tests\TestCase;
-use App\Models\Citizen;
-use App\Models\AssistanceSubmission;
 use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class HistoryControllerTest extends TestCase
 {
@@ -17,7 +17,8 @@ class HistoryControllerTest extends TestCase
     private function authenticate(): Citizen
     {
         $citizen = Citizen::factory()->create();
-        $this->withHeader('Authorization', 'Bearer ' . $citizen->createToken('test')->plainTextToken);
+        $this->withHeader('Authorization', 'Bearer '.$citizen->createToken('test')->plainTextToken);
+
         return $citizen;
     }
 
@@ -52,7 +53,7 @@ class HistoryControllerTest extends TestCase
             'program_id' => $program->id,
         ]);
 
-        $response = $this->getJson($this->endpoint . '?per_page=2');
+        $response = $this->getJson($this->endpoint.'?per_page=2');
 
         $response->assertStatus(200)
             ->assertJson(['success' => true])
@@ -99,7 +100,7 @@ class HistoryControllerTest extends TestCase
             'program_id' => $program->id,
         ]);
 
-        $response = $this->getJson($this->endpoint . '?per_page=1');
+        $response = $this->getJson($this->endpoint.'?per_page=1');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
@@ -117,7 +118,7 @@ class HistoryControllerTest extends TestCase
         AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => 'needs_revision',
+            'status' => 'needs_revision',
         ]);
 
         $response = $this->getJson($this->endpoint);
@@ -135,7 +136,7 @@ class HistoryControllerTest extends TestCase
         AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => 'evaluation_pending',
+            'status' => 'evaluation_pending',
         ]);
 
         $response = $this->getJson($this->endpoint);
@@ -153,7 +154,7 @@ class HistoryControllerTest extends TestCase
         AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => 'validated',
+            'status' => 'validated',
         ]);
 
         $response = $this->getJson($this->endpoint);
@@ -170,7 +171,7 @@ class HistoryControllerTest extends TestCase
         AssistanceSubmission::factory()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'status'     => 'rejected',
+            'status' => 'rejected',
         ]);
 
         $response = $this->getJson($this->endpoint);

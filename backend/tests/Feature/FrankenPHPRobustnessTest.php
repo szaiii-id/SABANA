@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('infrastructure')]
 #[Group('server')]
@@ -19,8 +20,9 @@ class FrankenPHPRobustnessTest extends TestCase
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 $callback();
+
                 return;
-            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+            } catch (AssertionFailedError $e) {
                 $lastException = $e;
                 if ($attempt < $maxAttempts) {
                     usleep($delayMs * 1000);
@@ -37,8 +39,9 @@ class FrankenPHPRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group critical
-     * 
+     *
      * Memastikan aplikasi merespon HTTP 200 pada route utama.
      * Test fundamental: jika ini gagal, server tidak berjalan.
      */
@@ -75,8 +78,9 @@ class FrankenPHPRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group critical
-     * 
+     *
      * Memastikan Octane/FrankenPHP worker berjalan.
      * Tanpa Octane, aplikasi tidak bisa handle concurrent requests.
      */
@@ -98,6 +102,7 @@ class FrankenPHPRobustnessTest extends TestCase
 
         if ($foundHeader) {
             $this->assertTrue(true, 'Octane header detected ✅');
+
             return;
         }
 
@@ -113,11 +118,12 @@ class FrankenPHPRobustnessTest extends TestCase
 
         if ($avgTime < 50) {
             $this->assertTrue(true, sprintf('Fast response detected (%.2fms) - Octane likely running ✅', $avgTime));
+
             return;
         }
 
         // Cara 3: Cek artisan command (fallback terakhir)
-        if (!function_exists('shell_exec')) {
+        if (! function_exists('shell_exec')) {
             $this->markTestSkipped(
                 sprintf(
                     'Tidak dapat memverifikasi Octane.\nResponse time: %.2fms (expected < 50ms for Octane).\nPasang Octane untuk performa lebih baik.',
@@ -145,8 +151,9 @@ class FrankenPHPRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group stress
-     * 
+     *
      * Memastikan server stabil saat menerima 30 request beruntun.
      * Test ini memvalidasi tidak ada memory leak atau connection drop.
      */
@@ -167,7 +174,7 @@ class FrankenPHPRobustnessTest extends TestCase
                     $errors[] = "Request #{$i}: Status {$response->status()}";
                 }
             } catch (\Exception $e) {
-                $errors[] = "Request #{$i}: Exception - " . $e->getMessage();
+                $errors[] = "Request #{$i}: Exception - ".$e->getMessage();
             }
         }
 
@@ -204,8 +211,9 @@ class FrankenPHPRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group integrity
-     * 
+     *
      * Memastikan environment aplikasi sesuai untuk testing.
      * Mencegah test berjalan di production secara tidak sengaja.
      */
@@ -233,8 +241,9 @@ class FrankenPHPRobustnessTest extends TestCase
 
     /**
      * @test
+     *
      * @group integrity
-     * 
+     *
      * Memastikan konfigurasi cache driver sesuai untuk testing.
      * Cache harus pakai array/null driver agar tidak mengganggu test lain.
      */

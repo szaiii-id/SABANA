@@ -41,23 +41,23 @@ final readonly class DisbursementService
 
             $disbursement = $this->repository->create([
                 'submission_id' => $submission->id,
-                'program_id'    => $submission->program_id,
-                'citizen_id'    => $submission->citizen_id,
-                'amount'        => $submission->program->benefit_amount ?? 0,
-                'method'        => $submission->disbursement_method,
-                'disbursed_by'  => $officer->id,
-                'notes'         => $notes,
+                'program_id' => $submission->program_id,
+                'citizen_id' => $submission->citizen_id,
+                'amount' => $submission->program->benefit_amount ?? 0,
+                'method' => $submission->disbursement_method,
+                'disbursed_by' => $officer->id,
+                'notes' => $notes,
             ]);
 
             $submission->update([
-                'status'              => 'completed',
+                'status' => 'completed',
                 'last_submission_date' => now(),
             ]);
 
             Log::info('Disbursement completed', [
                 'submission_id' => $submission->id,
-                'amount'        => $disbursement->amount,
-                'officer_id'    => $officer->id,
+                'amount' => $disbursement->amount,
+                'officer_id' => $officer->id,
             ]);
 
             // Kirim notifikasi after commit
@@ -74,11 +74,11 @@ final readonly class DisbursementService
     private function buildMessage(AssistanceSubmission $submission, $disbursement): string
     {
         return "*[SABANA KALSEL - PENYALURAN]*\n\n"
-            . "Halo {$submission->citizen->full_name},\n\n"
-            . "Bantuan *{$submission->program->name}* sebesar Rp "
-            . number_format((float) $disbursement->amount, 0, ',', '.')
-            . " telah disalurkan.\n"
-            . "No. Referensi: *{$disbursement->reference_number}*\n\n"
-            . "Terima kasih.";
+            ."Halo {$submission->citizen->full_name},\n\n"
+            ."Bantuan *{$submission->program->name}* sebesar Rp "
+            .number_format((float) $disbursement->amount, 0, ',', '.')
+            ." telah disalurkan.\n"
+            ."No. Referensi: *{$disbursement->reference_number}*\n\n"
+            .'Terima kasih.';
     }
 }

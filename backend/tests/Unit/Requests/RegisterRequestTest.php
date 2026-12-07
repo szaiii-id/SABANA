@@ -2,10 +2,10 @@
 
 namespace Tests\Unit\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\RegisterRequest;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('unit')]
 #[Group('request')]
@@ -13,7 +13,7 @@ final class RegisterRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new RegisterRequest();
+        $request = new RegisterRequest;
         $validator = Validator::make($data, $request->rules());
 
         return $validator->errors()->toArray();
@@ -22,12 +22,12 @@ final class RegisterRequestTest extends TestCase
     private function validData(): array
     {
         return [
-            'nik'                => '6301234567890123',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'full_name'          => 'Akhmad Warga',
-            'whatsapp_number'    => '081234567890',
-            'pin'                => '123456',
-            'pin_confirmation'   => '123456',
+            'full_name' => 'Akhmad Warga',
+            'whatsapp_number' => '081234567890',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
         ];
     }
 

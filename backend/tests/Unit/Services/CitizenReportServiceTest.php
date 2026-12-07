@@ -24,7 +24,7 @@ final class CitizenReportServiceTest extends TestCase
 
         config()->set('services.fonnte.admin_number', '6281234567890');
 
-        $this->service = new CitizenReportService();
+        $this->service = new CitizenReportService;
     }
 
     protected function tearDown(): void
@@ -137,7 +137,7 @@ final class CitizenReportServiceTest extends TestCase
     {
         Queue::fake();
 
-        $citizen = $this->mockCitizen(['full_name' => "Ahmad <b>Fauzi</b>"]);
+        $citizen = $this->mockCitizen(['full_name' => 'Ahmad <b>Fauzi</b>']);
 
         $this->service->sendViaWhatsapp($citizen, 'Laporan');
 

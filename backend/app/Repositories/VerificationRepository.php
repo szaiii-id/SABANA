@@ -27,11 +27,11 @@ final class VerificationRepository implements VerificationRepositoryInterface
 
     public function getByWilayah(Admin $admin, array $filters, int $perPage = 15): LengthAwarePaginator
     {
-        $cacheKey = 'verification_list:' . md5(serialize([
-            'admin_id'    => $admin->id,
-            'filters'     => $filters,
-            'per_page'    => $perPage,
-            'page'        => request()->get('page', 1),
+        $cacheKey = 'verification_list:'.md5(serialize([
+            'admin_id' => $admin->id,
+            'filters' => $filters,
+            'per_page' => $perPage,
+            'page' => request()->get('page', 1),
         ]));
 
         // ✅ Cache hanya total count + IDs, bukan Collection
@@ -39,12 +39,12 @@ final class VerificationRepository implements VerificationRepositoryInterface
 
         if ($cachedResult && isset($cachedResult['ids'], $cachedResult['total'])) {
             $submissions = AssistanceSubmission::with([
-                'citizen', 'program' => fn($q) => $q->withTrashed(), 'evidences',
+                'citizen', 'program' => fn ($q) => $q->withTrashed(), 'evidences',
                 'village', 'district', 'regency', 'verifications', 'disbursement',
             ])
-            ->whereIn('id', $cachedResult['ids'])
-            ->orderByRaw('ARRAY_POSITION(ARRAY[\'' . implode("','", $cachedResult['ids']) . '\']::uuid[], id::uuid)')
-            ->get();
+                ->whereIn('id', $cachedResult['ids'])
+                ->orderByRaw('ARRAY_POSITION(ARRAY[\''.implode("','", $cachedResult['ids']).'\']::uuid[], id::uuid)')
+                ->get();
 
             return new LengthAwarePaginator(
                 $submissions,
@@ -56,17 +56,17 @@ final class VerificationRepository implements VerificationRepositoryInterface
 
         // Jika tidak ada di cache, query via Elasticsearch
         $dto = SubmissionSearchDTO::fromArray([
-            'search'       => $filters['search'] ?? null,
-            'status'       => $filters['status'] ?? null,
-            'program_id'   => $filters['program_id'] ?? null,
-            'recommendation' => $filters['recommendation'] ?? null,  
-            'smart_sort'     => $filters['smartSort'] ?? null,       
-            'village_id'   => $admin->isVillageOfficer() ? $admin->village_id : null,
-            'district_id'  => $admin->isDistrictAdmin() ? $admin->district_id : null,
-            'regency_id'   => $admin->isRegencyAdmin() ? $admin->regency_id : null,
-            'page'         => (int) request()->get('page', 1),
-            'per_page'     => $perPage,
-            'sort_by'      => 'smart_score',
+            'search' => $filters['search'] ?? null,
+            'status' => $filters['status'] ?? null,
+            'program_id' => $filters['program_id'] ?? null,
+            'recommendation' => $filters['recommendation'] ?? null,
+            'smart_sort' => $filters['smartSort'] ?? null,
+            'village_id' => $admin->isVillageOfficer() ? $admin->village_id : null,
+            'district_id' => $admin->isDistrictAdmin() ? $admin->district_id : null,
+            'regency_id' => $admin->isRegencyAdmin() ? $admin->regency_id : null,
+            'page' => (int) request()->get('page', 1),
+            'per_page' => $perPage,
+            'sort_by' => 'smart_score',
             'sort_direction' => 'desc',
         ]);
 
@@ -75,7 +75,7 @@ final class VerificationRepository implements VerificationRepositoryInterface
         // Simpan ID ke cache
         if ($result->total() > 0) {
             Cache::tags(['verification-list'])->put($cacheKey, [
-                'ids'   => $result->pluck('id')->toArray(),
+                'ids' => $result->pluck('id')->toArray(),
                 'total' => $result->total(),
             ], 30);
         }
@@ -121,9 +121,9 @@ final class VerificationRepository implements VerificationRepositoryInterface
             'verifications',
             'disbursement',
         ])
-        ->where('id', $id)
-        ->lockForUpdate()
-        ->first();
+            ->where('id', $id)
+            ->lockForUpdate()
+            ->first();
     }
 
     /*

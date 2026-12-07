@@ -34,6 +34,7 @@ final class ActivityLogControllerTest extends TestCase
     private function baseUrl(): string
     {
         $prefix = config('sabana.portal_prefix', 'sabana-center-63');
+
         return "/api/v1/{$prefix}/activity-logs";
     }
 
@@ -72,7 +73,7 @@ final class ActivityLogControllerTest extends TestCase
             'created_at' => now(),
         ]);
 
-        $response = $this->getJson($this->baseUrl() . '?module=disbursement');
+        $response = $this->getJson($this->baseUrl().'?module=disbursement');
 
         $response->assertStatus(200);
     }
@@ -81,7 +82,7 @@ final class ActivityLogControllerTest extends TestCase
 
     public function test_index_with_invalid_per_page_returns_422(): void
     {
-        $response = $this->getJson($this->baseUrl() . '?per_page=5');
+        $response = $this->getJson($this->baseUrl().'?per_page=5');
 
         $response->assertStatus(422);
     }
@@ -90,14 +91,14 @@ final class ActivityLogControllerTest extends TestCase
 
     public function test_index_with_per_page_min(): void
     {
-        $response = $this->getJson($this->baseUrl() . '?per_page=10');
+        $response = $this->getJson($this->baseUrl().'?per_page=10');
 
         $response->assertStatus(200);
     }
 
     public function test_index_with_per_page_max(): void
     {
-        $response = $this->getJson($this->baseUrl() . '?per_page=100');
+        $response = $this->getJson($this->baseUrl().'?per_page=100');
 
         $response->assertStatus(200);
     }

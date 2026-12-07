@@ -14,7 +14,6 @@ final class RegisterControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-
     // ===== [DATA HELPER] =====
 
     private function validData(array $overrides = []): array
@@ -44,8 +43,9 @@ final class RegisterControllerTest extends TestCase
 
     private function prefillUrl(string $nik = ''): string
     {
-        $query = $nik ? '?nik=' . $nik : '';
-        return '/api/v1/auth/prefill-registration' . $query;
+        $query = $nik ? '?nik='.$nik : '';
+
+        return '/api/v1/auth/prefill-registration'.$query;
     }
 
     // ============================================================

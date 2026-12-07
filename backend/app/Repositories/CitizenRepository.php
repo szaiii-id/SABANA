@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Repositories;
 
@@ -14,27 +14,28 @@ class CitizenRepository implements CitizenRepositoryInterface
 
     public function findByNik(string $nik): ?Citizen
     {
-         return Citizen::where('nik', $nik)->first();
+        return Citizen::where('nik', $nik)->first();
     }
 
     public function findByNikWithLock(string $nik): ?Citizen
     {
         return Citizen::where('nik', $nik)
-                    ->lockForUpdate()  
-                    ->first();
+            ->lockForUpdate()
+            ->first();
     }
 
     public function findByNikAndWhatsapp(string $nik, string $whatsapp): ?Citizen
     {
         return Citizen::where('nik', $nik)
-                      ->where('whatsapp_number', $whatsapp)
-                      ->first();
+            ->where('whatsapp_number', $whatsapp)
+            ->first();
     }
 
     public function update($id, array $data)
     {
         $citizen = Citizen::findOrFail($id);
         $citizen->update($data);
+
         return $citizen;
     }
 
@@ -49,8 +50,8 @@ class CitizenRepository implements CitizenRepositoryInterface
 
     public function updatePin(Citizen $citizen, string $hashedPin): bool
     {
-        $citizen->tokens()->delete();                   
-        return $citizen->update(['pin' => $hashedPin]);  
-    }
+        $citizen->tokens()->delete();
 
+        return $citizen->update(['pin' => $hashedPin]);
+    }
 }

@@ -47,7 +47,7 @@ return [
 
         'api' => [
             'driver' => 'sanctum',
-            'provider' => 'citizens', 
+            'provider' => 'citizens',
         ],
 
         'admin-api' => [
@@ -79,15 +79,15 @@ return [
         //     'model' => env('AUTH_MODEL', User::class),
         // ],
 
-    'citizens' => [
-        'driver' => 'eloquent',
-        'model' => Citizen::class,
-    ],
+        'citizens' => [
+            'driver' => 'eloquent',
+            'model' => Citizen::class,
+        ],
 
-    'admins' => [
+        'admins' => [
             'driver' => 'eloquent',
             'model' => Admin::class,
-    ],
+        ],
 
         // 'users' => [
         //     'driver' => 'database',

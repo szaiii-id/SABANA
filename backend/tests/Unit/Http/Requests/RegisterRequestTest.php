@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\Http\Requests;
 
-use Tests\TestCase;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Citizen;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 class RegisterRequestTest extends TestCase
 {
@@ -15,20 +15,21 @@ class RegisterRequestTest extends TestCase
 
     private function validate(array $data): array
     {
-        $request = new RegisterRequest();
+        $request = new RegisterRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'nik'                => '6301234567890123',
+            'nik' => '6301234567890123',
             'family_card_number' => '6301234567890123',
-            'full_name'          => 'Muhammad Noor',
-            'whatsapp_number'    => '6281234567890',
-            'pin'                => '123456',
-            'pin_confirmation'   => '123456',
+            'full_name' => 'Muhammad Noor',
+            'whatsapp_number' => '6281234567890',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
         ];
     }
 
@@ -81,7 +82,7 @@ class RegisterRequestTest extends TestCase
     public function test_verified_nik_cannot_register_again()
     {
         Citizen::factory()->create([
-            'nik'         => '6301234567890123',
+            'nik' => '6301234567890123',
             'is_verified' => true,
         ]);
 
@@ -97,7 +98,7 @@ class RegisterRequestTest extends TestCase
     public function test_unverified_nik_can_register_again()
     {
         Citizen::factory()->create([
-            'nik'         => '6301234567890123',
+            'nik' => '6301234567890123',
             'is_verified' => false,
         ]);
 
@@ -276,7 +277,7 @@ class RegisterRequestTest extends TestCase
     public function test_full_name_accepts_valid_punctuation()
     {
         $data = $this->validData();
-        $data['full_name'] = "Muhammad Noor, S.H., M.Kn.";
+        $data['full_name'] = 'Muhammad Noor, S.H., M.Kn.';
 
         $errors = $this->validate($data);
         $this->assertArrayNotHasKey('full_name', $errors);
@@ -507,12 +508,12 @@ class RegisterRequestTest extends TestCase
         Queue::fake();
 
         $response = $this->postJson('/api/v1/auth/register', [
-            'nik'                => '6301 2345 6789 0456',
+            'nik' => '6301 2345 6789 0456',
             'family_card_number' => '6301234567890456',
-            'full_name'          => '<b>Muhammad</b> Noor',
-            'whatsapp_number'    => '+62812-3456-7890',
-            'pin'                => '123456',
-            'pin_confirmation'   => '123456',
+            'full_name' => '<b>Muhammad</b> Noor',
+            'whatsapp_number' => '+62812-3456-7890',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
         ]);
 
         $response->assertStatus(201);

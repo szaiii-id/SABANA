@@ -18,6 +18,7 @@ final class DisbursementServiceTest extends TestCase
     use RefreshDatabase;
 
     private DisbursementRepositoryInterface $repository;
+
     private DisbursementService $service;
 
     protected function setUp(): void
@@ -129,7 +130,7 @@ final class DisbursementServiceTest extends TestCase
 
         $this->repository
             ->shouldReceive('getByWilayah')
-            ->with(Mockery::on(fn($a) => $a->id === $admin->id), [])
+            ->with(Mockery::on(fn ($a) => $a->id === $admin->id), [])
             ->once()
             ->andReturn($paginator);
 

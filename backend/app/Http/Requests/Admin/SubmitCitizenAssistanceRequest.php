@@ -38,7 +38,7 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
                         }
                     }
                 }
-                if (!empty($sanitized)) {
+                if (! empty($sanitized)) {
                     $this->merge($sanitized);
                 }
             }
@@ -49,13 +49,13 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
     {
         $admin = $this->user();
         $rules = [
-            'citizen_id'          => 'required|uuid|exists:citizens,id',
-            'is_evaluation'       => 'sometimes|boolean',
-            'program_id'          => [
+            'citizen_id' => 'required|uuid|exists:citizens,id',
+            'is_evaluation' => 'sometimes|boolean',
+            'program_id' => [
                 'required',
                 'uuid',
                 'exists:assistance_programs,id',
-                Rule::when(!$this->is_evaluation,
+                Rule::when(! $this->is_evaluation,
                     Rule::unique('assistance_submissions')
                         ->where('citizen_id', $this->citizen_id)
                         ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
@@ -67,7 +67,9 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
                     }
 
                     $program = AssistanceProgram::find($value);
-                    if (!$program) return;
+                    if (! $program) {
+                        return;
+                    }
 
                     if ($program->start_date && now()->lessThan($program->start_date)) {
                         $fail('Program belum dibuka untuk pendaftaran.');
@@ -93,9 +95,9 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
                     }
                 },
             ],
-            'regency_id'          => $this->regionRules('regency_id', $admin),
-            'district_id'         => $this->regionRules('district_id', $admin),
-            'village_id'          => $this->regionRules('village_id', $admin),
+            'regency_id' => $this->regionRules('regency_id', $admin),
+            'district_id' => $this->regionRules('district_id', $admin),
+            'village_id' => $this->regionRules('village_id', $admin),
             'disbursement_method' => 'required|in:village_cash,bpd_transfer',
             'bank_account_number' => 'required_if:disbursement_method,bpd_transfer|nullable|string',
         ];
@@ -109,9 +111,9 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
                     $rule = ['nullable'];
 
                     if (in_array($input['type'] ?? '', ['number', 'decimal', 'currency'])) {
-                        $rule[] = 'numeric'; 
+                        $rule[] = 'numeric';
                     } else {
-                        $rule[] = 'max:255'; 
+                        $rule[] = 'max:255';
                     }
 
                     $rules[$key] = $rule;
@@ -125,19 +127,19 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'citizen_id.required'             => 'Warga wajib dipilih.',
-            'citizen_id.exists'               => 'Warga tidak ditemukan.',
-            'program_id.required'             => 'Program wajib dipilih.',
-            'program_id.exists'               => 'Program tidak ditemukan.',
-            'program_id.unique'               => 'Warga ini sudah memiliki pengajuan aktif di program yang sama.',
-            'regency_id.required'             => 'Kabupaten wajib dipilih.',
-            'regency_id.in'                   => 'Anda hanya bisa mengajukan di wilayah kabupaten Anda.',
-            'district_id.required'            => 'Kecamatan wajib dipilih.',
-            'district_id.in'                  => 'Anda hanya bisa mengajukan di wilayah kecamatan Anda.',
-            'village_id.required'             => 'Desa wajib dipilih.',
-            'village_id.in'                   => 'Anda hanya bisa mengajukan di desa Anda.',
-            'disbursement_method.required'    => 'Metode penyaluran wajib dipilih.',
-            'disbursement_method.in'          => 'Metode penyaluran tidak valid.',
+            'citizen_id.required' => 'Warga wajib dipilih.',
+            'citizen_id.exists' => 'Warga tidak ditemukan.',
+            'program_id.required' => 'Program wajib dipilih.',
+            'program_id.exists' => 'Program tidak ditemukan.',
+            'program_id.unique' => 'Warga ini sudah memiliki pengajuan aktif di program yang sama.',
+            'regency_id.required' => 'Kabupaten wajib dipilih.',
+            'regency_id.in' => 'Anda hanya bisa mengajukan di wilayah kabupaten Anda.',
+            'district_id.required' => 'Kecamatan wajib dipilih.',
+            'district_id.in' => 'Anda hanya bisa mengajukan di wilayah kecamatan Anda.',
+            'village_id.required' => 'Desa wajib dipilih.',
+            'village_id.in' => 'Anda hanya bisa mengajukan di desa Anda.',
+            'disbursement_method.required' => 'Metode penyaluran wajib dipilih.',
+            'disbursement_method.in' => 'Metode penyaluran tidak valid.',
             'bank_account_number.required_if' => 'Nomor rekening wajib diisi untuk metode transfer.',
         ];
     }
@@ -147,22 +149,22 @@ final class SubmitCitizenAssistanceRequest extends FormRequest
         $rules = ['required', 'string'];
 
         match ($field) {
-            'regency_id'  => $rules[] = 'size:4',
+            'regency_id' => $rules[] = 'size:4',
             'district_id' => $rules[] = 'size:7',
-            'village_id'  => $rules[] = 'size:10',
-            default       => null,
+            'village_id' => $rules[] = 'size:10',
+            default => null,
         };
 
         if ($admin?->role === 'village_officer' && $field === 'village_id') {
-            $rules[] = 'in:' . $admin->village_id;
+            $rules[] = 'in:'.$admin->village_id;
         }
 
         if ($admin?->role === 'district_admin' && $field === 'district_id') {
-            $rules[] = 'in:' . $admin->district_id;
+            $rules[] = 'in:'.$admin->district_id;
         }
 
         if ($admin?->role === 'regency_admin' && $field === 'regency_id') {
-            $rules[] = 'in:' . $admin->regency_id;
+            $rules[] = 'in:'.$admin->regency_id;
         }
 
         return $rules;

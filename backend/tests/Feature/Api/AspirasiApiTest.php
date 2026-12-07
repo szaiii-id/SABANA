@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Api;
 
-use Tests\TestCase;
 use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
 final class AspirasiApiTest extends TestCase
 {
@@ -16,7 +16,7 @@ final class AspirasiApiTest extends TestCase
             'nama' => 'Jainudin',
             'email' => 'bukan-email',
             'subjek' => 'Test',
-            'pesan' => 'Pesan valid 10 karakter'
+            'pesan' => 'Pesan valid 10 karakter',
         ]);
 
         $response->assertStatus(422);
@@ -34,10 +34,10 @@ final class AspirasiApiTest extends TestCase
             'nama' => 'Jainudin',
             'email' => 'akhmad@uniska.id',
             'subjek' => 'Layanan',
-            'pesan' => 'Mohon tingkatkan layanan publik'
+            'pesan' => 'Mohon tingkatkan layanan publik',
         ]);
 
         $response->assertStatus(200)
-                 ->assertJsonStructure(['status', 'message']);
+            ->assertJsonStructure(['status', 'message']);
     }
 }

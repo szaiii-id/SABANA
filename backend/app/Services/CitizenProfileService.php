@@ -39,12 +39,13 @@ final class CitizenProfileService
         }
 
         $this->citizenRepository->update($citizen->id, $updateData);
+
         return $citizen->refresh();
     }
 
     private function handleWhatsAppChange(Citizen $citizen, array $data): void
     {
-        $key = 'change-wa:' . $citizen->id;
+        $key = 'change-wa:'.$citizen->id;
 
         if (RateLimiter::tooManyAttempts($key, 2)) {
             $minutes = ceil(RateLimiter::availableIn($key) / 60);
@@ -68,9 +69,9 @@ final class CitizenProfileService
         $plainOtp = (string) random_int(100000, 999999);
 
         $updateData = [
-            'whatsapp_number'          => $data['whatsapp_number'],
-            'is_verified'              => false,
-            'temporary_pin'            => Hash::make($plainOtp),
+            'whatsapp_number' => $data['whatsapp_number'],
+            'is_verified' => false,
+            'temporary_pin' => Hash::make($plainOtp),
             'temporary_pin_expired_at' => now()->addMinutes(10),
         ];
 
@@ -81,14 +82,14 @@ final class CitizenProfileService
         $this->citizenRepository->update($citizen->id, $updateData);
 
         Log::info('WhatsApp number changed', [
-            'citizen_id'   => $citizen->id,
+            'citizen_id' => $citizen->id,
             'old_whatsapp' => $citizen->whatsapp_number,
             'new_whatsapp' => $data['whatsapp_number'],
         ]);
 
         $name = $data['full_name'] ?? $citizen->full_name;
         $message = "*[SABANA KALSEL]*\n\nHalo {$name},\n\nKode verifikasi untuk nomor WhatsApp baru Anda adalah:\n\n*{$plainOtp}*\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun.";
-        
+
         SendWhatsAppJob::dispatch($data['whatsapp_number'], $message)
             ->afterCommit();
 
@@ -102,7 +103,7 @@ final class CitizenProfileService
         $cleaned = preg_replace('/[^0-9]/', '', $phone);
 
         if (str_starts_with($cleaned, '0')) {
-            $cleaned = '62' . substr($cleaned, 1);
+            $cleaned = '62'.substr($cleaned, 1);
         }
 
         return $cleaned;

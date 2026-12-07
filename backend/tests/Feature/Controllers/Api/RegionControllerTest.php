@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Controllers\Api;
 
-use Tests\TestCase;
 use App\Models\Citizen;
-use App\Models\Regency;
 use App\Models\District;
+use App\Models\Regency;
 use App\Models\Village;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\TestCase;
 
 #[Group('feature')]
 #[Group('controller')]

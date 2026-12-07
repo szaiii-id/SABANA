@@ -38,7 +38,7 @@ final class AdminManagementService
     {
         $targetAdmin = $this->adminRepository->findById($id);
 
-        if (!$targetAdmin) {
+        if (! $targetAdmin) {
             throw new NotFoundHttpException('Admin tidak ditemukan.');
         }
 
@@ -50,7 +50,7 @@ final class AdminManagementService
 
         $this->ensureRegionConsistency($actor, $data);
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
@@ -65,7 +65,7 @@ final class AdminManagementService
     {
         $targetAdmin = $this->adminRepository->findById($id);
 
-        if (!$targetAdmin) {
+        if (! $targetAdmin) {
             throw new NotFoundHttpException('Admin tidak ditemukan.');
         }
 
@@ -74,9 +74,9 @@ final class AdminManagementService
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
-        
+
         $this->adminRepository->update($targetAdmin, ['is_active' => false]);
-        
+
         $this->adminRepository->delete($targetAdmin);
     }
 
@@ -84,14 +84,14 @@ final class AdminManagementService
     {
         $targetAdmin = $this->adminRepository->findById($id);
 
-        if (!$targetAdmin) {
+        if (! $targetAdmin) {
             throw new NotFoundHttpException('Admin tidak ditemukan.');
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
-        
+
         $this->adminRepository->update($targetAdmin, ['is_active' => true]);
-        
+
         if ($targetAdmin->trashed()) {
             $this->adminRepository->restore($targetAdmin);
         }
@@ -103,7 +103,7 @@ final class AdminManagementService
     {
         $targetAdmin = $this->adminRepository->findById($id);
 
-        if (!$targetAdmin) {
+        if (! $targetAdmin) {
             throw new NotFoundHttpException('Admin tidak ditemukan.');
         }
 
@@ -117,15 +117,15 @@ final class AdminManagementService
     private function ensureCanManageRole(Admin $actor, string $targetRole): void
     {
         $permissions = [
-            'super_admin'    => ['regency_admin', 'district_admin', 'village_officer'],
-            'regency_admin'  => ['district_admin', 'village_officer'],
+            'super_admin' => ['regency_admin', 'district_admin', 'village_officer'],
+            'regency_admin' => ['district_admin', 'village_officer'],
             'district_admin' => ['village_officer'],
             'village_officer' => [],
         ];
 
         $allowedRoles = $permissions[$actor->role] ?? [];
 
-        if (!in_array($targetRole, $allowedRoles)) {
+        if (! in_array($targetRole, $allowedRoles)) {
             throw new AccessDeniedHttpException(
                 "Anda tidak memiliki wewenang untuk mengelola akun dengan role: {$targetRole}."
             );
@@ -141,26 +141,26 @@ final class AdminManagementService
             $data['district_id'] = $actor->district_id;
         }
 
-        if (!empty($data['village_id'])) {
+        if (! empty($data['village_id'])) {
             $village = Village::find($data['village_id']);
 
-            if (!$village) {
+            if (! $village) {
                 throw new BadRequestHttpException('Desa/Kelurahan tidak ditemukan.');
             }
 
-            if (!empty($data['district_id']) && $village->district_id !== $data['district_id']) {
+            if (! empty($data['district_id']) && $village->district_id !== $data['district_id']) {
                 throw new BadRequestHttpException('Desa/Kelurahan tidak berada di kecamatan yang dipilih.');
             }
         }
 
-        if (!empty($data['district_id'])) {
+        if (! empty($data['district_id'])) {
             $district = District::find($data['district_id']);
 
-            if (!$district) {
+            if (! $district) {
                 throw new BadRequestHttpException('Kecamatan tidak ditemukan.');
             }
 
-            if (!empty($data['regency_id']) && $district->regency_id !== $data['regency_id']) {
+            if (! empty($data['regency_id']) && $district->regency_id !== $data['regency_id']) {
                 throw new BadRequestHttpException('Kecamatan tidak berada di kabupaten yang dipilih.');
             }
         }

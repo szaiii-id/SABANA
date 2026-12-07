@@ -15,10 +15,11 @@ class SendWhatsAppJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
+
     public int $backoff = 10;
 
     public function __construct(
-        public string $target, 
+        public string $target,
         public string $message
     ) {}
 
@@ -27,13 +28,14 @@ class SendWhatsAppJob implements ShouldQueue
         try {
             $fonnteService->sendMessage($this->target, $this->message);
         } catch (\Exception $e) {
-            Log::error("Gagal kirim WA via Job: " . $e->getMessage(), [
+            Log::error('Gagal kirim WA via Job: '.$e->getMessage(), [
                 'target' => $this->target,
                 'attempt' => $this->attempts(),
             ]);
 
             if ($this->attempts() < $this->tries) {
                 $this->release($this->backoff);
+
                 return;
             }
 

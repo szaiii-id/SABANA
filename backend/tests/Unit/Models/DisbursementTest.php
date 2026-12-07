@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
-use App\Models\Disbursement;
-use App\Models\AssistanceSubmission;
-use App\Models\AssistanceProgram;
-use App\Models\Citizen;
 use App\Models\Admin;
+use App\Models\AssistanceProgram;
+use App\Models\AssistanceSubmission;
+use App\Models\Citizen;
+use App\Models\Disbursement;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -24,12 +25,12 @@ final class DisbursementTest extends TestCase
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'family_card_number' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
             'full_name' => 'Test Citizen',
-            'whatsapp_number' => '0812' . mt_rand(10000000, 99999999),
+            'whatsapp_number' => '0812'.mt_rand(10000000, 99999999),
             'pin' => bcrypt('123456'),
         ]);
 
         $program = AssistanceProgram::query()->create([
-            'name' => 'Program Test ' . uniqid(),
+            'name' => 'Program Test '.uniqid(),
             'description' => 'Deskripsi',
             'start_date' => now()->subDay(),
             'end_date' => now()->addDays(30),
@@ -41,7 +42,7 @@ final class DisbursementTest extends TestCase
         $submission = AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
             'program_id' => $program->id,
-            'registration_number' => 'SBN-' . strtoupper(substr(uniqid(), -8)),
+            'registration_number' => 'SBN-'.strtoupper(substr(uniqid(), -8)),
             'regency_id' => '6301',
             'district_id' => '6301010',
             'village_id' => '6301010001',
@@ -65,7 +66,7 @@ final class DisbursementTest extends TestCase
             'amount' => 500000,
             'disbursed_at' => now()->toDateString(),
             'method' => 'bpd_transfer',
-            'reference_number' => 'REF-' . strtoupper(substr(uniqid(), -8)),
+            'reference_number' => 'REF-'.strtoupper(substr(uniqid(), -8)),
             'disbursed_by' => $admin->id,
         ], $overrides));
     }
@@ -110,7 +111,7 @@ final class DisbursementTest extends TestCase
     {
         $disbursement1 = $this->createDisbursement();
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         $this->createDisbursement(['reference_number' => $disbursement1->reference_number]);
     }
@@ -159,7 +160,7 @@ final class DisbursementTest extends TestCase
         $this->assertIsString($disbursement->amount); // decimal cast return string
         $this->assertEquals('750000.50', $disbursement->amount);
     }
-    
+
     public function test_id_is_string_uuid(): void
     {
         $disbursement = $this->createDisbursement();

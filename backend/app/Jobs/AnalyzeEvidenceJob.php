@@ -19,6 +19,7 @@ final class AnalyzeEvidenceJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 2;
+
     public int $backoff = 10;
 
     public function __construct(
@@ -30,28 +31,31 @@ final class AnalyzeEvidenceJob implements ShouldQueue
     {
         $evidence = AssistanceEvidence::find($this->evidenceId);
 
-        if (!$evidence) {
+        if (! $evidence) {
             Log::warning('AI Job: Evidence tidak ditemukan', ['id' => $this->evidenceId]);
+
             return;
         }
 
         $submission = $evidence->submission;
-        if (!$submission) {
+        if (! $submission) {
             Log::warning('AI Job: Submission tidak ditemukan', ['evidence_id' => $this->evidenceId]);
+
             return;
         }
 
-        if (!$submission->program) {
+        if (! $submission->program) {
             Log::warning('AI Job: Program tidak ditemukan', [
-                'evidence_id'   => $this->evidenceId,
+                'evidence_id' => $this->evidenceId,
                 'submission_id' => $submission->id,
             ]);
+
             return;
         }
 
-        $program   = $submission->program;
-        $aiConfig  = $program->ai_config;
-        $citizen   = $submission->citizen;
+        $program = $submission->program;
+        $aiConfig = $program->ai_config;
+        $citizen = $submission->citizen;
         $inputData = $submission->submission_data ?? [];
 
         // ✅ Dynamic fields dari criteria program
@@ -59,7 +63,7 @@ final class AnalyzeEvidenceJob implements ShouldQueue
         $criteriaFields = array_map(function (array $input) use ($inputData): array {
             return [
                 'label' => $input['label'] ?? $input['key'],
-                'key'   => $input['key'],
+                'key' => $input['key'],
                 'value' => (string) ($inputData[$input['key']] ?? ''),
             ];
         }, $criteriaInputs);
@@ -82,18 +86,18 @@ final class AnalyzeEvidenceJob implements ShouldQueue
 
             Log::info('AI Job: OCR+NLP selesai', [
                 'evidence_id' => $this->evidenceId,
-                'success'     => $result['success'],
+                'success' => $result['success'],
             ]);
         }
 
         $anomalies = $anomalyService->detect($submission);
         $data = $submission->submission_data ?? [];
 
-        if (!empty($anomalies)) {
+        if (! empty($anomalies)) {
             $data['anomalies'] = $anomalies;
             Log::warning('Anomali terdeteksi', [
                 'submission_id' => $submission->id,
-                'count'         => count($anomalies),
+                'count' => count($anomalies),
             ]);
         } else {
             unset($data['anomalies']);

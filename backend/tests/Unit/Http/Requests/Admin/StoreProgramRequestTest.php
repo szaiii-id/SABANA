@@ -4,27 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Admin;
 
-use Tests\TestCase;
 use App\Http\Requests\Admin\StoreProgramRequest;
 use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
 
 final class StoreProgramRequestTest extends TestCase
 {
     private function validate(array $data): array
     {
-        $request = new StoreProgramRequest();
+        $request = new StoreProgramRequest;
         $validator = Validator::make($data, $request->rules(), $request->messages());
+
         return $validator->errors()->toArray();
     }
 
     private function validData(): array
     {
         return [
-            'name'           => 'BLT Dana Desa',
-            'description'    => 'Bantuan Langsung Tunai',
-            'start_date'     => '2026-01-01',
-            'end_date'       => '2026-12-31',
-            'status'         => 'draft',
+            'name' => 'BLT Dana Desa',
+            'description' => 'Bantuan Langsung Tunai',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+            'status' => 'draft',
         ];
     }
 
