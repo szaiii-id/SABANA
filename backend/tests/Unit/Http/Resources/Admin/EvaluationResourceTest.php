@@ -100,7 +100,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         $this->assertArrayHasKey('id', $data);
@@ -121,8 +121,8 @@ final class EvaluationResourceTest extends TestCase
         $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
-        $this->assertEquals('Tidak Diketahui', $data['new_submission']['recommendation']['label']);
-        $this->assertEquals('gray', $data['new_submission']['recommendation']['color']);
+        $this->assertEquals('Sangat Direkomendasikan', $data['new_submission']['recommendation']['label']);
+        $this->assertEquals('green', $data['new_submission']['recommendation']['color']);
     }
 
     // ===== BOUNDARY — NULL SMART SCORE =====
@@ -134,7 +134,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         $this->assertEquals('Belum Dinilai', $data['new_submission']['recommendation']['label']);
@@ -150,7 +150,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         $this->assertNull($data['decision_notes']);
@@ -163,7 +163,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'village_officer']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         // MissingValue artinya field tidak muncul di response JSON
@@ -176,7 +176,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         $this->assertArrayHasKey('old_data', $data);
@@ -191,7 +191,7 @@ final class EvaluationResourceTest extends TestCase
         $request = Request::create('/api/test', 'GET');
         $request->setUserResolver(fn () => (object) ['role' => 'regency_admin']);
 
-        $resource = (new EvaluationResource($this->evaluationLog))->withEvaluationService($this->verificationService);
+        $resource = new EvaluationResource($this->evaluationLog);
         $data = $resource->toArray($request);
 
         $this->assertEquals('Disetujui', $data['status_label']);

@@ -29,12 +29,14 @@ class HistoryControllerTest extends TestCase
     public function test_history_returns_200_with_data()
     {
         $citizen = $this->authenticate();
-        $program = AssistanceProgram::factory()->create();
+        $programs = AssistanceProgram::factory()->count(2)->create();
 
-        AssistanceSubmission::factory()->count(2)->create([
-            'citizen_id' => $citizen->id,
-            'program_id' => $program->id,
-        ]);
+        foreach ($programs as $program) {
+            AssistanceSubmission::factory()->create([
+                'citizen_id' => $citizen->id,
+                'program_id' => $program->id,
+            ]);
+        }
 
         $response = $this->getJson($this->endpoint);
 
@@ -46,12 +48,14 @@ class HistoryControllerTest extends TestCase
     public function test_history_returns_200_with_meta_pagination()
     {
         $citizen = $this->authenticate();
-        $program = AssistanceProgram::factory()->create();
+        $programs = AssistanceProgram::factory()->count(5)->create();
 
-        AssistanceSubmission::factory()->count(5)->create([
-            'citizen_id' => $citizen->id,
-            'program_id' => $program->id,
-        ]);
+        foreach ($programs as $program) {
+            AssistanceSubmission::factory()->create([
+                'citizen_id' => $citizen->id,
+                'program_id' => $program->id,
+            ]);
+        }
 
         $response = $this->getJson($this->endpoint.'?per_page=2');
 
@@ -124,7 +128,7 @@ class HistoryControllerTest extends TestCase
         $response = $this->getJson($this->endpoint);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.0.status', 'needs_revision')
+            ->assertJsonPath('data.0.current_status', 'needs_revision')
             ->assertJsonPath('data.0.is_evaluation', false);
     }
 
@@ -142,7 +146,7 @@ class HistoryControllerTest extends TestCase
         $response = $this->getJson($this->endpoint);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.0.status', 'evaluation_pending')
+            ->assertJsonPath('data.0.current_status', 'evaluation_pending')
             ->assertJsonPath('data.0.is_evaluation', true);
     }
 
@@ -160,7 +164,7 @@ class HistoryControllerTest extends TestCase
         $response = $this->getJson($this->endpoint);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.0.status', 'validated');
+            ->assertJsonPath('data.0.current_status', 'validated');
     }
 
     public function test_history_returns_rejected_status()
@@ -177,6 +181,6 @@ class HistoryControllerTest extends TestCase
         $response = $this->getJson($this->endpoint);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.0.status', 'rejected');
+            ->assertJsonPath('data.0.current_status', 'rejected');
     }
 }

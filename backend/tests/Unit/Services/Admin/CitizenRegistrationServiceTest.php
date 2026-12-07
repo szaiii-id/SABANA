@@ -12,9 +12,11 @@ use App\Models\Admin;
 use App\Models\Citizen;
 use App\Repositories\CitizenRegistrationRepository;
 use App\Services\Admin\CitizenRegistrationService;
+use App\Services\Admin\CitizenSearchService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
+use Mockery;
 use Tests\TestCase;
 
 final class CitizenRegistrationServiceTest extends TestCase
@@ -38,8 +40,10 @@ final class CitizenRegistrationServiceTest extends TestCase
             'role' => 'super_admin',
         ]);
 
+        $searchService = Mockery::mock(CitizenSearchService::class)->shouldIgnoreMissing();
         $this->service = new CitizenRegistrationService(
-            new CitizenRegistrationRepository(null)
+            new CitizenRegistrationRepository(null),
+            $searchService
         );
     }
 

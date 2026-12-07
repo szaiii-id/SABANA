@@ -11,7 +11,7 @@ use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastic\Elasticsearch\Response\Elasticsearch as ElasticsearchResponse;
 use Illuminate\Support\Facades\Log;
 
-final class CitizenSearchService
+class CitizenSearchService
 {
     private const INDEX = 'citizens';
 

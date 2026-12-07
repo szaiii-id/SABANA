@@ -39,6 +39,9 @@ final class GetCitizenHistoryTest extends TestCase
         $this->storage = Mockery::mock(FileStorageInterface::class);
         $this->smartService = Mockery::mock(SmartCalculationService::class);
         $this->repository = $this->createMock(AssistanceRepositoryInterface::class);
+        $this->repository->method('getAllHistoryByCitizenId')->willReturnCallback(
+            fn (string $citizenId) => AssistanceSubmission::where('citizen_id', $citizenId)->get()
+        );
         $this->service = new AssistanceSubmissionService($this->repository, $this->storage, $this->smartService);
 
         $this->citizen = new Citizen;
@@ -122,7 +125,8 @@ final class GetCitizenHistoryTest extends TestCase
 
         $this->assertEquals(1, $result->total()); // Grouped jadi 1
         $item = $result->items()[0];
-        $this->assertCount(2, $item['timeline']); // pending + validated
+        $this->assertCount(3, $item['timeline']); // pending + validated + evaluation_approved
+        $this->assertSame('evaluation_approved', $item['timeline'][2]['status']);
     }
 
     // ===== PILAR 3: EVALUATION PENDING =====
@@ -206,6 +210,9 @@ final class GetCitizenHistoryTest extends TestCase
         AssistanceSubmission::create([
             'citizen_id' => $this->citizen->id,
             'program_id' => $program2->id,
+            'regency_id' => '6301',
+            'district_id' => '630101',
+            'village_id' => '6301012001',
             'status' => 'pending',
             'registration_number' => 'REG-PROG2-'.uniqid(),
             'submission_data' => json_encode([]),
@@ -266,6 +273,9 @@ final class GetCitizenHistoryTest extends TestCase
             AssistanceSubmission::create([
                 'citizen_id' => $this->citizen->id,
                 'program_id' => $program->id,
+                'regency_id' => '6301',
+                'district_id' => '630101',
+                'village_id' => '6301012001',
                 'status' => 'pending',
                 'registration_number' => 'REG-PG-'.uniqid(),
                 'submission_data' => json_encode([]),
