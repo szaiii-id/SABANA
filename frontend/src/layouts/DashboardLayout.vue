@@ -6,12 +6,23 @@
       <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-[#D4A373]/10 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
     </div>
 
-    <div class="relative z-10 grid grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-6 gap-x-6 gap-y-4">
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-4 md:p-6 gap-x-6 gap-y-4">
       
-      <div class="flex items-center justify-center py-2">
+      <div class="flex items-center justify-between lg:justify-center py-2">
         <router-link to="/dashboard" class="text-3xl font-[1000] italic tracking-tighter text-[#2D6A4F] text-center">
           SABANA
         </router-link>
+        <button
+          type="button"
+          class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-[#D4A373] text-[#2D6A4F]"
+          :aria-expanded="sidebarOpen"
+          aria-label="Buka atau tutup menu navigasi"
+          @click="sidebarOpen = !sidebarOpen"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
 
       <DashboardNavbar 
@@ -20,10 +31,12 @@
         @logout="isLogoutModalOpen = true" 
       />
 
-      <DashboardSidebar />
+      <div :class="['lg:block', sidebarOpen ? 'block' : 'hidden']">
+        <DashboardSidebar />
+      </div>
 
       <main class="flex flex-col gap-4">
-        <div class="flex-grow bg-white/90 backdrop-blur-2xl border border-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] p-8 overflow-y-auto">
+        <div class="flex-grow bg-white/90 backdrop-blur-2xl border border-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] p-4 md:p-8 overflow-y-auto">
           <router-view />
         </div>
         
@@ -43,7 +56,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, provide } from 'vue';
+import { ref, onMounted, provide, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import DashboardNavbar from '../components/layout/DashboardNavbar.vue';
 import DashboardSidebar from '../components/layout/DashboardSidebar.vue';
 import DashboardFooter from '../components/layout/DashboardFooter.vue';
@@ -55,6 +69,9 @@ import api from '../api/axios';
 
 // ===== COMPOSABLES =====
 const isLogoutModalOpen = ref(false);
+const sidebarOpen = ref(false);
+const route = useRoute();
+watch(() => route.fullPath, () => { sidebarOpen.value = false; });
 const { isSubmitting, handleLogout } = useAuth();
 const navbarRef = ref<InstanceType<typeof DashboardNavbar>>();
 

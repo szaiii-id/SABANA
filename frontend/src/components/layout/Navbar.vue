@@ -2,8 +2,8 @@
   <div class="fixed top-0 left-0 w-full z-50 flex justify-center p-6">
     <nav 
       :class="[
-        'flex items-center justify-between shadow-xl border transition-all duration-500',
-        'w-full max-w-[1100px] h-16 rounded-full px-8',
+        'relative flex items-center justify-between shadow-xl border transition-all duration-500',
+        'w-full max-w-[1100px] h-16 rounded-2xl md:rounded-full px-4 md:px-8',
         isScrolled 
           ? 'bg-[#2D6A4F]/90 backdrop-blur-md border-white/20 shadow-[#2D6A4F]/20' 
           : 'bg-white/90 backdrop-blur-md border-[#D4A373]/30'
@@ -40,8 +40,20 @@
         </a>
       </div>
 
-      <router-link 
-        :to="{ name: 'login' }" 
+      <button
+        type="button"
+        class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-[#D4A373] text-[#2D6A4F]"
+        :aria-expanded="menuOpen"
+        aria-label="Buka atau tutup menu"
+        @click="menuOpen = !menuOpen"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <router-link
+        :to="{ name: 'login' }"
         :class="[
           'px-6 py-2 text-sm font-bold rounded-full transition-all duration-300 shadow-md active:scale-95',
           isScrolled 
@@ -51,6 +63,21 @@
       >
         Masuk
       </router-link>
+
+      <div
+        v-if="menuOpen"
+        class="absolute top-full left-0 right-0 mt-2 md:hidden bg-white border border-[#D4A373]/30 rounded-2xl shadow-xl p-2"
+      >
+        <button
+          v-for="item in navItems"
+          :key="item.id"
+          type="button"
+          class="block w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-gray-700 hover:bg-[#FDF8F4]"
+          @click="scrollToSection(item.id); menuOpen = false"
+        >
+          {{ item.name }}
+        </button>
+      </div>
     </nav>
   </div>
 </template>
@@ -60,6 +87,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 
 const isScrolled = ref(false);
 const activeSection = ref('beranda');
+const menuOpen = ref(false);
 
 const navItems = [
   { name: 'Beranda', id: 'beranda' },

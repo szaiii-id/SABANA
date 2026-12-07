@@ -10,7 +10,8 @@
     <div class="relative z-10 min-h-screen p-2 md:p-3 flex flex-col gap-3">
       
       <!-- Top Row: Logo + Navbar -->
-      <div class="grid grid-cols-[260px_1fr] gap-3 flex-shrink-0">
+      <div class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-3 flex-shrink-0">
+        <div class="flex items-center justify-between md:justify-center">
         <router-link :to="{ name: 'admin.dashboard' }" class="flex items-center justify-center">
           <div class="text-center leading-none">
             <h1 class="text-3xl font-black italic tracking-tight text-[#1B4332]">SABANA</h1>
@@ -18,12 +19,24 @@
             <div class="mt-2 w-10 h-1 bg-gradient-to-r from-[#1B4332] to-[#D4A373] rounded-full mx-auto"></div>
           </div>
         </router-link>
+        <button
+          type="button"
+          class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-[#D4A373] text-[#1B4332]"
+          :aria-expanded="sidebarOpen"
+          aria-label="Buka atau tutup menu navigasi"
+          @click="sidebarOpen = !sidebarOpen"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        </div>
         <AdminNavbar :loading="isSubmitting" @logout="isLogoutModalOpen = true" />
       </div>
 
       <!-- Bottom Row: Sidebar + Content -->
-      <div class="grid grid-cols-[260px_1fr] gap-3 flex-1 min-h-0">
-        <div class="flex-shrink-0">
+      <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-3 flex-1 min-h-0">
+        <div :class="['flex-shrink-0', 'lg:block', sidebarOpen ? 'block' : 'hidden']">
           <AdminSidebar />
         </div>
         <main class="flex flex-col gap-3 min-h-0">
@@ -43,7 +56,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import AdminNavbar from '../components/layout/AdminNavbar.vue';
 import AdminSidebar from '../components/layout/AdminSidebar.vue';
 import AdminFooter from '../components/layout/AdminFooter.vue';
@@ -54,6 +68,9 @@ import { useIdleTimeout } from '../composables/useIdleTimeout';
 
 const { isSubmitting, handleLogout } = useAuth();
 const isLogoutModalOpen = ref(false);
+const sidebarOpen = ref(false);
+const route = useRoute();
+watch(() => route.fullPath, () => { sidebarOpen.value = false; });
 
 const { isWarning, remainingSeconds } = useIdleTimeout(async () => {
   await handleLogout();
