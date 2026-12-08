@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\ProgramHasActiveSubmissionsException;
 use App\Jobs\AnalyzeEvidenceJob;
-use App\Jobs\BulkRejectionVerificationJob;
 use App\Jobs\CalculateSmartScoreJob;
 use App\Jobs\IndexProgramJob;
 use App\Models\AssistanceProgram;
@@ -17,15 +17,16 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 final class ProgramService
 {
     public function __construct(
         private readonly ProgramRepositoryInterface $programRepository,
-        private readonly FileStorageInterface $storage
+        private readonly FileStorageInterface $storage,
+        private readonly ProgramDataBuilder $dataBuilder,
+        private readonly ProgramCache $cache,
+        private readonly ProgramStatusAutomationInterface $automation
     ) {}
 
     public function getList(array $filters): LengthAwarePaginator
@@ -40,14 +41,7 @@ final class ProgramService
             throw new \RuntimeException("Program dengan nama '{$data['name']}' sudah ada.");
         }
 
-        $baseSlug = Str::slug($data['name']);
-        $slug = $baseSlug;
-
-        while (AssistanceProgram::withTrashed()->where('slug', $slug)->exists()) {
-            $slug = $baseSlug.'-'.bin2hex(random_bytes(3));
-        }
-
-        $data['slug'] = $slug;
+        $data['slug'] = $this->dataBuilder->generateUniqueSlug($data['name']);
         $data['status'] = $data['status'] ?? 'draft';
 
         if ($banner) {
@@ -56,20 +50,14 @@ final class ProgramService
             $data['banner_public_id'] = $upload['public_id'];
         }
 
-        if (! empty($data['criteria']['files'])) {
-            $aiConfig = [];
-            foreach ($data['criteria']['files'] as $file) {
-                $aiConfig[$file['key']] = [
-                    'ocr' => $file['ocr'] ?? false,
-                    'nlp_match' => $file['nlp_match'] ?? false,
-                ];
-            }
+        $aiConfig = $this->dataBuilder->buildAiConfig($data['criteria'] ?? []);
+        if ($aiConfig !== null) {
             $data['ai_config'] = $aiConfig;
         }
 
         $program = $this->programRepository->create($data);
 
-        $this->clearActiveProgramsCache();
+        $this->cache->flush();
 
         dispatch(new IndexProgramJob($program->id, 'index'))
             ->afterCommit();
@@ -90,14 +78,7 @@ final class ProgramService
                 throw new \RuntimeException("Nama program '{$data['name']}' sudah digunakan.");
             }
 
-            $baseSlug = Str::slug($data['name']);
-            $slug = $baseSlug;
-
-            while (AssistanceProgram::withTrashed()->where('slug', $slug)->where('id', '!=', $id)->exists()) {
-                $slug = $baseSlug.'-'.bin2hex(random_bytes(3));
-            }
-
-            $data['slug'] = $slug;
+            $data['slug'] = $this->dataBuilder->generateUniqueSlug($data['name'], $id);
         }
 
         if ($banner) {
@@ -114,14 +95,8 @@ final class ProgramService
         $oldCriteria = $program->criteria['inputs'] ?? [];
 
         // Siapkan ai_config dari files
-        if (! empty($data['criteria']['files'])) {
-            $aiConfig = [];
-            foreach ($data['criteria']['files'] as $file) {
-                $aiConfig[$file['key']] = [
-                    'ocr' => $file['ocr'] ?? false,
-                    'nlp_match' => $file['nlp_match'] ?? false,
-                ];
-            }
+        $aiConfig = $this->dataBuilder->buildAiConfig($data['criteria'] ?? []);
+        if ($aiConfig !== null) {
             $data['ai_config'] = $aiConfig;
         }
 
@@ -134,7 +109,7 @@ final class ProgramService
 
         // Hanya jalankan job jika benar-benar berubah
         $aiChanged = $oldAiConfig !== $newAiConfig;
-        $criteriaChanged = $this->isCriteriaChanged($oldCriteria, $newCriteria);
+        $criteriaChanged = $this->dataBuilder->isCriteriaChanged($oldCriteria, $newCriteria);
 
         if ($aiChanged) {
             \Log::info('Program update: AI config changed, dispatching AnalyzeEvidenceJob', ['program_id' => $id]);
@@ -160,7 +135,7 @@ final class ProgramService
                 });
         }
 
-        $this->clearActiveProgramsCache();
+        $this->cache->flush();
 
         dispatch(new IndexProgramJob($program->id, 'update'))->afterCommit();
 
@@ -189,7 +164,7 @@ final class ProgramService
 
         $this->programRepository->delete($program);
 
-        $this->clearActiveProgramsCache();
+        $this->cache->flush();
 
         dispatch(new IndexProgramJob($id, 'delete'))
             ->afterCommit();
@@ -237,7 +212,7 @@ final class ProgramService
         $this->programRepository->update($program, ['status' => 'closed']);
         $program = $this->programRepository->findById($id);
 
-        $this->clearActiveProgramsCache();
+        $this->cache->flush();
 
         dispatch(new IndexProgramJob($program->id, 'update'))
             ->afterCommit();
@@ -260,7 +235,7 @@ final class ProgramService
         $this->programRepository->update($program, ['status' => 'active']);
         $program = $this->programRepository->findById($id);
 
-        $this->clearActiveProgramsCache();
+        $this->cache->flush();
 
         dispatch(new IndexProgramJob($program->id, 'update'))
             ->afterCommit();
@@ -270,100 +245,12 @@ final class ProgramService
 
     public function autoToggleStatuses(): array
     {
-        $now = now();
-        $logs = [];
+        return $this->automation->autoToggleStatuses();
+    }
 
-        // 1. Aktifkan program draft
-        AssistanceProgram::where('status', 'draft')
-            ->where('start_date', '<=', $now)
-            ->chunkById(100, function ($programs) use (&$logs) {
-                foreach ($programs as $program) {
-                    $program->update(['status' => 'active']);
-                    $logs[] = "Program '{$program->name}' diaktifkan otomatis.";
-
-                    dispatch(new IndexProgramJob($program->id, 'update'))
-                        ->afterCommit();
-                }
-            });
-
-        // 2. Tutup program expired
-        AssistanceProgram::where('status', 'active')
-            ->where('end_date', '<', $now)
-            ->chunkById(100, function ($programs) use (&$logs) {
-                foreach ($programs as $program) {
-                    $program->update(['status' => 'closed']);
-                    $logs[] = "Program '{$program->name}' ditutup otomatis (melewati end_date).";
-
-                    dispatch(new IndexProgramJob($program->id, 'update'))
-                        ->afterCommit();
-                }
-            });
-
-        // 3. Tutup program kuota penuh (validated + completed >= quota)
-        AssistanceProgram::where('status', 'active')
-            ->whereNotNull('quota_total')
-            ->chunkById(100, function ($programs) use (&$logs) {
-                foreach ($programs as $program) {
-                    $count = AssistanceSubmission::where('program_id', $program->id)
-                        ->excludeEvaluation()
-                        ->whereIn('status', ['validated', 'completed'])
-                        ->count();
-
-                    if ($count >= $program->quota_total) {
-                        $program->update(['status' => 'closed']);
-                        $logs[] = "Program '{$program->name}' ditutup otomatis (kuota penuh: {$count}/{$program->quota_total}).";
-
-                        dispatch(new IndexProgramJob($program->id, 'update'))
-                            ->afterCommit();
-                    }
-                }
-            });
-
-        // 4. Auto-reject pending untuk program closed yang completed >= quota
-        AssistanceProgram::where('status', 'closed')
-            ->whereNotNull('quota_total')
-            ->chunkById(100, function ($programs) use (&$logs) {
-                foreach ($programs as $program) {
-                    $completedCount = AssistanceSubmission::where('program_id', $program->id)
-                        ->excludeEvaluation()
-                        ->where('status', 'completed')
-                        ->count();
-
-                    if ($completedCount >= $program->quota_total) {
-                        // Ambil ID submission pending yang akan ditolak
-                        $pendingIds = AssistanceSubmission::where('program_id', $program->id)
-                            ->excludeEvaluation()
-                            ->where('status', 'pending')
-                            ->pluck('id')
-                            ->toArray();
-
-                        if (empty($pendingIds)) {
-                            continue;
-                        }
-
-                        // Update massal: pending → rejected
-                        $rejectedCount = AssistanceSubmission::whereIn('id', $pendingIds)
-                            ->update([
-                                'status' => 'rejected',
-                                'last_submission_date' => now(),
-                            ]);
-
-                        // Dispatch Job untuk catatan verifikasi (async)
-                        BulkRejectionVerificationJob::dispatch(
-                            $pendingIds,
-                            "Kuota program '{$program->name}' sudah tersalurkan penuh ({$completedCount}/{$program->quota_total}). Pengajuan ditolak otomatis oleh sistem."
-                        )->afterCommit();
-
-                        $logs[] = "Program '{$program->name}': {$rejectedCount} pengajuan pending ditolak otomatis (kuota tersalurkan penuh: {$completedCount}/{$program->quota_total}).";
-                    }
-                }
-            });
-
-        if (! empty($logs)) {
-            $this->clearActiveProgramsCache();
-        }
-
-        return $logs;
+    public function notifyQuotaThreshold(): array
+    {
+        return $this->automation->notifyQuotaThreshold();
     }
 
     public function duplicateProgram(string $id): AssistanceProgram
@@ -402,56 +289,9 @@ final class ProgramService
         return $newProgram;
     }
 
-    public function notifyQuotaThreshold(): array
-    {
-        $logs = [];
-
-        AssistanceProgram::where('status', AssistanceProgram::STATUS_ACTIVE)
-            ->whereNotNull('quota_total')
-            ->chunkById(100, function ($programs) use (&$logs) {
-                foreach ($programs as $program) {
-                    $count = AssistanceSubmission::where('program_id', $program->id)
-                        ->excludeEvaluation()
-                        ->whereIn('status', ['validated', 'completed'])
-                        ->count();
-
-                    if ($program->quota_total == 0) {
-                        continue;
-                    }
-
-                    $percentage = round(($count / $program->quota_total) * 100, 1);
-
-                    if ($percentage >= 80) {
-                        $cacheKey = "quota_warning_{$program->id}_".floor($percentage / 10) * 10;
-
-                        if (! Cache::has($cacheKey)) {
-                            Log::warning("SABANA: Kuota program '{$program->name}' sudah {$percentage}% ({$count}/{$program->quota_total}).");
-
-                            Cache::put($cacheKey, true, now()->addHours(24));
-
-                            $logs[] = "Peringatan kuota {$percentage}% untuk '{$program->name}' dicatat.";
-                        }
-                    }
-                }
-            });
-
-        return $logs;
-    }
-
     public function getActivePrograms(): Collection
     {
-        $activeIds = Cache::tags(['programs'])->remember(
-            'active_program_ids',
-            now()->addMinutes(30),
-            fn (): array => AssistanceProgram::active()
-                ->where('start_date', '<=', now())
-                ->where(function ($q) {
-                    $q->whereNull('end_date')
-                        ->orWhere('end_date', '>=', now());
-                })
-                ->pluck('id')
-                ->toArray()
-        );
+        $activeIds = $this->cache->activeIds();
 
         return AssistanceProgram::whereIn('id', $activeIds)->get();
     }
@@ -474,51 +314,5 @@ final class ProgramService
         }
 
         return $programs;
-    }
-
-    private function clearActiveProgramsCache(): void
-    {
-        Cache::tags(['programs'])->flush();
-        Cache::tags(['spk'])->flush();
-        Cache::forget('citizen_active_programs');
-    }
-
-    private function isCriteriaChanged(array $oldInputs, array $newInputs): bool
-    {
-        if (count($oldInputs) !== count($newInputs)) {
-            return true;
-        }
-
-        $oldIndexed = [];
-        foreach ($oldInputs as $input) {
-            $oldIndexed[$input['key']] = $input;
-        }
-
-        foreach ($newInputs as $newInput) {
-            $key = $newInput['key'] ?? '';
-            $old = $oldIndexed[$key] ?? null;
-
-            if (! $old) {
-                return true;
-            }
-
-            if (($newInput['sifat'] ?? 'benefit') !== ($old['sifat'] ?? 'benefit')) {
-                return true;
-            }
-
-            if (($newInput['type'] ?? 'number') !== ($old['type'] ?? 'number')) {
-                return true;
-            }
-
-            if (($newInput['weight'] ?? 0) !== ($old['weight'] ?? 0)) {
-                return true;
-            }
-
-            if (($newInput['ideal_value'] ?? 0) !== ($old['ideal_value'] ?? 0)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

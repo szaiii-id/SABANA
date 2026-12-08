@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Adapters\ElasticsearchAdapter;
+use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\SearchEngineInterface;
 use App\Contracts\Storage\FileStorageInterface;
 use App\Infrastructure\Storage\CloudinaryStorageProvider;
 use App\Repositories\AssistanceRepository;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\CitizenSearchService;
+use App\Services\Admin\ProgramStatusAutomation;
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(FileStorageInterface::class, CloudinaryStorageProvider::class);
         $this->app->bind(AssistanceRepositoryInterface::class, AssistanceRepository::class);
         $this->app->bind(SearchEngineInterface::class, ElasticsearchAdapter::class);
+        $this->app->bind(ProgramStatusAutomationInterface::class, ProgramStatusAutomation::class);
 
         $this->app->singleton(CitizenSearchService::class);
 

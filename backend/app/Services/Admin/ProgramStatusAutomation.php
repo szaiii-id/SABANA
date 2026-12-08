@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Contracts\ProgramStatusAutomationInterface;
 use App\Jobs\BulkRejectionVerificationJob;
 use App\Jobs\IndexProgramJob;
 use App\Models\AssistanceProgram;
@@ -11,7 +12,7 @@ use App\Models\AssistanceSubmission;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
-final class ProgramStatusAutomation
+final class ProgramStatusAutomation implements ProgramStatusAutomationInterface
 {
     public function __construct(
         private readonly ProgramCache $cache
