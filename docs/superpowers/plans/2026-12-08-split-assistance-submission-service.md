@@ -47,7 +47,7 @@
 
 **Interfaces:**
 - Consumes: `FileStorageInterface`.
-- Produces: `upload(UploadedFile $file, string $directory): array`, `cleanup(array $publicIds): void`, `delete(?string $publicId): void`.
+- Produces: `upload(UploadedFile $file, string $directory, string $key): array`, `cleanup(array $publicIds): void`, `delete(string $publicId): void`.
 
 - [ ] **Step 1: Write failing tests** — upload delegates to storage with the given directory and returns `url`/`public_id`; a >2MB file throws `SubmissionException` with the exact message and no storage call; `cleanup` deletes each id and swallows exceptions; `delete(null)` does nothing and a failed delete is swallowed. Run test; expect fail (class missing).
 - [ ] **Step 2: Implement `SubmissionFileHandler`** — move the 2MB check, upload, cleanup and warning swallow verbatim. Run test; expect pass. Commit.
