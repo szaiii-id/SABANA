@@ -17,7 +17,6 @@ use App\Services\Admin\SmartCalculationService;
 use App\Services\Ai\AnomalyDetectionService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,6 +27,9 @@ final class AssistanceSubmissionService
         private readonly AssistanceRepositoryInterface $repository,
         private readonly FileStorageInterface $storage,
         private readonly SmartCalculationService $smartService,
+        private readonly SubmissionHistoryBuilder $history,
+        private readonly SubmissionFileHandler $files,
+        private readonly SubmissionAiFieldBuilder $aiFields,
     ) {}
 
     // ===== SUBMIT =====
@@ -111,10 +113,7 @@ final class AssistanceSubmissionService
 
                 foreach ($files as $fileKey => $file) {
                     if ($file instanceof UploadedFile) {
-                        if ($file->getSize() > 2048 * 1024) {
-                            throw new SubmissionException("Ukuran file {$fileKey} melebihi batas 2MB.");
-                        }
-                        $upload = $this->storage->upload($file, 'submissions/'.$submission->registration_number);
+                        $upload = $this->files->upload($file, 'submissions/'.$submission->registration_number, $fileKey);
                         $uploadedPublicIds[] = $upload['public_id'];
                         $this->repository->storeEvidence([
                             'submission_id' => $submission->id,
@@ -131,7 +130,7 @@ final class AssistanceSubmissionService
             });
 
             foreach ($submission->evidences as $evidence) {
-                AnalyzeEvidenceJob::dispatch($evidence->id, $this->buildAiFields($submission))
+                AnalyzeEvidenceJob::dispatch($evidence->id, $this->aiFields->build($submission))
                     ->afterCommit();
             }
             CalculateSmartScoreJob::dispatch($submission->id)->afterCommit();
@@ -140,10 +139,10 @@ final class AssistanceSubmissionService
             return $submission;
 
         } catch (SubmissionException $e) {
-            $this->cleanupUploads($uploadedPublicIds);
+            $this->files->cleanup($uploadedPublicIds);
             throw $e;
         } catch (\Throwable $e) {
-            $this->cleanupUploads($uploadedPublicIds);
+            $this->files->cleanup($uploadedPublicIds);
             Log::error('SUBMISSION_FAILED: '.$e->getMessage());
             throw new SubmissionException('Gagal memproses pengajuan: '.$e->getMessage());
         }
@@ -181,7 +180,7 @@ final class AssistanceSubmissionService
     {
         $allSubmissions = $this->repository->getAllHistoryByCitizenId($citizenId);
 
-        $grouped = $this->groupAndBuildTimeline($allSubmissions);
+        $grouped = $this->history->build($allSubmissions);
 
         $page = (int) request()->get('page', 1);
 
@@ -248,10 +247,7 @@ final class AssistanceSubmissionService
                 // Upload file ke submission BARU
                 foreach ($files as $key => $file) {
                     if ($file instanceof UploadedFile) {
-                        if ($file->getSize() > 2048 * 1024) {
-                            throw new SubmissionException("Ukuran file {$key} melebihi batas 2MB.");
-                        }
-                        $upload = $this->storage->upload($file, 'submissions/'.$newSubmission->registration_number);
+                        $upload = $this->files->upload($file, 'submissions/'.$newSubmission->registration_number, $key);
                         $this->repository->storeEvidence([
                             'submission_id' => $newSubmission->id,
                             'image_type' => $key,
@@ -304,14 +300,10 @@ final class AssistanceSubmissionService
                     $oldEvidence = $submission->evidences()->where('image_type', $key)->first();
 
                     if ($oldEvidence && $oldEvidence->cloud_public_id) {
-                        try {
-                            $this->storage->delete($oldEvidence->cloud_public_id);
-                        } catch (\Exception $e) {
-                            Log::warning('Gagal menghapus foto lama: '.$oldEvidence->cloud_public_id);
-                        }
+                        $this->files->delete($oldEvidence->cloud_public_id);
                     }
 
-                    $upload = $this->storage->upload($file, 'submissions/'.$submission->registration_number);
+                    $upload = $this->files->upload($file, 'submissions/'.$submission->registration_number, $key);
 
                     $submission->evidences()->updateOrCreate(
                         ['image_type' => $key],
@@ -328,7 +320,7 @@ final class AssistanceSubmissionService
 
         // afterCommit: dispatch jobs
         foreach ($result->evidences as $evidence) {
-            AnalyzeEvidenceJob::dispatch($evidence->id, $this->buildAiFields($result))
+            AnalyzeEvidenceJob::dispatch($evidence->id, $this->aiFields->build($result))
                 ->afterCommit();
         }
         CalculateSmartScoreJob::dispatch($result->id)
@@ -358,133 +350,5 @@ final class AssistanceSubmissionService
             $program->has_submitted = $this->repository
                 ->hasActiveSubmission($citizenId, $program->id);
         });
-    }
-
-    // ===== PRIVATE METHODS =====
-
-    private function buildAiFields($submission): array
-    {
-        $criteria = $submission->program->criteria ?? [];
-        $inputs = $criteria['inputs'] ?? [];
-        $submissionData = $submission->submission_data ?? [];
-
-        $fields = [];
-
-        foreach ($inputs as $input) {
-            $fields[] = [
-                'label' => $input['label'],
-                'key' => $input['key'],
-                'value' => $submissionData[$input['key']] ?? '',
-            ];
-        }
-
-        return $fields;
-    }
-
-    private function cleanupUploads(array $publicIds): void
-    {
-        foreach ($publicIds as $publicId) {
-            try {
-                $this->storage->delete($publicId);
-            } catch (\Exception $e) {
-                Log::warning('Gagal membersihkan: '.$publicId);
-            }
-        }
-    }
-
-    private function groupAndBuildTimeline(Collection $allSubmissions): Collection
-    {
-        return $allSubmissions
-            ->groupBy('program_id')
-            ->map(function (Collection $submissions) {
-
-                $sorted = $submissions->sortBy('created_at');
-                $first = $sorted->first();
-                $latest = $sorted->last();
-
-                // Build timeline dari semua status
-                $timeline = $sorted->map(function ($sub) {
-                    return [
-                        'id' => $sub->id,
-                        'status' => $sub->status,
-                        'label' => $this->getTimelineLabel($sub->status),
-                        'date' => $sub->created_at->format('Y-m-d'),
-                        'color' => $this->getTimelineColor($sub->status),
-                    ];
-                })->values()->toArray();
-
-                // Tambahkan node akhir jika hasil evaluasi
-                if ($latest->id !== $first->id) {
-                    if ($latest->status === 'validated') {
-                        $timeline[] = [
-                            'id' => $latest->id,
-                            'status' => 'evaluation_approved',
-                            'label' => 'Dilanjutkan',
-                            'date' => $latest->created_at->format('Y-m-d'),
-                            'color' => 'green',
-                        ];
-                    } elseif (in_array($latest->status, ['rejected', 'revoked'])) {
-                        $timeline[] = [
-                            'id' => $latest->id,
-                            'status' => 'evaluation_revoked',
-                            'label' => 'Dihentikan',
-                            'date' => $latest->created_at->format('Y-m-d'),
-                            'color' => 'red',
-                        ];
-                    }
-                }
-
-                return [
-                    'program_id' => $first->program_id,
-                    'program_name' => $first->program->name ?? null,
-                    'registration_number' => $first->registration_number,
-                    'current_status' => $latest->status,
-                    'current_status_label' => $this->getTimelineLabel($latest->status),
-                    'is_evaluation' => $first->status === 'evaluation_pending',
-                    'timeline' => $timeline,
-                    'latest_submission_id' => $latest->id,
-                    'latest_submission' => $latest,
-                    'program' => $first->program,
-                    'revision_items' => $latest->revision_items ?? [],
-                    'admin_note' => $latest->verifications()
-                        ->whereIn('action_type', ['revision_requested', 'rejected'])
-                        ->latest()
-                        ->value('notes'),
-                ];
-            })
-            ->sortByDesc(fn ($item) => $item['latest_submission']->created_at ?? '0')
-            ->values();
-    }
-
-    private function getTimelineLabel(string $status): string
-    {
-        return match ($status) {
-            'pending' => 'Diajukan',
-            'needs_revision' => 'Perlu Revisi',
-            'validated' => 'Disetujui',
-            'completed' => 'Disalurkan',
-            'rejected' => 'Ditolak',
-            'evaluation_pending' => 'Evaluasi 6 Bulan',
-            'revoked' => 'Dihentikan',
-            'evaluation_approved' => 'Dilanjutkan',
-            'evaluation_revoked' => 'Dihentikan',
-            default => $status,
-        };
-    }
-
-    private function getTimelineColor(string $status): string
-    {
-        return match ($status) {
-            'pending' => 'blue',
-            'needs_revision' => 'yellow',
-            'validated' => 'green',
-            'completed' => 'green',
-            'rejected' => 'red',
-            'evaluation_pending' => 'orange',
-            'revoked' => 'red',
-            'evaluation_approved' => 'green',
-            'evaluation_revoked' => 'red',
-            default => 'gray',
-        };
     }
 }

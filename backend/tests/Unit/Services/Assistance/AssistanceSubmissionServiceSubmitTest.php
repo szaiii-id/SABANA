@@ -11,6 +11,9 @@ use App\Models\Citizen;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
+use App\Services\Assistance\SubmissionAiFieldBuilder;
+use App\Services\Assistance\SubmissionFileHandler;
+use App\Services\Assistance\SubmissionHistoryBuilder;
 use Illuminate\Support\Facades\RateLimiter;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,7 +35,14 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
         $storageMock = Mockery::mock(FileStorageInterface::class);
         $smartMock = Mockery::mock(SmartCalculationService::class);
 
-        $this->service = new AssistanceSubmissionService($this->repositoryMock, $storageMock, $smartMock);
+        $this->service = new AssistanceSubmissionService(
+            $this->repositoryMock,
+            $storageMock,
+            $smartMock,
+            new SubmissionHistoryBuilder,
+            new SubmissionFileHandler($storageMock),
+            new SubmissionAiFieldBuilder
+        );
     }
 
     protected function tearDown(): void

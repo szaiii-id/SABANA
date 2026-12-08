@@ -70,8 +70,9 @@
 - Modify: `backend/app/Services/Assistance/AssistanceSubmissionService.php`
 - Modify: `backend/tests/Unit/Services/Assistance/AssistanceSubmissionServiceTest.php`
 - Modify: `backend/tests/Unit/Services/Assistance/AssistanceSubmissionServiceSubmitTest.php`
+- Modify: `backend/tests/Unit/Services/Assistance/GetCitizenHistoryTest.php`
 
-- [ ] **Step 1: Update both unit-test setups** — inject real `SubmissionHistoryBuilder`, `SubmissionFileHandler`, and `SubmissionAiFieldBuilder`; keep the existing storage/repository mocks. Run tests; expect fail (constructor mismatch).
+- [ ] **Step 1: Update all three unit-test setups** — inject real `SubmissionHistoryBuilder`, `SubmissionFileHandler`, and `SubmissionAiFieldBuilder`; keep the existing storage/repository mocks. Run tests; expect fail (constructor mismatch).
 - [ ] **Step 2: Rewrite `AssistanceSubmissionService` as facade** — inject the three collaborators; call `$this->files->upload(...)` / `cleanup(...)` / `delete(...)` in submit, update, and cancel; call `$this->history->build(...)` in `getCitizenHistory`; call `$this->aiFields->build(...)` in both job dispatches; keep every other line unchanged. Run unit + integration tests; expect pass.
 - [ ] **Step 3: Run Pint and the backend suite subset** — `docker compose run --rm --no-deps backend vendor/bin/pint` then `docker compose run --rm --no-deps -e CACHE_STORE=array backend php artisan test tests/Unit tests/Feature/Integration tests/Feature/Api`. Expect green apart from pre-existing infra-only failures. Commit.
 

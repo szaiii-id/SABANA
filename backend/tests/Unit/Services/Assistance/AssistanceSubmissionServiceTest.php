@@ -11,6 +11,9 @@ use App\Models\AssistanceSubmission;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
+use App\Services\Assistance\SubmissionAiFieldBuilder;
+use App\Services\Assistance\SubmissionFileHandler;
+use App\Services\Assistance\SubmissionHistoryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Bus;
 use Mockery;
@@ -32,7 +35,14 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $this->repository = Mockery::mock(AssistanceRepositoryInterface::class);
         $this->storage = Mockery::mock(FileStorageInterface::class);
         $smartService = app(SmartCalculationService::class);
-        $this->service = new AssistanceSubmissionService($this->repository, $this->storage, $smartService);
+        $this->service = new AssistanceSubmissionService(
+            $this->repository,
+            $this->storage,
+            $smartService,
+            new SubmissionHistoryBuilder,
+            new SubmissionFileHandler($this->storage),
+            new SubmissionAiFieldBuilder
+        );
     }
 
     // ===== HELPER =====
