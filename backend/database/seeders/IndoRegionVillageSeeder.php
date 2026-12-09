@@ -10,11 +10,13 @@
 namespace Database\Seeders;
 
 use AzisHapidin\IndoRegion\RawDataGetter;
+use Database\Seeders\Concerns\UpsertsRegionRows;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class IndoRegionVillageSeeder extends Seeder
 {
+    use UpsertsRegionRows;
+
     /**
      * Run the database seeds.
      *
@@ -27,13 +29,6 @@ class IndoRegionVillageSeeder extends Seeder
         // Get Data
         $villages = RawDataGetter::getVillages();
 
-        // Insert Data with Chunk
-        DB::transaction(function () use ($villages) {
-            $collection = collect($villages);
-            $parts = $collection->chunk(1000);
-            foreach ($parts as $subset) {
-                DB::table('villages')->insert($subset->toArray());
-            }
-        });
+        $this->upsertRegionRows('villages', $villages);
     }
 }

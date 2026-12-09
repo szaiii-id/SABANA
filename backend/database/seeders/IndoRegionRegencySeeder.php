@@ -10,11 +10,13 @@
 namespace Database\Seeders;
 
 use AzisHapidin\IndoRegion\RawDataGetter;
+use Database\Seeders\Concerns\UpsertsRegionRows;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class IndoRegionRegencySeeder extends Seeder
 {
+    use UpsertsRegionRows;
+
     /**
      * Run the database seeds.
      *
@@ -27,7 +29,6 @@ class IndoRegionRegencySeeder extends Seeder
         // Get Data
         $regencies = RawDataGetter::getRegencies();
 
-        // Insert Data to Database
-        DB::table('regencies')->insert($regencies);
+        $this->upsertRegionRows('regencies', $regencies);
     }
 }

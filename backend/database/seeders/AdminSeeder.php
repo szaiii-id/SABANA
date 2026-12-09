@@ -18,6 +18,8 @@ class AdminSeeder extends Seeder
 
     private const KALSEL_CODE = '63';
 
+    private const SUPER_ADMIN_NIP = '199001012020011001';
+
     private int $nipSequence = 0;
 
     private array $regencyNames = [
@@ -53,7 +55,7 @@ class AdminSeeder extends Seeder
         $status = $this->getRandomStatus();
         $isActive = $status === 'active';
         Admin::updateOrCreate(
-            ['nip' => $this->generateNip()],
+            ['nip' => self::SUPER_ADMIN_NIP],
             [
                 'id' => (string) Str::uuid(),
                 'name' => 'H. Ahmad Fauzi, S.Sos., M.AP',
@@ -134,9 +136,11 @@ class AdminSeeder extends Seeder
         $this->command->info('✅ '.count($districtData).' District Admins');
 
         // 4. VILLAGE OFFICER
-        $villages = Village::whereHas('district.regency', function ($q) {
-            $q->where('province_id', self::KALSEL_CODE);
-        })->get();
+        $villages = Village::with('district')
+            ->whereHas('district.regency', function ($q) {
+                $q->where('province_id', self::KALSEL_CODE);
+            })
+            ->get();
 
         $villageChunks = $villages->chunk(500);
         $totalChunks = ceil(($villages->count() * 2) / 500);
@@ -160,7 +164,7 @@ class AdminSeeder extends Seeder
                         'name' => $this->generateVillageOfficerName(),
                         'password' => bcrypt(self::DEFAULT_PASSWORD),
                         'role' => 'village_officer',
-                        'regency_id' => $village->district->regency_id ?? null,
+                        'regency_id' => $village->district?->regency_id,
                         'district_id' => $village->district_id,
                         'village_id' => $village->id,
                         'is_active' => $status === 'active',

@@ -16,8 +16,19 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // FASE 1: WILAYAH
-        if (! DB::table('provinces')->exists()) {
+        // FASE 1: WILAYAH — semua tabel harus terisi, bukan hanya provinces.
+        // Seed partial (mis. provinces ada tapi regencies kosong) harus diperbaiki.
+        $regionTables = ['provinces', 'regencies', 'districts', 'villages'];
+        $regionsComplete = true;
+
+        foreach ($regionTables as $table) {
+            if (! DB::table($table)->exists()) {
+                $regionsComplete = false;
+                break;
+            }
+        }
+
+        if (! $regionsComplete) {
             $this->call([IndoRegionSeeder::class]);
             $this->command->info('✅ Data wilayah berhasil di-seed.');
         } else {
