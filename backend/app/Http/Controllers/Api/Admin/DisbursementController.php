@@ -12,6 +12,7 @@ use App\Models\ActivityLog;
 use App\Services\Admin\DisbursementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 final class DisbursementController extends Controller
@@ -61,6 +62,8 @@ final class DisbursementController extends Controller
                 'status' => 'success',
                 'message' => 'Bantuan berhasil disalurkan.',
             ], 201);
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {

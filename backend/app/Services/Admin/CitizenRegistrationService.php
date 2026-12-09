@@ -12,6 +12,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class CitizenRegistrationService
 {
@@ -22,11 +23,11 @@ class CitizenRegistrationService
 
     // ===== REGISTER WITH PIN =====
 
-    public function registerWithPin(array $data, string $adminId): array
+    public function registerWithPin(array $data, Admin $admin): array
     {
         $this->searchService->ensureIndexExists();
 
-        $result = DB::transaction(function () use ($data, $adminId) {
+        $result = DB::transaction(function () use ($data, $admin) {
 
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
@@ -39,7 +40,6 @@ class CitizenRegistrationService
             }
 
             $accessPin = (string) random_int(100000, 999999);
-            $admin = Admin::find($adminId);
 
             $citizenData = [
                 'nik' => $data['nik'],
@@ -67,7 +67,7 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
                 'action' => 'register_with_pin',
@@ -79,7 +79,7 @@ class CitizenRegistrationService
 
             Log::info('CitizenRegistration: Registered with PIN', [
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
             ]);
 
             return [
@@ -102,11 +102,11 @@ class CitizenRegistrationService
 
     // ===== REGISTER WITHOUT PIN =====
 
-    public function registerWithoutPin(array $data, string $adminId): array
+    public function registerWithoutPin(array $data, Admin $admin): array
     {
         $this->searchService->ensureIndexExists();
 
-        $result = DB::transaction(function () use ($data, $adminId) {
+        $result = DB::transaction(function () use ($data, $admin) {
 
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
@@ -115,7 +115,6 @@ class CitizenRegistrationService
             }
 
             $randomPin = (string) random_int(100000, 999999);
-            $admin = Admin::find($adminId);
 
             $citizenData = [
                 'nik' => $data['nik'],
@@ -136,7 +135,7 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
                 'action' => 'register_without_pin',
@@ -148,7 +147,7 @@ class CitizenRegistrationService
 
             Log::info('CitizenRegistration: Registered without PIN', [
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
             ]);
 
             return [
@@ -168,17 +167,18 @@ class CitizenRegistrationService
 
     // ===== RESEND ACCESS PIN =====
 
-    public function resendAccessPin(string $citizenId, string $adminId): array
+    public function resendAccessPin(string $citizenId, Admin $admin): array
     {
-        $result = DB::transaction(function () use ($citizenId, $adminId) {
+        $result = DB::transaction(function () use ($citizenId, $admin) {
             $citizen = Citizen::findOrFail($citizenId);
+
+            $this->assertCitizenAccessible($citizen, $admin);
 
             if (! $citizen->whatsapp_number) {
                 throw new Exception('Warga tidak memiliki nomor WhatsApp.');
             }
 
             $newPin = (string) random_int(100000, 999999);
-            $admin = Admin::find($adminId);
 
             $this->repository->update($citizen, [
                 'pin' => Hash::make($newPin),
@@ -191,7 +191,7 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
                 'action' => 'resend_pin',
@@ -219,12 +219,13 @@ class CitizenRegistrationService
 
     // ===== UPDATE CITIZEN =====
 
-    public function updateCitizen(string $citizenId, array $data, string $adminId): Citizen
+    public function updateCitizen(string $citizenId, array $data, Admin $admin): Citizen
     {
-        $result = DB::transaction(function () use ($citizenId, $data, $adminId) {
+        $result = DB::transaction(function () use ($citizenId, $data, $admin) {
 
             $citizen = Citizen::findOrFail($citizenId);
-            $admin = Admin::find($adminId);
+
+            $this->assertCitizenAccessible($citizen, $admin);
 
             if (! empty($data['nik']) && $data['nik'] !== $citizen->nik) {
                 $exists = $this->repository->findByNik($data['nik']);
@@ -254,7 +255,7 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
                 'action' => 'update_data',
@@ -266,7 +267,7 @@ class CitizenRegistrationService
 
             Log::info('CitizenRegistration: Citizen updated', [
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
             ]);
 
             return $citizen;
@@ -280,12 +281,13 @@ class CitizenRegistrationService
 
     // ===== RESET PIN AND GET CARD DATA =====
 
-    public function resetPinAndGetCardData(string $citizenId, string $adminId): array
+    public function resetPinAndGetCardData(string $citizenId, Admin $admin): array
     {
-        $result = DB::transaction(function () use ($citizenId, $adminId) {
+        $result = DB::transaction(function () use ($citizenId, $admin) {
             $citizen = Citizen::findOrFail($citizenId);
+
+            $this->assertCitizenAccessible($citizen, $admin);
             $newPin = (string) random_int(100000, 999999);
-            $admin = Admin::find($adminId);
 
             $this->repository->update($citizen, [
                 'pin' => Hash::make($newPin),
@@ -301,7 +303,7 @@ class CitizenRegistrationService
 
             CitizenRegistrationLog::create([
                 'citizen_id' => $citizen->id,
-                'admin_id' => $adminId,
+                'admin_id' => $admin->id,
                 'admin_name' => $admin?->name,
                 'admin_role' => $admin?->role,
                 'action' => 'resend_pin',
@@ -334,22 +336,39 @@ class CitizenRegistrationService
 
     // ===== SEARCH METHODS =====
 
-    public function searchCitizen(string $query): array
+    public function searchCitizen(string $query, Admin $admin): array
     {
         $this->searchService->ensureIndexExists();
 
-        return $this->repository->search($query);
+        return $this->repository->search($query, $admin);
     }
 
-    public function getCitizenList(array $filters, int $perPage = 15)
+    public function getCitizenList(array $filters, Admin $admin, int $perPage = 15)
     {
-        return $this->repository->getList($filters, $perPage);
+        return $this->repository->getList($filters, $perPage, $admin);
     }
 
-    public function searchCitizenPaginated(string $query, int $page = 1, int $perPage = 10): array
+    public function searchCitizenPaginated(string $query, Admin $admin, int $page = 1, int $perPage = 10): array
     {
         $this->searchService->ensureIndexExists();
 
-        return $this->repository->searchPaginated($query, $page, $perPage);
+        return $this->repository->searchPaginated($query, $page, $perPage, $admin);
+    }
+
+    public function getCitizenDetail(string $citizenId, Admin $admin): Citizen
+    {
+        $citizen = Citizen::findOrFail($citizenId);
+        $this->assertCitizenAccessible($citizen, $admin);
+
+        return $citizen;
+    }
+
+    private function assertCitizenAccessible(Citizen $citizen, Admin $admin): void
+    {
+        if (! $this->repository->citizenAccessibleBy($admin, $citizen)) {
+            throw new AccessDeniedHttpException(
+                'Anda tidak memiliki akses ke data warga di luar wilayah kerja Anda.'
+            );
+        }
     }
 }

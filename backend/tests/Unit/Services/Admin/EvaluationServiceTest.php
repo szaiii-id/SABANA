@@ -27,7 +27,7 @@ final class EvaluationServiceTest extends TestCase
         Bus::fake();
 
         $this->repository = Mockery::mock(EvaluationRepositoryInterface::class);
-        $this->service = new EvaluationService($this->repository);
+        $this->service = new EvaluationService($this->repository, new \App\Services\Admin\AdminRegionScope);
     }
 
     // ===== HELPER =====

@@ -40,7 +40,8 @@ final class VerificationServiceTest extends TestCase
             $smartService,
             new VerificationGuard,
             new VerificationQuotaManager,
-            new VerificationNotifier
+            new VerificationNotifier,
+            new \App\Services\Admin\AdminRegionScope
         );
     }
 
@@ -118,7 +119,7 @@ final class VerificationServiceTest extends TestCase
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getDetail($submission->id);
+        $result = $this->service->getDetail($submission->id, $this->createAdmin());
 
         $this->assertInstanceOf(AssistanceSubmission::class, $result);
     }
@@ -157,7 +158,7 @@ final class VerificationServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $result = $this->service->getDetail('nonexistent');
+        $result = $this->service->getDetail('nonexistent', $this->createAdmin());
 
         $this->assertNull($result);
     }

@@ -12,6 +12,7 @@ use App\Models\ActivityLog;
 use App\Services\Admin\EvaluationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 final class EvaluationController extends Controller
@@ -58,6 +59,8 @@ final class EvaluationController extends Controller
                 'status' => 'success',
                 'message' => 'Evaluasi disetujui. Bantuan dilanjutkan.',
             ], 200);
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -82,6 +85,8 @@ final class EvaluationController extends Controller
                 'status' => 'success',
                 'message' => 'Evaluasi ditolak. Bantuan dihentikan.',
             ], 200);
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {

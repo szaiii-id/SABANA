@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Log;
 final readonly class EvaluationService
 {
     public function __construct(
-        private EvaluationRepositoryInterface $repository
+        private EvaluationRepositoryInterface $repository,
+        private AdminRegionScope $regionScope,
     ) {}
 
     /*
@@ -72,6 +73,8 @@ final readonly class EvaluationService
             if (! $submission) {
                 throw new \Exception('Submission tidak ditemukan.');
             }
+
+            $this->regionScope->assertPermits($actor, $submission);
 
             // Validasi bisnis
             $this->validateProgramActive($submission);
@@ -149,6 +152,8 @@ final readonly class EvaluationService
             if (! $submission) {
                 throw new \Exception('Submission tidak ditemukan.');
             }
+
+            $this->regionScope->assertPermits($actor, $submission);
 
             // Update submission baru → rejected
             $submission->update([

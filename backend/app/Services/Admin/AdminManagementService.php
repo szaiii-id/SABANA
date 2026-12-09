@@ -43,6 +43,7 @@ final class AdminManagementService
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
+        $this->ensureSameRegion($actor, $targetAdmin);
 
         if (isset($data['role']) && $data['role'] !== $targetAdmin->role) {
             $this->ensureCanManageRole($actor, $data['role']);
@@ -74,6 +75,7 @@ final class AdminManagementService
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
+        $this->ensureSameRegion($actor, $targetAdmin);
 
         $this->adminRepository->update($targetAdmin, ['is_active' => false]);
 
@@ -89,6 +91,7 @@ final class AdminManagementService
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
+        $this->ensureSameRegion($actor, $targetAdmin);
 
         $this->adminRepository->update($targetAdmin, ['is_active' => true]);
 
@@ -108,10 +111,30 @@ final class AdminManagementService
         }
 
         $this->ensureCanManageRole($actor, $targetAdmin->role);
+        $this->ensureSameRegion($actor, $targetAdmin);
 
         $this->adminRepository->update($targetAdmin, [
             'password' => Hash::make($newPassword),
         ]);
+    }
+
+    private function ensureSameRegion(Admin $actor, Admin $target): void
+    {
+        if ($actor->isSuperAdmin()) {
+            return;
+        }
+
+        $allowed = match (true) {
+            $actor->isRegencyAdmin() => $actor->regency_id !== null && $target->regency_id === $actor->regency_id,
+            $actor->isDistrictAdmin() => $actor->district_id !== null && $target->district_id === $actor->district_id,
+            default => false,
+        };
+
+        if (! $allowed) {
+            throw new AccessDeniedHttpException(
+                'Anda tidak memiliki wewenang untuk mengelola akun di luar wilayah kerja Anda.'
+            );
+        }
     }
 
     private function ensureCanManageRole(Admin $actor, string $targetRole): void

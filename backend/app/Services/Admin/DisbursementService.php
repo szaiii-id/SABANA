@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Log;
 final readonly class DisbursementService
 {
     public function __construct(
-        private DisbursementRepositoryInterface $repository
+        private DisbursementRepositoryInterface $repository,
+        private AdminRegionScope $regionScope,
     ) {}
 
     public function getList(Admin $admin, array $filters): LengthAwarePaginator
@@ -30,6 +31,8 @@ final readonly class DisbursementService
             $submission = AssistanceSubmission::with('program', 'citizen')
                 ->lockForUpdate()
                 ->findOrFail($submissionId);
+
+            $this->regionScope->assertPermits($officer, $submission);
 
             if ($submission->status !== 'validated') {
                 throw new \Exception('Hanya submission yang sudah disetujui yang bisa disalurkan.');

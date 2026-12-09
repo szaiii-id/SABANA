@@ -316,4 +316,22 @@ final class AdminManagementControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonPath('message', 'Password berhasil direset.');
     }
+
+    public function test_regency_admin_cannot_reset_password_of_admin_in_another_regency(): void
+    {
+        DB::table('regencies')->insert(['id' => '6302', 'province_id' => '63', 'name' => 'Kotabaru']);
+        DB::table('districts')->insert(['id' => '6302010', 'regency_id' => '6302', 'name' => 'Pulau Laut Utara']);
+        DB::table('villages')->insert(['id' => '6302010001', 'district_id' => '6302010', 'name' => 'Kotabaru']);
+
+        $otherOfficer = $this->createAdmin('village_officer', 'vil002', '6302', '6302010', '6302010001');
+
+        $this->actingAsAdmin($this->regencyAdmin);
+
+        $response = $this->patchJson(
+            "{$this->baseUrl()}/{$otherOfficer->id}/reset-password",
+            ['password' => 'newpassword123']
+        );
+
+        $response->assertStatus(403);
+    }
 }

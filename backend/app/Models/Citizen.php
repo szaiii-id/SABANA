@@ -46,6 +46,11 @@ class Citizen extends Authenticatable
         return $this->hasMany(AssistanceSubmission::class, 'citizen_id');
     }
 
+    public function registrationLogs()
+    {
+        return $this->hasMany(CitizenRegistrationLog::class, 'citizen_id');
+    }
+
     public function syncWithSearchUsingQueue()
     {
         return true;

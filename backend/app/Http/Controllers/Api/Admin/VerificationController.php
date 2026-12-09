@@ -13,6 +13,7 @@ use App\Services\Admin\VerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 final class VerificationController extends Controller
@@ -61,7 +62,7 @@ final class VerificationController extends Controller
     public function show(Request $request, string $id): JsonResponse
     {
         try {
-            $submission = $this->verificationService->getDetail($id);
+            $submission = $this->verificationService->getDetail($id, $request->user());
 
             if (! $submission) {
                 return response()->json([
@@ -82,6 +83,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationDetailResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
 
@@ -109,6 +112,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -137,6 +142,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -168,6 +175,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -194,6 +203,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -222,6 +233,8 @@ final class VerificationController extends Controller
                 'data' => $this->verificationResource($submission),
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
@@ -250,6 +263,8 @@ final class VerificationController extends Controller
                 'data' => ['count' => $count],
             ], 200);
 
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {

@@ -18,7 +18,8 @@ final readonly class VerificationService
         private SmartCalculationService $smartService,
         private VerificationGuard $guards,
         private VerificationQuotaManager $quota,
-        private VerificationNotifier $notifier
+        private VerificationNotifier $notifier,
+        private AdminRegionScope $regionScope,
     ) {}
 
     /*
@@ -32,9 +33,15 @@ final readonly class VerificationService
         return $this->repository->getByWilayah($admin, $filters);
     }
 
-    public function getDetail(string $id): ?AssistanceSubmission
+    public function getDetail(string $id, Admin $admin): ?AssistanceSubmission
     {
-        return $this->repository->findById($id);
+        $submission = $this->repository->findById($id);
+
+        if ($submission) {
+            $this->regionScope->assertPermits($admin, $submission);
+        }
+
+        return $submission;
     }
 
     /*
@@ -47,6 +54,8 @@ final readonly class VerificationService
     {
         $submission = DB::transaction(function () use ($id, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
+
+            $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'pending', 'disetujui');
             $this->guards->validateProgramActive($submission);
@@ -79,6 +88,8 @@ final readonly class VerificationService
     {
         $submission = DB::transaction(function () use ($id, $notes, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
+
+            $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'pending', 'ditolak');
 
@@ -116,6 +127,8 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $notes, $actor, $revisionItems) {
             $submission = $this->repository->findByIdWithLock($id);
 
+            $this->regionScope->assertPermits($actor, $submission);
+
             $this->guards->validateStatus($submission, 'pending', 'diminta revisi');
 
             if (empty(trim($notes))) {
@@ -149,6 +162,8 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
 
+            $this->regionScope->assertPermits($actor, $submission);
+
             $this->guards->validateStatus($submission, 'validated', 'diselesaikan');
 
             $submission->update([
@@ -178,6 +193,8 @@ final readonly class VerificationService
     {
         $submission = DB::transaction(function () use ($id, $notes, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
+
+            $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'validated', 'dibatalkan persetujuannya');
 
@@ -221,6 +238,8 @@ final readonly class VerificationService
             $submissions = [];
             foreach ($ids as $id) {
                 $submission = $this->repository->findByIdWithLock($id);
+
+                $this->regionScope->assertPermits($actor, $submission);
 
                 if (! $submission) {
                     throw new \Exception("Pengajuan dengan ID {$id} tidak ditemukan.");

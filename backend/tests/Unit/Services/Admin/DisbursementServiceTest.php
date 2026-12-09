@@ -27,7 +27,7 @@ final class DisbursementServiceTest extends TestCase
         Bus::fake();
 
         $this->repository = Mockery::mock(DisbursementRepositoryInterface::class);
-        $this->service = new DisbursementService($this->repository);
+        $this->service = new DisbursementService($this->repository, new \App\Services\Admin\AdminRegionScope);
     }
 
     // ===== HELPER =====

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Models\Admin;
 use App\Repositories\Contracts\ReportRepositoryInterface;
 
 final readonly class ReportService
@@ -12,48 +13,48 @@ final readonly class ReportService
         private ReportRepositoryInterface $reportRepository
     ) {}
 
-    public function budgetSummary(array $filters): array
+    public function budgetSummary(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->budgetSummary($filters);
+        return $this->reportRepository->budgetSummary($filters, $admin);
     }
 
-    public function programRecipients(array $filters): array
+    public function programRecipients(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->programRecipients($filters);
+        return $this->reportRepository->programRecipients($filters, $admin);
     }
 
-    public function mostAppliedPrograms(array $filters): array
+    public function mostAppliedPrograms(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->mostAppliedPrograms($filters);
+        return $this->reportRepository->mostAppliedPrograms($filters, $admin);
     }
 
-    public function citizenRegisteredByAdmin(array $filters): array
+    public function citizenRegisteredByAdmin(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->citizenRegisteredByAdmin($filters);
+        return $this->reportRepository->citizenRegisteredByAdmin($filters, $admin);
     }
 
-    public function readyForDisbursement(array $filters): array
+    public function readyForDisbursement(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->readyForDisbursement($filters);
+        return $this->reportRepository->readyForDisbursement($filters, $admin);
     }
 
-    public function pendingEvaluation(array $filters): array
+    public function pendingEvaluation(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->pendingEvaluation($filters);
+        return $this->reportRepository->pendingEvaluation($filters, $admin);
     }
 
-    public function revokedRecipients(array $filters): array
+    public function revokedRecipients(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->revokedRecipients($filters);
+        return $this->reportRepository->revokedRecipients($filters, $admin);
     }
 
-    public function approvedRecipients(array $filters): array
+    public function approvedRecipients(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->approvedRecipients($filters);
+        return $this->reportRepository->approvedRecipients($filters, $admin);
     }
 
-    public function disbursedRecipients(array $filters): array
+    public function disbursedRecipients(array $filters, Admin $admin): array
     {
-        return $this->reportRepository->disbursedRecipients($filters);
+        return $this->reportRepository->disbursedRecipients($filters, $admin);
     }
 }
