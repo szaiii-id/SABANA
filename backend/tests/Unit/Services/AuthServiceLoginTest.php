@@ -4,7 +4,9 @@ namespace Tests\Unit\Services;
 
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
+use App\Services\OtpManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,7 +23,7 @@ class AuthServiceLoginTest extends TestCase
     {
         parent::setUp();
         $repository = app(CitizenRepositoryInterface::class);
-        $this->service = new AuthService($repository);
+        $this->service = new AuthService($repository, new AuthRateLimiter, new OtpManager($repository));
     }
 
     private function createVerifiedCitizen(string $pin = '123456'): Citizen

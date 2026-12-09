@@ -9,7 +9,9 @@ namespace Tests\Unit\Services;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
+use App\Services\OtpManager;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,7 +30,7 @@ final class AuthServiceTest extends TestCase
         parent::setUp();
 
         $this->repositoryMock = Mockery::mock(CitizenRepositoryInterface::class);
-        $this->service = new AuthService($this->repositoryMock);
+        $this->service = new AuthService($this->repositoryMock, new AuthRateLimiter, new OtpManager($this->repositoryMock));
 
         RateLimiter::clear('login:6371012508900001');
         RateLimiter::clear('login-ip:127.0.0.1');

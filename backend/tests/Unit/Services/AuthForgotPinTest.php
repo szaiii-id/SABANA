@@ -7,7 +7,9 @@ namespace Tests\Unit\Services;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
+use App\Services\OtpManager;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,7 +32,7 @@ final class AuthForgotPinTest extends TestCase
         parent::setUp();
 
         $this->citizenRepo = Mockery::mock(CitizenRepositoryInterface::class);
-        $this->authService = new AuthService($this->citizenRepo);
+        $this->authService = new AuthService($this->citizenRepo, new AuthRateLimiter, new OtpManager($this->citizenRepo));
 
         // ✅ Gunakan UUID valid untuk id
         $uuid = '019e7c38-9783-7102-acd7-3e661698867a';

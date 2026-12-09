@@ -7,7 +7,9 @@ namespace Tests\Unit\Services;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
+use App\Services\OtpManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
@@ -32,7 +34,7 @@ final class AuthServiceForgotResetTest extends TestCase
         RateLimiter::clear('otp-request:6309999999999999');
 
         $repository = app(CitizenRepositoryInterface::class);
-        $this->service = new AuthService($repository);
+        $this->service = new AuthService($repository, new AuthRateLimiter, new OtpManager($repository));
     }
 
     private function createCitizen(): Citizen
