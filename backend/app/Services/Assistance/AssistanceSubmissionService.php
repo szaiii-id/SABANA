@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Assistance;
 
-use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\SubmissionException;
 use App\Jobs\AnalyzeEvidenceJob;
 use App\Jobs\CalculateSmartScoreJob;
@@ -15,6 +14,7 @@ use App\Models\EvaluationLog;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Ai\AnomalyDetectionService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +25,6 @@ final class AssistanceSubmissionService
 {
     public function __construct(
         private readonly AssistanceRepositoryInterface $repository,
-        private readonly FileStorageInterface $storage,
         private readonly SmartCalculationService $smartService,
         private readonly SubmissionHistoryBuilder $history,
         private readonly SubmissionFileHandler $files,
@@ -150,28 +149,37 @@ final class AssistanceSubmissionService
 
     // ===== GET BY REGISTRATION NUMBER =====
 
-    public function getByRegistrationNumber(string $registrationNumber): mixed
+    public function getByRegistrationNumber(string $registrationNumber, string $citizenId): mixed
     {
-        return $this->repository->findByRegistrationNumber($registrationNumber);
+        try {
+            return $this->repository->findByRegistrationNumberForCitizen($registrationNumber, $citizenId);
+        } catch (ModelNotFoundException) {
+            throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
+        }
     }
 
     // ===== CANCEL SUBMISSION =====
 
     public function cancelSubmission(string $registrationNumber, string $citizenId): bool
     {
-        return DB::transaction(function () use ($registrationNumber, $citizenId) {
-            $submission = $this->repository->findByRegistrationNumber($registrationNumber);
-            $publicIds = $submission->evidences->pluck('cloud_public_id')->filter()->toArray();
-            $this->repository->deleteByRegistrationNumber($registrationNumber, $citizenId);
+        try {
+            [$submission, $publicIds] = DB::transaction(function () use ($registrationNumber, $citizenId) {
+                $submission = $this->repository->findByRegistrationNumberForCitizen($registrationNumber, $citizenId);
+                $publicIds = $submission->evidences->pluck('cloud_public_id')->filter()->toArray();
 
-            foreach ($publicIds as $publicId) {
-                $this->storage->delete($publicId);
-            }
+                $this->repository->deleteByRegistrationNumber($registrationNumber, $citizenId);
+                app(AnomalyDetectionService::class)->clearAnomaliesForRelatedSubmissions($submission);
 
-            app(AnomalyDetectionService::class)->clearAnomaliesForRelatedSubmissions($submission);
+                return [$submission, $publicIds];
+            });
+        } catch (ModelNotFoundException) {
+            throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
+        }
 
-            return true;
-        });
+        // Efek eksternal setelah commit: kegagalan storage tidak membatalkan pembatalan.
+        $this->files->cleanup($publicIds);
+
+        return true;
     }
 
     // ===== GET CITIZEN HISTORY =====
@@ -194,10 +202,9 @@ final class AssistanceSubmissionService
     }
     // ===== UPDATE =====
 
-    public function update(string $id, array $payload, array $files): mixed
+    public function update(string $id, string $citizenId, array $payload, array $files): mixed
     {
-        $submission = $this->repository->findById($id);
-        $key = 'update-assistance:'.$submission->citizen_id;
+        $key = 'update-assistance:'.$citizenId.':'.$id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $minutes = ceil(RateLimiter::availableIn($key) / 60);
@@ -206,117 +213,121 @@ final class AssistanceSubmissionService
 
         $isEvaluation = $payload['is_evaluation'] ?? false;
 
-        $result = DB::transaction(function () use ($id, $payload, $files, $isEvaluation) {
+        try {
+            $result = DB::transaction(function () use ($id, $citizenId, $payload, $files, $isEvaluation) {
 
-            $submission = $this->repository->findById($id);
+                $submission = $this->repository->findByIdForCitizenForUpdate($id, $citizenId);
 
-            $staticKeys = [
-                'program_id', 'regency_id', 'district_id', 'village_id',
-                'disbursement_method', 'bank_account_number', 'citizen_id',
-                'is_evaluation', 'files',
-            ];
+                $staticKeys = [
+                    'program_id', 'regency_id', 'district_id', 'village_id',
+                    'disbursement_method', 'bank_account_number', 'citizen_id',
+                    'is_evaluation', 'files',
+                ];
 
-            $allowedInputKeys = collect($submission->program->criteria['inputs'] ?? [])->pluck('key')->toArray();
+                $allowedInputKeys = collect($submission->program->criteria['inputs'] ?? [])->pluck('key')->toArray();
 
-            $dynamicData = collect($payload)->except($staticKeys)
-                ->filter(fn ($v) => ! ($v instanceof UploadedFile))
-                ->only($allowedInputKeys)
-                ->toArray();
+                $dynamicData = collect($payload)->except($staticKeys)
+                    ->filter(fn ($v) => ! ($v instanceof UploadedFile))
+                    ->only($allowedInputKeys)
+                    ->toArray();
 
-            $citizen = $submission->citizen;
-            $dynamicData['nik'] = $citizen->nik;
-            $dynamicData['full_name'] = $citizen->full_name;
-            $dynamicData['family_card_number'] = $citizen->family_card_number;
+                $citizen = $submission->citizen;
+                $dynamicData['nik'] = $citizen->nik;
+                $dynamicData['full_name'] = $citizen->full_name;
+                $dynamicData['family_card_number'] = $citizen->family_card_number;
 
-            // ===== EVALUASI: Buat submission BARU =====
-            if ($isEvaluation) {
-                $newSubmission = $this->repository->createSubmission([
-                    'citizen_id' => $citizen->id,
-                    'program_id' => $submission->program_id,
+                // ===== EVALUASI: Buat submission BARU =====
+                if ($isEvaluation) {
+                    $newSubmission = $this->repository->createSubmission([
+                        'citizen_id' => $citizen->id,
+                        'program_id' => $submission->program_id,
+                        'regency_id' => $payload['regency_id'],
+                        'district_id' => $payload['district_id'],
+                        'village_id' => $payload['village_id'],
+                        'registration_number' => 'SBN-'.strtoupper(str()->random(8)),
+                        'status' => 'pending',
+                        'submission_data' => $dynamicData,
+                        'disbursement_method' => $payload['disbursement_method'],
+                        'bank_account_number' => $payload['bank_account_number'] ?? null,
+                        'last_submission_date' => now(),
+                    ]);
+
+                    // Upload file ke submission BARU
+                    foreach ($files as $fileKey => $file) {
+                        if ($file instanceof UploadedFile) {
+                            $upload = $this->files->upload($file, 'submissions/'.$newSubmission->registration_number, $fileKey);
+                            $this->repository->storeEvidence([
+                                'submission_id' => $newSubmission->id,
+                                'image_type' => $fileKey,
+                                'image_url' => $upload['url'],
+                                'cloud_public_id' => $upload['public_id'],
+                            ]);
+                        }
+                    }
+
+                    // Update EvaluationLog: link ke submission BARU
+                    EvaluationLog::where('submission_id', $submission->id)
+                        ->where('status', 'triggered')
+                        ->update([
+                            'status' => 'updated',
+                            'new_submission_id' => $newSubmission->id,
+                        ]);
+
+                    // Submission LAMA tetap 'evaluation_pending'
+                    $submission->update(['last_submission_date' => now()]);
+
+                    // Notif WA
+                    if ($citizen->whatsapp_number) {
+                        $message = "*[SABANA KALSEL - EVALUASI]*\n\n"
+                            ."Halo {$citizen->full_name},\n\n"
+                            ."Data evaluasi program *{$submission->program->name}* Anda telah diterima.\n"
+                            ."Menunggu verifikasi selanjutnya.\n\n"
+                            .'Terima kasih.';
+
+                        SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
+                            ->afterCommit();
+                    }
+
+                    return $newSubmission;
+                }
+
+                // ===== REVISI: Update submission yang SAMA =====
+                $submission->update([
                     'regency_id' => $payload['regency_id'],
                     'district_id' => $payload['district_id'],
                     'village_id' => $payload['village_id'],
-                    'registration_number' => 'SBN-'.strtoupper(str()->random(8)),
                     'status' => 'pending',
                     'submission_data' => $dynamicData,
                     'disbursement_method' => $payload['disbursement_method'],
                     'bank_account_number' => $payload['bank_account_number'] ?? null,
-                    'last_submission_date' => now(),
                 ]);
 
-                // Upload file ke submission BARU
-                foreach ($files as $key => $file) {
+                foreach ($files as $fileKey => $file) {
                     if ($file instanceof UploadedFile) {
-                        $upload = $this->files->upload($file, 'submissions/'.$newSubmission->registration_number, $key);
-                        $this->repository->storeEvidence([
-                            'submission_id' => $newSubmission->id,
-                            'image_type' => $key,
-                            'image_url' => $upload['url'],
-                            'cloud_public_id' => $upload['public_id'],
-                        ]);
+
+                        $oldEvidence = $submission->evidences()->where('image_type', $fileKey)->first();
+
+                        if ($oldEvidence && $oldEvidence->cloud_public_id) {
+                            $this->files->delete($oldEvidence->cloud_public_id);
+                        }
+
+                        $upload = $this->files->upload($file, 'submissions/'.$submission->registration_number, $fileKey);
+
+                        $submission->evidences()->updateOrCreate(
+                            ['image_type' => $fileKey],
+                            [
+                                'image_url' => $upload['url'],
+                                'cloud_public_id' => $upload['public_id'],
+                            ]
+                        );
                     }
                 }
 
-                // Update EvaluationLog: link ke submission BARU
-                EvaluationLog::where('submission_id', $submission->id)
-                    ->where('status', 'triggered')
-                    ->update([
-                        'status' => 'updated',
-                        'new_submission_id' => $newSubmission->id,
-                    ]);
-
-                // Submission LAMA tetap 'evaluation_pending'
-                $submission->update(['last_submission_date' => now()]);
-
-                // Notif WA
-                if ($citizen->whatsapp_number) {
-                    $message = "*[SABANA KALSEL - EVALUASI]*\n\n"
-                        ."Halo {$citizen->full_name},\n\n"
-                        ."Data evaluasi program *{$submission->program->name}* Anda telah diterima.\n"
-                        ."Menunggu verifikasi selanjutnya.\n\n"
-                        .'Terima kasih.';
-
-                    SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
-                        ->afterCommit();
-                }
-
-                return $newSubmission;
-            }
-
-            // ===== REVISI: Update submission yang SAMA =====
-            $submission->update([
-                'regency_id' => $payload['regency_id'],
-                'district_id' => $payload['district_id'],
-                'village_id' => $payload['village_id'],
-                'status' => 'pending',
-                'submission_data' => $dynamicData,
-                'disbursement_method' => $payload['disbursement_method'],
-                'bank_account_number' => $payload['bank_account_number'] ?? null,
-            ]);
-
-            foreach ($files as $key => $file) {
-                if ($file instanceof UploadedFile) {
-
-                    $oldEvidence = $submission->evidences()->where('image_type', $key)->first();
-
-                    if ($oldEvidence && $oldEvidence->cloud_public_id) {
-                        $this->files->delete($oldEvidence->cloud_public_id);
-                    }
-
-                    $upload = $this->files->upload($file, 'submissions/'.$submission->registration_number, $key);
-
-                    $submission->evidences()->updateOrCreate(
-                        ['image_type' => $key],
-                        [
-                            'image_url' => $upload['url'],
-                            'cloud_public_id' => $upload['public_id'],
-                        ]
-                    );
-                }
-            }
-
-            return $submission;
-        });
+                return $submission;
+            });
+        } catch (ModelNotFoundException) {
+            throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
+        }
 
         // afterCommit: dispatch jobs
         foreach ($result->evidences as $evidence) {
@@ -333,11 +344,11 @@ final class AssistanceSubmissionService
 
     // ===== GET BY ID =====
 
-    public function getById(string $id): mixed
+    public function getById(string $id, string $citizenId): mixed
     {
         try {
-            return $this->repository->findById($id)->load(['program', 'evidences']);
-        } catch (\Exception $e) {
+            return $this->repository->findByIdForCitizen($id, $citizenId)->load(['program', 'evidences']);
+        } catch (ModelNotFoundException) {
             throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
         }
     }

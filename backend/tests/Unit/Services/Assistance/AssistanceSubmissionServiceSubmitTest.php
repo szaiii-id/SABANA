@@ -37,7 +37,6 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
 
         $this->service = new AssistanceSubmissionService(
             $this->repositoryMock,
-            $storageMock,
             $smartMock,
             new SubmissionHistoryBuilder,
             new SubmissionFileHandler($storageMock),
@@ -116,28 +115,17 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
     public function test_update_rate_limited_after_5_attempts(): void
     {
         $citizen = $this->makeCitizen('citizen-update-limited');
-        RateLimiter::clear('update-assistance:'.$citizen->id);
+        $key = 'update-assistance:'.$citizen->id.':uuid-sub-123';
+        RateLimiter::clear($key);
 
-        $key = 'update-assistance:'.$citizen->id;
         for ($i = 0; $i < 5; $i++) {
             RateLimiter::hit($key, 1800);
         }
 
-        // Mock findById untuk update
-        $submission = new AssistanceSubmission;
-        $submission->id = 'uuid-sub-123';
-        $submission->citizen_id = 'citizen-update-limited';
-
-        $this->repositoryMock
-            ->shouldReceive('findById')
-            ->once()
-            ->with('uuid-sub-123')
-            ->andReturn($submission);
-
         $this->expectException(SubmissionException::class);
         $this->expectExceptionMessage('Terlalu banyak perubahan.');
 
-        $this->service->update('uuid-sub-123', ['regency_id' => '6301'], []);
+        $this->service->update('uuid-sub-123', $citizen->id, ['regency_id' => '6301'], []);
     }
 
     // ===== SECURITY =====

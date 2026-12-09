@@ -18,6 +18,8 @@ use Throwable;
 
 final class AssistanceController extends Controller
 {
+    private const MAX_PER_PAGE = 50;
+
     public function __construct(
         private readonly AssistanceSubmissionService $submissionService,
     ) {}
@@ -44,7 +46,7 @@ final class AssistanceController extends Controller
             ], 201);
 
         } catch (SubmissionException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
         } catch (Throwable $e) {
             report($e);
 
@@ -52,16 +54,23 @@ final class AssistanceController extends Controller
         }
     }
 
-    // ===== SHOW =====
+    // ===== SHOW BY REGISTRATION NUMBER =====
 
-    public function show(string $registrationNumber): JsonResponse
+    public function show(Request $request, string $registrationNumber): JsonResponse
     {
         try {
             return response()->json([
                 'success' => true,
-                'data' => $this->submissionService->getByRegistrationNumber($registrationNumber),
+                'data' => $this->submissionService->getByRegistrationNumber(
+                    $registrationNumber,
+                    $this->citizen($request)->id
+                ),
             ]);
-        } catch (Throwable) {
+        } catch (SubmissionException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json(['success' => false, 'message' => 'Data pengajuan tidak ditemukan.'], 404);
         }
     }
@@ -75,8 +84,10 @@ final class AssistanceController extends Controller
 
             return response()->json(['success' => true, 'message' => 'Pengajuan berhasil dibatalkan.']);
         } catch (SubmissionException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
-        } catch (Throwable) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
@@ -86,7 +97,7 @@ final class AssistanceController extends Controller
     public function history(Request $request): JsonResponse
     {
         try {
-            $perPage = (int) $request->input('per_page', 10);
+            $perPage = max(1, min(self::MAX_PER_PAGE, (int) $request->input('per_page', 10)));
             $result = $this->submissionService->getCitizenHistory($this->citizen($request)->id, $perPage);
 
             return response()->json([
@@ -110,7 +121,12 @@ final class AssistanceController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         try {
-            $submission = $this->submissionService->update($id, $request->all(), $request->allFiles());
+            $submission = $this->submissionService->update(
+                $id,
+                $this->citizen($request)->id,
+                $request->all(),
+                $request->allFiles()
+            );
 
             return response()->json([
                 'success' => true,
@@ -118,7 +134,7 @@ final class AssistanceController extends Controller
                 'data' => ['registration_number' => $submission->registration_number, 'status' => $submission->status],
             ]);
         } catch (SubmissionException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
         } catch (Throwable $e) {
             report($e);
 
@@ -128,26 +144,38 @@ final class AssistanceController extends Controller
 
     // ===== SHOW BY ID =====
 
-    public function showById(string $id): JsonResponse
+    public function showById(Request $request, string $id): JsonResponse
     {
         try {
             return response()->json([
                 'success' => true,
-                'data' => new SubmissionDetailResource($this->submissionService->getById($id)),
+                'data' => new SubmissionDetailResource(
+                    $this->submissionService->getById($id, $this->citizen($request)->id)
+                ),
             ]);
-        } catch (Throwable) {
+        } catch (SubmissionException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json(['success' => false, 'message' => 'Data pengajuan tidak ditemukan.'], 404);
         }
     }
 
     // ===== DOWNLOAD RECEIPT =====
 
-    public function downloadReceipt(string $id, AssistanceExportService $exportService): mixed
+    public function downloadReceipt(Request $request, string $id, AssistanceExportService $exportService): mixed
     {
         try {
-            return $exportService->generateReceiptPdf($id)->download('BUKTI_SABANA_'.$id.'.pdf');
+            return $exportService
+                ->generateReceiptPdf($id, $this->citizen($request)->id)
+                ->download('BUKTI_SABANA_'.$id.'.pdf');
+        } catch (SubmissionException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $this->errorStatus($e));
         } catch (Throwable $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getCode() === 403 ? 403 : 404);
+            report($e);
+
+            return response()->json(['success' => false, 'message' => 'Data pengajuan tidak ditemukan.'], 404);
         }
     }
 
@@ -156,5 +184,12 @@ final class AssistanceController extends Controller
     private function citizen(Request $request): Citizen
     {
         return $request->user();
+    }
+
+    private function errorStatus(SubmissionException $e): int
+    {
+        $code = $e->getCode();
+
+        return $code >= 400 && $code < 600 ? $code : 422;
     }
 }

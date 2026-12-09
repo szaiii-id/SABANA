@@ -47,7 +47,6 @@ final class GetCitizenHistoryTest extends TestCase
         );
         $this->service = new AssistanceSubmissionService(
             $this->repository,
-            $this->storage,
             $this->smartService,
             new SubmissionHistoryBuilder,
             new SubmissionFileHandler($this->storage),

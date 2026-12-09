@@ -2,13 +2,14 @@
 
 namespace App\Services\Assistance;
 
+use App\Exceptions\SubmissionException;
 use App\Models\AssistanceSubmission;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
 class AssistanceExportService
 {
-    public function generateReceiptPdf(string $id)
+    public function generateReceiptPdf(string $id, string $citizenId)
     {
         $submission = AssistanceSubmission::with([
             'citizen',
@@ -19,14 +20,17 @@ class AssistanceExportService
             'district',
             'village',
             'verifications',
-        ])->find($id);
+        ])
+            ->whereKey($id)
+            ->where('citizen_id', $citizenId)
+            ->first();
 
         if (! $submission) {
-            throw new \Exception('Data pengajuan tidak ditemukan.', 404);
+            throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
         }
 
         if ($submission->status === 'needs_revision') {
-            throw new \Exception('Tidak dapat download PDF. Silakan lengkapi perbaikan terlebih dahulu.', 403);
+            throw new SubmissionException('Tidak dapat download PDF. Silakan lengkapi perbaikan terlebih dahulu.', 403);
         }
 
         $data = [

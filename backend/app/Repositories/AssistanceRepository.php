@@ -34,6 +34,14 @@ class AssistanceRepository implements AssistanceRepositoryInterface
             ->firstOrFail();
     }
 
+    public function findByRegistrationNumberForCitizen(string $registrationNumber, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with(['program', 'evidences'])
+            ->where('registration_number', $registrationNumber)
+            ->where('citizen_id', $citizenId)
+            ->firstOrFail();
+    }
+
     public function getHistoryByCitizenId(string $citizenId, int $perPage = 10): LengthAwarePaginator
     {
         return AssistanceSubmission::with(['program', 'evidences'])
@@ -52,11 +60,36 @@ class AssistanceRepository implements AssistanceRepositoryInterface
 
     public function findById(string $id): AssistanceSubmission
     {
-        return AssistanceSubmission::with([
+        return AssistanceSubmission::with($this->detailRelations())->findOrFail($id);
+    }
+
+    public function findByIdForCitizen(string $id, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with($this->detailRelations())
+            ->whereKey($id)
+            ->where('citizen_id', $citizenId)
+            ->firstOrFail();
+    }
+
+    public function findByIdForCitizenForUpdate(string $id, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with($this->detailRelations())
+            ->whereKey($id)
+            ->where('citizen_id', $citizenId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function detailRelations(): array
+    {
+        return [
             'citizen', 'program', 'evidences',
             'village', 'district', 'regency', 'regency.province', 'verifications',
             'evaluationLog', 'evaluationLogAsNew',
-        ])->findOrFail($id);
+        ];
     }
 
     public function deleteByRegistrationNumber(string $registrationNumber, string $citizenId): bool

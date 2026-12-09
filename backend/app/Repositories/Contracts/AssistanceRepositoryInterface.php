@@ -16,9 +16,15 @@ interface AssistanceRepositoryInterface
 
     public function findByRegistrationNumber(string $registrationNumber): AssistanceSubmission;
 
+    public function findByRegistrationNumberForCitizen(string $registrationNumber, string $citizenId): AssistanceSubmission;
+
     public function getHistoryByCitizenId(string $citizenId, int $perPage = 10): LengthAwarePaginator;
 
     public function findById(string $id): AssistanceSubmission;
+
+    public function findByIdForCitizen(string $id, string $citizenId): AssistanceSubmission;
+
+    public function findByIdForCitizenForUpdate(string $id, string $citizenId): AssistanceSubmission;
 
     public function deleteByRegistrationNumber(string $registrationNumber, string $citizenId): bool;
 

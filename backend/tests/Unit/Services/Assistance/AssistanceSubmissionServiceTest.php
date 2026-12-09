@@ -14,6 +14,7 @@ use App\Services\Assistance\AssistanceSubmissionService;
 use App\Services\Assistance\SubmissionAiFieldBuilder;
 use App\Services\Assistance\SubmissionFileHandler;
 use App\Services\Assistance\SubmissionHistoryBuilder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Bus;
 use Mockery;
@@ -37,7 +38,6 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $smartService = app(SmartCalculationService::class);
         $this->service = new AssistanceSubmissionService(
             $this->repository,
-            $this->storage,
             $smartService,
             new SubmissionHistoryBuilder,
             new SubmissionFileHandler($this->storage),
@@ -72,12 +72,12 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $submission = $this->mockSubmission();
 
         $this->repository
-            ->shouldReceive('findByRegistrationNumber')
-            ->with('SBN-ABC12345')
+            ->shouldReceive('findByRegistrationNumberForCitizen')
+            ->with('SBN-ABC12345', '550e8400-e29b-41d4-a716-446655440001')
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getByRegistrationNumber('SBN-ABC12345');
+        $result = $this->service->getByRegistrationNumber('SBN-ABC12345', '550e8400-e29b-41d4-a716-446655440001');
 
         $this->assertInstanceOf(AssistanceSubmission::class, $result);
     }
@@ -87,12 +87,12 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $submission = $this->mockSubmission();
 
         $this->repository
-            ->shouldReceive('findById')
-            ->with('550e8400-e29b-41d4-a716-446655440000')
+            ->shouldReceive('findByIdForCitizen')
+            ->with('550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001')
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getById('550e8400-e29b-41d4-a716-446655440000');
+        $result = $this->service->getById('550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001');
 
         $this->assertInstanceOf(AssistanceSubmission::class, $result);
     }
@@ -124,14 +124,14 @@ final class AssistanceSubmissionServiceTest extends TestCase
     public function test_get_by_id_not_found_throws(): void
     {
         $this->repository
-            ->shouldReceive('findById')
-            ->with('550e8400-e29b-41d4-a716-446655449999')
+            ->shouldReceive('findByIdForCitizen')
+            ->with('550e8400-e29b-41d4-a716-446655449999', '550e8400-e29b-41d4-a716-446655440001')
             ->once()
-            ->andThrow(new \Exception('Not found'));
+            ->andThrow(new ModelNotFoundException);
 
         $this->expectException(SubmissionException::class);
 
-        $this->service->getById('550e8400-e29b-41d4-a716-446655449999');
+        $this->service->getById('550e8400-e29b-41d4-a716-446655449999', '550e8400-e29b-41d4-a716-446655440001');
     }
 
     public function test_cancel_submission_removes_evidences(): void
@@ -171,11 +171,11 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $submission = $this->mockSubmission();
 
         $this->repository
-            ->shouldReceive('findByRegistrationNumber')
+            ->shouldReceive('findByRegistrationNumberForCitizen')
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getByRegistrationNumber('SBN-TEST');
+        $result = $this->service->getByRegistrationNumber('SBN-TEST', '550e8400-e29b-41d4-a716-446655440001');
 
         $this->assertInstanceOf(AssistanceSubmission::class, $result);
     }
@@ -187,11 +187,11 @@ final class AssistanceSubmissionServiceTest extends TestCase
         $submission = $this->mockSubmission();
 
         $this->repository
-            ->shouldReceive('findByRegistrationNumber')
+            ->shouldReceive('findByRegistrationNumberForCitizen')
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getByRegistrationNumber('SBN-TEST');
+        $result = $this->service->getByRegistrationNumber('SBN-TEST', '550e8400-e29b-41d4-a716-446655440001');
 
         $this->assertNotNull($result);
     }
