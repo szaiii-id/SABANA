@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -79,7 +81,7 @@ final class RegisterControllerTest extends TestCase
         ]);
     }
 
-    public function test_prefill_berhasil_untuk_citizen_belum_terverifikasi(): void
+    public function test_prefill_hanya_mengembalikan_nomor_whatsapp_termasker(): void
     {
         $this->postJson($this->registerUrl(), $this->validData());
 
@@ -90,9 +92,59 @@ final class RegisterControllerTest extends TestCase
             'status' => 'success',
             'data' => [
                 'nik' => '6371012508900001',
-                'full_name' => 'Ahmad Fauzi',
+                'whatsapp_number_masked' => '6281****7890',
             ],
         ]);
+        $response->assertJsonMissingPath('data.full_name');
+        $response->assertJsonMissingPath('data.family_card_number');
+        $response->assertJsonMissingPath('data.whatsapp_number');
+    }
+
+    public function test_reregister_menolak_identitas_tidak_cocok_dan_tidak_mengubah_kredensial(): void
+    {
+        $this->postJson($this->registerUrl(), $this->validData())->assertStatus(201);
+
+        Citizen::query()->where('nik', '6371012508900001')->update([
+            'temporary_pin_expired_at' => now()->subMinute(),
+        ]);
+
+        $response = $this->postJson($this->registerUrl(), $this->validData([
+            'family_card_number' => '6371012508909999',
+            'whatsapp_number' => '6289999999999',
+            'pin' => '654321',
+            'pin_confirmation' => '654321',
+        ]));
+
+        $response->assertStatus(422);
+
+        $citizen = Citizen::query()->where('nik', '6371012508900001')->firstOrFail();
+        $this->assertSame('6281234567890', $citizen->whatsapp_number);
+        $this->assertTrue(Hash::check('123456', $citizen->pin));
+    }
+
+    public function test_reregister_dengan_identitas_cocok_hanya_mengubah_whatsapp_dan_pin(): void
+    {
+        $this->postJson($this->registerUrl(), $this->validData())->assertStatus(201);
+
+        $citizen = Citizen::query()->where('nik', '6371012508900001')->firstOrFail();
+        $originalKk = $citizen->family_card_number;
+        $citizen->update(['temporary_pin_expired_at' => now()->subMinute()]);
+
+        $response = $this->postJson($this->registerUrl(), $this->validData([
+            'full_name' => '  ahmad fauzi  ',
+            'whatsapp_number' => '6287777777777',
+            'pin' => '654321',
+            'pin_confirmation' => '654321',
+        ]));
+
+        $response->assertStatus(201);
+
+        $citizen->refresh();
+        $this->assertSame('6287777777777', $citizen->whatsapp_number);
+        $this->assertTrue(Hash::check('654321', $citizen->pin));
+        $this->assertSame('Ahmad Fauzi', $citizen->full_name);
+        $this->assertSame($originalKk, $citizen->family_card_number);
+        $this->assertFalse($citizen->is_verified);
     }
 
     // ============================================================
@@ -180,12 +232,18 @@ final class RegisterControllerTest extends TestCase
         $response->assertJsonValidationErrors(['pin']);
     }
 
-    public function test_prefill_gagal_nik_tidak_ditemukan(): void
+    public function test_prefill_nik_tidak_ditemukan_tidak_membocorkan_eksistensi(): void
     {
         $response = $this->getJson($this->prefillUrl('0000000000000000'));
 
-        $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertStatus(200);
+        $response->assertJson([
+            'status' => 'success',
+            'data' => [
+                'nik' => '0000000000000000',
+                'whatsapp_number_masked' => null,
+            ],
+        ]);
     }
 
     // ============================================================

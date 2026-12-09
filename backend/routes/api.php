@@ -38,9 +38,13 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
     Route::post('/kontak', [AspirasiController::class, 'store']);
 
     Route::prefix('auth')->as('auth.')->group(function () {
-        Route::post('/register', RegisterController::class)->name('register');
+        Route::post('/register', RegisterController::class)
+            ->middleware('throttle:registration')
+            ->name('register');
         Route::post('/login', LoginController::class)->name('login');
-        Route::get('/prefill-registration', [RegisterController::class, 'prefill'])->name('prefill.registration');
+        Route::get('/prefill-registration', [RegisterController::class, 'prefill'])
+            ->middleware('throttle:registration')
+            ->name('prefill.registration');
 
         Route::post('/verify-registration', [AccountVerificationController::class, 'verify']);
         Route::post('/resend-registration-otp', [AccountVerificationController::class, 'resend']);

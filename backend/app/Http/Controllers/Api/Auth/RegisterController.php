@@ -79,22 +79,11 @@ final class RegisterController extends Controller
         ]);
 
         try {
-            $data = $this->service->getRegistrationData($validated['nik']);
-
             return response()->json([
                 'status' => 'success',
-                'data' => $data,
+                'data' => $this->service->getRegistrationData($validated['nik']),
             ]);
         } catch (Throwable $e) {
-            if ($e instanceof Exception) {
-                // Business errors → 422
-                return response()->json([
-                    'status' => 'error',
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
-
-            // System errors → 500
             report($e);
 
             return response()->json([

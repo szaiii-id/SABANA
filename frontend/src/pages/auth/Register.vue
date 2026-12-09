@@ -24,7 +24,10 @@
         <span class="text-amber-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">✎</span>
         <div>
           <h3 id="edit-alert-heading" class="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
-          <p class="text-xs font-bold text-amber-700 leading-relaxed">OTP sebelumnya gagal terkirim. Silakan perbaiki nomor WhatsApp Anda.</p>
+          <p class="text-xs font-bold text-amber-700 leading-relaxed">
+            Masukkan kembali Nama Lengkap dan Nomor KK untuk memverifikasi identitas. Hanya nomor WhatsApp dan PIN yang akan diperbarui.
+            <span v-if="oldWhatsappMasked" class="block mt-1">Nomor terdaftar saat ini: <strong>{{ oldWhatsappMasked }}</strong></span>
+          </p>
         </div>
       </aside>
     </Transition>
@@ -79,7 +82,6 @@
           label="Nomor KK"
           type="numeric"
           :maxlength="16"
-          :disabled="isEditMode"
           :error="errors.family_card_number.isError"
           :error-message="errors.family_card_number.message"
           @update:model-value="(val: string) => formatNumeric('family_card_number', 16, val)"
@@ -91,7 +93,6 @@
       <FormField 
         v-model="formData.full_name"
         label="Nama Lengkap (Sesuai KTP)"
-        :disabled="isEditMode"
         :error="errors.full_name.isError"
         :error-message="errors.full_name.message"
         @blur="v$.full_name.$touch()"
@@ -251,6 +252,7 @@ const { isSubmitting, authError, submitRegistration } = useAuth();
 // ===== STATE =====
 const isEditMode = computed<boolean>(() => route.query.edit === 'true');
 const isLoadingPrefill = ref<boolean>(false);
+const oldWhatsappMasked = ref<string>('');
 const abortController = ref<AbortController | null>(null);
 
 const getInitialFormData = (): RegisterPayload & { agree_terms: boolean } => ({
@@ -299,12 +301,15 @@ const loadPrefillData = async (): Promise<void> => {
     });
     
     const data = response.data?.data || response.data;
-    
+
+    // The prefill endpoint no longer returns PII. Only the NIK and a masked
+    // WhatsApp number are provided; identity fields must be re-entered.
     formData.value.nik = data.nik || nik;
-    formData.value.family_card_number = data.family_card_number || '';
-    formData.value.full_name = data.full_name || '';
-    formData.value.whatsapp_number = data.whatsapp_number || (route.query.wa as string) || '';
+    formData.value.family_card_number = '';
+    formData.value.full_name = '';
+    formData.value.whatsapp_number = '';
     formData.value.agree_terms = true;
+    oldWhatsappMasked.value = data.whatsapp_number_masked || '';
   } catch (error: unknown) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       return;

@@ -73,30 +73,23 @@ final class CitizenService
     }
 
     /**
-     * Get registration prefill data for unverified citizen.
-     * Used when user wants to fix incorrect WhatsApp number.
+     * Get non-sensitive prefill hints for an unverified citizen.
      *
-     * @return array<string, string>
+     * Only the requested NIK and a masked WhatsApp number are returned.
+     * Name, KK and the full WhatsApp number must never be exposed here:
+     * NIKs are enumerable and this endpoint is unauthenticated.
      *
-     * @throws Exception
+     * @return array{nik: string, whatsapp_number_masked: ?string}
      */
     public function getRegistrationData(string $nik): array
     {
         $citizen = $this->citizenRepository->findByNik($nik);
 
-        if (! $citizen) {
-            throw new Exception('Data pendaftar tidak ditemukan.');
-        }
-
-        if ($citizen->is_verified) {
-            throw new Exception('Akun ini sudah terverifikasi. Tidak dapat mengubah data.');
-        }
-
         return [
-            'nik' => $citizen->nik,
-            'family_card_number' => $citizen->family_card_number,
-            'full_name' => $citizen->full_name,
-            'whatsapp_number' => $citizen->whatsapp_number,
+            'nik' => $nik,
+            'whatsapp_number_masked' => $citizen && ! $citizen->is_verified
+                ? $this->maskWhatsapp($citizen->whatsapp_number)
+                : null,
         ];
     }
 
@@ -138,21 +131,54 @@ final class CitizenService
         string $hashedOtp,
         $otpExpiry
     ): void {
+        // Prove knowledge of the registered identity before allowing the
+        // contact number (and therefore the account) to be taken over.
+        if (! $this->identityMatches($citizen, $data)) {
+            Log::warning('Citizen re-registration identity mismatch', [
+                'nik' => $data['nik'],
+                'ip' => request()->ip(),
+            ]);
+
+            throw new Exception('Data identitas tidak cocok dengan data pendaftaran sebelumnya.');
+        }
+
         Log::info('Citizen re-registration', [
             'nik' => $data['nik'],
-            'old_whatsapp' => $citizen->whatsapp_number,
-            'new_whatsapp' => $data['whatsapp_number'],
-            'reason' => 'OTP expired, re-register with new data',
+            'old_whatsapp' => $this->maskWhatsapp($citizen->whatsapp_number),
+            'new_whatsapp' => $this->maskWhatsapp($data['whatsapp_number']),
+            'reason' => 'OTP expired, contact number corrected',
         ]);
 
+        // Identity fields are intentionally not overwritten.
         $this->citizenRepository->update($citizen->id, [
-            'family_card_number' => $data['family_card_number'],
-            'full_name' => $data['full_name'],
             'whatsapp_number' => $data['whatsapp_number'],
             'pin' => $hashedPin,
             'temporary_pin' => $hashedOtp,
             'temporary_pin_expired_at' => $otpExpiry,
         ]);
+    }
+
+    private function identityMatches(Citizen $citizen, array $data): bool
+    {
+        $normalizeName = static fn (string $value): string => mb_strtoupper(
+            preg_replace('/\s+/', ' ', trim($value)) ?? ''
+        );
+
+        $submittedKk = preg_replace('/\D/', '', (string) $data['family_card_number']);
+
+        return $submittedKk === $citizen->family_card_number
+            && $normalizeName((string) $data['full_name']) === $normalizeName($citizen->full_name);
+    }
+
+    private function maskWhatsapp(string $number): string
+    {
+        $length = strlen($number);
+
+        if ($length <= 8) {
+            return str_repeat('*', max(0, $length - 4)).substr($number, -4);
+        }
+
+        return substr($number, 0, 4).'****'.substr($number, -4);
     }
 
     private function createNewCitizen(
