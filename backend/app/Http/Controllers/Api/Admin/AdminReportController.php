@@ -43,7 +43,6 @@ final class AdminReportController extends Controller
     private function streamPdf(string $view, array $data, string $filename): Response
     {
         $pdf = Pdf::loadView($view, $data);
-        $pdf->getDomPDF()->set_option('isPhpEnabled', true);
 
         return $pdf->stream($filename);
     }

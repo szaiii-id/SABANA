@@ -440,4 +440,13 @@ final class ForgotPinControllerTest extends TestCase
             'tokenable_type' => Citizen::class,
         ]);
     }
+
+    public function test_forgot_pin_dibatasi_lima_permintaan_per_menit(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson($this->sendOtpUrl(), [])->assertStatus(422);
+        }
+
+        $this->postJson($this->sendOtpUrl(), [])->assertStatus(429);
+    }
 }
