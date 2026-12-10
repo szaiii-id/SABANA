@@ -146,6 +146,43 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
     }
 
     /** @test */
+    public function test_submit_allows_when_only_revoked_submissions_exist(): void
+    {
+        $program = AssistanceProgram::query()->create([
+            'name' => 'Revoked Quota Program '.uniqid(),
+            'description' => 'Deskripsi',
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDays(30),
+            'quota_total' => 1,
+            'benefit_amount' => 500000,
+            'status' => 'active',
+        ]);
+
+        AssistanceSubmission::query()->create([
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $program->id,
+            'registration_number' => 'SBN-REV001',
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'status' => 'revoked',
+            'submission_data' => ['usia' => 30],
+            'disbursement_method' => 'bpd_transfer',
+        ]);
+
+        $submission = $this->service->submit($this->citizen, [
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'disbursement_method' => 'bpd_transfer',
+            'bank_account_number' => '1234567890',
+        ], []);
+
+        $this->assertSame('pending', $submission->status);
+    }
+
+    /** @test */
     public function test_submit_throws_when_quota_full(): void
     {
         $fullProgram = AssistanceProgram::query()->create([

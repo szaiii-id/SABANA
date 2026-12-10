@@ -123,7 +123,7 @@ class AssistanceRepository implements AssistanceRepositoryInterface
     public function countActiveByProgram(string $programId): int
     {
         return AssistanceSubmission::where('program_id', $programId)
-            ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
+            ->whereIn('status', AssistanceSubmission::QUOTA_STATUSES)
             ->count();
     }
 

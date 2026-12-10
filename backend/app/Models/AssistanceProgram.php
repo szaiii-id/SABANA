@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 final class AssistanceProgram extends Model
@@ -122,25 +121,5 @@ final class AssistanceProgram extends Model
     {
         return isset($this->ai_config['documents'][$documentKey]['nlp_match'])
             && $this->ai_config['documents'][$documentKey]['nlp_match'] === true;
-    }
-
-    /**
-     * ✅ TAMBAH INI: Submissions count dengan cache 1 jam.
-     */
-    public function getSubmissionsCountAttribute()
-    {
-        return Cache::remember(
-            "program_{$this->id}_submissions_count",
-            3600, // 1 jam
-            fn () => $this->submissions()->count()
-        );
-    }
-
-    /**
-     * ✅ Clear cache saat submission berubah.
-     */
-    public function clearSubmissionsCountCache(): void
-    {
-        Cache::forget("program_{$this->id}_submissions_count");
     }
 }
