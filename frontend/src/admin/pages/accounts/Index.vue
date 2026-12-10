@@ -50,8 +50,12 @@
       :message="deleteMessage" 
       :submitting="isSubmitting" 
       @close="isDeleteModalOpen = false" 
-      @confirm="executeDelete" 
-    />
+      @confirm="executeDelete"
+    >
+      <template #message>
+        Anda akan menonaktifkan akun <strong>{{ deleteTarget?.name }}</strong> ({{ deleteTarget?.nip }}). Akun tidak dapat login sampai diaktifkan kembali.
+      </template>
+    </DeleteConfirmModal>
 
     <ResetPasswordModal 
       :open="isResetModalOpen"
@@ -423,7 +427,7 @@ const handleSave = async () => {
 
 const confirmDelete = (account: AccountData) => {
   deleteTarget.value = account;
-  deleteMessage.value = `Anda akan menonaktifkan akun <strong>${account.name}</strong> (${account.nip}). Akun tidak dapat login sampai diaktifkan kembali.`;
+  deleteMessage.value = `Anda akan menonaktifkan akun ${account.name} (${account.nip}). Akun tidak dapat login sampai diaktifkan kembali.`;
   isDeleteModalOpen.value = true;
 };
 

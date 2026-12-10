@@ -1,3 +1,4 @@
+import { session } from '../../lib/session';
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 const adminApi = axios.create({
@@ -10,7 +11,7 @@ const adminApi = axios.create({
 });
 
 adminApi.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = localStorage.getItem('admin_token');
+  const token = session.getAdminToken();
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -34,8 +35,7 @@ adminApi.interceptors.response.use(
     const serverMessage = error.response.data?.message;
 
     if (status === 401) {
-      localStorage.removeItem('admin_token');
-      localStorage.removeItem('admin_user');
+      session.clearAdmin();
       
       const adminPrefix = import.meta.env.VITE_ADMIN_PORTAL_PREFIX || 'sabana-center-63';
       const loginPath = `/${adminPrefix}/login`;

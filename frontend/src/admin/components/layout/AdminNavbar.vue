@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import { session } from '../../../lib/session';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -58,8 +59,7 @@ const adminInfo = ref<{ name: string; initial: string; roleLabel: string }>({
 
 const parseAdminInfo = () => {
   try {
-    const rawData = localStorage.getItem('admin_user');
-    const data = rawData ? JSON.parse(rawData) : null;
+    const data = session.getAdminUser();
     
     const name = data?.name || 'Administrator';
     const role = data?.role || 'village_officer';

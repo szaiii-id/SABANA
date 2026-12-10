@@ -1,5 +1,6 @@
 import { ref, onUnmounted } from 'vue';
 import AuthService from '../services/AuthService';
+import { session } from '../../lib/session';
 import type { LoginPayload, LoginResponse } from '../types/auth';
 
 interface ApiError {
@@ -36,8 +37,7 @@ export function useAuth() {
         throw new Error('Format data dari server tidak sesuai.');
       }
 
-      localStorage.setItem('admin_token', token);
-      localStorage.setItem('admin_user', JSON.stringify(admin));
+      session.setAdminSession(token, admin);
 
       startSessionRefresh();
 
@@ -63,7 +63,7 @@ export function useAuth() {
     if (refreshTimer) clearInterval(refreshTimer);
 
     refreshTimer = setInterval(async () => {
-      const token = localStorage.getItem('admin_token');
+      const token = session.getAdminToken();
       if (!token) {
         clearSessionRefresh();
         return;
@@ -75,7 +75,7 @@ export function useAuth() {
         const err = error as ApiError;
 
         if (err.response?.status === 401) {
-          localStorage.setItem('admin_session_expired', 'true');
+          session.markAdminSessionExpired();
           handleLogout();
         }
       }
@@ -123,8 +123,7 @@ export function useAuth() {
     } catch (error: unknown) {
       console.error('API logout error, clearing local session anyway.');
     } finally {
-      localStorage.removeItem('admin_token');
-      localStorage.removeItem('admin_user');
+      session.clearAdmin();
       
       clearCountdown();
       clearSessionRefresh();
