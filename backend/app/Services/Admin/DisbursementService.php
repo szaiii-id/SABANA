@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Jobs\SendWhatsAppJob;
 use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
@@ -35,11 +36,11 @@ final readonly class DisbursementService
             $this->regionScope->assertPermits($officer, $submission);
 
             if ($submission->status !== 'validated') {
-                throw new \Exception('Hanya submission yang sudah disetujui yang bisa disalurkan.');
+                throw new DomainException('Hanya submission yang sudah disetujui yang bisa disalurkan.');
             }
 
             if ($submission->disbursement()->exists()) {
-                throw new \Exception('Bantuan sudah disalurkan.');
+                throw new DomainException('Bantuan sudah disalurkan.');
             }
 
             $disbursement = $this->repository->create([

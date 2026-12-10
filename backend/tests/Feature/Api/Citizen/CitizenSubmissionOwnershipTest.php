@@ -10,11 +10,13 @@ use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class CitizenSubmissionOwnershipTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private Citizen $owner;
 
@@ -25,6 +27,7 @@ final class CitizenSubmissionOwnershipTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedRegions();
 
         Bus::fake();
 

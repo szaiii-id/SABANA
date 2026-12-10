@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RegisterCitizenRequest;
 use App\Http\Resources\Admin\RegisteredCitizenResource;
@@ -158,7 +159,7 @@ class CitizenRegistrationController extends Controller
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
-            if ($e instanceof \Exception) {
+            if ($e instanceof DomainException) {
                 return response()->json([
                     'status' => 'error',
                     'message' => $e->getMessage(),
@@ -227,7 +228,7 @@ class CitizenRegistrationController extends Controller
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
-            if ($e instanceof \Exception) {
+            if ($e instanceof DomainException) {
                 return response()->json([
                     'status' => 'error',
                     'message' => $e->getMessage(),
@@ -263,7 +264,7 @@ class CitizenRegistrationController extends Controller
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
-            if ($e instanceof \Exception) {
+            if ($e instanceof DomainException) {
                 return response()->json([
                     'status' => 'error',
                     'message' => $e->getMessage(),
@@ -377,7 +378,7 @@ class CitizenRegistrationController extends Controller
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
-            if ($e instanceof \Exception) {
+            if ($e instanceof DomainException) {
                 return response()->json([
                     'status' => 'error',
                     'message' => $e->getMessage(),

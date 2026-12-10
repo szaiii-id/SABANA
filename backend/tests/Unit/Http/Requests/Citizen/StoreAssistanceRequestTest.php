@@ -7,11 +7,19 @@ use App\Models\AssistanceProgram;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 class StoreAssistanceRequestTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedRegions();
+    }
 
     private function validate(array $data): array
     {

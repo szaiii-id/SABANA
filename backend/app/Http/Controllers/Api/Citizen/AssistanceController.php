@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\Citizen;
 use App\Exceptions\SubmissionException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Citizen\StoreAssistanceRequest;
+use App\Http\Requests\Citizen\UpdateAssistanceRequest;
 use App\Http\Resources\SubmissionDetailResource;
 use App\Http\Resources\SubmissionHistoryResource;
 use App\Models\Citizen;
@@ -118,7 +119,7 @@ final class AssistanceController extends Controller
 
     // ===== UPDATE =====
 
-    public function update(Request $request, string $id): JsonResponse
+    public function update(UpdateAssistanceRequest $request, string $id): JsonResponse
     {
         try {
             $submission = $this->submissionService->update(

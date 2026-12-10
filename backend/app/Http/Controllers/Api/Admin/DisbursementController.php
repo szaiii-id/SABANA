@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkStoreDisbursementRequest;
 use App\Http\Requests\Admin\StoreDisbursementRequest;
@@ -64,7 +65,7 @@ final class DisbursementController extends Controller
             ], 201);
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -90,7 +91,7 @@ final class DisbursementController extends Controller
                         'submission', $id, null,
                     );
 
-                } catch (\Exception $e) {
+                } catch (DomainException $e) {
                     $errors[] = ['submission_id' => $id, 'error' => $e->getMessage()];
                 }
             }

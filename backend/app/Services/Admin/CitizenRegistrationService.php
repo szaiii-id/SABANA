@@ -2,13 +2,13 @@
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Jobs\IndexCitizenJob;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Admin;
 use App\Models\Citizen;
 use App\Models\CitizenRegistrationLog;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
-use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -32,11 +32,11 @@ class CitizenRegistrationService
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
             if ($existing && $existing->is_verified) {
-                throw new Exception('NIK ini sudah terdaftar dan aktif.');
+                throw new DomainException('NIK ini sudah terdaftar dan aktif.');
             }
 
             if (empty($data['whatsapp_number'])) {
-                throw new Exception('Nomor WhatsApp wajib diisi untuk mengirim PIN akses.');
+                throw new DomainException('Nomor WhatsApp wajib diisi untuk mengirim PIN akses.');
             }
 
             $accessPin = (string) random_int(100000, 999999);
@@ -111,7 +111,7 @@ class CitizenRegistrationService
             $existing = $this->repository->findByNikWithLock($data['nik']);
 
             if ($existing && $existing->is_verified) {
-                throw new Exception('NIK ini sudah terdaftar dan aktif.');
+                throw new DomainException('NIK ini sudah terdaftar dan aktif.');
             }
 
             $randomPin = (string) random_int(100000, 999999);
@@ -175,7 +175,7 @@ class CitizenRegistrationService
             $this->assertCitizenAccessible($citizen, $admin);
 
             if (! $citizen->whatsapp_number) {
-                throw new Exception('Warga tidak memiliki nomor WhatsApp.');
+                throw new DomainException('Warga tidak memiliki nomor WhatsApp.');
             }
 
             $newPin = (string) random_int(100000, 999999);
@@ -230,7 +230,7 @@ class CitizenRegistrationService
             if (! empty($data['nik']) && $data['nik'] !== $citizen->nik) {
                 $exists = $this->repository->findByNik($data['nik']);
                 if ($exists && $exists->id !== $citizen->id) {
-                    throw new Exception('NIK sudah digunakan oleh warga lain.');
+                    throw new DomainException('NIK sudah digunakan oleh warga lain.');
                 }
             }
 

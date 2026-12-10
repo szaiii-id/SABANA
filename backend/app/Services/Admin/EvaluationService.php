@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Jobs\SendWhatsAppJob;
 use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
@@ -59,11 +60,11 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $evaluationLog) {
-                throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
+                throw new DomainException('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
             if (! $evaluationLog->new_submission_id) {
-                throw new \Exception('Submission evaluasi belum tersedia.');
+                throw new DomainException('Submission evaluasi belum tersedia.');
             }
 
             $submission = AssistanceSubmission::where('id', $evaluationLog->new_submission_id)
@@ -71,7 +72,7 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $submission) {
-                throw new \Exception('Submission tidak ditemukan.');
+                throw new DomainException('Submission tidak ditemukan.');
             }
 
             $this->regionScope->assertPermits($actor, $submission);
@@ -134,15 +135,15 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $evaluationLog) {
-                throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
+                throw new DomainException('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
             if (! $evaluationLog->new_submission_id) {
-                throw new \Exception('Submission evaluasi belum tersedia.');
+                throw new DomainException('Submission evaluasi belum tersedia.');
             }
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan penolakan evaluasi wajib diisi.');
+                throw new DomainException('Alasan penolakan evaluasi wajib diisi.');
             }
 
             $submission = AssistanceSubmission::where('id', $evaluationLog->new_submission_id)
@@ -150,7 +151,7 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $submission) {
-                throw new \Exception('Submission tidak ditemukan.');
+                throw new DomainException('Submission tidak ditemukan.');
             }
 
             $this->regionScope->assertPermits($actor, $submission);
@@ -215,17 +216,17 @@ final readonly class EvaluationService
         $program = $submission->program;
 
         if (! $program) {
-            throw new \Exception('Program tidak ditemukan.');
+            throw new DomainException('Program tidak ditemukan.');
         }
 
         $now = now();
 
         if ($program->start_date && $now->lt($program->start_date)) {
-            throw new \Exception("Program '{$program->name}' belum dimulai. Mulai tanggal: {$program->start_date->format('d M Y')}.");
+            throw new DomainException("Program '{$program->name}' belum dimulai. Mulai tanggal: {$program->start_date->format('d M Y')}.");
         }
 
         if ($program->end_date && $now->gt($program->end_date)) {
-            throw new \Exception("Program '{$program->name}' sudah berakhir pada: {$program->end_date->format('d M Y')}.");
+            throw new DomainException("Program '{$program->name}' sudah berakhir pada: {$program->end_date->format('d M Y')}.");
         }
     }
 

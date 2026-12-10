@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ApproveEvaluationRequest;
 use App\Http\Requests\Admin\RevokeEvaluationRequest;
@@ -61,7 +62,7 @@ final class EvaluationController extends Controller
             ], 200);
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -87,7 +88,7 @@ final class EvaluationController extends Controller
             ], 200);
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);

@@ -10,6 +10,7 @@ use App\Models\Citizen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 #[Group('feature')]
@@ -17,8 +18,15 @@ use Tests\TestCase;
 final class AssistanceControllerSubmitTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private string $endpoint = '/api/v1/citizen/assistance/submit';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedRegions();
+    }
 
     private function authenticate(): Citizen
     {

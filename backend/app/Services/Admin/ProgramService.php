@@ -6,6 +6,7 @@ namespace App\Services\Admin;
 
 use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\Storage\FileStorageInterface;
+use App\Exceptions\DomainException;
 use App\Exceptions\ProgramHasActiveSubmissionsException;
 use App\Jobs\AnalyzeEvidenceJob;
 use App\Jobs\CalculateSmartScoreJob;
@@ -38,7 +39,7 @@ final class ProgramService
     {
         // Cegah duplikasi nama (user klik 2x saat jaringan lambat)
         if (AssistanceProgram::where('name', $data['name'])->exists()) {
-            throw new \RuntimeException("Program dengan nama '{$data['name']}' sudah ada.");
+            throw new DomainException("Program dengan nama '{$data['name']}' sudah ada.");
         }
 
         $data['slug'] = $this->dataBuilder->generateUniqueSlug($data['name']);
@@ -75,7 +76,7 @@ final class ProgramService
 
         if (! empty($data['name'])) {
             if ($this->programRepository->existsByNameExcludingId($data['name'], $id)) {
-                throw new \RuntimeException("Nama program '{$data['name']}' sudah digunakan.");
+                throw new DomainException("Nama program '{$data['name']}' sudah digunakan.");
             }
 
             $data['slug'] = $this->dataBuilder->generateUniqueSlug($data['name'], $id);
@@ -206,7 +207,7 @@ final class ProgramService
         }
 
         if ($program->status !== 'active') {
-            throw new \RuntimeException('Hanya program aktif yang dapat ditutup.');
+            throw new DomainException('Hanya program aktif yang dapat ditutup.');
         }
 
         $this->programRepository->update($program, ['status' => 'closed']);
@@ -229,7 +230,7 @@ final class ProgramService
         }
 
         if ($program->status !== 'closed') {
-            throw new \RuntimeException('Hanya program tertutup yang dapat dibuka kembali.');
+            throw new DomainException('Hanya program tertutup yang dapat dibuka kembali.');
         }
 
         $this->programRepository->update($program, ['status' => 'active']);

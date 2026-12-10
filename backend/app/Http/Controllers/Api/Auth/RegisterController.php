@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\CitizenResource;
 use App\Services\CitizenService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -44,7 +44,7 @@ final class RegisterController extends Controller
                 'data' => new CitizenResource($citizen),
             ], 201);
         } catch (Throwable $e) {
-            if ($e instanceof Exception) {
+            if ($e instanceof DomainException) {
                 // Business errors → 422
                 return response()->json([
                     'status' => 'error',

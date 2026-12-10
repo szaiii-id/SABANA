@@ -51,7 +51,7 @@ final class AuthRateLimiterTest extends TestCase
         $this->limiter->hit($key, 60);
         $this->limiter->hit($key, 60);
 
-        $this->assertSame(2, RateLimiter::attempts($key));
+        $this->assertSame(2, (int) RateLimiter::attempts($key));
     }
 
     public function test_clear_resets_all_given_keys(): void

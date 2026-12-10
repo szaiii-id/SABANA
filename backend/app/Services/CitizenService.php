@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\SearchEngineInterface;
+use App\Exceptions\DomainException;
 use App\Jobs\IndexCitizenJob;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
-use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -103,7 +103,7 @@ final class CitizenService
     private function validateExistingCitizen(Citizen $citizen): void
     {
         if ($citizen->is_verified) {
-            throw new Exception(
+            throw new DomainException(
                 'NIK ini sudah terdaftar. Gunakan fitur Lupa PIN jika Anda pemilik akun.'
             );
         }
@@ -118,7 +118,7 @@ final class CitizenService
                 $waitMessage = "{$waitSeconds} detik";
             }
 
-            throw new Exception(
+            throw new DomainException(
                 "Kode verifikasi masih berlaku. Cek WhatsApp Anda atau tunggu {$waitMessage} untuk kirim ulang."
             );
         }
@@ -139,7 +139,7 @@ final class CitizenService
                 'ip' => request()->ip(),
             ]);
 
-            throw new Exception('Data identitas tidak cocok dengan data pendaftaran sebelumnya.');
+            throw new DomainException('Data identitas tidak cocok dengan data pendaftaran sebelumnya.');
         }
 
         Log::info('Citizen re-registration', [

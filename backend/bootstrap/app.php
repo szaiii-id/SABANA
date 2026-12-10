@@ -1,5 +1,7 @@
 <?php
 
+use App\Exceptions\DomainException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -8,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -42,5 +45,29 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'Data tidak ditemukan.',
                 ], 404);
             }
+        });
+
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if (! $request->expectsJson() && ! $request->is('api/*')) {
+                return;
+            }
+
+            // Let the framework render HTTP and authentication exceptions with
+            // their proper status (401/403/404/429).
+            if ($e instanceof HttpExceptionInterface || $e instanceof AuthenticationException) {
+                return;
+            }
+
+            if ($e instanceof DomainException) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan pada server. Silakan coba lagi nanti.',
+            ], 500);
         });
     })->create();

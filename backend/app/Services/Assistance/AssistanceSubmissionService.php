@@ -143,7 +143,7 @@ final class AssistanceSubmissionService
         } catch (\Throwable $e) {
             $this->files->cleanup($uploadedPublicIds);
             Log::error('SUBMISSION_FAILED: '.$e->getMessage());
-            throw new SubmissionException('Gagal memproses pengajuan: '.$e->getMessage());
+            throw new SubmissionException('Terjadi kesalahan pada sistem. Silakan coba lagi.', 500);
         }
     }
 

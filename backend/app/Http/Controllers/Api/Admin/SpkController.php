@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\SpkService;
 use Illuminate\Http\JsonResponse;
@@ -45,7 +46,7 @@ final class SpkController extends Controller
                 'status' => 'success',
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
@@ -66,7 +67,7 @@ final class SpkController extends Controller
                 'status' => 'success',
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
@@ -87,7 +88,7 @@ final class SpkController extends Controller
                 'status' => 'success',
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),

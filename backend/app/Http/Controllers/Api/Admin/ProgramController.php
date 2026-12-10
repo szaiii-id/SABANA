@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Exceptions\ProgramHasActiveSubmissionsException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProgramRequest;
@@ -83,7 +84,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -127,7 +128,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -167,7 +168,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -213,7 +214,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -255,7 +256,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -297,7 +298,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -339,7 +340,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SubmitCitizenAssistanceRequest;
 use App\Http\Resources\Admin\SubmittedAssistanceResource;
@@ -64,7 +65,7 @@ final class CitizenAssistanceController extends Controller
                 'data' => new SubmittedAssistanceResource($submission),
             ], 201);
 
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),

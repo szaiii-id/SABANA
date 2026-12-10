@@ -11,11 +11,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class AssistanceControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private Citizen $citizen;
 
@@ -24,6 +26,7 @@ final class AssistanceControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedRegions();
         Bus::fake();
         Storage::fake('cloudinary');
 

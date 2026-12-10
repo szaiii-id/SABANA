@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
 use App\Models\District;
@@ -76,8 +77,12 @@ final class AdminRegionScope
         return false;
     }
 
-    public function assertPermits(Admin $admin, AssistanceSubmission $submission): void
+    public function assertPermits(Admin $admin, ?AssistanceSubmission $submission): void
     {
+        if (! $submission) {
+            throw new DomainException('Pengajuan tidak ditemukan.');
+        }
+
         if (! $this->permits($admin, $submission)) {
             throw new AccessDeniedHttpException(
                 'Anda tidak memiliki akses ke data di luar wilayah kerja Anda.'

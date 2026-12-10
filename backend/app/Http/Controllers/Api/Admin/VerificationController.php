@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectSubmissionRequest;
 use App\Http\Resources\Admin\VerificationDetailResource;
@@ -114,7 +115,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -144,7 +145,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -177,7 +178,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -205,7 +206,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -235,7 +236,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
@@ -265,7 +266,7 @@ final class VerificationController extends Controller
 
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);

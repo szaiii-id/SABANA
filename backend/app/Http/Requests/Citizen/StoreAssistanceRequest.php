@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Citizen;
 
+use App\Http\Requests\Concerns\ValidatesEvidenceFiles;
+use App\Http\Requests\Concerns\ValidatesRegionHierarchy;
 use App\Models\AssistanceSubmission;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 final class StoreAssistanceRequest extends FormRequest
 {
+    use ValidatesEvidenceFiles;
+    use ValidatesRegionHierarchy;
+
     public function authorize(): bool
     {
         return true;
@@ -39,9 +44,9 @@ final class StoreAssistanceRequest extends FormRequest
                 'required',
                 'exists:assistance_programs,id',
             ],
-            'regency_id' => 'required|string|size:4',
-            'district_id' => 'required|string|size:7',
-            'village_id' => 'required|string|size:10',
+            'regency_id' => 'required|string|size:4|exists:regencies,id',
+            'district_id' => 'required|string|size:7|exists:districts,id',
+            'village_id' => 'required|string|size:10|exists:villages,id',
             'disbursement_method' => 'required|in:bpd_transfer,village_cash',
             'bank_account_number' => 'required_if:disbursement_method,bpd_transfer|string|min:5|max:30',
         ];
@@ -78,12 +83,15 @@ final class StoreAssistanceRequest extends FormRequest
 
     protected function withValidator($validator): void
     {
+        $this->validateRegionHierarchy(
+            $validator,
+            $this->input('regency_id'),
+            $this->input('district_id'),
+            $this->input('village_id'),
+        );
+
         $validator->after(function ($validator) {
-            foreach ($this->allFiles() as $key => $file) {
-                if ($file->getSize() > 2048 * 1024) {
-                    $validator->errors()->add($key, 'Ukuran file '.$key.' maksimal 2MB.');
-                }
-            }
+            $this->validateEvidenceFiles($validator);
         });
     }
 }

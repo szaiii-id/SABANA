@@ -17,6 +17,16 @@ final class SubmissionFileHandler
 
     public function upload(UploadedFile $file, string $directory, string $key): array
     {
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'application/pdf',
+        ];
+
+        if (! in_array($file->getMimeType(), $allowedMimeTypes, true)) {
+            throw new SubmissionException("Format file {$key} tidak didukung. Gunakan JPG, PNG, atau PDF.");
+        }
+
         if ($file->getSize() > 2048 * 1024) {
             throw new SubmissionException("Ukuran file {$key} melebihi batas 2MB.");
         }

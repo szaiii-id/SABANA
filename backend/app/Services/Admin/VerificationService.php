@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
@@ -94,7 +95,7 @@ final readonly class VerificationService
             $this->guards->validateStatus($submission, 'pending', 'ditolak');
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan penolakan wajib diisi.');
+                throw new DomainException('Alasan penolakan wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'rejected');
@@ -132,7 +133,7 @@ final readonly class VerificationService
             $this->guards->validateStatus($submission, 'pending', 'diminta revisi');
 
             if (empty(trim($notes))) {
-                throw new \Exception('Catatan revisi wajib diisi.');
+                throw new DomainException('Catatan revisi wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'needs_revision');
@@ -199,7 +200,7 @@ final readonly class VerificationService
             $this->guards->validateStatus($submission, 'validated', 'dibatalkan persetujuannya');
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan pembatalan wajib diisi.');
+                throw new DomainException('Alasan pembatalan wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'pending');
@@ -242,11 +243,11 @@ final readonly class VerificationService
                 $this->regionScope->assertPermits($actor, $submission);
 
                 if (! $submission) {
-                    throw new \Exception("Pengajuan dengan ID {$id} tidak ditemukan.");
+                    throw new DomainException("Pengajuan dengan ID {$id} tidak ditemukan.");
                 }
 
                 if ($submission->status !== 'validated') {
-                    throw new \Exception("Pengajuan {$submission->registration_number} tidak dalam status validated.");
+                    throw new DomainException("Pengajuan {$submission->registration_number} tidak dalam status validated.");
                 }
 
                 $submissions[] = $submission;
