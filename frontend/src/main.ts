@@ -8,6 +8,11 @@ const app = createApp(App)
 // Optional error monitoring: only loaded when a DSN is configured at
 // build time, so local/CI bundles stay free of the Sentry runtime.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined
+if (!sentryDsn && import.meta.env.PROD) {
+  // Production build without a DSN: frontend errors only reach server logs.
+  // Set VITE_SENTRY_DSN at build time (see docs/ARCHITECTURE.md runbook).
+  console.warn('[SABANA] VITE_SENTRY_DSN is not set for this production build; frontend error reporting is disabled.')
+}
 if (sentryDsn) {
   import('@sentry/vue').then((Sentry) => {
     Sentry.init({
