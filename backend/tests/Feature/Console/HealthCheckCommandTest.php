@@ -7,6 +7,8 @@ namespace Tests\Feature\Console;
 use App\Models\OutboxEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class HealthCheckCommandTest extends TestCase
@@ -39,8 +41,8 @@ final class HealthCheckCommandTest extends TestCase
 
     public function test_health_check_fails_with_recent_failed_jobs(): void
     {
-        \Illuminate\Support\Facades\DB::table('failed_jobs')->insert([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+        DB::table('failed_jobs')->insert([
+            'uuid' => (string) Str::uuid(),
             'connection' => 'redis',
             'queue' => 'default',
             'payload' => '{}',
