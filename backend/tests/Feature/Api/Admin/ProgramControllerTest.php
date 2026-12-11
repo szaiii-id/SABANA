@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Contracts\Storage\FileStorageInterface;
 use App\Models\Admin;
 use App\Models\AssistanceProgram;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -143,6 +144,21 @@ final class ProgramControllerTest extends TestCase
 
     public function test_upload_banner_successful(): void
     {
+        // Real Cloudinary credentials must not be required to run this test
+        // (CI uses a dummy skip URL): fake the storage binding.
+        app()->instance(FileStorageInterface::class, new class implements FileStorageInterface
+        {
+            public function upload(UploadedFile $file, string $folder): array
+            {
+                return ['url' => 'https://example.test/banner.jpg', 'public_id' => 'banner/test'];
+            }
+
+            public function delete(string $publicId): bool
+            {
+                return true;
+            }
+        });
+
         $this->actingAsAdmin();
         $program = $this->createProgram();
         $file = UploadedFile::fake()->image('banner.jpg');
