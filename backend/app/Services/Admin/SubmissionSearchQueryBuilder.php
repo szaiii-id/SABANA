@@ -95,10 +95,12 @@ final class SubmissionSearchQueryBuilder
                             ],
                         ],
                         [
+                            // No fuzziness here: AUTO matches NIKs that differ
+                            // only in the last digits (edit distance <= 2),
+                            // returning every near-identical citizen.
                             'match' => [
                                 'citizen_nik' => [
                                     'query' => $searchTerm,
-                                    'fuzziness' => 'AUTO',
                                     'analyzer' => 'standard',
                                 ],
                             ],

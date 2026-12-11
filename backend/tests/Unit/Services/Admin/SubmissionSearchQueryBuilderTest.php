@@ -79,6 +79,28 @@ final class SubmissionSearchQueryBuilderTest extends TestCase
         $this->assertSame([$validId], $bindings);
     }
 
+    public function test_nik_search_clause_is_exact_not_fuzzy(): void
+    {
+        $query = $this->builder->buildQuery(new SubmissionSearchDTO(search: '6301010101010012'));
+
+        $found = null;
+        $walk = function (array $node) use (&$walk, &$found): void {
+            foreach ($node as $key => $value) {
+                if ($key === 'citizen_nik' && is_array($value) && isset($value['query'])) {
+                    $found = $value;
+                }
+                if (is_array($value)) {
+                    $walk($value);
+                }
+            }
+        };
+        $walk($query);
+
+        $this->assertNotNull($found, 'citizen_nik match clause not found');
+        // Fuzzy AUTO matches NIKs differing in the last digits — exact only.
+        $this->assertArrayNotHasKey('fuzziness', $found);
+    }
+
     public function test_build_array_position_order_empty_falls_back(): void
     {
         [$sql, $bindings] = $this->builder->buildArrayPositionOrder([]);
