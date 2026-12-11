@@ -54,6 +54,20 @@ return [
             'driver' => 'sanctum',
             'provider' => 'admins',
         ],
+
+        // HttpOnly cookie sessions for the SPA (Sanctum stateful mode).
+        // Bearer tokens on the api/admin-api guards above keep working for
+        // non-browser clients; these session guards are checked by Sanctum
+        // for requests originating from configured stateful domains.
+        'citizen-web' => [
+            'driver' => 'session',
+            'provider' => 'citizens',
+        ],
+
+        'admin-web' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
     ],
 
     /*

@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AuthService from '../services/AuthService';
-import { session } from '../lib/session';
+import { primeCsrfCookie, session } from '../lib/session';
 import type { RegisterPayload, LoginPayload } from '../types/auth';
 
 // ===== TYPES =====
@@ -90,6 +90,10 @@ export function useAuth() {
     authError.value = '';
 
     try {
+      // Awaited: fast form fills must not race the CSRF-cookie priming.
+      const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1/';
+      await primeCsrfCookie(new URL(apiBase).origin).catch(() => undefined);
+
       const response = await AuthService.loginUser(payload);
 
       const citizen = response.data?.citizen;

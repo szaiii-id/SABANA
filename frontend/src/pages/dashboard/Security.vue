@@ -100,6 +100,7 @@
 import { reactive, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { securityApi } from '../../api/securityApi';
+import { session } from '../../lib/session';
 import { getSafeErrorMessage } from '../../utils/errorHandler';
 
 // ===== TYPES =====
@@ -172,7 +173,7 @@ const handleSubmit = async (): Promise<void> => {
   try {
     await securityApi.updatePin({ ...form });
 
-    localStorage.removeItem('sabana_token');
+    session.clearCitizen();
 
     await router.replace({
       name: 'login',

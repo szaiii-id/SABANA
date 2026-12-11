@@ -10,6 +10,7 @@ use App\Models\ActivityLog;
 use App\Models\CitizenRegistrationLog;
 use App\Services\CitizenAuthService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -45,6 +46,15 @@ final class SecurityController extends Controller
 
             // Hapus flag force PIN change setelah PIN diganti
             CitizenRegistrationLog::where('citizen_id', $request->user()->id)->delete();
+
+            // Terminate the cookie session too: bearer tokens are revoked by
+            // the service, but the HttpOnly session must not survive a PIN
+            // change — the citizen logs in again with the new PIN.
+            if ($request->hasSession()) {
+                Auth::guard('citizen-web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
 
             return response()->json([
                 'success' => true,

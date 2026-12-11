@@ -194,6 +194,7 @@
 import { reactive, ref, onMounted, inject } from 'vue';
 import { useFocusTrap } from '../../composables/useFocusTrap';
 import { profileApi } from '../../api/profileApi';
+import { session } from '../../lib/session';
 
 // ===== TYPES =====
 interface ProfileData {
@@ -346,7 +347,7 @@ const executeSubmit = async (): Promise<void> => {
       if (serverErrors?.whatsapp_number) {
         const message = serverErrors.whatsapp_number[0];
 
-        localStorage.removeItem('sabana_token');
+        session.clearCitizen();
 
         window.location.href = `/verify-otp?nik=${formData.nik}&wa=${formData.whatsapp_number}&message=${encodeURIComponent(message)}`;
         return;

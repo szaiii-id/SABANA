@@ -6,6 +6,7 @@ namespace App\Services\Admin;
 
 use App\Models\Admin;
 use App\Repositories\Contracts\AdminRepositoryInterface;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -65,7 +66,15 @@ final class AdminAuthService
     /** Exchange a verified MFA challenge for a full admin token. */
     public function issueAdminToken(Admin $admin): string
     {
-        return $admin->createToken('AdminToken', ['admin'], now()->addHours(12))->plainTextToken;
+        $token = $admin->createToken('AdminToken', ['admin'], now()->addHours(12))->plainTextToken;
+
+        // Establish the HttpOnly cookie session for SPA origins alongside
+        // the bearer token (which non-browser clients continue to use).
+        if (request()?->hasSession()) {
+            Auth::guard('admin-web')->login($admin);
+        }
+
+        return $token;
     }
 
     public function logout(Admin $admin): void

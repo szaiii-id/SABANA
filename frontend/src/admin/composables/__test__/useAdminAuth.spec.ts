@@ -69,7 +69,8 @@ describe('useAuth', () => {
     const result = await submitLogin({ nip: '199001012020011001', password: 'password123' });
 
     expect(result.success).toBe(true);
-    expect(localStorageMock.setItem).toHaveBeenCalledWith('admin_token', mockToken);
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('admin_session', '1');
+    expect(localStorageMock.setItem).not.toHaveBeenCalledWith('admin_token', expect.anything());
   });
 
   it('test_submit_login_berhasil_update_isSubmitting', async () => {

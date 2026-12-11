@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Services\Admin\AdminAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Throwable;
 
 class AdminLogoutController extends Controller
@@ -39,6 +40,10 @@ class AdminLogoutController extends Controller
                 'logout',
                 'Logout',
             );
+
+            if ($request->hasSession()) {
+                Auth::guard('admin-web')->logout();
+            }
 
             $this->authService->logout($user);
 

@@ -1,3 +1,4 @@
-backend/frankenphpstorage/coverage-xml/
+backend/frankenphp
+storage/coverage-xml/
 storage/clover.xml
 storage/infection*.log
