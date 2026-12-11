@@ -32,8 +32,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # JS/TS extraction is buildless; CodeQL rejects autobuild for it.
           - language: javascript-typescript
-            build-mode: autobuild
+            build-mode: none
           - language: python
             build-mode: none
 
