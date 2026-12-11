@@ -29,7 +29,17 @@ app = FastAPI(
     version="1.1.0"
 )
 
-INTERNAL_API_TOKEN = os.getenv("INTERNAL_API_TOKEN", "sabana-local-token")
+INTERNAL_API_TOKEN = os.getenv("INTERNAL_API_TOKEN")
+ENVIRONMENT = os.getenv("ENVIRONMENT", "local")
+
+if ENVIRONMENT == "production" and (
+    not INTERNAL_API_TOKEN or INTERNAL_API_TOKEN == "sabana-local-token"
+):
+    raise RuntimeError(
+        "INTERNAL_API_TOKEN wajib diisi dengan nilai non-default di production."
+    )
+
+INTERNAL_API_TOKEN = INTERNAL_API_TOKEN or "sabana-local-token"
 ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 
 app.add_middleware(

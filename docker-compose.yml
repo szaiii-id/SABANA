@@ -183,6 +183,7 @@ services:
     restart: "no"
     environment:
       - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-sabana-local-token}
+      - ENVIRONMENT=${APP_ENV:-local}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
     expose:
       - "5001"
@@ -198,6 +199,7 @@ services:
     restart: "no"
     environment:
       - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-sabana-local-token}
+      - ENVIRONMENT=${APP_ENV:-local}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
     expose:
       - "5002"

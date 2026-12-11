@@ -4,24 +4,64 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
 use App\Models\District;
 use App\Models\Regency;
 use App\Models\Village;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use Symfony\Component\Uid\Uuid;
 
-class AdminSeeder extends Seeder
+final class AdminSeeder extends Seeder
 {
-    private const DEFAULT_PASSWORD = 'SabanaKalsel63!';
+    /**
+     * Development-only fallback. Production seeding requires
+     * ADMIN_INITIAL_PASSWORD to be set explicitly (see initialPassword()).
+     */
+    public const DEFAULT_PASSWORD = 'SabanaKalsel63!';
 
     private const KALSEL_CODE = '63';
 
     private const SUPER_ADMIN_NIP = '199001012020011001';
 
-    private int $nipSequence = 0;
+    private const REGENCY_ADMINS_PER_REGENCY = 3;
 
+    private const DISTRICT_ADMINS_PER_DISTRICT = 2;
+
+    private const VILLAGE_OFFICERS_PER_VILLAGE = 2;
+
+    private const MALE_FIRST_NAMES = [
+        'Ahmad', 'Muhammad', 'Rahmat', 'Rusdi', 'Junaidi', 'Syarifuddin', 'Arbain',
+        'Riduan', 'Zainal', 'Hamdani', 'Bahrudin', 'Khairul', 'Samsul', 'Rizky', 'Fauzan',
+    ];
+
+    private const FEMALE_FIRST_NAMES = [
+        'Nor', 'Siti', 'Aisyah', 'Fatimah', 'Masniah', 'Rusmiati', 'Jumiati',
+        'Norma', 'Rahimah', 'Salmah', 'Mardiah', 'Raudah', 'Rabiatul', 'Maimunah', 'Husnul',
+    ];
+
+    private const MALE_HONORIFICS = ['H.', 'Drs.', 'M.', 'A.'];
+
+    private const FEMALE_HONORIFICS = ['Hj.', 'S.', 'N.'];
+
+    private const ACADEMIC_SUFFIXES = ['S.Sos', 'SE', 'S.Pd', 'S.STP', 'S.Kom', 'M.AP', 'MM'];
+
+    private const VILLAGE_MALE_NAMES = [
+        'Budi', 'Anto', 'Rudi', 'Dodi', 'Hendra', 'Agus', 'Eko',
+        'Wawan', 'Joko', 'Tono', 'Udin', 'Asep', 'Bambang', 'Dedi', 'Imam',
+    ];
+
+    private const VILLAGE_FEMALE_NAMES = [
+        'Ani', 'Sari', 'Rina', 'Dewi', 'Lina', 'Wati', 'Yanti',
+        'Tuti', 'Nani', 'Mega', 'Indah', 'Ratna', 'Putri', 'Lia', 'Dina',
+    ];
+
+    private const VILLAGE_MALE_HONORIFICS = ['Bpk.', 'Sdr.'];
+
+    private const VILLAGE_FEMALE_HONORIFICS = ['Ibu', 'Sdri.'];
+
+    /** @var array<string, string> */
     private array $regencyNames = [
         '6301' => 'Tanah Laut', '6302' => 'Kotabaru', '6303' => 'Banjar',
         '6304' => 'Barito Kuala', '6305' => 'Tapin', '6306' => 'Hulu Sungai Selatan',
@@ -29,6 +69,7 @@ class AdminSeeder extends Seeder
         '6310' => 'Tanah Bumbu', '6311' => 'Balangan', '6371' => 'Banjarmasin', '6372' => 'Banjarbaru',
     ];
 
+    /** @var array<string, array<int, string>> */
     private array $regencyAdminNames = [
         'Tanah Laut' => ['Drs. H. Sukamta, M.Si', 'Hj. Raudatul Jannah, S.Sos', 'M. Arifin, S.STP., M.AP'],
         'Kotabaru' => ['H. Syarkawi, SE', 'Rahmadi Noor, S.STP', 'Noor Asiah, S.Sos., MM'],
@@ -45,204 +86,344 @@ class AdminSeeder extends Seeder
         'Banjarbaru' => ['H. Gusti M. Yamin, S.STP', 'Rahmawati, SE., MM', 'H. Syarkawi, SE'],
     ];
 
+    private string $passwordHash = '';
+
+    private int $nipSequence = 0;
+
     public function run(): void
     {
-        $totalActive = 0;
-        $totalInactive = 0;
-        $totalDeleted = 0;
+        if (self::isComplete()) {
+            $this->command?->info('⏭️  Data admin sudah lengkap, seeding dilewati.');
 
-        // 1. SUPER ADMIN
-        $status = $this->getRandomStatus();
-        $isActive = $status === 'active';
-        Admin::updateOrCreate(
-            ['nip' => self::SUPER_ADMIN_NIP],
-            [
-                'id' => (string) Str::uuid(),
-                'name' => 'H. Ahmad Fauzi, S.Sos., M.AP',
-                'password' => self::DEFAULT_PASSWORD,
-                'role' => 'super_admin',
-                'is_active' => $isActive,
-                'created_at' => now()->subMonths(24),
-                'updated_at' => now(),
-                'deleted_at' => $status === 'deleted' ? now()->subDays(rand(30, 180)) : null,
-            ]
-        );
-        $status === 'active' ? $totalActive++ : ($status === 'inactive' ? $totalInactive++ : $totalDeleted++);
-        $this->command->info('✅ 1 Super Admin');
+            return;
+        }
 
-        // 2. REGENCY ADMIN
-        $regencies = Regency::where('province_id', self::KALSEL_CODE)->get();
-        $regencyData = [];
+        // Satu hash untuk semua akun demo: bcrypt cost 12 ±0,2 detik per panggilan,
+        // jadi hashing per baris membuat seeder ini butuh belasan menit.
+        $this->passwordHash = Hash::make(self::initialPassword());
+        $this->nipSequence = 0;
+
+        DB::transaction(function (): void {
+            $this->seedSuperAdmin();
+            $this->seedRegencyAdmins();
+            $this->seedDistrictAdmins();
+            $this->seedVillageOfficers();
+        });
+
+        $this->command?->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        $this->command?->info('🎉 Total admin: '.DB::table('admins')->count());
+        $this->command?->info('🔑 Password demo diambil dari ADMIN_INITIAL_PASSWORD (tidak ditampilkan).');
+        $this->command?->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    }
+
+    /**
+     * Resolve the seeded demo password.
+     *
+     * ADMIN_INITIAL_PASSWORD always wins. Outside production the historical
+     * development password is kept as a fallback for local convenience;
+     * in production seeding without an explicit password fails fast.
+     */
+    public static function initialPassword(): string
+    {
+        $password = env('ADMIN_INITIAL_PASSWORD');
+
+        if (is_string($password) && $password !== '') {
+            return $password;
+        }
+
+        if (app()->environment('production')) {
+            throw new \RuntimeException(
+                'ADMIN_INITIAL_PASSWORD wajib diisi untuk seeding admin di production.'
+            );
+        }
+
+        return self::DEFAULT_PASSWORD;
+    }
+
+    /**
+     * Cek cepat apakah seluruh admin wilayah Kalsel sudah ter-seed.
+     * Dipakai agar `db:seed` pada setiap bootstrap tidak mengulang pekerjaan.
+     */
+    public static function isComplete(): bool
+    {
+        $regencyIds = Regency::query()
+            ->where('province_id', self::KALSEL_CODE)
+            ->pluck('id');
+
+        if ($regencyIds->isEmpty()) {
+            return false;
+        }
+
+        $districtIds = District::query()
+            ->whereIn('regency_id', $regencyIds)
+            ->pluck('id');
+
+        $villageIds = Village::query()
+            ->whereIn('district_id', $districtIds)
+            ->pluck('id');
+
+        if ($villageIds->isEmpty()) {
+            return false;
+        }
+
+        return DB::table('admins')->where('role', 'super_admin')->whereNull('deleted_at')->exists()
+            && DB::table('admins')
+                ->where('role', 'regency_admin')
+                ->whereIn('regency_id', $regencyIds)
+                ->count() >= $regencyIds->count() * self::REGENCY_ADMINS_PER_REGENCY
+            && DB::table('admins')
+                ->where('role', 'district_admin')
+                ->whereIn('district_id', $districtIds)
+                ->count() >= $districtIds->count() * self::DISTRICT_ADMINS_PER_DISTRICT
+            && DB::table('admins')
+                ->where('role', 'village_officer')
+                ->whereIn('village_id', $villageIds)
+                ->count() >= $villageIds->count() * self::VILLAGE_OFFICERS_PER_VILLAGE;
+    }
+
+    private function seedSuperAdmin(): void
+    {
+        $this->upsertAdmins([[
+            'id' => $this->uuidFor(self::SUPER_ADMIN_NIP),
+            'nip' => self::SUPER_ADMIN_NIP,
+            'name' => 'H. Ahmad Fauzi, S.Sos., M.AP',
+            'password' => $this->passwordHash,
+            'role' => 'super_admin',
+            'is_active' => true,
+            'created_at' => $this->createdAt('super-admin', 24),
+            'updated_at' => now(),
+            'deleted_at' => null,
+        ]], [
+            'name', 'password', 'role', 'is_active', 'deleted_at', 'updated_at',
+        ]);
+
+        $this->command?->info('✅ 1 Super Admin');
+    }
+
+    private function seedRegencyAdmins(): void
+    {
+        $regencies = Regency::query()
+            ->where('province_id', self::KALSEL_CODE)
+            ->orderBy('id')
+            ->get();
+
+        $rows = [];
 
         foreach ($regencies as $regency) {
             $shortName = $this->regencyNames[$regency->id] ?? $regency->name;
             $names = $this->regencyAdminNames[$shortName] ?? ['Admin 1', 'Admin 2', 'Admin 3'];
 
-            for ($i = 0; $i < 3; $i++) {
-                $status = $this->getRandomStatus();
-                $status === 'active' ? $totalActive++ : ($status === 'inactive' ? $totalInactive++ : $totalDeleted++);
+            for ($index = 0; $index < self::REGENCY_ADMINS_PER_REGENCY; $index++) {
+                $seed = "regency:{$regency->id}:{$index}";
+                $nip = $this->generateNip($seed);
+                $status = $this->statusFor($seed);
 
-                $regencyData[] = [
-                    'id' => (string) Str::uuid(),
-                    'nip' => $this->generateNip(),
-                    'name' => $names[$i],
-                    'password' => bcrypt(self::DEFAULT_PASSWORD),
+                $rows[] = [
+                    'id' => $this->uuidFor($nip),
+                    'nip' => $nip,
+                    'name' => $names[$index] ?? 'Admin '.($index + 1),
+                    'password' => $this->passwordHash,
                     'role' => 'regency_admin',
                     'regency_id' => $regency->id,
                     'is_active' => $status === 'active',
-                    'created_at' => now()->subMonths(rand(6, 24)),
+                    'created_at' => $this->createdAt($seed, 24),
                     'updated_at' => now(),
-                    'deleted_at' => $status === 'deleted' ? now()->subDays(rand(30, 180)) : null,
+                    'deleted_at' => $status === 'deleted' ? $this->deletedAt($seed, 180) : null,
                 ];
             }
         }
 
-        foreach (array_chunk($regencyData, 500) as $chunk) {
-            DB::table('admins')->upsert($chunk, ['nip'], ['id', 'name', 'password', 'role', 'regency_id', 'is_active', 'deleted_at', 'updated_at']);
-        }
-        $this->command->info('✅ '.count($regencyData).' Regency Admins');
+        $this->upsertAdmins($rows, [
+            'name', 'password', 'role', 'regency_id', 'is_active', 'deleted_at', 'updated_at',
+        ]);
 
-        // 3. DISTRICT ADMIN
-        $districts = District::whereHas('regency', function ($q) {
-            $q->where('province_id', self::KALSEL_CODE);
-        })->get();
+        $this->command?->info('✅ '.count($rows).' Regency Admins');
+    }
 
-        $districtData = [];
+    private function seedDistrictAdmins(): void
+    {
+        $districts = District::query()
+            ->whereHas('regency', fn ($query) => $query->where('province_id', self::KALSEL_CODE))
+            ->orderBy('id')
+            ->get();
+
+        $rows = [];
 
         foreach ($districts as $district) {
-            for ($j = 0; $j < 2; $j++) {
-                $status = $this->getRandomStatus();
-                $status === 'active' ? $totalActive++ : ($status === 'inactive' ? $totalInactive++ : $totalDeleted++);
+            for ($index = 0; $index < self::DISTRICT_ADMINS_PER_DISTRICT; $index++) {
+                $seed = "district:{$district->id}:{$index}";
+                $nip = $this->generateNip($seed);
+                $status = $this->statusFor($seed);
 
-                $districtData[] = [
-                    'id' => (string) Str::uuid(),
-                    'nip' => $this->generateNip(),
-                    'name' => $this->generateDistrictAdminName(),
-                    'password' => bcrypt(self::DEFAULT_PASSWORD),
+                $rows[] = [
+                    'id' => $this->uuidFor($nip),
+                    'nip' => $nip,
+                    'name' => $this->generateDistrictAdminName($seed),
+                    'password' => $this->passwordHash,
                     'role' => 'district_admin',
                     'regency_id' => $district->regency_id,
                     'district_id' => $district->id,
                     'is_active' => $status === 'active',
-                    'created_at' => now()->subMonths(rand(3, 18)),
+                    'created_at' => $this->createdAt($seed, 18),
                     'updated_at' => now(),
-                    'deleted_at' => $status === 'deleted' ? now()->subDays(rand(30, 270)) : null,
+                    'deleted_at' => $status === 'deleted' ? $this->deletedAt($seed, 270) : null,
                 ];
             }
         }
 
-        foreach (array_chunk($districtData, 500) as $chunk) {
-            DB::table('admins')->upsert($chunk, ['nip'], ['id', 'name', 'password', 'role', 'regency_id', 'district_id', 'is_active', 'deleted_at', 'updated_at']);
-        }
-        $this->command->info('✅ '.count($districtData).' District Admins');
+        $this->upsertAdmins($rows, [
+            'name', 'password', 'role', 'regency_id', 'district_id', 'is_active', 'deleted_at', 'updated_at',
+        ]);
 
-        // 4. VILLAGE OFFICER
-        $villages = Village::with('district')
-            ->whereHas('district.regency', function ($q) {
-                $q->where('province_id', self::KALSEL_CODE);
-            })
-            ->get();
-
-        $villageChunks = $villages->chunk(500);
-        $totalChunks = ceil(($villages->count() * 2) / 500);
-        $chunkNum = 0;
-
-        $bar = $this->command->getOutput()->createProgressBar($villages->count() * 2);
-        $bar->start();
-
-        foreach ($villageChunks as $chunk) {
-            $villageData = [];
-            $chunkNum++;
-
-            foreach ($chunk as $village) {
-                for ($k = 0; $k < 2; $k++) {
-                    $status = $this->getRandomStatus();
-                    $status === 'active' ? $totalActive++ : ($status === 'inactive' ? $totalInactive++ : $totalDeleted++);
-
-                    $villageData[] = [
-                        'id' => (string) Str::uuid(),
-                        'nip' => $this->generateNip(),
-                        'name' => $this->generateVillageOfficerName(),
-                        'password' => bcrypt(self::DEFAULT_PASSWORD),
-                        'role' => 'village_officer',
-                        'regency_id' => $village->district?->regency_id,
-                        'district_id' => $village->district_id,
-                        'village_id' => $village->id,
-                        'is_active' => $status === 'active',
-                        'created_at' => now()->subMonths(rand(0, 18)),
-                        'updated_at' => now(),
-                        'deleted_at' => $status === 'deleted' ? now()->subDays(rand(30, 365)) : null,
-                    ];
-                    $bar->advance();
-                }
-            }
-
-            if (! empty($villageData)) {
-                DB::table('admins')->upsert($villageData, ['nip'], ['id', 'name', 'password', 'role', 'regency_id', 'district_id', 'village_id', 'is_active', 'deleted_at', 'updated_at']);
-            }
-            $this->command->info("  ↳ Chunk {$chunkNum}/{$totalChunks}");
-        }
-
-        $bar->finish();
-        $this->command->newLine();
-        $this->command->info('✅ '.($villages->count() * 2).' Village Officers');
-
-        // SUMMARY
-        $total = $totalActive + $totalInactive + $totalDeleted;
-        $this->command->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        $this->command->info("🎉 TOTAL ADMIN: {$total}");
-        $this->command->info("✅ Aktif: {$totalActive} (".round($totalActive / $total * 100).'%)');
-        $this->command->info("❌ Nonaktif: {$totalInactive} (".round($totalInactive / $total * 100).'%)');
-        $this->command->info("🗑️  Soft Deleted: {$totalDeleted} (".round($totalDeleted / $total * 100).'%)');
-        $this->command->info('🔑 Password: '.self::DEFAULT_PASSWORD);
-        $this->command->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        $this->command?->info('✅ '.count($rows).' District Admins');
     }
 
-    private function getRandomStatus(): string
+    private function seedVillageOfficers(): void
     {
-        $rand = rand(1, 100);
-        if ($rand <= 85) {
-            return 'active';
-        }
-        if ($rand <= 95) {
-            return 'inactive';
+        $villages = Village::query()
+            ->with('district')
+            ->whereHas('district.regency', fn ($query) => $query->where('province_id', self::KALSEL_CODE))
+            ->orderBy('id')
+            ->get();
+
+        $rows = [];
+
+        foreach ($villages as $village) {
+            for ($index = 0; $index < self::VILLAGE_OFFICERS_PER_VILLAGE; $index++) {
+                $seed = "village:{$village->id}:{$index}";
+                $nip = $this->generateNip($seed);
+                $status = $this->statusFor($seed);
+
+                $rows[] = [
+                    'id' => $this->uuidFor($nip),
+                    'nip' => $nip,
+                    'name' => $this->generateVillageOfficerName($seed),
+                    'password' => $this->passwordHash,
+                    'role' => 'village_officer',
+                    'regency_id' => $village->district?->regency_id,
+                    'district_id' => $village->district_id,
+                    'village_id' => $village->id,
+                    'is_active' => $status === 'active',
+                    'created_at' => $this->createdAt($seed, 18),
+                    'updated_at' => now(),
+                    'deleted_at' => $status === 'deleted' ? $this->deletedAt($seed, 365) : null,
+                ];
+            }
         }
 
-        return 'deleted';
+        $this->upsertAdmins($rows, [
+            'name', 'password', 'role', 'regency_id', 'district_id', 'village_id', 'is_active', 'deleted_at', 'updated_at',
+        ]);
+
+        $this->command?->info('✅ '.count($rows).' Village Officers');
     }
 
     /**
-     * Generate NIP 18 digit UNIK menggunakan increment.
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<int, string>  $updateColumns
      */
-    private function generateNip(): string
+    private function upsertAdmins(array $rows, array $updateColumns): void
+    {
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('admins')->upsert($chunk, ['nip'], $updateColumns);
+        }
+    }
+
+    /**
+     * NIP deterministik: urutan seed stabil karena semua query diurutkan by id,
+     * sehingga `upsert` memperbarui baris yang sama alih-alih menambah baris baru.
+     */
+    private function generateNip(string $seed): string
     {
         $this->nipSequence++;
-        $year = rand(1980, 2000);
-        $month = str_pad((string) rand(1, 12), 2, '0', STR_PAD_LEFT);
-        $date = $year.$month.'01';
+        $hash = crc32($seed);
 
-        return $date.str_pad((string) $this->nipSequence, 10, '0', STR_PAD_LEFT);
+        return sprintf(
+            '%04d%02d01%010d',
+            1980 + ($hash % 21),
+            1 + (($hash >> 4) % 12),
+            $this->nipSequence,
+        );
     }
 
-    private function generateDistrictAdminName(): string
+    private function uuidFor(string $nip): string
     {
-        $maleNames = ['Ahmad', 'Muhammad', 'Rahmat', 'Rusdi', 'Junaidi', 'Syarifuddin', 'Arbain', 'Riduan', 'Zainal', 'Hamdani', 'Bahrudin', 'Khairul', 'Samsul', 'Rizky', 'Fauzan'];
-        $femaleNames = ['Nor', 'Siti', 'Aisyah', 'Fatimah', 'Masniah', 'Rusmiati', 'Jumiati', 'Norma', 'Rahimah', 'Salmah', 'Mardiah', 'Raudah', 'Rabiatul', 'Maimunah', 'Husnul'];
-        $isMale = rand(0, 1);
-        $firstName = $isMale ? $maleNames[array_rand($maleNames)] : $femaleNames[array_rand($femaleNames)];
-        $title = $isMale ? ['H.', 'Drs.', 'M.', 'A.'][array_rand([0, 1, 2, 3])] : ['Hj.', 'S.', 'N.'][array_rand([0, 1, 2])];
-        $suffix = ['S.Sos', 'SE', 'S.Pd', 'S.STP', 'S.Kom', 'M.AP', 'MM'][array_rand([0, 1, 2, 3, 4, 5, 6])];
-
-        return "{$title} {$firstName}, {$suffix}";
+        return Uuid::v5(Uuid::fromString(Uuid::NAMESPACE_URL), 'sabana:admin:'.$nip)->toRfc4122();
     }
 
-    private function generateVillageOfficerName(): string
+    private function statusFor(string $seed): string
     {
-        $maleNames = ['Budi', 'Anto', 'Rudi', 'Dodi', 'Hendra', 'Agus', 'Eko', 'Wawan', 'Joko', 'Tono', 'Udin', 'Asep', 'Bambang', 'Dedi', 'Imam'];
-        $femaleNames = ['Ani', 'Sari', 'Rina', 'Dewi', 'Lina', 'Wati', 'Yanti', 'Tuti', 'Nani', 'Mega', 'Indah', 'Ratna', 'Putri', 'Lia', 'Dina'];
-        $isMale = rand(0, 1);
-        $name = $isMale ? $maleNames[array_rand($maleNames)] : $femaleNames[array_rand($femaleNames)];
-        $title = $isMale ? ['Bpk.', 'Sdr.'][array_rand([0, 1])] : ['Ibu', 'Sdri.'][array_rand([0, 1])];
+        $value = $this->stableInt($seed, 'status', 100);
 
-        return "{$title} {$name}";
+        return match (true) {
+            $value < 85 => 'active',
+            $value < 95 => 'inactive',
+            default => 'deleted',
+        };
+    }
+
+    private function createdAt(string $seed, int $maxMonths): Carbon
+    {
+        return now()
+            ->subMonths($this->stableInt($seed, 'created', $maxMonths + 1))
+            ->startOfMonth();
+    }
+
+    private function deletedAt(string $seed, int $maxDays): Carbon
+    {
+        return now()->subDays(30 + $this->stableInt($seed, 'deleted', $maxDays - 30));
+    }
+
+    private function stableInt(string $seed, string $salt, int $modulo): int
+    {
+        return crc32($seed.':'.$salt) % max(1, $modulo);
+    }
+
+    /**
+     * @param  array<int, string>  $values
+     */
+    private function pick(array $values, string $seed, string $salt): string
+    {
+        return $values[$this->stableInt($seed, $salt, count($values))];
+    }
+
+    private function generateDistrictAdminName(string $seed): string
+    {
+        $isMale = $this->stableInt($seed, 'gender', 2) === 0;
+
+        $firstName = $this->pick(
+            $isMale ? self::MALE_FIRST_NAMES : self::FEMALE_FIRST_NAMES,
+            $seed,
+            'first-name',
+        );
+
+        $honorific = $this->pick(
+            $isMale ? self::MALE_HONORIFICS : self::FEMALE_HONORIFICS,
+            $seed,
+            'honorific',
+        );
+
+        $suffix = $this->pick(self::ACADEMIC_SUFFIXES, $seed, 'suffix');
+
+        return "{$honorific} {$firstName}, {$suffix}";
+    }
+
+    private function generateVillageOfficerName(string $seed): string
+    {
+        $isMale = $this->stableInt($seed, 'gender', 2) === 0;
+
+        $name = $this->pick(
+            $isMale ? self::VILLAGE_MALE_NAMES : self::VILLAGE_FEMALE_NAMES,
+            $seed,
+            'name',
+        );
+
+        $honorific = $this->pick(
+            $isMale ? self::VILLAGE_MALE_HONORIFICS : self::VILLAGE_FEMALE_HONORIFICS,
+            $seed,
+            'honorific',
+        );
+
+        return "{$honorific} {$name}";
     }
 }
