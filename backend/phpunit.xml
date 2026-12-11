@@ -24,6 +24,14 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
 
+        <!-- Tests must never deliver real WhatsApp messages: empty token
+             plus the FonnteService non-production guard (belt and braces).
+             Laravel reads $_SERVER first, so declare both. -->
+        <env name="FONNTE_TOKEN" value="" force="true"/>
+        <env name="FONNTE_TEST_TARGET" value="" force="true"/>
+        <server name="FONNTE_TOKEN" value=""/>
+        <server name="FONNTE_TEST_TARGET" value=""/>
+
         <!--
             Container mengekspor backend/.env, dan Laravel membaca $_SERVER
             lebih dulu daripada $_ENV. Tanpa force + server, nilai DB_* di atas

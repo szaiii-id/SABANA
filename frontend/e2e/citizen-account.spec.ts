@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { loginAsCitizen } from './helpers'
+import { citizenWaNumber, loginAsCitizen } from './helpers'
 
 test.describe('Citizen account', () => {
   test('registrasi menolak NIK kurang dari 16 digit', async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe('Citizen account', () => {
 
     await page.goto('/forgot-pin')
     await page.getByLabel('NIK Terdaftar', { exact: true }).fill('6301010101010006')
-    await page.getByLabel('No WhatsApp (Aktif)', { exact: true }).fill('6281234567806')
+    await page.getByLabel('No WhatsApp (Aktif)', { exact: true }).fill(citizenWaNumber)
     await page.getByRole('button', { name: /kirim pin sementara/i }).click()
 
     expect(await request).toBeTruthy()

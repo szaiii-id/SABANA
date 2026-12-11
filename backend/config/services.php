@@ -44,6 +44,9 @@ return [
     'fonnte' => [
         'token' => env('FONNTE_TOKEN'),
         'admin_number' => env('ADMIN_WA_NUMBER'),
+        // Single allowlisted recipient for real sends outside production
+        // (manual local OTP checks). Empty = suppress everything locally.
+        'test_target' => env('FONNTE_TEST_TARGET'),
     ],
 
     'ocr' => [

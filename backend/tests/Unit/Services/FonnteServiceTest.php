@@ -18,6 +18,10 @@ final class FonnteServiceTest extends TestCase
     {
         parent::setUp();
         $this->service = new FonnteService;
+
+        // Non-production sends only reach the allowlisted test target;
+        // these cases exercise that path with the target they send to.
+        config(['services.fonnte.test_target' => '6281234567890']);
     }
 
     // ============================================================
