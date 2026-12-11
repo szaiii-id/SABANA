@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SubmissionStatus;
+use App\Exceptions\DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -98,6 +99,17 @@ class AssistanceSubmission extends Model
     | RELASI
     |--------------------------------------------------------------------------
     */
+
+    public function assertCanTransitionTo(SubmissionStatus $target): void
+    {
+        $from = SubmissionStatus::tryFrom((string) $this->status);
+
+        if (! $from || ! $from->canTransitionTo($target)) {
+            throw new DomainException(
+                "Transisi status pengajuan dari '{$this->status}' ke '{$target->value}' tidak diizinkan."
+            );
+        }
+    }
 
     public function citizen(): BelongsTo
     {

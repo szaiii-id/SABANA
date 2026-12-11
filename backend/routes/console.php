@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ProcessOutboxEventsJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -9,6 +10,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('sabana:update-program-status')->everyFiveMinutes();
+
+Schedule::job(new ProcessOutboxEventsJob)
+    ->everyMinute()
+    ->onOneServer()
+    ->withoutOverlapping();
 
 Schedule::command('sabana:cleanup-soft-deletes')
     ->dailyAt('03:00')

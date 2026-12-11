@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
-use App\Jobs\SendWhatsAppJob;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 
 final class VerificationNotifier
 {
@@ -21,6 +21,9 @@ final class VerificationNotifier
 
         $message .= 'Silakan cek aplikasi SABANA untuk informasi lebih lanjut.';
 
-        SendWhatsAppJob::dispatch($submission->citizen->whatsapp_number, $message);
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $submission->citizen->whatsapp_number,
+            'message' => $message,
+        ], $submission);
     }
 }

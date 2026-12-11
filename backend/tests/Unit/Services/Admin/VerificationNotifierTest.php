@@ -4,37 +4,42 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Admin;
 
-use App\Jobs\SendWhatsAppJob;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
+use App\Models\OutboxEvent;
 use App\Services\Admin\VerificationNotifier;
-use Illuminate\Support\Facades\Bus;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 final class VerificationNotifierTest extends TestCase
 {
+    use RefreshDatabase;
+
     private VerificationNotifier $notifier;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Bus::fake();
         $this->notifier = new VerificationNotifier;
     }
 
-    public function test_send_dispatches_whatsapp_job_without_notes(): void
+    public function test_send_records_whatsapp_outbox_event_without_notes(): void
     {
         $submission = $this->makeSubmission();
 
         $this->notifier->send($submission, 'DISETUJUI');
 
-        Bus::assertDispatched(SendWhatsAppJob::class, function (SendWhatsAppJob $job): bool {
-            return $job->target === '081234567890'
-                && $job->message === "*[SABANA KALSEL]*\n\n"
-                    ."Halo Test Citizen,\n\n"
-                    ."Pengajuan Anda dengan nomor *SBN-ABC12345* telah *DISETUJUI*.\n\n"
-                    .'Silakan cek aplikasi SABANA untuk informasi lebih lanjut.';
-        });
+        $event = OutboxEvent::query()->firstOrFail();
+
+        $this->assertSame(OutboxEvent::TYPE_WHATSAPP_SEND, $event->event_type);
+        $this->assertSame('081234567890', $event->payload['target'] ?? null);
+        $this->assertSame(
+            "*[SABANA KALSEL]*\n\n"
+                ."Halo Test Citizen,\n\n"
+                ."Pengajuan Anda dengan nomor *SBN-ABC12345* telah *DISETUJUI*.\n\n"
+                .'Silakan cek aplikasi SABANA untuk informasi lebih lanjut.',
+            $event->payload['message'] ?? null
+        );
     }
 
     public function test_send_includes_notes_when_present(): void
@@ -43,10 +48,10 @@ final class VerificationNotifierTest extends TestCase
 
         $this->notifier->send($submission, 'DITOLAK', 'Data tidak lengkap');
 
-        Bus::assertDispatched(SendWhatsAppJob::class, function (SendWhatsAppJob $job): bool {
-            return str_contains($job->message, "Catatan: Data tidak lengkap\n\n")
-                && str_contains($job->message, 'telah *DITOLAK*.');
-        });
+        $event = OutboxEvent::query()->firstOrFail();
+
+        $this->assertStringContainsString("Catatan: Data tidak lengkap\n\n", $event->payload['message'] ?? '');
+        $this->assertStringContainsString('telah *DITOLAK*.', $event->payload['message'] ?? '');
     }
 
     private function makeSubmission(): AssistanceSubmission
@@ -56,6 +61,7 @@ final class VerificationNotifierTest extends TestCase
         $citizen->whatsapp_number = '081234567890';
 
         $submission = new AssistanceSubmission;
+        $submission->id = '550e8400-e29b-41d4-a716-446655440000';
         $submission->registration_number = 'SBN-ABC12345';
         $submission->setRelation('citizen', $citizen);
 

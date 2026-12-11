@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Enums\SubmissionStatus;
 use App\Exceptions\DomainException;
-use App\Jobs\SendWhatsAppJob;
-use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
 use App\Models\EvaluationLog;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\EvaluationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -78,6 +78,7 @@ final readonly class EvaluationService
             $this->regionScope->assertPermits($actor, $submission);
 
             // Validasi bisnis
+            $submission->assertCanTransitionTo(SubmissionStatus::Validated);
             $this->validateProgramActive($submission);
 
             // Update submission
@@ -99,17 +100,17 @@ final readonly class EvaluationService
                 'admin_id' => $actor->id,
             ]);
 
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $submission->citizen->whatsapp_number,
+                'message' => $this->buildApprovedMessage($submission),
+            ], $submission);
+
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        // Kirim notifikasi (after commit)
-        SendWhatsAppJob::dispatch(
-            $submission->citizen->whatsapp_number,
-            $this->buildApprovedMessage($submission)
-        )->afterCommit();
-
-        // Indexing Elasticsearch (after commit)
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         // Clear cache
         $this->clearEvaluationCache();
@@ -156,6 +157,8 @@ final readonly class EvaluationService
 
             $this->regionScope->assertPermits($actor, $submission);
 
+            $submission->assertCanTransitionTo(SubmissionStatus::Rejected);
+
             // Update submission baru → rejected
             $submission->update([
                 'status' => 'rejected',
@@ -169,6 +172,7 @@ final readonly class EvaluationService
                     ->first();
 
                 if ($oldSubmission) {
+                    $oldSubmission->assertCanTransitionTo(SubmissionStatus::Revoked);
                     $oldSubmission->update(['status' => 'revoked']);
                 }
             }
@@ -187,17 +191,17 @@ final readonly class EvaluationService
                 'admin_id' => $actor->id,
             ]);
 
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $submission->citizen->whatsapp_number,
+                'message' => $this->buildRevokedMessage($submission, trim($notes)),
+            ], $submission);
+
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        // Kirim notifikasi (after commit)
-        SendWhatsAppJob::dispatch(
-            $submission->citizen->whatsapp_number,
-            $this->buildRevokedMessage($submission, trim($notes))
-        )->afterCommit();
-
-        // Indexing Elasticsearch (after commit)
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         // Clear cache
         $this->clearEvaluationCache();

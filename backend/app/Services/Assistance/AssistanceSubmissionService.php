@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Assistance;
 
 use App\Exceptions\SubmissionException;
-use App\Jobs\AnalyzeEvidenceJob;
-use App\Jobs\CalculateSmartScoreJob;
-use App\Jobs\SendWhatsAppJob;
-use App\Jobs\SubmissionIndexingJob;
 use App\Models\AssistanceProgram;
 use App\Models\EvaluationLog;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Ai\AnomalyDetectionService;
@@ -129,11 +126,17 @@ final class AssistanceSubmissionService
             });
 
             foreach ($submission->evidences as $evidence) {
-                AnalyzeEvidenceJob::dispatch($evidence->id, $this->aiFields->build($submission))
-                    ->afterCommit();
+                OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
+                    'evidence_id' => $evidence->id,
+                    'fields' => $this->aiFields->build($submission),
+                ], $submission);
             }
-            CalculateSmartScoreJob::dispatch($submission->id)->afterCommit();
-            SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, [
+                'submission_id' => $submission->id,
+            ], $submission);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
 
             return $submission;
 
@@ -176,8 +179,12 @@ final class AssistanceSubmissionService
             throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
         }
 
-        // Efek eksternal setelah commit: kegagalan storage tidak membatalkan pembatalan.
-        $this->files->cleanup($publicIds);
+        // Storage cleanup via outbox: retryable and visible, unlike fire-and-forget.
+        if ($publicIds !== []) {
+            OutboxEvent::record(OutboxEvent::TYPE_STORAGE_DELETE, [
+                'public_ids' => $publicIds,
+            ], $submission);
+        }
 
         return true;
     }
@@ -294,9 +301,21 @@ final class AssistanceSubmissionService
                             ."Menunggu verifikasi selanjutnya.\n\n"
                             .'Terima kasih.';
 
-                        SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
-                            ->afterCommit();
+                        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                            'target' => $citizen->whatsapp_number,
+                            'message' => $message,
+                        ], $newSubmission);
                     }
+
+                    foreach ($newSubmission->evidences as $evidence) {
+                        OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
+                            'evidence_id' => $evidence->id,
+                            'fields' => $this->aiFields->build($newSubmission),
+                        ], $newSubmission);
+                    }
+                    OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, [
+                        'submission_id' => $newSubmission->id,
+                    ], $newSubmission);
 
                     return $newSubmission;
                 }
@@ -333,19 +352,21 @@ final class AssistanceSubmissionService
                     }
                 }
 
+                foreach ($submission->evidences()->get() as $evidence) {
+                    OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
+                        'evidence_id' => $evidence->id,
+                        'fields' => $this->aiFields->build($submission),
+                    ], $submission);
+                }
+                OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, [
+                    'submission_id' => $submission->id,
+                ], $submission);
+
                 return $submission;
             });
         } catch (ModelNotFoundException) {
             throw new SubmissionException('Data pengajuan tidak ditemukan.', 404);
         }
-
-        // afterCommit: dispatch jobs
-        foreach ($result->evidences as $evidence) {
-            AnalyzeEvidenceJob::dispatch($evidence->id, $this->aiFields->build($result))
-                ->afterCommit();
-        }
-        CalculateSmartScoreJob::dispatch($result->id)
-            ->afterCommit();
 
         RateLimiter::hit($key, 1800);
 

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Enums\SubmissionStatus;
 use App\Exceptions\DomainException;
-use App\Jobs\SubmissionIndexingJob;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +60,7 @@ final readonly class VerificationService
             $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'pending', 'disetujui');
+            $submission->assertCanTransitionTo(SubmissionStatus::Validated);
             $this->guards->validateProgramActive($submission);
             $this->guards->validateQuotaAvailable($submission);
 
@@ -76,11 +78,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DISETUJUI');
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->notifier->send($submission, 'DISETUJUI');
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -93,6 +97,7 @@ final readonly class VerificationService
             $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'pending', 'ditolak');
+            $submission->assertCanTransitionTo(SubmissionStatus::Rejected);
 
             if (empty(trim($notes))) {
                 throw new DomainException('Alasan penolakan wajib diisi.');
@@ -110,11 +115,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DITOLAK', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->notifier->send($submission, 'DITOLAK', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -131,6 +138,7 @@ final readonly class VerificationService
             $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'pending', 'diminta revisi');
+            $submission->assertCanTransitionTo(SubmissionStatus::NeedsRevision);
 
             if (empty(trim($notes))) {
                 throw new DomainException('Catatan revisi wajib diisi.');
@@ -149,11 +157,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DIMINTA PERBAIKAN', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->notifier->send($submission, 'DIMINTA PERBAIKAN', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -166,6 +176,7 @@ final readonly class VerificationService
             $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'validated', 'diselesaikan');
+            $submission->assertCanTransitionTo(SubmissionStatus::Completed);
 
             $submission->update([
                 'status' => 'completed',
@@ -181,11 +192,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'SELESAI DISALURKAN');
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->notifier->send($submission, 'SELESAI DISALURKAN');
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -198,6 +211,7 @@ final readonly class VerificationService
             $this->regionScope->assertPermits($actor, $submission);
 
             $this->guards->validateStatus($submission, 'validated', 'dibatalkan persetujuannya');
+            $submission->assertCanTransitionTo(SubmissionStatus::Pending);
 
             if (empty(trim($notes))) {
                 throw new DomainException('Alasan pembatalan wajib diisi.');
@@ -218,11 +232,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DIBATALKAN PERSETUJUANNYA', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->notifier->send($submission, 'DIBATALKAN PERSETUJUANNYA', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -246,9 +262,7 @@ final readonly class VerificationService
                     throw new DomainException("Pengajuan dengan ID {$id} tidak ditemukan.");
                 }
 
-                if ($submission->status !== 'validated') {
-                    throw new DomainException("Pengajuan {$submission->registration_number} tidak dalam status validated.");
-                }
+                $submission->assertCanTransitionTo(SubmissionStatus::Completed);
 
                 $submissions[] = $submission;
             }
