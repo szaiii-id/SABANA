@@ -33,7 +33,11 @@ class FonnteService
         $token = config('services.fonnte.token');
 
         try {
-            $response = Http::withHeaders([
+            // Bounded timeout: an unreachable/slow WhatsApp API must never
+            // hang the calling request (under the sync queue this runs
+            // inline during citizen submissions, whose clients time out
+            // at 30s).
+            $response = Http::timeout(10)->withHeaders([
                 'Authorization' => $token,
             ])->post('https://api.fonnte.com/send', [
                 'target' => $target,
