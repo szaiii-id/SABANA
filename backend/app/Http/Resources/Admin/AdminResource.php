@@ -17,6 +17,7 @@ final class AdminResource extends JsonResource
             'name' => $this->name,
             'role' => $this->role,
             'is_active' => $this->is_active,
+            'mfa_enrolled' => $this->hasMfaEnrolled(),
 
             'regency_id' => $this->regency_id,
             'district_id' => $this->district_id,

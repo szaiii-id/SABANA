@@ -23,37 +23,125 @@ export function useAuth() {
   let countdownTimer: ReturnType<typeof setInterval> | null = null;
   let refreshTimer: ReturnType<typeof setInterval> | null = null;
 
+  // MFA challenge token lives only in memory for the login handshake —
+  // never in localStorage, so it cannot unlock the admin area by itself.
+  let challengeToken: string | null = null;
+
+  const applyFullSession = (token: string, admin: LoginResponse['data']['admin'] | null) => {
+    session.setAdminSession(token, admin || session.getAdminUser());
+    startSessionRefresh();
+  };
+
+  const extractError = (error: unknown): { success: false } => {
+    const err = error as ApiError;
+
+    if (err.response?.status === 429) {
+      const retryAfterHeader = err.response.headers?.['retry-after'];
+      const seconds = retryAfterHeader ? parseInt(retryAfterHeader) : 300;
+      startRateLimit(seconds);
+      return { success: false };
+    }
+
+    const fieldError = err.response?.data?.errors
+      ? Object.values(err.response.data.errors).flat()[0]
+      : undefined;
+    authError.value = fieldError || err.response?.data?.message || err.message || 'Gagal terhubung ke server SABANA Center.';
+    return { success: false };
+  };
+
   const submitLogin = async (payload: LoginPayload) => {
     isSubmitting.value = true;
     authError.value = '';
-    
+
     try {
       const response: LoginResponse = await AuthService.loginAdmin(payload);
-      
-      const token = response.data?.token || response.token || '';
-      const admin = response.data?.admin || response.admin || null;
+      const data = response.data || response;
+      const token = data?.token || response.token || '';
+      const admin = data?.admin || response.admin || null;
+
+      if (!token && data?.challenge_token) {
+        challengeToken = data.challenge_token;
+        return {
+          success: true,
+          next: (data.mfa_enrollment_required ? 'enroll' : 'mfa') as 'enroll' | 'mfa',
+        };
+      }
 
       if (!token || !admin) {
         throw new Error('Format data dari server tidak sesuai.');
       }
 
-      session.setAdminSession(token, admin);
+      applyFullSession(token, admin);
 
-      startSessionRefresh();
+      return { success: true, next: 'dashboard' as const };
+    } catch (error: unknown) {
+      return extractError(error);
+    } finally {
+      isSubmitting.value = false;
+    }
+  };
 
+  const cancelMfaChallenge = () => {
+    challengeToken = null;
+    authError.value = '';
+  };
+
+  const verifyMfaCode = async (code: string) => {
+    if (!challengeToken) {
+      authError.value = 'Sesi verifikasi berakhir. Silakan masuk kembali.';
+      return { success: false };
+    }
+
+    isSubmitting.value = true;
+    authError.value = '';
+
+    try {
+      const data = await AuthService.verifyMfa(challengeToken, code);
+      const payload = data?.data || data;
+      challengeToken = null;
+      applyFullSession(payload.token, payload.admin || null);
       return { success: true };
     } catch (error: unknown) {
-      const err = error as ApiError;
+      return extractError(error);
+    } finally {
+      isSubmitting.value = false;
+    }
+  };
 
-      if (err.response?.status === 429) {
-        const retryAfterHeader = err.response.headers?.['retry-after'];
-        const seconds = retryAfterHeader ? parseInt(retryAfterHeader) : 300;
-        startRateLimit(seconds);
-        return { success: false };
+  const startMfaEnrollment = async () => {
+    try {
+      const data = await AuthService.startMfaEnrollment(challengeToken);
+      const payload = data?.data || data;
+      return { success: true, secret: payload.secret as string, uri: payload.uri as string };
+    } catch (error: unknown) {
+      extractError(error);
+      return { success: false, secret: '', uri: '' };
+    }
+  };
+
+  const confirmMfaEnrollment = async (code: string) => {
+    if (!challengeToken && !session.getAdminToken()) {
+      authError.value = 'Sesi pendaftaran berakhir. Silakan masuk kembali.';
+      return { success: false, recoveryCodes: [] as string[] };
+    }
+
+    isSubmitting.value = true;
+    authError.value = '';
+
+    try {
+      const data = await AuthService.confirmMfaEnrollment(challengeToken, code);
+      const payload = data?.data || data;
+      const recoveryCodes = (payload.recovery_codes || []) as string[];
+
+      if (payload.token) {
+        challengeToken = null;
+        applyFullSession(payload.token, payload.admin || null);
       }
-      
-      authError.value = err.response?.data?.message || err.message || 'Gagal terhubung ke server SABANA Center.';
-      return { success: false };
+
+      return { success: true, recoveryCodes };
+    } catch (error: unknown) {
+      const result = extractError(error);
+      return { ...result, recoveryCodes: [] as string[] };
     } finally {
       isSubmitting.value = false;
     }
@@ -145,6 +233,10 @@ export function useAuth() {
     isRateLimited,
     retryAfter,
     submitLogin,
+    verifyMfaCode,
+    startMfaEnrollment,
+    confirmMfaEnrollment,
+    cancelMfaChallenge,
     handleLogout
   };
 }

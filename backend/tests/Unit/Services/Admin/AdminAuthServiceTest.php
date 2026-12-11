@@ -7,6 +7,8 @@ namespace Tests\Unit\Services\Admin;
 use App\Models\Admin;
 use App\Repositories\Contracts\AdminRepositoryInterface;
 use App\Services\Admin\AdminAuthService;
+use App\Services\Admin\AdminMfaService;
+use App\Services\Admin\TotpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -25,7 +27,10 @@ final class AdminAuthServiceTest extends TestCase
     {
         parent::setUp();
         $this->adminRepository = Mockery::mock(AdminRepositoryInterface::class);
-        $this->authService = new AdminAuthService($this->adminRepository);
+        $this->authService = new AdminAuthService($this->adminRepository, new AdminMfaService(new TotpService));
+
+        // Legacy password-only contract: MFA gate covered by AdminMfaTest.
+        config(['sabana.admin_mfa_required' => false]);
     }
 
     // ===== HELPER =====

@@ -27,6 +27,7 @@ Dokumen ini menjelaskan bentuk sistem saat ini dan prosedur operasionalnya. Untu
 - Guard router hanya untuk UX; backend tetap otoritatif.
 - Idle timeout seragam 30 menit untuk warga dan admin, dengan peringatan 60 detik; gunakan `frontend/src/lib/session.ts` untuk membersihkan sesi.
 - Login admin sengaja memakai pencarian NIP yang ketat: akun yang di-soft-delete tidak ditemukan dan mendapat pesan generik yang sama dengan NIP salah (mencegah enumerasi akun).
+- **MFA admin (TOTP, RFC 6238)** wajib secara default (`ADMIN_MFA_REQUIRED`, kill-switch rollout): password yang benar hanya menghasilkan token tantangan `mfa-challenge` berumur 10 menit (ability bukan `admin`), bukan token penuh. Admin yang belum terdaftar wajib enroll pada login pertama (rahasia tersimpan terenkripsi, kode diverifikasi sebelum aktif, 8 kode pemulihan bcrypt sekali pakai); admin terdaftar memverifikasi kode — timestep yang sudah dipakai tidak bisa direplay (`totp_last_counter`). Token penuh ability `admin` (12 jam) terbit hanya setelah faktor kedua lolos. Nonaktifkan dari halaman profil admin (butuh kata sandi + kode). Sisi frontend menyimpan token tantangan hanya di memori selama handshake login. Akun hasil `AdminSeeder` sengaja belum terdaftar agar enrollment pertama terjadi pada login sungguhan; `E2eSeeder` mendaftarkan akun E2E dengan rahasia dev deterministik (`E2E_ADMIN_TOTP_SECRET`).
 
 ## 3. Model domain & integritas data
 
@@ -147,6 +148,27 @@ docker compose run --rm --no-deps backend curl -s http://sabana_nlp:5002/health
 docker compose exec backend php artisan sabana:reindex   # bila command tersedia
 # atau kirim ulang IndexCitizenJob / SubmissionIndexingJob lewat queue
 ```
+
+### Sentry production (wajib diisi pemilik)
+
+Error reporting bersifat opsional secara kode, tetapi **wajib secara operasional di production**:
+`sabana:health-check` terjadwal gagal bila `APP_ENV=production` tanpa DSN, dan
+`AppServiceProvider` mencatat peringatan saat worker boot. DSN adalah nilai per-proyek
+Sentry — tidak pernah di-commit; pemilik mengisinya di environment deployment:
+
+1. Buat dua proyek Sentry (atau satu proyek dengan dua DSN terpisah): backend (Laravel)
+   dan frontend (Vue). Salin DSN masing-masing.
+2. Backend: isi `SENTRY_LARABACK_DSN` di `backend/.env` production, lalu restart worker
+   (`docker compose restart backend queue_worker scheduler`) atau `octane:reload`.
+3. Frontend: isi `VITE_SENTRY_DSN` **sebelum `npm run build`** — nilainya tertanam pada
+   bundle saat build time. Build production tanpa nilai ini mencetak peringatan konsol
+   `[SABANA] VITE_SENTRY_DSN is not set ...`.
+4. Verifikasi: picu satu error uji terkontrol (mis. `report(new \RuntimeException('sentry probe'))`
+   lewat tinker) dan pastikan event muncul di Sentry backend; muat ulang frontend dan
+   picu error konsol untuk proyek frontend.
+5. Aktifkan alert eksternal di Sentry: issue baru pertama kali, dan lonjakan error
+   (mis. >10 event/10 menit) ke kanal yang dipantau on-call. `send_default_pii=false`
+   sudah disetel di kedua sisi, jadi alert tidak membawa PII.
 
 ### Observasi yang disarankan
 

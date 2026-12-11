@@ -4,6 +4,7 @@ export interface AdminUser {
   name: string;
   role: 'super_admin' | 'regency_admin' | 'district_admin' | 'village_officer';
   is_active: boolean;
+  mfa_enrolled?: boolean;
   last_login_at: string | null;
   created_at: string;
   region?: {
@@ -20,7 +21,14 @@ export interface LoginPayload {
 
 export interface LoginResponseData {
   admin: AdminUser;
-  token: string;
+  /** Full admin token — present only when the login is complete. */
+  token?: string | null;
+  /** Short-lived MFA challenge token (never persisted to localStorage). */
+  challenge_token?: string;
+  mfa_required?: boolean;
+  mfa_enrollment_required?: boolean;
+  mfa_enrolled?: boolean;
+  recovery_codes?: string[];
 }
 
 export interface LoginResponse {

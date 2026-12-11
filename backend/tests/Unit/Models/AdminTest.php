@@ -37,7 +37,7 @@ final class AdminTest extends TestCase
     public function test_admin_has_correct_hidden_attributes(): void
     {
         $admin = new Admin;
-        $expected = ['password', 'remember_token'];
+        $expected = ['password', 'remember_token', 'totp_secret', 'mfa_recovery_codes', 'totp_last_counter'];
 
         $this->assertEqualsCanonicalizing($expected, $admin->getHidden());
     }

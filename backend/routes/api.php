@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\ActivityLogController;
 use App\Http\Controllers\Api\Admin\AdminReportController;
 use App\Http\Controllers\Api\Admin\Auth\AdminLoginController;
 use App\Http\Controllers\Api\Admin\Auth\AdminLogoutController;
+use App\Http\Controllers\Api\Admin\Auth\AdminMfaController;
 use App\Http\Controllers\Api\Admin\CitizenAssistanceController;
 use App\Http\Controllers\Api\Admin\CitizenRegistrationController;
 use App\Http\Controllers\Api\Admin\DashboardController;
@@ -91,6 +92,22 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
             Route::post('/verify-nip', AdminLoginController::class)->name('login');
         });
 
+        // MFA gate: authenticated with the short-lived mfa-challenge token
+        // (or a full admin token for profile enrollment). Ability checks
+        // are enforced in AdminMfaController.
+        Route::prefix('gate')->as('mfa.')->middleware(['auth:admin-api', CheckAdminStatus::class])->group(function () {
+            // Per-admin limiter in AdminMfaController (5 fails / 5 min,
+            // cleared on success) is the brute-force guard; this route
+            // throttle is defense-in-depth and must tolerate shared
+            // office NAT IPs with many admins logging in.
+            Route::post('/mfa/verify', [AdminMfaController::class, 'verify'])
+                ->middleware('throttle:30,1')->name('verify');
+            Route::post('/mfa/enroll/start', [AdminMfaController::class, 'startEnrollment'])
+                ->middleware('throttle:10,1')->name('enroll.start');
+            Route::post('/mfa/enroll/confirm', [AdminMfaController::class, 'confirmEnrollment'])
+                ->middleware('throttle:10,1')->name('enroll.confirm');
+        });
+
         Route::middleware(['auth:admin-api', 'abilities:admin', CheckAdminStatus::class])->group(function () {
             Route::post('/auth/logout', AdminLogoutController::class)->name('auth.logout');
 
@@ -133,6 +150,9 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                 Route::get('/', [AdminProfileController::class, 'show'])->name('show');
                 Route::put('/', [AdminProfileController::class, 'update'])->name('update');
                 Route::patch('/password', [AdminProfileController::class, 'updatePassword'])->name('update_password');
+                Route::get('/mfa', [AdminMfaController::class, 'status'])->name('mfa.status');
+                Route::post('/mfa/disable', [AdminMfaController::class, 'disable'])
+                    ->middleware('throttle:5,1')->name('mfa.disable');
             });
 
             Route::prefix('programs')->as('programs.')->group(function () {
