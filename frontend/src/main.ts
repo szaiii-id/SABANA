@@ -14,14 +14,15 @@ if (!sentryDsn && import.meta.env.PROD) {
   console.warn('[SABANA] VITE_SENTRY_DSN is not set for this production build; frontend error reporting is disabled.')
 }
 if (sentryDsn) {
-  import('@sentry/vue').then((Sentry) => {
-    Sentry.init({
-      app,
-      dsn: sentryDsn,
-      environment: import.meta.env.MODE,
-      tracesSampleRate: 0.1,
-      integrations: [Sentry.browserTracingIntegration({ router })],
-    })
+  // Awaited before mount: Sentry's Vue integration must be installed
+  // before the app renders, otherwise it warns and misses early errors.
+  const Sentry = await import('@sentry/vue')
+  Sentry.init({
+    app,
+    dsn: sentryDsn,
+    environment: import.meta.env.MODE,
+    tracesSampleRate: 0.1,
+    integrations: [Sentry.browserTracingIntegration({ router })],
   })
 }
 
