@@ -70,4 +70,4 @@ jobs:
 
       - name: Run mutation tests (scoped, skip initial tests)
         working-directory: backend
-        run: vendor/bin/infection --threads=4 --no-progress --skip-initial-tests --coverage=storage/coverage-xml app/Enums/SubmissionStatus.php app/Enums/AdminRole.php app/Services/Admin/SmartCalculationService.php app/Services/Admin/AdminRegionScope.php app/Services/Assistance/SubmissionHistoryBuilder.php
+        run: vendor/bin/infection --threads=4 --no-progress --skip-initial-tests --coverage=storage/coverage-xml app/Enums/SubmissionStatus.php app/Enums/AdminRole.php app/Services/Admin/SmartCalculationService.php app/Services/Admin/AdminRegionScope.php app/Services/Assistance/SubmissionHistoryBuilder.php app/Services/Admin/TotpService.php app/Services/FonnteService.php app/Services/Admin/SubmissionSearchQueryBuilder.php
