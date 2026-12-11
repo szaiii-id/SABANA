@@ -52,7 +52,7 @@
             <div class="flex items-center gap-4 mb-3">
               <div class="w-12 h-12 bg-primary-light rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🛡️</div>
               <div>
-                <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Enkripsi Sistem</p>
+                <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Enkripsi Sistem</p>
                 <p class="text-sm font-black text-primary-light uppercase">Privasi NIK Aman</p>
               </div>
             </div>
@@ -63,21 +63,21 @@
 
           <div class="absolute top-1/3 -left-10 w-80 bg-primary-light text-white p-6 rounded-3xl shadow-2xl shadow-primary-light/30 z-30 hover:-translate-y-2 transition-transform duration-500">
             <div class="flex justify-between items-center mb-4">
-              <span class="text-xs font-black uppercase tracking-[0.2em] opacity-70">Status Algoritma</span>
+              <span class="text-xs font-black uppercase tracking-[0.2em]">Status Algoritma</span>
               <span class="flex h-3 w-3 relative">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
               </span>
             </div>
             <p class="text-xl font-black italic tracking-tight mb-1">Verifikasi Objektif</p>
-            <p class="text-xs font-bold opacity-70">Menghitung kelayakan secara otomatis.</p>
+            <p class="text-xs font-bold">Menghitung kelayakan secara otomatis.</p>
           </div>
 
           <div class="absolute bottom-10 right-10 w-64 bg-white/60 backdrop-blur-2xl p-6 rounded-3xl border border-white/80 shadow-2xl z-10 hover:translate-y-2 transition-transform duration-500">
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 bg-gold rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🎯</div>
               <div>
-                <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Akurasi Data</p>
+                <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Akurasi Data</p>
                 <p class="text-sm font-black text-gold-text uppercase">Tepat Sasaran</p>
               </div>
             </div>

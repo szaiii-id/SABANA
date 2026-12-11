@@ -65,7 +65,7 @@
             </div>
             <div class="ml-8">
               <p class="text-2xl font-[1000] italic leading-none">WhatsApp</p>
-              <p class="text-xs font-bold opacity-60 mt-2 uppercase tracking-widest">Klik untuk Chat Langsung</p>
+              <p class="text-xs font-bold mt-2 uppercase tracking-widest">Klik untuk Chat Langsung</p>
             </div>
           </a>
 
@@ -96,7 +96,7 @@
                     v$.nama.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-primary-light'
                   ]"
                 />
-                <label for="kontak-nama" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-400 peer-focus:text-primary-light']">Nama Lengkap</label>
+                <label for="kontak-nama" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-600 peer-focus:text-primary-light']">Nama Lengkap</label>
                 <span v-if="v$.nama.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.nama.$errors[0].$message }}</span>
               </div>
               
@@ -112,7 +112,7 @@
                     v$.email.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-primary-light'
                   ]"
                 />
-                <label for="kontak-email" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-400 peer-focus:text-primary-light']">Alamat Email</label>
+                <label for="kontak-email" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-600 peer-focus:text-primary-light']">Alamat Email</label>
                 <span v-if="v$.email.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.email.$errors[0].$message }}</span>
               </div>
             </div>
@@ -149,7 +149,7 @@
                   v$.pesan.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-primary-light'
                 ]"
               ></textarea>
-              <label for="kontak-pesan" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-400 peer-focus:text-primary-light']">Pesan Anda</label>
+              <label for="kontak-pesan" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-primary-light peer-placeholder-shown:text-gray-600 peer-focus:text-primary-light']">Pesan Anda</label>
               <span v-if="v$.pesan.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.pesan.$errors[0].$message }}</span>
             </div>
 

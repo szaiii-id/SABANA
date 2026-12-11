@@ -12,7 +12,7 @@
       </div>
 
       <div class="text-right">
-        <p class="text-xs text-gray-500 font-medium">
+        <p class="text-xs text-gray-600 font-medium">
           &copy; {{ currentYear }} Pemerintah Kota Banjarmasin. All Rights Reserved.
         </p>
       </div>

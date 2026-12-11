@@ -9,6 +9,9 @@
   --color-primary-light: #2D6A4F;
   --color-gold: #D4A373;
   --color-gold-text: #8C5A24;
+  /* Pale gold for large display text on dark green (3:1+ on
+     primary-light); normal-size light text on green uses white. */
+  --color-gold-light: #E7C48F;
   --color-brown: #8B5E3C;
   --color-sage: #6B705C;
   --color-sand: #E8D5C4;

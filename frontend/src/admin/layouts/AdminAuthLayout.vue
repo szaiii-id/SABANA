@@ -9,15 +9,15 @@
     </div>
 
     <!-- Card Login - BERSIH TANPA GARIS -->
-    <div 
+    <main 
       :class="[
         'w-full bg-white/95 backdrop-blur-2xl rounded-[3rem] shadow-[0_30px_80px_rgba(27,67,50,0.1)] border border-sand relative z-10 transition-all', 
         maxWidthClass,
         extraPadding ? 'p-10 md:p-14 mt-10 mb-10' : 'p-10 sm:p-14'
       ]"
     >
-      <slot></slot> 
-    </div>
+      <slot></slot>
+    </main>
 
   </div>
 </template>
