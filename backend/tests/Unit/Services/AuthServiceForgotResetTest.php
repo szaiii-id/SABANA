@@ -15,10 +15,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class AuthServiceForgotResetTest extends TestCase
 {
+    use DrainsOutbox;
     use RefreshDatabase;
 
     private AuthService $service;
@@ -59,6 +61,8 @@ final class AuthServiceForgotResetTest extends TestCase
             'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp); // ✅ Passing IP
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class);
     }

@@ -29,7 +29,7 @@ final class VerificationNotifierTest extends TestCase
 
         $this->notifier->send($submission, 'DISETUJUI');
 
-        $event = OutboxEvent::query()->firstOrFail();
+        $event = OutboxEvent::query()->where('aggregate_id', $submission->id)->latest('created_at')->firstOrFail();
 
         $this->assertSame(OutboxEvent::TYPE_WHATSAPP_SEND, $event->event_type);
         $this->assertSame('081234567890', $event->payload['target'] ?? null);
@@ -48,7 +48,7 @@ final class VerificationNotifierTest extends TestCase
 
         $this->notifier->send($submission, 'DITOLAK', 'Data tidak lengkap');
 
-        $event = OutboxEvent::query()->firstOrFail();
+        $event = OutboxEvent::query()->where('aggregate_id', $submission->id)->latest('created_at')->firstOrFail();
 
         $this->assertStringContainsString("Catatan: Data tidak lengkap\n\n", $event->payload['message'] ?? '');
         $this->assertStringContainsString('telah *DITOLAK*.', $event->payload['message'] ?? '');

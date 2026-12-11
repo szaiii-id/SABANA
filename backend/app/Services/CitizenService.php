@@ -6,9 +6,8 @@ namespace App\Services;
 
 use App\Contracts\SearchEngineInterface;
 use App\Exceptions\DomainException;
-use App\Jobs\IndexCitizenJob;
-use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -50,7 +49,7 @@ final class CitizenService
         $hashedOtp = Hash::make($plainOtp);
         $otpExpiry = now()->addMinutes(self::OTP_EXPIRY_MINUTES);
 
-        $citizen = DB::transaction(function () use ($data, $hashedPin, $hashedOtp, $otpExpiry) {
+        $citizen = DB::transaction(function () use ($data, $plainOtp, $hashedPin, $hashedOtp, $otpExpiry) {
             $existingCitizen = $this->citizenRepository->findByNikWithLock($data['nik']);
 
             if ($existingCitizen) {
@@ -58,16 +57,31 @@ final class CitizenService
 
                 $this->reRegisterExpiredCitizen($existingCitizen, $data, $hashedPin, $hashedOtp, $otpExpiry);
 
-                return $existingCitizen->refresh();
+                $refreshed = $existingCitizen->refresh();
+
+                OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                    'target' => $refreshed->whatsapp_number,
+                    'message' => $this->buildOtpMessage($refreshed->full_name, $plainOtp),
+                ], $refreshed);
+                OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, [
+                    'citizen_id' => $refreshed->id,
+                ], $refreshed);
+
+                return $refreshed;
             }
 
-            return $this->createNewCitizen($data, $hashedPin, $hashedOtp, $otpExpiry);
+            $created = $this->createNewCitizen($data, $hashedPin, $hashedOtp, $otpExpiry);
+
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $created->whatsapp_number,
+                'message' => $this->buildOtpMessage($created->full_name, $plainOtp),
+            ], $created);
+            OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, [
+                'citizen_id' => $created->id,
+            ], $created);
+
+            return $created;
         });
-
-        // === POST-COMMIT: Async jobs (tidak blocking transaksi) ===
-
-        $this->dispatchWhatsAppMessage($citizen, $plainOtp);
-        $this->dispatchElasticsearchIndexing($citizen);
 
         return $citizen;
     }
@@ -199,14 +213,6 @@ final class CitizenService
         ]);
     }
 
-    private function dispatchWhatsAppMessage(Citizen $citizen, string $plainOtp): void
-    {
-        $message = $this->buildOtpMessage($citizen->full_name, $plainOtp);
-
-        SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)
-            ->afterCommit();
-    }
-
     private function buildOtpMessage(string $fullName, string $plainOtp): string
     {
         return "*[SABANA KALSEL]*\n\n"
@@ -214,11 +220,5 @@ final class CitizenService
             ."Kode verifikasi akun Anda adalah:\n\n"
             ."*{$plainOtp}*\n\n"
             .'Kode berlaku '.self::OTP_EXPIRY_MINUTES.' menit. Jangan berikan kode ini kepada siapa pun.';
-    }
-
-    private function dispatchElasticsearchIndexing(Citizen $citizen): void
-    {
-        IndexCitizenJob::dispatch($citizen->id)
-            ->afterCommit();
     }
 }

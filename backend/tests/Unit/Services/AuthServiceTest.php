@@ -12,15 +12,20 @@ use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
 use App\Services\OtpManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class AuthServiceTest extends TestCase
 {
+    use DrainsOutbox;
+    use RefreshDatabase;
+
     private AuthService $service;
 
     private CitizenRepositoryInterface $repositoryMock;
@@ -166,6 +171,8 @@ final class AuthServiceTest extends TestCase
 
         $this->service->requestOtp($data, '127.0.0.1');
 
+        $this->drainOutbox();
+
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -231,6 +238,8 @@ final class AuthServiceTest extends TestCase
         $this->expectExceptionMessage('Akun belum aktif');
 
         $this->service->login($data, '127.0.0.1');
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class);
     }
@@ -550,6 +559,8 @@ final class AuthServiceTest extends TestCase
 
         $this->service->requestOtp($data, '127.0.0.1');
 
+        $this->drainOutbox();
+
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -629,6 +640,7 @@ final class AuthServiceTest extends TestCase
         $result = $this->service->requestOtp($data, '127.0.0.1');
 
         $this->assertNull($result);
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 

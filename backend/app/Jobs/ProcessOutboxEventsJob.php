@@ -101,6 +101,10 @@ final class ProcessOutboxEventsJob implements ShouldBeUnique, ShouldQueue
                 (string) ($payload['submission_id'] ?? $event->aggregate_id)
             ),
             OutboxEvent::TYPE_STORAGE_DELETE => $files->cleanup((array) ($payload['public_ids'] ?? [])),
+            OutboxEvent::TYPE_PROGRAM_INDEX => dispatch(new IndexProgramJob(
+                (string) ($payload['program_id'] ?? $event->aggregate_id),
+                (string) ($payload['action'] ?? 'index')
+            )),
             default => throw new \InvalidArgumentException("Unknown outbox event type: {$event->event_type}"),
         };
     }

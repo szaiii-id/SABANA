@@ -10,15 +10,20 @@ use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
 use App\Services\OtpManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class AuthForgotPinTest extends TestCase
 {
+    use DrainsOutbox;
+    use RefreshDatabase;
+
     private CitizenRepositoryInterface $citizenRepo;
 
     private AuthService $authService;
@@ -81,6 +86,7 @@ final class AuthForgotPinTest extends TestCase
         $this->authService->requestOtp($data, $this->testIp);
 
         // ✅ Verify WhatsApp job dispatched
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             return $job->target === '08123456789';
         });

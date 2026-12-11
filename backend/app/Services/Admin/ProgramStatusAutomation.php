@@ -6,9 +6,9 @@ namespace App\Services\Admin;
 
 use App\Contracts\ProgramStatusAutomationInterface;
 use App\Jobs\BulkRejectionVerificationJob;
-use App\Jobs\IndexProgramJob;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -31,8 +31,7 @@ final class ProgramStatusAutomation implements ProgramStatusAutomationInterface
                     $program->update(['status' => 'active']);
                     $logs[] = "Program '{$program->name}' diaktifkan otomatis.";
 
-                    dispatch(new IndexProgramJob($program->id, 'update'))
-                        ->afterCommit();
+                    OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
                 }
             });
 
@@ -44,8 +43,7 @@ final class ProgramStatusAutomation implements ProgramStatusAutomationInterface
                     $program->update(['status' => 'closed']);
                     $logs[] = "Program '{$program->name}' ditutup otomatis (melewati end_date).";
 
-                    dispatch(new IndexProgramJob($program->id, 'update'))
-                        ->afterCommit();
+                    OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
                 }
             });
 
@@ -63,8 +61,7 @@ final class ProgramStatusAutomation implements ProgramStatusAutomationInterface
                         $program->update(['status' => 'closed']);
                         $logs[] = "Program '{$program->name}' ditutup otomatis (kuota penuh: {$count}/{$program->quota_total}).";
 
-                        dispatch(new IndexProgramJob($program->id, 'update'))
-                            ->afterCommit();
+                        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
                     }
                 }
             });

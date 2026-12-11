@@ -17,10 +17,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class CitizenRegistrationServiceTest extends TestCase
 {
+    use DrainsOutbox;
     use RefreshDatabase;
 
     private CitizenRegistrationService $service;
@@ -70,7 +72,10 @@ final class CitizenRegistrationServiceTest extends TestCase
         $this->assertEquals(6, strlen($result['access_pin']));
         $this->assertDatabaseHas('citizens', ['nik' => '6371012508900001', 'is_verified' => true]);
 
+        $this->drainOutbox();
+
         Queue::assertPushed(SendWhatsAppJob::class);
+        $this->drainOutbox();
         Queue::assertPushed(IndexCitizenJob::class);
     }
 

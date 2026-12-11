@@ -16,10 +16,12 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Mockery;
 use ReflectionProperty;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class ProgramStatusAutomationTest extends TestCase
 {
+    use DrainsOutbox;
     use RefreshDatabase;
 
     private ProgramStatusAutomation $automation;
@@ -44,6 +46,8 @@ final class ProgramStatusAutomationTest extends TestCase
 
         $this->assertSame('active', $program->fresh()->status);
         $this->assertContains("Program 'Draft Siap' diaktifkan otomatis.", $logs);
+        $this->drainOutbox();
+
         Bus::assertDispatched(IndexProgramJob::class, 1);
     }
 

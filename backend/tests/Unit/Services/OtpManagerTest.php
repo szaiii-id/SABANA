@@ -8,13 +8,18 @@ use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\OtpManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Hash;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class OtpManagerTest extends TestCase
 {
+    use DrainsOutbox;
+    use RefreshDatabase;
+
     private CitizenRepositoryInterface $repository;
 
     private OtpManager $manager;
@@ -55,6 +60,8 @@ final class OtpManagerTest extends TestCase
 
         $this->manager->sendRegistrationOtp($citizen);
 
+        $this->drainOutbox();
+
         $job = Bus::dispatched(SendWhatsAppJob::class)->first();
         preg_match('/\*(\d{6})\*/', $job->message, $matches);
         $otp = $matches[1] ?? null;
@@ -77,6 +84,8 @@ final class OtpManagerTest extends TestCase
     public function test_send_reset_pin_otp_dispatches_exact_message(): void
     {
         $this->manager->sendResetPinOtp($this->makeCitizen(), '123456');
+
+        $this->drainOutbox();
 
         Bus::assertDispatched(SendWhatsAppJob::class, function (SendWhatsAppJob $job): bool {
             return $job->target === '081234567890'

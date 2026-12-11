@@ -42,17 +42,18 @@ final class ProcessOutboxEventsJobTest extends TestCase
         $suffix = uniqid();
         $submissionId = 'sub-'.$suffix;
 
-        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+        $createdIds = [];
+        $createdIds[] = OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
             'target' => '6281234567890',
             'message' => 'halo',
-        ]);
-        OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, ['submission_id' => $submissionId]);
-        OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, ['citizen_id' => 'cit-'.$suffix]);
-        OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
+        ])->id;
+        $createdIds[] = OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, ['submission_id' => $submissionId])->id;
+        $createdIds[] = OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, ['citizen_id' => 'cit-'.$suffix])->id;
+        $createdIds[] = OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
             'evidence_id' => 'ev-'.$suffix,
             'fields' => [['label' => 'NIK', 'key' => 'nik']],
-        ]);
-        OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, ['submission_id' => $submissionId]);
+        ])->id;
+        $createdIds[] = OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, ['submission_id' => $submissionId])->id;
 
         (new ProcessOutboxEventsJob)->handle(new SubmissionFileHandler(\Mockery::mock(FileStorageInterface::class)));
 
@@ -64,21 +65,11 @@ final class ProcessOutboxEventsJobTest extends TestCase
 
         $this->assertSame(
             0,
-            OutboxEvent::query()->where('status', 'pending')->where('available_at', '<=', now())->count()
+            OutboxEvent::query()->whereIn('id', $createdIds)->where('status', 'pending')->count()
         );
         $this->assertSame(
             5,
-            OutboxEvent::query()
-                ->where('status', 'processed')
-                ->where('created_at', '>=', now()->subMinutes(5))
-                ->whereIn('event_type', [
-                    OutboxEvent::TYPE_WHATSAPP_SEND,
-                    OutboxEvent::TYPE_SUBMISSION_INDEX,
-                    OutboxEvent::TYPE_CITIZEN_INDEX,
-                    OutboxEvent::TYPE_EVIDENCE_ANALYZE,
-                    OutboxEvent::TYPE_SUBMISSION_SMART_SCORE,
-                ])
-                ->count()
+            OutboxEvent::query()->whereIn('id', $createdIds)->where('status', 'processed')->count()
         );
     }
 

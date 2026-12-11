@@ -27,6 +27,8 @@ final class OutboxEvent extends Model
 
     public const TYPE_STORAGE_DELETE = 'storage.delete';
 
+    public const TYPE_PROGRAM_INDEX = 'program.index';
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_PROCESSING = 'processing';

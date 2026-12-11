@@ -10,17 +10,21 @@ use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
 use App\Services\OtpManager;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class AccountVerificationTest extends TestCase
 {
+    use DrainsOutbox;
     use MockeryPHPUnitIntegration;
+    use RefreshDatabase;
 
     private CitizenRepositoryInterface $citizenRepo;
 
@@ -203,6 +207,7 @@ final class AccountVerificationTest extends TestCase
         $this->authService->resendRegistrationOtp($data);
 
         // ✅ Verify WhatsApp job dispatched (bukan Fonnte)
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 

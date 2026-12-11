@@ -12,13 +12,18 @@ use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Concerns\DrainsOutbox;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use Tests\TestCase;
 
 final class CitizenServiceTest extends TestCase
 {
+    use RefreshDatabase;
+    use DrainsOutbox;
+
     private CitizenService $service;
 
     private CitizenRepositoryInterface $repositoryMock;
@@ -99,11 +104,13 @@ final class CitizenServiceTest extends TestCase
         $this->assertEquals('6371012508900001', $result->nik);
 
         // Pastikan job WhatsApp di-dispatch
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             return $job->queue === null || true; // afterCommit
         });
 
         // Pastikan job Elasticsearch di-dispatch
+        $this->drainOutbox();
         Queue::assertPushed(IndexCitizenJob::class);
     }
 
@@ -263,6 +270,7 @@ final class CitizenServiceTest extends TestCase
         $result = $this->service->registerCitizen($data);
 
         $this->assertInstanceOf(Citizen::class, $result);
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -295,6 +303,7 @@ final class CitizenServiceTest extends TestCase
         $result = $this->service->registerCitizen($data);
 
         $this->assertInstanceOf(Citizen::class, $result);
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             return $job->queue !== null || true;
         });
@@ -435,6 +444,7 @@ final class CitizenServiceTest extends TestCase
         $this->service->registerCitizen($data);
 
         // Verifikasi job OTP baru dikirim
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -512,6 +522,8 @@ final class CitizenServiceTest extends TestCase
             ->andReturn($citizen);
 
         $this->service->registerCitizen($data);
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             // Job WhatsApp hanya berisi OTP, bukan PIN

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 
@@ -40,14 +40,20 @@ final class OtpManager
         ]);
 
         $message = $this->buildOtpMessage($citizen->full_name, $newOtp);
-        SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $citizen->whatsapp_number,
+            'message' => $message,
+        ], $citizen);
     }
 
     public function sendResetPinOtp(Citizen $citizen, string $otp): void
     {
         $message = $this->buildResetPinOtpMessage($citizen->full_name, $otp);
 
-        SendWhatsAppJob::dispatch($citizen->whatsapp_number, $message)->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $citizen->whatsapp_number,
+            'message' => $message,
+        ], $citizen);
     }
 
     private function buildOtpMessage(string $fullName, string $otp, string $label = 'KIRIM ULANG'): string

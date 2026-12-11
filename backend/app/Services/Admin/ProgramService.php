@@ -8,11 +8,9 @@ use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\DomainException;
 use App\Exceptions\ProgramHasActiveSubmissionsException;
-use App\Jobs\AnalyzeEvidenceJob;
-use App\Jobs\CalculateSmartScoreJob;
-use App\Jobs\IndexProgramJob;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\ProgramRepositoryInterface;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
@@ -60,8 +58,7 @@ final class ProgramService
 
         $this->cache->flush();
 
-        dispatch(new IndexProgramJob($program->id, 'index'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'index']);
 
         return $program;
     }
@@ -116,10 +113,16 @@ final class ProgramService
             \Log::info('Program update: AI config changed, dispatching AnalyzeEvidenceJob', ['program_id' => $id]);
             $program->submissions()
                 ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
+                ->with('evidences:id,submission_id')
                 ->select('id')
                 ->chunk(500, function ($submissions) {
                     foreach ($submissions as $submission) {
-                        AnalyzeEvidenceJob::dispatch($submission->id, [])->afterCommit();
+                        foreach ($submission->evidences as $evidence) {
+                            OutboxEvent::record(OutboxEvent::TYPE_EVIDENCE_ANALYZE, [
+                                'evidence_id' => $evidence->id,
+                                'fields' => [],
+                            ], $submission);
+                        }
                     }
                 });
         }
@@ -131,14 +134,16 @@ final class ProgramService
                 ->select('id')
                 ->chunk(500, function ($submissions) {
                     foreach ($submissions as $submission) {
-                        CalculateSmartScoreJob::dispatch($submission->id)->afterCommit();
+                        OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_SMART_SCORE, [
+                            'submission_id' => $submission->id,
+                        ], $submission);
                     }
                 });
         }
 
         $this->cache->flush();
 
-        dispatch(new IndexProgramJob($program->id, 'update'))->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
 
         return $program;
     }
@@ -167,8 +172,7 @@ final class ProgramService
 
         $this->cache->flush();
 
-        dispatch(new IndexProgramJob($id, 'delete'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $id, 'action' => 'delete']);
     }
 
     public function uploadBanner(string $id, UploadedFile $file): AssistanceProgram
@@ -192,8 +196,7 @@ final class ProgramService
 
         $program = $this->programRepository->findById($id);
 
-        dispatch(new IndexProgramJob($program->id, 'update'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
 
         return $program;
     }
@@ -215,8 +218,7 @@ final class ProgramService
 
         $this->cache->flush();
 
-        dispatch(new IndexProgramJob($program->id, 'update'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
 
         return $program;
     }
@@ -238,8 +240,7 @@ final class ProgramService
 
         $this->cache->flush();
 
-        dispatch(new IndexProgramJob($program->id, 'update'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $program->id, 'action' => 'update']);
 
         return $program;
     }
@@ -284,8 +285,7 @@ final class ProgramService
             'status' => 'draft',
         ]);
 
-        dispatch(new IndexProgramJob($newProgram->id, 'index'))
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_PROGRAM_INDEX, ['program_id' => $newProgram->id, 'action' => 'index']);
 
         return $newProgram;
     }

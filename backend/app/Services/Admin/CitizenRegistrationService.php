@@ -3,11 +3,10 @@
 namespace App\Services\Admin;
 
 use App\Exceptions\DomainException;
-use App\Jobs\IndexCitizenJob;
-use App\Jobs\SendWhatsAppJob;
 use App\Models\Admin;
 use App\Models\Citizen;
 use App\Models\CitizenRegistrationLog;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -91,8 +90,13 @@ class CitizenRegistrationService
         });
 
         // === POST-COMMIT: Async jobs ===
-        SendWhatsAppJob::dispatch($result['whatsapp'], $result['message'])->afterCommit();
-        IndexCitizenJob::dispatch($result['citizen']->id)->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $result['whatsapp'],
+            'message' => $result['message'],
+        ]);
+        OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, [
+            'citizen_id' => $result['citizen']->id,
+        ], $result['citizen']);
 
         return [
             'citizen' => $result['citizen'],
@@ -157,7 +161,9 @@ class CitizenRegistrationService
         });
 
         // === POST-COMMIT: Async indexing ===
-        IndexCitizenJob::dispatch($result['citizen']->id)->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, [
+            'citizen_id' => $result['citizen']->id,
+        ], $result['citizen']);
 
         return [
             'citizen' => $result['citizen'],
@@ -210,7 +216,10 @@ class CitizenRegistrationService
         });
 
         // === POST-COMMIT ===
-        SendWhatsAppJob::dispatch($result['whatsapp'], $result['message'])->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $result['whatsapp'],
+            'message' => $result['message'],
+        ]);
 
         return [
             'access_pin' => $result['access_pin'],
@@ -274,7 +283,9 @@ class CitizenRegistrationService
         });
 
         // === POST-COMMIT ===
-        IndexCitizenJob::dispatch($result->id)->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_CITIZEN_INDEX, [
+            'citizen_id' => $result->id,
+        ], $result);
 
         return $result;
     }
@@ -325,7 +336,10 @@ class CitizenRegistrationService
 
         // === POST-COMMIT ===
         if ($result['whatsapp'] && $result['message']) {
-            SendWhatsAppJob::dispatch($result['whatsapp'], $result['message'])->afterCommit();
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $result['whatsapp'],
+                'message' => $result['message'],
+            ]);
         }
 
         return [
