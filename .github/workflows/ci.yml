@@ -95,6 +95,10 @@ jobs:
       CLOUDINARY_URL: cloudinary://skip:skip@skip
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
+      # Tests hardcode the local portal prefix and the report flow reads the
+      # admin WA number from env; both must exist in CI as they do locally.
+      PORTAL_INTERNAL_PREFIX: sabana-center-63
+      ADMIN_WA_NUMBER: '6281234567890'
 
     steps:
       - uses: actions/checkout@v4
