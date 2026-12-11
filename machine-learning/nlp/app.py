@@ -1,8 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, conlist, constr
 from rapidfuzz import fuzz
 import logging
+import os
 import re
 
 logging.basicConfig(level=logging.INFO)
@@ -14,14 +15,29 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+INTERNAL_API_TOKEN = os.getenv("INTERNAL_API_TOKEN", "sabana-local-token")
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "").split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "X-Internal-Token"],
+)
+
+
+async def require_internal_token(
+    x_internal_token: str | None = Header(default=None),
+) -> None:
+    if x_internal_token != INTERNAL_API_TOKEN:
+        raise HTTPException(status_code=401, detail="Unauthorized")
 
 logger.info("NLP Service ready.")
 
 
 class MatchRequest(BaseModel):
-    ocr_text: str
-    fields: list[dict]
+    ocr_text: constr(max_length=50000)
+    fields: conlist(dict[str, str], max_length=100)
 
 
 class MatchField(BaseModel):
@@ -52,7 +68,10 @@ def health():
 
 
 @app.post("/nlp/match", response_model=MatchResponse)
-async def match_fields(request: MatchRequest):
+async def match_fields(
+    request: MatchRequest,
+    _: None = Depends(require_internal_token),
+):
     try:
         logger.info(f"Matching {len(request.fields)} fields against OCR text ({len(request.ocr_text)} chars)")
 
@@ -98,7 +117,7 @@ async def match_fields(request: MatchRequest):
 
     except Exception as e:
         logger.error(f"NLP match failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="NLP matching failed")
 
 
 def validate_fields(fields: list[dict]) -> list[dict]:

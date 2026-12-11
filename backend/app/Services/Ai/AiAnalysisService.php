@@ -29,6 +29,9 @@ class AiAnalysisService
     {
         try {
             $response = Http::timeout(30)
+                ->withHeaders([
+                    'X-Internal-Token' => config('services.ocr.internal_token'),
+                ])
                 ->post("{$this->ocrUrl}/ocr/extract", [
                     'image_url' => $imageUrl,
                     'field_labels' => $fieldLabels,
@@ -55,6 +58,9 @@ class AiAnalysisService
     {
         try {
             $response = Http::timeout(15)
+                ->withHeaders([
+                    'X-Internal-Token' => config('services.nlp.internal_token'),
+                ])
                 ->post("{$this->nlpUrl}/nlp/match", [
                     'ocr_text' => $ocrText,
                     'fields' => $fields,

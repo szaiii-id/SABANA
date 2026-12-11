@@ -7,9 +7,9 @@ Generic OCR for all document types.
 - Fixed temp file cleanup
 """
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, HttpUrl, field_validator
+from pydantic import BaseModel, conlist, constr, field_validator
 import easyocr
 import logging
 import urllib.request
@@ -29,12 +29,22 @@ app = FastAPI(
     version="1.1.0"
 )
 
+INTERNAL_API_TOKEN = os.getenv("INTERNAL_API_TOKEN", "sabana-local-token")
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "").split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"]
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "X-Internal-Token"],
 )
+
+
+async def require_internal_token(
+    x_internal_token: str | None = Header(default=None),
+) -> None:
+    if x_internal_token != INTERNAL_API_TOKEN:
+        raise HTTPException(status_code=401, detail="Unauthorized")
 
 logger.info("Loading EasyOCR model...")
 reader = easyocr.Reader(['id', 'en'], gpu=False)
@@ -50,16 +60,12 @@ ALLOWED_DOMAINS = [
     'res.cloudinary.com',
     'storage.googleapis.com',
     's3.amazonaws.com',
-    'localhost',
-    '127.0.0.1',
-    'sabana_storage',
-    'minio',
 ]
 
 
 class OcrRequest(BaseModel):
-    image_url: str
-    field_labels: list[str] = []
+    image_url: constr(max_length=2048)
+    field_labels: conlist(constr(max_length=100), max_length=50) = []
     
     @field_validator('image_url')
     @classmethod
@@ -103,7 +109,10 @@ def health():
 
 
 @app.post("/ocr/extract", response_model=OcrResponse)
-async def extract(request: OcrRequest):
+async def extract(
+    request: OcrRequest,
+    _: None = Depends(require_internal_token),
+):
     tmp_path: Optional[str] = None
     
     try:
@@ -130,12 +139,21 @@ async def extract(request: OcrRequest):
 
             # Simpan ke temp file
             with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-                # Stream download (chunk-based)
+                # Stream download with an absolute byte cap (Content-Length
+                # may be absent for chunked responses).
                 chunk_size = 8192
+                downloaded = 0
+                max_bytes = MAX_IMAGE_SIZE_MB * 1024 * 1024
                 while True:
                     chunk = response.read(chunk_size)
                     if not chunk:
                         break
+                    downloaded += len(chunk)
+                    if downloaded > max_bytes:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f"Ukuran gambar melebihi batas {MAX_IMAGE_SIZE_MB}MB.",
+                        )
                     tmp.write(chunk)
                 tmp_path = tmp.name
 
@@ -165,7 +183,7 @@ async def extract(request: OcrRequest):
         raise HTTPException(status_code=500, detail="Proses OCR melebihi batas waktu")
     except Exception as e:
         logger.error(f"OCR failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="OCR processing failed")
     finally:
         # ✅ Cleanup temp file (selalu dijalankan)
         if tmp_path and os.path.exists(tmp_path):

@@ -48,8 +48,10 @@ return [
 
     'ocr' => [
         'url' => env('OCR_SERVICE_URL', 'http://sabana_ocr:5001'),
+        'internal_token' => env('INTERNAL_API_TOKEN', 'sabana-local-token'),
     ],
     'nlp' => [
         'url' => env('NLP_SERVICE_URL', 'http://sabana_nlp:5002'),
+        'internal_token' => env('INTERNAL_API_TOKEN', 'sabana-local-token'),
     ],
 ];

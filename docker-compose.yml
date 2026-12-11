@@ -181,6 +181,9 @@ services:
     build: ./machine-learning/ocr
     container_name: sabana_ocr
     restart: "no"
+    environment:
+      - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-sabana-local-token}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
     expose:
       - "5001"
     depends_on:
@@ -193,6 +196,9 @@ services:
     build: ./machine-learning/nlp
     container_name: sabana_nlp
     restart: "no"
+    environment:
+      - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-sabana-local-token}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
     expose:
       - "5002"
     depends_on:
