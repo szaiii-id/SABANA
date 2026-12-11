@@ -5,7 +5,7 @@ title = "SABANA gitleaks allowlist"
 # tests and the local E2E seeder. It is not a credential: production admins
 # generate random per-account secrets at enrollment. Scoped by path so the
 # allowlist cannot mask a real key elsewhere.
-[[allowlist]]
+[allowlist]
 description = "RFC 6238 public test vector used as deterministic test/E2E TOTP seed"
 regexes = ['''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
 paths = [
