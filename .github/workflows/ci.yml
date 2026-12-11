@@ -37,7 +37,7 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        run: npx vitest run
+        run: npx vitest run --coverage
 
       - name: Production build
         run: npm run build
@@ -90,7 +90,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pgsql, pdo_pgsql, redis, gd, pcntl, zip, intl, mbstring
-          coverage: none
+          coverage: pcov
 
       - name: Prepare environment
         run: cp .env.example .env
@@ -107,8 +107,30 @@ jobs:
       - name: Check formatting
         run: vendor/bin/pint --test
 
-      - name: Run tests
-        run: php artisan test --exclude-group=infrastructure
+      - name: Run tests with coverage gate (min 68%)
+        run: php artisan test --exclude-group=infrastructure --coverage --min=68
+
+  ml:
+    name: ML services (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: machine-learning/nlp/requirements.txt
+
+      - name: Install NLP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r machine-learning/nlp/requirements.txt pytest
+
+      - name: Run ML tests
+        run: python -m pytest machine-learning/ocr/tests machine-learning/nlp/tests -q
 
   e2e:
     name: E2E (Playwright)

@@ -16,5 +16,15 @@ export default defineConfig({
   },
   test: {
     exclude: [...configDefaults.exclude, 'e2e/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'text-summary'],
+      thresholds: {
+        statements: 70,
+        branches: 65,
+        functions: 55,
+        lines: 73,
+      },
+    },
   },
 })
