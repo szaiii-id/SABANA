@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 final class AssistanceSubmissionServiceIntegrationTest extends TestCase
@@ -30,6 +31,17 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
         parent::setUp();
         Bus::fake();
         Storage::fake('cloudinary');
+
+        // Hermetic uploads: never call the real Cloudinary API from tests.
+        $storage = Mockery::mock(\App\Contracts\Storage\FileStorageInterface::class);
+        $storage->shouldReceive('upload')->andReturnUsing(
+            static fn ($file, string $folder): array => [
+                'url' => 'https://example.test/'.$folder.'/'.$file->getClientOriginalName(),
+                'public_id' => $folder.'/test-'.uniqid(),
+            ]
+        );
+        $storage->shouldReceive('delete')->andReturn(true);
+        $this->app->instance(\App\Contracts\Storage\FileStorageInterface::class, $storage);
 
         $this->service = app(AssistanceSubmissionService::class);
 
