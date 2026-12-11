@@ -209,7 +209,9 @@ jobs:
         run: |
           php artisan serve --host=127.0.0.1 --port=8000 > /tmp/backend.log 2>&1 &
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Accept: application/json')
+            # || true: under bash -e a refused first connection (curl exit 7)
+            # would abort the step instead of waiting for artisan serve.
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Accept: application/json' || echo 000)
             [ "$code" != "000" ] && break
             sleep 1
           done
