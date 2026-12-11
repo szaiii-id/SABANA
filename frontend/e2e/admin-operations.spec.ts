@@ -61,10 +61,20 @@ test.describe('Admin operations', () => {
     await loginAsAdmin(page)
     await page.goto(`${adminBase}/reports`)
 
-    const download = page.waitForEvent('download')
+    // The UI previews the PDF from a blob URL; assert the delivered PDF
+    // response instead of download-event filenames, which differ between
+    // Chromium (guesses from URL) and WebKit (empty for blob previews).
+    const pdfResponse = page.waitForResponse(
+      (res) =>
+        res.url().includes('/api/v1/') &&
+        res.url().includes('/reports/') &&
+        res.request().method() === 'GET',
+    )
     await page.getByRole('button', { name: /unduh|download|cetak/i }).first().click()
 
-    expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
+    const response = await pdfResponse
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('application/pdf')
   })
 
   test('modul SPK, aktivitas, dan profil dapat dibuka', async ({ page }) => {
