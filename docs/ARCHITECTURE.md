@@ -152,7 +152,7 @@ docker compose exec backend php artisan sabana:reindex   # bila command tersedia
 | Unit | `tests/Unit/**` (PHP) dan spec `src/**/__test__` untuk util/composable/service murni; blok BVA, equivalence, edge, happy/negative tersedia |
 | Component | Spec `.vue` dengan `@vue/test-utils` untuk props, event, dan reaktivitas |
 | Integration | `tests/Feature/**` + `tests/Feature/Integration/**`: kontrak JSON, otorisasi, race kuota (lock nyata), idempotency submit, transisi status, rate limit, rollback |
-| E2E | `frontend/e2e/**` dengan Playwright: auth, otorisasi, alur pengajuan, validasi UI, a11y/keyboard |
+| E2E | `frontend/e2e/**` dengan Playwright: auth, otorisasi, registrasi/OTP (batas UI), lupa/ganti PIN, profil, alur pengajuan + revisi + riwayat/kwitansi, seluruh modul admin (verifikasi, penyaluran, evaluasi, warga, akun, program, laporan, SPK, aktivitas, profil), a11y/keyboard, dan form kontak publik |
 | Non-fungsional | `tests/Feature/FrankenPHPRobustnessTest` dan `tests/Feature/Infrastructure/**` — di luar piramida, dijalankan terpisah di staging |
 
 Playwright dijalankan pada Chromium, WebKit, Mobile Chrome, dan Mobile Safari. CI menginstal browser `chromium webkit`.

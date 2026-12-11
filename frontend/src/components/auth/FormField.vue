@@ -1,6 +1,7 @@
 <template>
   <div class="relative mb-5">
-    <input 
+    <input
+      :id="inputId"
       :value="modelValue"
       @input="handleInput"
       @keydown="handleKeydown"
@@ -25,7 +26,8 @@
             : ''
       ]"
     />
-    <label 
+    <label
+      :for="inputId"
       :class="[
         'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all duration-300 ease-out origin-left pointer-events-none',
         'peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs peer-placeholder-shown:text-gray-400 peer-placeholder-shown:scale-100',
@@ -51,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 
 const props = defineProps<{
   modelValue: string;
@@ -70,6 +72,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
   (e: 'blur'): void;
 }>();
+
+const inputId = useId();
 
 const inputmode = computed(() => 
   props.type === 'tel' || props.type === 'numeric' ? 'numeric' : 'text'

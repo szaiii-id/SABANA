@@ -85,7 +85,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
               
               <div class="relative mb-2">
-                <input 
+                <input
+                  id="kontak-nama" 
                   v-model.trim="formData.nama" 
                   @blur="v$.nama.$touch()"
                   type="text" 
@@ -95,12 +96,13 @@
                     v$.nama.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                   ]"
                 />
-                <label :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Nama Lengkap</label>
+                <label for="kontak-nama" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Nama Lengkap</label>
                 <span v-if="v$.nama.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.nama.$errors[0].$message }}</span>
               </div>
               
               <div class="relative mb-2">
-                <input 
+                <input
+                  id="kontak-email" 
                   v-model.trim="formData.email" 
                   @blur="v$.email.$touch()"
                   type="email" 
@@ -110,13 +112,14 @@
                     v$.email.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                   ]"
                 />
-                <label :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Alamat Email</label>
+                <label for="kontak-email" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Alamat Email</label>
                 <span v-if="v$.email.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.email.$errors[0].$message }}</span>
               </div>
             </div>
 
             <div class="relative mb-2">
-              <select 
+              <select
+                  id="kontak-subjek" 
                 v-model="formData.subjek" 
                 @blur="v$.subjek.$touch()"
                 :class="[
@@ -130,12 +133,13 @@
                 <option value="Pertanyaan Syarat Bantuan">Pertanyaan Syarat Bantuan</option>
                 <option value="Saran & Masukan Sistem">Saran & Masukan Sistem</option>
               </select>
-              <label :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest', v$.subjek.$error ? 'text-red-500' : 'text-[#2D6A4F]']">Kategori</label>
+              <label for="kontak-subjek" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest', v$.subjek.$error ? 'text-red-500' : 'text-[#2D6A4F]']">Kategori</label>
               <span v-if="v$.subjek.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.subjek.$errors[0].$message }}</span>
             </div>
 
             <div class="relative mb-2">
-              <textarea 
+              <textarea
+                  id="kontak-pesan" 
                 v-model.trim="formData.pesan" 
                 @blur="v$.pesan.$touch()"
                 rows="3" 
@@ -145,7 +149,7 @@
                   v$.pesan.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                 ]"
               ></textarea>
-              <label :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Pesan Anda</label>
+              <label for="kontak-pesan" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Pesan Anda</label>
               <span v-if="v$.pesan.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.pesan.$errors[0].$message }}</span>
             </div>
 

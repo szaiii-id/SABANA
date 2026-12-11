@@ -200,7 +200,11 @@ jobs:
 
       - name: Run E2E tests
         working-directory: frontend
-        run: npx playwright test
+        run: |
+          for project in chromium webkit mobile-chrome mobile-safari; do
+            npx playwright test --project=$project
+            (cd ../backend && php artisan db:seed --class=E2eSeeder --force && php artisan cache:clear)
+          done
 
       - name: Upload Playwright report
         if: failure()

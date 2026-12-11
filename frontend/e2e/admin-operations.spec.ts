@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test'
+import { adminBase, loginAsAdmin } from './helpers'
+
+test.describe('Admin operations', () => {
+  test('penyaluran bantuan dapat dikonfirmasi', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${adminBase}/disbursements`)
+
+    const card = page.locator('div').filter({ hasText: '6301010101010003' }).filter({
+      has: page.getByRole('button', { name: /salurkan/i }),
+    }).last()
+    await card.getByRole('button', { name: /salurkan/i }).first().click()
+    await page.getByRole('button', { name: /ya, salurkan/i }).click()
+
+    await expect(page.getByText(/berhasil disalurkan/i)).toBeVisible()
+  })
+
+  test('halaman evaluasi memuat daftar evaluasi', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${adminBase}/evaluations`)
+
+    await expect(page.getByText(/evaluasi|evaluation/i).first()).toBeVisible()
+  })
+
+  test('admin mencari warga terdaftar', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${adminBase}/citizen-registration`)
+
+    await page.getByPlaceholder(/cari|nik|nama/i).first().fill('E2E Warga')
+    await expect(page.getByText(/E2E Warga/i).first()).toBeVisible()
+  })
+
+  test('admin membuka modal tambah akun dan program', async ({ page }) => {
+    await loginAsAdmin(page)
+
+    await page.goto(`${adminBase}/accounts`)
+    await page.getByRole('button', { name: /tambah pegawai/i }).click()
+    await expect(page.getByText(/tambah pegawai/i).first()).toBeVisible()
+
+    await page.goto(`${adminBase}/programs`)
+    await page.getByRole('button', { name: /tambah program/i }).click()
+    await expect(page.getByText(/tambah program|program baru/i).first()).toBeVisible()
+  })
+
+  test('laporan PDF dapat diunduh', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${adminBase}/reports`)
+
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: /unduh|download|cetak/i }).first().click()
+
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
+  })
+
+  test('modul SPK, aktivitas, dan profil dapat dibuka', async ({ page }) => {
+    await loginAsAdmin(page)
+
+    await page.goto(`${adminBase}/spk`)
+    await expect(page.getByText(/spk|smart/i).first()).toBeVisible()
+
+    await page.goto(`${adminBase}/activity-logs`)
+    await expect(page.getByText(/aktivitas|activity/i).first()).toBeVisible()
+
+    await page.goto(`${adminBase}/profile`)
+    await expect(page.getByText(/profil|profile/i).first()).toBeVisible()
+  })
+})
