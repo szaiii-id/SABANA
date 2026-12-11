@@ -32,7 +32,7 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => AdminResource::collection($admins),
                 'current_page' => $admins->currentPage(),
                 'total' => $admins->total(),
@@ -44,7 +44,7 @@ final class AdminManagementController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -62,19 +62,19 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Akun admin berhasil dibuat.',
                 'data' => new AdminResource($admin),
             ], 201);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (BadRequestHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -90,21 +90,21 @@ final class AdminManagementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Data admin berhasil diperbarui.',
                 'data' => new AdminResource($admin),
             ], 200);
 
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (BadRequestHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -119,18 +119,18 @@ final class AdminManagementController extends Controller
                 'admin', $id, null,
             );
 
-            return response()->json(['status' => 'success', 'message' => 'Akun admin berhasil dinonaktifkan.'], 200);
+            return response()->json(['success' => true, 'message' => 'Akun admin berhasil dinonaktifkan.'], 200);
 
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (BadRequestHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -145,16 +145,16 @@ final class AdminManagementController extends Controller
                 'admin', $admin->id, $admin->name,
             );
 
-            return response()->json(['status' => 'success', 'message' => 'Akun berhasil diaktifkan.', 'data' => new AdminResource($admin)], 200);
+            return response()->json(['success' => true, 'message' => 'Akun berhasil diaktifkan.', 'data' => new AdminResource($admin)], 200);
 
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -171,16 +171,16 @@ final class AdminManagementController extends Controller
                 'admin', $id, null,
             );
 
-            return response()->json(['status' => 'success', 'message' => 'Password berhasil direset.'], 200);
+            return response()->json(['success' => true, 'message' => 'Password berhasil direset.'], 200);
 
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

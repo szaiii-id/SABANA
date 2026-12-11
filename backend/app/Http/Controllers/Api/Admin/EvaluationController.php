@@ -31,7 +31,7 @@ final class EvaluationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => EvaluationResource::collection($evaluations),
                 'meta' => ['current_role' => $request->user()->role],
             ], 200);
@@ -39,7 +39,7 @@ final class EvaluationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -57,17 +57,17 @@ final class EvaluationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Evaluasi disetujui. Bantuan dilanjutkan.',
             ], 200);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -83,17 +83,17 @@ final class EvaluationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Evaluasi ditolak. Bantuan dihentikan.',
             ], 200);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

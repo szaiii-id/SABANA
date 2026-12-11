@@ -52,7 +52,7 @@ final class LoginController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Login berhasil.',
                 'data' => [
                     'citizen' => $results['citizen'],
@@ -62,7 +62,7 @@ final class LoginController extends Controller
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -70,7 +70,7 @@ final class LoginController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

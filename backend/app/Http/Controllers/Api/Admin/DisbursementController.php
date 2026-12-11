@@ -31,14 +31,14 @@ final class DisbursementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => DisbursementResource::collection($submissions),
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -60,17 +60,17 @@ final class DisbursementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Bantuan berhasil disalurkan.',
             ], 201);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -97,7 +97,7 @@ final class DisbursementController extends Controller
             }
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => "{$count} bantuan berhasil disalurkan.",
                 'count' => $count,
                 'errors' => $errors,
@@ -105,7 +105,7 @@ final class DisbursementController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

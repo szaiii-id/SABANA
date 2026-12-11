@@ -28,7 +28,7 @@ final class CitizenAssistanceController extends Controller
 
             if (! $citizen) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -60,14 +60,14 @@ final class CitizenAssistanceController extends Controller
             ]);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Pengajuan bantuan berhasil dibuat.',
                 'data' => new SubmittedAssistanceResource($submission),
             ], 201);
 
         } catch (DomainException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
 
@@ -75,7 +75,7 @@ final class CitizenAssistanceController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

@@ -34,7 +34,7 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => RegisteredCitizenResource::collection($citizens),
                 'current_page' => $citizens->currentPage(),
                 'total' => $citizens->total(),
@@ -45,7 +45,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -63,12 +63,12 @@ class CitizenRegistrationController extends Controller
             $results = $this->registrationService->searchCitizen($request->q, $request->user());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $results,
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Parameter pencarian minimal 1 karakter.',
                 'errors' => $e->errors(),
             ], 422);
@@ -76,7 +76,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -101,12 +101,12 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $results,
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Parameter pencarian minimal 1 karakter.',
                 'errors' => $e->errors(),
             ], 422);
@@ -114,7 +114,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -132,7 +132,7 @@ class CitizenRegistrationController extends Controller
                 );
 
                 return response()->json([
-                    'status' => 'success',
+                    'success' => true,
                     'message' => 'Warga berhasil didaftarkan. PIN akses telah dikirim via WhatsApp.',
                     'data' => [
                         'citizen' => new RegisteredCitizenResource($result['citizen']),
@@ -147,7 +147,7 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Warga berhasil didaftarkan.',
                 'data' => [
                     'citizen' => new RegisteredCitizenResource($result['citizen']),
@@ -155,13 +155,13 @@ class CitizenRegistrationController extends Controller
                 ],
             ], 201);
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => 'Warga tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Warga tidak ditemukan.'], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             if ($e instanceof DomainException) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -169,7 +169,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -183,18 +183,18 @@ class CitizenRegistrationController extends Controller
             $citizen = $this->registrationService->getCitizenDetail($id, $request->user());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => new RegisteredCitizenResource($citizen),
             ], 200);
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => 'Warga tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Warga tidak ditemukan.'], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -219,18 +219,18 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Data warga berhasil diperbarui.',
                 'data' => new RegisteredCitizenResource($citizen),
             ], 200);
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => 'Warga tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Warga tidak ditemukan.'], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             if ($e instanceof DomainException) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -238,7 +238,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -255,18 +255,18 @@ class CitizenRegistrationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'PIN akses baru telah dikirim via WhatsApp.',
                 'data' => $result,
             ], 200);
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => 'Warga tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Warga tidak ditemukan.'], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             if ($e instanceof DomainException) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -274,7 +274,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -302,14 +302,14 @@ class CitizenRegistrationController extends Controller
                 });
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $logs,
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -340,14 +340,14 @@ class CitizenRegistrationController extends Controller
                 });
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $submissions,
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -374,13 +374,13 @@ class CitizenRegistrationController extends Controller
 
             return $pdf->stream('Kartu_Akses_'.$result['citizen']->full_name.'.pdf');
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => 'Warga tidak ditemukan.'], 404);
+            return response()->json(['success' => false, 'message' => 'Warga tidak ditemukan.'], 404);
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             if ($e instanceof DomainException) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -388,7 +388,7 @@ class CitizenRegistrationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

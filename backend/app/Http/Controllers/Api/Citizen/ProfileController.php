@@ -35,13 +35,13 @@ final class ProfileController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Data diri berhasil diperbarui.',
                 'data' => new CitizenResource($citizen),
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -49,7 +49,7 @@ final class ProfileController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

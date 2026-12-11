@@ -22,7 +22,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'regency', $regencyId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getRegencyStats($regencyId),
         ]);
     }
@@ -32,7 +32,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'regency', $regencyId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getDistrictDistribution(
                 $regencyId,
                 $request->only(['tgl_mulai', 'tgl_akhir'])
@@ -45,7 +45,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'regency', $regencyId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getMonthlyTrend(
                 $regencyId,
                 $request->only(['tgl_mulai', 'tgl_akhir'])
@@ -58,7 +58,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'regency', $regencyId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getVerificationStatus($regencyId),
         ]);
     }
@@ -68,7 +68,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'regency', $regencyId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getTopVillages(
                 $regencyId,
                 $request->only(['tgl_mulai', 'tgl_akhir'])
@@ -81,7 +81,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'district', $districtId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getDistrictStats($districtId),
         ]);
     }
@@ -91,7 +91,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'district', $districtId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getVillageDistribution(
                 $districtId,
                 $request->only(['tgl_mulai', 'tgl_akhir'])
@@ -104,7 +104,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'district', $districtId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getDistrictMonthlyTrend(
                 $districtId,
                 $request->only(['tgl_mulai', 'tgl_akhir'])
@@ -117,7 +117,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'district', $districtId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getDistrictVerificationStatus($districtId),
         ]);
     }
@@ -127,7 +127,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'village', $villageId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getVillageStats($villageId),
         ]);
     }
@@ -137,7 +137,7 @@ final class DashboardController extends Controller
         $this->regionScope->assertCanAccessRegion($request->user(), 'village', $villageId);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $this->dashboardService->getRecentCitizens($villageId),
         ]);
     }

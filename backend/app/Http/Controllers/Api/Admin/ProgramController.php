@@ -30,7 +30,7 @@ final class ProgramController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => ProgramResource::collection($programs),
                 'current_page' => $programs->currentPage(),
                 'total' => $programs->total(),
@@ -42,7 +42,7 @@ final class ProgramController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -73,23 +73,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Program berhasil dibuat.',
                 'data' => new ProgramResource($program),
             ], 201);
 
         } catch (ProgramHasActiveSubmissionsException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -117,23 +117,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Program berhasil diperbarui.',
                 'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -158,22 +158,22 @@ final class ProgramController extends Controller
                 'created_at' => now(),
             ]))->afterCommit();
 
-            return response()->json(['status' => 'success', 'message' => 'Program berhasil dihapus.'], 200);
+            return response()->json(['success' => true, 'message' => 'Program berhasil dihapus.'], 200);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (ProgramHasActiveSubmissionsException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -203,23 +203,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Banner berhasil diunggah.',
                 'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -245,23 +245,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Program berhasil ditutup.',
                 'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -287,23 +287,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Program berhasil dibuka kembali.',
                 'data' => new ProgramResource($program),
             ], 200);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -329,23 +329,23 @@ final class ProgramController extends Controller
             ]))->afterCommit();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Program berhasil diduplikasi.',
                 'data' => new ProgramResource($program),
             ], 201);
 
         } catch (ModelNotFoundException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 404);
         } catch (QueryException $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -357,14 +357,14 @@ final class ProgramController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => ProgramResource::collection($programs),
             ], 200);
 
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

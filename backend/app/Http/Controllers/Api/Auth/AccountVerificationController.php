@@ -40,12 +40,12 @@ final class AccountVerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Akun berhasil diverifikasi. Silakan login menggunakan NIK dan PIN Anda.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -53,7 +53,7 @@ final class AccountVerificationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -73,12 +73,12 @@ final class AccountVerificationController extends Controller
             $this->authService->resendRegistrationOtp($request->validated());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Kode OTP baru telah berhasil dikirim ke WhatsApp Anda.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -86,7 +86,7 @@ final class AccountVerificationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

@@ -39,7 +39,7 @@ final class RegisterController extends Controller
             $citizen = $this->service->registerCitizen($request->validated());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Kode verifikasi telah dikirim melalui WhatsApp.',
                 'data' => new CitizenResource($citizen),
             ], 201);
@@ -47,7 +47,7 @@ final class RegisterController extends Controller
             if ($e instanceof DomainException) {
                 // Business errors → 422
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -56,7 +56,7 @@ final class RegisterController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -80,14 +80,14 @@ final class RegisterController extends Controller
 
         try {
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $this->service->getRegistrationData($validated['nik']),
             ]);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

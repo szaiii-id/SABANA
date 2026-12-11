@@ -42,7 +42,7 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $submissions->map(fn ($s) => $this->verificationResource($s)),
                 'current_page' => $submissions->currentPage(),
                 'total' => $submissions->total(),
@@ -54,7 +54,7 @@ final class VerificationController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -67,7 +67,7 @@ final class VerificationController extends Controller
 
             if (! $submission) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'Pengajuan tidak ditemukan.',
                 ], 404);
             }
@@ -80,17 +80,17 @@ final class VerificationController extends Controller
             ]);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $this->verificationDetailResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -108,19 +108,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Pengajuan berhasil disetujui.',
                 'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -138,19 +138,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Pengajuan berhasil ditolak.',
                 'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -171,19 +171,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Permintaan perbaikan berhasil dikirim.',
                 'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -199,19 +199,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Pengajuan berhasil ditandai selesai.',
                 'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -229,19 +229,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Persetujuan berhasil dibatalkan. Pengajuan kembali ke pending.',
                 'data' => $this->verificationResource($submission),
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -259,19 +259,19 @@ final class VerificationController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => "{$count} pengajuan berhasil ditandai selesai.",
                 'data' => ['count' => $count],
             ], 200);
 
         } catch (AccessDeniedHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 403);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (DomainException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

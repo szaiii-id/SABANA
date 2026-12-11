@@ -47,12 +47,12 @@ final class SecurityController extends Controller
             CitizenRegistrationLog::where('citizen_id', $request->user()->id)->delete();
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'PIN berhasil diperbarui. Silakan login ulang.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -60,7 +60,7 @@ final class SecurityController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

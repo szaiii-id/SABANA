@@ -17,7 +17,7 @@ final class AdminProfileController extends Controller
     public function show(Request $request): JsonResponse
     {
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => new AdminResource(
                 $request->user()->load(['regency', 'district', 'village'])
             ),
@@ -33,17 +33,17 @@ final class AdminProfileController extends Controller
             $admin->update(['name' => $validated['name']]);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Profil berhasil diperbarui.',
                 'data' => new AdminResource($admin->fresh(['regency', 'district', 'village'])),
             ], 200);
 
         } catch (ValidationException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -66,16 +66,16 @@ final class AdminProfileController extends Controller
             $admin->update(['password' => Hash::make($validated['new_password'])]);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Password berhasil diubah.',
             ], 200);
 
         } catch (ValidationException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
+            return response()->json(['success' => false, 'message' => $e->getMessage(), 'errors' => $e->errors()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

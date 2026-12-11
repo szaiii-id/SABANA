@@ -26,7 +26,7 @@ class CheckAdminStatus
 
                 // 2. Beri tahu Frontend untuk melempar pegawai keluar
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'Sesi dihentikan. Akun Anda telah dinonaktifkan oleh Administrator.',
                 ], 403); // 403 Forbidden adalah status code yang tepat untuk ini
             }
