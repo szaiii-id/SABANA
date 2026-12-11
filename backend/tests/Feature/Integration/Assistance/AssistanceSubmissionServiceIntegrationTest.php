@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Assistance;
 
+use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\SubmissionException;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
@@ -33,7 +34,7 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
         Storage::fake('cloudinary');
 
         // Hermetic uploads: never call the real Cloudinary API from tests.
-        $storage = Mockery::mock(\App\Contracts\Storage\FileStorageInterface::class);
+        $storage = Mockery::mock(FileStorageInterface::class);
         $storage->shouldReceive('upload')->andReturnUsing(
             static fn ($file, string $folder): array => [
                 'url' => 'https://example.test/'.$folder.'/'.$file->getClientOriginalName(),
@@ -41,7 +42,7 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
             ]
         );
         $storage->shouldReceive('delete')->andReturn(true);
-        $this->app->instance(\App\Contracts\Storage\FileStorageInterface::class, $storage);
+        $this->app->instance(FileStorageInterface::class, $storage);
 
         $this->service = app(AssistanceSubmissionService::class);
 
