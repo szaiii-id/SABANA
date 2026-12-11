@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test.describe('Visual regression', () => {
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'chromium', 'Visual baselines are maintained for Chromium only.')
+    test.skip(
+      !['chromium', 'mobile-chrome'].includes(testInfo.project.name),
+      'Visual baselines are maintained for Chromium desktop + mobile-chrome only.',
+    )
     await page.emulateMedia({ reducedMotion: 'reduce' })
   })
 
