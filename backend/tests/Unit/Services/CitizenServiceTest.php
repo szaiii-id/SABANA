@@ -14,15 +14,15 @@ use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Tests\Concerns\DrainsOutbox;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class CitizenServiceTest extends TestCase
 {
-    use RefreshDatabase;
     use DrainsOutbox;
+    use RefreshDatabase;
 
     private CitizenService $service;
 
