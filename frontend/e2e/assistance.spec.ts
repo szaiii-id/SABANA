@@ -21,7 +21,9 @@ test.describe('Citizen assistance journey', () => {
     await page.goto('/assistance')
 
     await expect(page.getByText('Program Bantuan E2E')).toBeVisible()
-    await page.getByText('Daftar Sekarang').first().click()
+    // Click the seeded program's card by its unique heading (whole card is
+    // clickable); CRUD specs may have left other programs in the list.
+    await page.getByText('Program Bantuan E2E', { exact: true }).click()
 
     await expect(page.getByText('Langkah', { exact: false }).first()).toBeVisible()
 
@@ -51,7 +53,7 @@ test.describe('Citizen assistance journey', () => {
     await page.goto('/assistance')
 
     await expect(page.getByText('Program Validasi E2E')).toBeVisible()
-    await page.getByText('Daftar Sekarang').first().click()
+    await page.getByText('Program Validasi E2E', { exact: true }).click()
 
     await fillRegion(page)
     await page.getByRole('button', { name: /lanjut/i }).click()
