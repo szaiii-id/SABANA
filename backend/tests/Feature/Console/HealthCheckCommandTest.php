@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Console;
+
+use App\Models\OutboxEvent;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Tests\TestCase;
+
+final class HealthCheckCommandTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_health_check_passes_with_skip_external_on_clean_state(): void
+    {
+        $exit = Artisan::call('sabana:health-check', ['--skip-external' => true]);
+        $output = Artisan::output();
+
+        $this->assertSame(0, $exit);
+        $this->assertStringContainsString('[OK] database', $output);
+        $this->assertStringContainsString('[OK] outbox', $output);
+    }
+
+    public function test_health_check_fails_with_stale_pending_outbox_event(): void
+    {
+        $event = OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => '6281234567890',
+            'message' => 'halo',
+        ]);
+        $event->forceFill(['created_at' => now()->subHour()])->save();
+
+        $exit = Artisan::call('sabana:health-check', ['--skip-external' => true]);
+
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('[FAIL] outbox', Artisan::output());
+    }
+
+    public function test_health_check_fails_with_recent_failed_jobs(): void
+    {
+        \Illuminate\Support\Facades\DB::table('failed_jobs')->insert([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'connection' => 'redis',
+            'queue' => 'default',
+            'payload' => '{}',
+            'exception' => 'boom',
+            'failed_at' => now(),
+        ]);
+
+        $exit = Artisan::call('sabana:health-check', ['--skip-external' => true]);
+
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('[FAIL] failed_jobs', Artisan::output());
+    }
+}

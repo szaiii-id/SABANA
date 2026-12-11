@@ -16,6 +16,11 @@ Schedule::job(new ProcessOutboxEventsJob)
     ->onOneServer()
     ->withoutOverlapping();
 
+Schedule::command('sabana:health-check')
+    ->hourly()
+    ->onOneServer()
+    ->withoutOverlapping();
+
 Schedule::command('sabana:cleanup-soft-deletes')
     ->dailyAt('03:00')
     ->onOneServer()
