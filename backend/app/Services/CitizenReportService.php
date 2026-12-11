@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Jobs\SendEmailJob;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
+use Illuminate\Support\Facades\Log;
 
 final class CitizenReportService
 {
@@ -27,7 +28,15 @@ final class CitizenReportService
 
         $citizenMsg = "Halo Warga Banua \n\n Atas Nama : *{$citizen->full_name}*,\n\nLaporan Anda telah diterima oleh sistem SABANA. Admin akan segera menindaklanjuti. Terima kasih.";
 
-        SendWhatsAppJob::dispatch($adminNumber, $adminMsg)->afterCommit();
+        // ADMIN_WA_NUMBER is environment configuration; when it is missing
+        // (e.g. CI) skip only the admin notification instead of failing the
+        // citizen report with a TypeError on the job constructor.
+        if (is_string($adminNumber) && $adminNumber !== '') {
+            SendWhatsAppJob::dispatch($adminNumber, $adminMsg)->afterCommit();
+        } else {
+            Log::warning('Citizen report: ADMIN_WA_NUMBER not configured, admin WhatsApp notification skipped');
+        }
+
         SendWhatsAppJob::dispatch($citizen->whatsapp_number, $citizenMsg)->afterCommit();
     }
 
