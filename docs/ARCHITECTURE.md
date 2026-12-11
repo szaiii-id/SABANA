@@ -145,7 +145,19 @@ docker compose exec backend php artisan sabana:reindex   # bila command tersedia
 - Latency OCR/NLP: catat waktu di `AnalyzeEvidenceJob`.
 - Queue backlog: `docker compose exec backend php artisan queue:monitor redis`.
 
-## 10. Alur pengajuan (ringkas)
+## 10. Piramida pengujian
+
+| Level | Cakupan di repositori |
+|---|---|
+| Unit | `tests/Unit/**` (PHP) dan spec `src/**/__test__` untuk util/composable/service murni; blok BVA, equivalence, edge, happy/negative tersedia |
+| Component | Spec `.vue` dengan `@vue/test-utils` untuk props, event, dan reaktivitas |
+| Integration | `tests/Feature/**` + `tests/Feature/Integration/**`: kontrak JSON, otorisasi, race kuota (lock nyata), idempotency submit, transisi status, rate limit, rollback |
+| E2E | `frontend/e2e/**` dengan Playwright: auth, otorisasi, alur pengajuan, validasi UI, a11y/keyboard |
+| Non-fungsional | `tests/Feature/FrankenPHPRobustnessTest` dan `tests/Feature/Infrastructure/**` — di luar piramida, dijalankan terpisah di staging |
+
+Playwright dijalankan pada Chromium, WebKit, Mobile Chrome, dan Mobile Safari. CI menginstal browser `chromium webkit`.
+
+## 11. Alur pengajuan (ringkas)
 
 ```
 register → OTP (WA) → verified
