@@ -4,7 +4,7 @@
       
       <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" @click="$emit('close')"></div>
 
-      <div class="relative bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full border border-gray-100 transform transition-all">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full border border-gray-100 transform transition-all">
         
         <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
           <svg class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -38,11 +38,16 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { ref } from 'vue';
+const props = defineProps<{
   show: boolean;
 }>();
 
-defineEmits(['close', 'confirm']);
+const emit = defineEmits(['close', 'confirm']);
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.show, () => emit('close'));
 </script>
 
 <style scoped>

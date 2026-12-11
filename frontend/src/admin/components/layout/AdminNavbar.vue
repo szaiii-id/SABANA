@@ -4,7 +4,7 @@
     <div class="flex items-center gap-3">
       <div class="w-1 h-8 bg-gradient-to-b from-[#1B4332] to-[#D4A373] rounded-full"></div>
       <div>
-        <p class="text-[10px] font-black text-[#D4A373] uppercase tracking-[0.2em]">Workspace</p>
+        <p class="text-xs font-black text-gold-text uppercase tracking-[0.2em]">Workspace</p>
         <p class="text-sm font-bold text-[#1B4332]">{{ currentRouteName }}</p>
       </div>
     </div>
@@ -12,7 +12,7 @@
     <div class="flex items-center gap-6">
       <div class="text-right">
         <p class="text-sm font-bold text-[#1B4332] leading-tight">{{ adminInfo.name }}</p>
-        <p class="text-[10px] font-bold text-[#D4A373] uppercase tracking-wider">{{ adminInfo.roleLabel }}</p>
+        <p class="text-xs font-bold text-gold-text uppercase tracking-wider">{{ adminInfo.roleLabel }}</p>
       </div>
       
       <div class="relative">

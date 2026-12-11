@@ -20,7 +20,7 @@
           @input="errors.name = ''"
         >
       </div>
-      <p v-if="errors.name" id="error-name" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.name }}</p>
+      <p v-if="errors.name" id="error-name" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.name }}</p>
     </div>
 
     <div>
@@ -48,7 +48,7 @@
         :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.quota_total ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
         @input="errors.quota_total = ''"
       >
-      <p v-if="errors.quota_total" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.quota_total }}</p>
+      <p v-if="errors.quota_total" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.quota_total }}</p>
     </div>
   </div>
 
@@ -65,7 +65,7 @@
       :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm resize-none', errors.description ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']" 
       @input="errors.description = ''"
     ></textarea>
-    <p v-if="errors.description" id="error-description" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.description }}</p>
+    <p v-if="errors.description" id="error-description" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.description }}</p>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -81,7 +81,7 @@
         :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.start_date ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']" 
         @change="errors.start_date = ''"
       >
-      <p v-if="errors.start_date" id="error-start-date" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.start_date }}</p>
+      <p v-if="errors.start_date" id="error-start-date" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.start_date }}</p>
     </div>
 
     <div>
@@ -96,7 +96,7 @@
         :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.end_date ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']" 
         @change="errors.end_date = ''"
       >
-      <p v-if="errors.end_date" id="error-end-date" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.end_date }}</p>
+      <p v-if="errors.end_date" id="error-end-date" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.end_date }}</p>
     </div>
 
     <div>
@@ -111,7 +111,7 @@
         :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.benefit_amount ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
         @input="errors.benefit_amount = ''"
       >
-      <p v-if="errors.benefit_amount" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.benefit_amount }}</p>
+      <p v-if="errors.benefit_amount" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.benefit_amount }}</p>
     </div>
   </div>
 
@@ -131,7 +131,7 @@
     
     <div v-else-if="mode === 'edit' && existingBannerUrl" class="relative mb-3">
       <img :src="existingBannerUrl" alt="Banner program saat ini" class="h-32 w-full object-cover rounded-xl border border-[#E8D5C4]" />
-      <span class="absolute bottom-2 left-2 text-[10px] font-bold text-white bg-black/50 px-2 py-1 rounded-lg">Banner Saat Ini</span>
+      <span class="absolute bottom-2 left-2 text-xs font-bold text-white bg-black/50 px-2 py-1 rounded-lg">Banner Saat Ini</span>
     </div>
     
     <input 
@@ -142,9 +142,9 @@
       @change="handleBannerChange"
       class="w-full text-sm text-[#6B705C] file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-[#FAF6F0] file:text-[#1B4332] hover:file:bg-[#1B4332] hover:file:text-white file:transition-colors file:cursor-pointer"
     >
-    <p v-if="bannerError" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ bannerError }}</p>
-    <p v-else-if="errors.banner" role="alert" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.banner }}</p>
-    <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1.5 ml-1">Format JPG/PNG, maksimal 2MB</p>
+    <p v-if="bannerError" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ bannerError }}</p>
+    <p v-else-if="errors.banner" role="alert" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.banner }}</p>
+    <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">Format JPG/PNG, maksimal 2MB</p>
   </div>
 </template>
 

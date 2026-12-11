@@ -69,7 +69,7 @@
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
           />
           <div v-else class="w-full h-full flex items-center justify-center">
-            <svg class="w-12 h-12 text-[#D4A373]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-12 h-12 text-gold-text/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
@@ -79,26 +79,26 @@
         <div class="p-5">
           <div class="flex items-start justify-between mb-2">
             <h3 class="text-base font-black text-[#1B4332] leading-tight flex-1 mr-3">{{ program.name }}</h3>
-            <span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-[9px] font-bold uppercase tracking-wider flex-shrink-0">Aktif</span>
+            <span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase tracking-wider flex-shrink-0">Aktif</span>
           </div>
 
           <p class="text-xs text-[#6B705C] mb-4 line-clamp-2">{{ program.description || 'Tidak ada deskripsi.' }}</p>
 
           <div class="flex flex-wrap gap-2 mb-4">
-            <span class="px-2.5 py-1 bg-[#FAF6F0] text-[#1B4332] rounded-lg text-[10px] font-bold">
+            <span class="px-2.5 py-1 bg-[#FAF6F0] text-[#1B4332] rounded-lg text-xs font-bold">
               {{ program.submissions_count }} Pendaftar
             </span>
-            <span v-if="program.quota_total" class="px-2.5 py-1 bg-[#FAF6F0] text-[#1B4332] rounded-lg text-[10px] font-bold">
+            <span v-if="program.quota_total" class="px-2.5 py-1 bg-[#FAF6F0] text-[#1B4332] rounded-lg text-xs font-bold">
               Kuota: {{ program.quota_total }}
             </span>
-            <span class="px-2.5 py-1 bg-[#FAF6F0] text-[#6B705C] rounded-lg text-[10px] font-bold">
+            <span class="px-2.5 py-1 bg-[#FAF6F0] text-[#6B705C] rounded-lg text-xs font-bold">
               {{ program.criteria_count }} Kriteria
             </span>
           </div>
 
           <div class="pt-3 border-t border-[#E8D5C4] flex items-center justify-between">
-            <span class="text-[10px] text-[#6B705C] uppercase tracking-wider font-bold">Lihat SPK</span>
-            <svg class="w-4 h-4 text-[#D4A373] group-hover:text-[#1B4332] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span class="text-xs text-[#6B705C] uppercase tracking-wider font-bold">Lihat SPK</span>
+            <svg class="w-4 h-4 text-gold-text group-hover:text-[#1B4332] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>

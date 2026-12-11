@@ -140,7 +140,7 @@ const displayHeaderTitle = computed(() => {
 
         <div class="p-8 md:p-12">
           <div class="flex flex-col items-center mb-12 text-center">
-             <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-4">Kode Lacak Registrasi</span>
+             <span class="text-xs font-black text-slate-400 uppercase tracking-[0.3em] mb-4">Kode Lacak Registrasi</span>
              <div class="bg-slate-50 border-2 border-dashed border-slate-200 px-12 py-6 rounded-3xl group transition-all hover:border-[#2D6A4F]">
                 <span class="text-4xl md:text-6xl font-black text-slate-800 tracking-widest font-mono">{{ registrationNumber }}</span>
              </div>
@@ -151,7 +151,7 @@ const displayHeaderTitle = computed(() => {
             <div v-for="(file, key) in formData.files" :key="key" class="relative aspect-square rounded-3xl overflow-hidden shadow-md group">
               <img :src="getFilePreview(file)" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125" />
               <div class="absolute inset-0 bg-black/40 flex items-end p-4">
-                <span class="text-white text-[9px] font-black uppercase tracking-widest truncate">{{ String(key).replace(/_/g, ' ') }}</span>
+                <span class="text-white text-xs font-black uppercase tracking-widest truncate">{{ String(key).replace(/_/g, ' ') }}</span>
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@ const displayHeaderTitle = computed(() => {
           </div>
           <div>
             <h4 class="text-slate-800 font-black text-lg leading-none mb-1">{{ displayHeaderTitle }}</h4>
-            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">Langkah {{ currentStep }} dari 3</p>
+            <p class="text-slate-400 text-xs font-black uppercase tracking-widest">Langkah {{ currentStep }} dari 3</p>
           </div>
         </div>
         <div class="hidden md:flex items-center gap-2">
@@ -229,9 +229,9 @@ const displayHeaderTitle = computed(() => {
            <div class="flex items-center gap-2">
               <span class="font-black text-slate-800 text-sm tracking-tight">SABANA</span>
               <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sarana Bantuan Anak Banua</span>
+              <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Sarana Bantuan Anak Banua</span>
            </div>
-           <div class="flex items-center gap-1 text-[10px] font-bold text-slate-400">
+           <div class="flex items-center gap-1 text-xs font-bold text-slate-400">
               <ArrowPathIcon class="w-3 h-3" />
               Sistem Terenkripsi End-to-End
            </div>

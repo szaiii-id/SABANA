@@ -13,7 +13,7 @@
         error ? 'border-red-300 bg-red-50' : 'border-transparent bg-white shadow-sm focus:border-[#2D6A4F]'
       ]"
     />
-    <p v-if="errorMessage" class="text-[9px] font-bold text-red-500 mt-1 px-1" role="alert">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="text-xs font-bold text-red-500 mt-1 px-1" role="alert">{{ errorMessage }}</p>
   </div>
 </template>
 

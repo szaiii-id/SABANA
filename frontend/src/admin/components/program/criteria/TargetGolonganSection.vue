@@ -12,7 +12,7 @@
           <p class="text-xs text-[#6B705C]">Siapa yang berhak menerima</p>
         </div>
       </div>
-      <span v-if="totalSelected" class="text-[10px] font-bold text-white bg-[#1B4332] px-3 py-1 rounded-full">{{ totalSelected }} dipilih</span>
+      <span v-if="totalSelected" class="text-xs font-bold text-white bg-[#1B4332] px-3 py-1 rounded-full">{{ totalSelected }} dipilih</span>
     </div>
 
     <div class="p-5 space-y-4">
@@ -28,7 +28,7 @@
           </div>
           <div class="min-w-0">
             <span class="text-sm font-bold text-[#1B4332] block truncate">{{ target.label }}</span>
-            <span class="text-[11px] text-[#6B705C] block truncate">{{ target.description }}</span>
+            <span class="text-xs text-[#6B705C] block truncate">{{ target.description }}</span>
           </div>
         </label>
         
@@ -43,9 +43,9 @@
           </div>
           <div class="min-w-0 flex-1">
             <span class="text-sm font-bold text-[#1B4332] block truncate">{{ target.label }}</span>
-            <span class="text-[11px] text-[#6B705C] block truncate">{{ target.description }}</span>
+            <span class="text-xs text-[#6B705C] block truncate">{{ target.description }}</span>
           </div>
-          <span class="text-[10px] px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold">Custom</span>
+          <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold">Custom</span>
           <button @click="removeCustomTarget(index)" class="text-gray-400 hover:text-red-500 transition-colors p-1 flex-shrink-0" title="Hapus permanen">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
@@ -53,7 +53,7 @@
       </div>
 
       <div class="pt-3 border-t border-dashed border-[#E8D5C4]">
-        <div class="flex items-center gap-2 text-[10px] font-bold text-[#6B705C] uppercase tracking-wider mb-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-3">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
           Tambah Kustom
         </div>

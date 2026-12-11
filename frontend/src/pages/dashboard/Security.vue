@@ -44,7 +44,7 @@
                 placeholder="Masukkan PIN Saat Ini"
                 :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm text-gray-800 focus:bg-white', currentPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
               />
-              <p v-if="currentPinError" class="text-[10px] font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ currentPinError }}</p>
+              <p v-if="currentPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ currentPinError }}</p>
             </div>
 
             <div class="h-px bg-gray-100 w-full mb-8"></div>
@@ -61,7 +61,7 @@
                   placeholder="6 Digit PIN Baru"
                   :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', newPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
                 />
-                <p v-if="newPinError" class="text-[10px] font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ newPinError }}</p>
+                <p v-if="newPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ newPinError }}</p>
               </div>
 
               <div>
@@ -75,7 +75,7 @@
                   placeholder="Ulangi PIN Baru"
                   :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', confirmPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
                 />
-                <p v-if="confirmPinError" class="text-[10px] font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ confirmPinError }}</p>
+                <p v-if="confirmPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ confirmPinError }}</p>
               </div>
             </div>
 

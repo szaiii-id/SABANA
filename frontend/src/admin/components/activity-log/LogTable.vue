@@ -15,7 +15,7 @@
     <div v-else class="overflow-x-auto">
       <table class="w-full text-left">
         <thead>
-          <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+          <tr class="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider">
             <th class="px-5 py-3 whitespace-nowrap">Waktu</th>
             <th class="px-5 py-3">Aktor</th>
             <th class="px-5 py-3">Role</th>
@@ -29,12 +29,12 @@
             <td class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ formatTime(log.created_at) }}</td>
             <td class="px-5 py-3 font-medium text-slate-800">{{ log.actor_name }}</td>
             <td class="px-5 py-3">
-              <span :class="roleBadge(log.actor_role)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold">
+              <span :class="roleBadge(log.actor_role)" class="px-2 py-0.5 rounded-lg text-xs font-bold">
                 {{ formatRole(log.actor_role) }}
               </span>
             </td>
             <td class="px-5 py-3">
-              <span :class="moduleBadge(log.module)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold">
+              <span :class="moduleBadge(log.module)" class="px-2 py-0.5 rounded-lg text-xs font-bold">
                 {{ formatModule(log.module) }}
               </span>
             </td>

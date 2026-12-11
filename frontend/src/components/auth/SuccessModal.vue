@@ -16,7 +16,7 @@
         leave-from-class="transform scale-100 opacity-100 translate-y-0"
         leave-to-class="transform scale-95 opacity-0 translate-y-4"
       >
-        <div class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 text-center shadow-2xl border border-white relative overflow-hidden">
+        <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 text-center shadow-2xl border border-white relative overflow-hidden">
           
           <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-[#2D6A4F]/10 to-transparent z-0"></div>
           
@@ -51,11 +51,17 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { useFocusTrap } from '../../composables/useFocusTrap';
+import { ref } from 'vue';
+const props = defineProps<{
   show: boolean
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'confirm'): void
 }>();
+
+const panelRef = ref<HTMLElement | null>(null);
+// This modal has a single action; Escape activates it like the button.
+useFocusTrap(panelRef, () => props.show, () => emit('confirm'));
 </script>

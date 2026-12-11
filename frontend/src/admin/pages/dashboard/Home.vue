@@ -27,7 +27,7 @@
     <div v-if="isSuperAdmin && activeTab !== 'summary'" class="flex gap-3 mb-6 flex-wrap items-end">
       <!-- Kabupaten -->
       <div v-if="activeTab === 'regency' || activeTab === 'district' || activeTab === 'village'">
-        <label class="block text-[10px] font-bold text-[#6B705C] uppercase mb-1">Kabupaten</label>
+        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Kabupaten</label>
         <select v-model="selectedRegency" @change="onRegencyChange" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px]">
           <option value="">Pilih Kabupaten</option>
           <option v-for="r in regencies" :key="r.id" :value="r.id">{{ r.name }}</option>
@@ -36,7 +36,7 @@
 
       <!-- Kecamatan -->
       <div v-if="activeTab === 'district' || activeTab === 'village'">
-        <label class="block text-[10px] font-bold text-[#6B705C] uppercase mb-1">Kecamatan</label>
+        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Kecamatan</label>
         <select v-model="selectedDistrict" @change="onDistrictChange" :disabled="!selectedRegency" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px] disabled:opacity-50">
           <option value="">Pilih Kecamatan</option>
           <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
@@ -45,7 +45,7 @@
 
       <!-- Desa -->
       <div v-if="activeTab === 'village'">
-        <label class="block text-[10px] font-bold text-[#6B705C] uppercase mb-1">Desa</label>
+        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Desa</label>
         <select v-model="selectedVillage" :disabled="!selectedDistrict" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px] disabled:opacity-50">
           <option value="">Pilih Desa</option>
           <option v-for="v in villages" :key="v.id" :value="v.id">{{ v.name }}</option>
@@ -81,7 +81,7 @@
         </div>
         <div class="text-right flex-shrink-0">
           <span :class="[
-            'px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider',
+            'px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider',
             alert.severity === 'high' ? 'bg-red-100 text-red-700' : 
             alert.severity === 'medium' ? 'bg-orange-100 text-orange-700' : 
             'bg-amber-100 text-amber-700'
@@ -124,7 +124,7 @@
         </div>
         <div class="text-right flex-shrink-0 flex items-center gap-3">
           <span :class="[
-            'px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider',
+            'px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider',
             warning.percentage >= 95 ? 'bg-red-100 text-red-700' : 
             warning.percentage >= 90 ? 'bg-orange-100 text-orange-700' : 
             'bg-amber-100 text-amber-700'
@@ -150,18 +150,18 @@
         <div class="bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-3xl p-7 text-white shadow-xl shadow-[#1B4332]/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-[#1B4332]/25 transition-all duration-300 hover:scale-[1.02]">
           <div class="absolute top-0 right-0 w-32 h-32 bg-[#D4A373]/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
           <div class="relative z-10">
-            <p class="text-[#D4A373] font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
+            <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
             <h3 class="text-5xl font-black tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
             <p class="text-white/60 text-xs mt-2 font-medium">Menunggu diproses</p>
           </div>
         </div>
         <div class="bg-white border-2 border-[#E8D5C4] rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-[#D4A373] transition-all duration-300 group hover:scale-[1.02]">
-          <p class="text-[#D4A373] font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
+          <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
           <h3 class="text-5xl font-black text-[#1B4332] tracking-tight">{{ summaryStats.activePrograms }}</h3>
           <p class="text-[#6B705C] text-xs mt-2 font-medium">Program berjalan</p>
         </div>
         <div class="bg-white border-2 border-[#E8D5C4] rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-[#D4A373] transition-all duration-300 group hover:scale-[1.02]">
-          <p class="text-[#D4A373] font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
+          <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
           <h3 class="text-5xl font-black text-[#1B4332] tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
           <p class="text-[#6B705C] text-xs mt-2 font-medium">Semua pengajuan</p>
         </div>
@@ -187,14 +187,14 @@
     <div class="bg-gradient-to-r from-[#1B4332]/5 to-[#D4A373]/5 border border-[#E8D5C4] rounded-3xl p-7 mt-auto">
       <div class="flex items-start gap-5">
         <div class="bg-white p-3 rounded-2xl shadow-md">
-          <svg class="w-7 h-7 text-[#D4A373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="w-7 h-7 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
         <div>
           <h4 class="font-bold text-[#1B4332] text-lg">Keamanan Sesi Aktif</h4>
           <p class="text-sm text-[#6B705C] mt-1 leading-relaxed">
-            Sistem Auto-Lock SABANA sedang memantau aktivitas Anda. Sesi akan ditutup otomatis jika tidak ada aktivitas selama <span class="font-bold text-[#D4A373]">30 menit</span>.
+            Sistem Auto-Lock SABANA sedang memantau aktivitas Anda. Sesi akan ditutup otomatis jika tidak ada aktivitas selama <span class="font-bold text-gold-text">30 menit</span>.
           </p>
         </div>
       </div>

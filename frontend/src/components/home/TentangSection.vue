@@ -10,7 +10,7 @@
         <div class="max-w-5xl">
           <div class="inline-flex items-center gap-4 mb-10">
             <div class="w-12 h-1 bg-[#D4A373]"></div>
-            <span class="text-sm font-black text-[#D4A373] uppercase tracking-[0.3em]">Mengapa SABANA Dibuat?</span>
+            <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em]">Mengapa SABANA Dibuat?</span>
           </div>
 
           <h2 class="text-5xl md:text-7xl lg:text-8xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9] mb-10 drop-shadow-sm">
@@ -44,7 +44,7 @@
           <div class="lg:w-1/3">
             <h3 class="text-5xl font-[1000] text-white uppercase italic tracking-tighter leading-tight mb-6">
               Komitmen <br/>
-              <span class="text-[#D4A373]">Mutlak</span> Kami.
+              <span class="text-gold-text">Mutlak</span> Kami.
             </h3>
             <p class="text-white/70 font-bold text-sm leading-relaxed mb-10">
               Sistem ini dibangun dengan aturan yang ketat untuk menutup semua celah kecurangan. Ini adalah janji kami kepada setiap Anak Banua.
@@ -54,7 +54,7 @@
           <div class="lg:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-8">
             
             <div class="p-10 bg-white/5 backdrop-blur-md border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-colors duration-300 shadow-xl">
-              <h4 class="text-[#D4A373] text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
+              <h4 class="text-gold-text text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
                 <span class="text-3xl">01.</span> Nihil Intervensi
               </h4>
               <p class="text-white/80 font-bold text-sm leading-relaxed">
@@ -63,7 +63,7 @@
             </div>
 
             <div class="p-10 bg-white/5 backdrop-blur-md border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-colors duration-300 shadow-xl">
-              <h4 class="text-[#D4A373] text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
+              <h4 class="text-gold-text text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
                 <span class="text-3xl">02.</span> Validasi Berlapis
               </h4>
               <p class="text-white/80 font-bold text-sm leading-relaxed">

@@ -12,7 +12,7 @@
           <p class="text-xs text-[#6B705C]">Dokumen yang harus diunggah warga</p>
         </div>
       </div>
-      <span v-if="totalSelected" class="text-[10px] font-bold text-white bg-[#1B4332] px-3 py-1 rounded-full">
+      <span v-if="totalSelected" class="text-xs font-bold text-white bg-[#1B4332] px-3 py-1 rounded-full">
         {{ totalSelected }} dipilih ({{ requiredCount }} wajib)
       </span>
     </div>
@@ -31,14 +31,14 @@
           </div>
           <div class="min-w-0 flex-1">
             <span class="text-sm font-bold text-[#1B4332] block truncate">{{ doc.label }}</span>
-            <span class="text-[11px] text-[#6B705C] block truncate">{{ doc.description }}</span>
+            <span class="text-xs text-[#6B705C] block truncate">{{ doc.description }}</span>
           </div>
           <button 
             v-if="isSelected(doc.key)"
             type="button"
             @click.stop="toggleRequired(doc.key)"
             :class="isRequired(doc.key) ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'"
-            class="text-[9px] px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
+            class="text-xs px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
             :title="isRequired(doc.key) ? 'Klik untuk jadi Opsional' : 'Klik untuk jadi Wajib'"
           >
             {{ isRequired(doc.key) ? '🔴 Wajib' : '🟢 Opsional' }}
@@ -56,18 +56,18 @@
           </div>
           <div class="min-w-0 flex-1">
             <span class="text-sm font-bold text-[#1B4332] block truncate">{{ doc.label }}</span>
-            <span class="text-[11px] text-[#6B705C] block truncate">{{ doc.description }}</span>
+            <span class="text-xs text-[#6B705C] block truncate">{{ doc.description }}</span>
           </div>
           <button 
             v-if="doc.active"
             type="button"
             @click.stop="toggleCustomRequired(index)"
             :class="doc.required ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'"
-            class="text-[9px] px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
+            class="text-xs px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
           >
             {{ doc.required ? '🔴 Wajib' : '🟢 Opsional' }}
           </button>
-          <span class="text-[10px] px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold flex-shrink-0">Custom</span>
+          <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold flex-shrink-0">Custom</span>
           <button type="button" @click="removeCustomDocument(index)" class="text-gray-400 hover:text-red-500 transition-colors p-1 flex-shrink-0" title="Hapus permanen">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
@@ -75,7 +75,7 @@
       </div>
 
       <div class="pt-3 border-t border-dashed border-[#E8D5C4]">
-        <div class="flex items-center gap-2 text-[10px] font-bold text-[#6B705C] uppercase tracking-wider mb-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-3">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
           Tambah Dokumen Kustom
         </div>

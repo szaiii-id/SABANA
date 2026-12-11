@@ -6,13 +6,13 @@
         <span class="text-lg font-black italic tracking-tighter text-[#2D6A4F]">
           SABANA
         </span>
-        <span class="text-[10px] font-bold text-[#D4A373] uppercase tracking-widest border-l border-[#D4A373]/30 pl-3">
+        <span class="text-xs font-bold text-gold-text uppercase tracking-widest border-l border-[#D4A373]/30 pl-3">
           Kalimantan Selatan
         </span>
       </div>
 
       <div class="text-right">
-        <p class="text-[11px] text-gray-500 font-medium">
+        <p class="text-xs text-gray-500 font-medium">
           &copy; {{ currentYear }} Pemerintah Kota Banjarmasin. All Rights Reserved.
         </p>
       </div>

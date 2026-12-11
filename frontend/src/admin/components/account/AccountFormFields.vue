@@ -32,19 +32,19 @@
           required
         >
       </div>
-      <p v-if="errors.nip" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
+      <p v-if="errors.nip" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
         <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         {{ errors.nip }}
       </p>
-      <p v-else-if="mode === 'edit'" class="text-[10px] font-medium text-amber-600 mt-1.5 ml-1 flex items-center gap-1">
+      <p v-else-if="mode === 'edit'" class="text-xs font-medium text-amber-600 mt-1.5 ml-1 flex items-center gap-1">
         <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         NIP tidak dapat diubah karena bersifat permanen.
       </p>
-      <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1.5 ml-1">18 digit NIP pegawai</p>
+      <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">18 digit NIP pegawai</p>
     </div>
 
     <!-- Name Field -->
@@ -75,7 +75,7 @@
           required
         >
       </div>
-      <p v-if="errors.name" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
+      <p v-if="errors.name" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
         <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
@@ -100,7 +100,7 @@
         <option value="district_admin">Admin Kecamatan</option>
         <option value="village_officer">Petugas Desa</option>
       </select>
-      <p v-if="mode === 'edit'" class="text-[10px] font-medium text-amber-600 mt-1.5 ml-1 flex items-center gap-1">
+      <p v-if="mode === 'edit'" class="text-xs font-medium text-amber-600 mt-1.5 ml-1 flex items-center gap-1">
         <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
@@ -121,7 +121,7 @@
         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
           <svg 
             class="h-5 w-5 transition-colors" 
-            :class="errors.password ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#D4A373]'" 
+            :class="errors.password ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-gold-text'" 
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
           >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -134,7 +134,7 @@
           :placeholder="mode === 'edit' ? 'Kosongkan jika tidak ingin mengubah' : 'Minimal 8 karakter'"
           :class="[
             'w-full pl-12 pr-12 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm bg-white',
-            errors.password ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#D4A373] focus:ring-4 focus:ring-[#D4A373]/10'
+            errors.password ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#D4A373] focus:ring-4 focus:ring-gold-text/10'
           ]"
           :required="mode === 'add'"
         >
@@ -156,13 +156,13 @@
           </svg>
         </button>
       </div>
-      <p v-if="errors.password" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
+      <p v-if="errors.password" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1 flex items-center gap-1">
         <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         {{ errors.password }}
       </p>
-      <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1.5 ml-1">
+      <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">
         {{ mode === 'edit' ? 'Biarkan kosong jika tidak ingin mengubah' : 'Minimal 8 karakter' }}
       </p>
     </div>
@@ -180,7 +180,7 @@
           {{ form.is_active ? 'Akun Aktif' : 'Akun Nonaktif' }}
         </div>
         <!-- Helper Text -->
-        <p class="text-[10px] text-[#6B705C]">
+        <p class="text-xs text-[#6B705C]">
           {{ form.is_active ? 'Gunakan tombol Nonaktifkan di tabel' : 'Gunakan tombol Aktifkan di tabel' }}
         </p>
       </div>

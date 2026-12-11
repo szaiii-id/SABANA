@@ -13,16 +13,16 @@
             <span class="text-[12px] text-slate-500 font-mono">{{ evaluation.citizen.nik }}</span>
           </div>
           <div class="flex items-center gap-2 mt-0.5">
-            <span class="text-[11px] text-slate-400">{{ evaluation.program.name }}</span>
+            <span class="text-xs text-slate-400">{{ evaluation.program.name }}</span>
             <span class="text-slate-300">·</span>
-            <span class="text-[11px] text-slate-400">{{ evaluation.location.village }}</span>
+            <span class="text-xs text-slate-400">{{ evaluation.location.village }}</span>
           </div>
         </div>
       </div>
 
       <!-- Status + Actions -->
       <div class="flex items-center gap-4 flex-shrink-0">
-        <span :class="statusBadge(evaluation.status)" class="px-3 py-1.5 rounded-xl text-[11px] font-bold">
+        <span :class="statusBadge(evaluation.status)" class="px-3 py-1.5 rounded-xl text-xs font-bold">
           {{ evaluation.status_label }}
         </span>
 

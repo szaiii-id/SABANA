@@ -2,7 +2,7 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="$emit('close')"></div>
-      <div class="relative bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200">
         
         <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,7 +53,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { computed, ref } from 'vue';
 import type { Evaluation } from '../../types/evaluation';
 
 const props = defineProps<{
@@ -62,7 +63,7 @@ const props = defineProps<{
   isSubmitting: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   close: [];
   confirm: [];
 }>();
@@ -89,4 +90,7 @@ const recommendationLabel = computed(() => {
 });
 
 const recommendationColor = computed(() => smartScoreColor.value);
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.open, () => emit('close'));
 </script>

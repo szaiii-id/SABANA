@@ -20,7 +20,7 @@ defineProps<{
     <p
       :class="[
         'font-bold text-xs uppercase tracking-widest mb-2',
-        variant === 'primary' ? 'text-[#D4A373]' : 'text-[#D4A373]'
+        variant === 'primary' ? 'text-gold-text' : 'text-gold-text'
       ]"
     >
       {{ title }}

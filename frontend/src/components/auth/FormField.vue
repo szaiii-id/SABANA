@@ -31,9 +31,9 @@
       :class="[
         'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all duration-300 ease-out origin-left pointer-events-none',
         'peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs peer-placeholder-shown:text-gray-400 peer-placeholder-shown:scale-100',
-        'peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:bg-white peer-focus:px-1 peer-focus:scale-90',
-        'peer-valid:-top-2.5 peer-valid:text-[10px] peer-valid:bg-white peer-valid:px-1 peer-valid:scale-90',
-        'peer-disabled:-top-2.5 peer-disabled:text-[10px] peer-disabled:bg-gray-200/60 peer-disabled:px-1 peer-disabled:scale-90 peer-disabled:text-gray-400',
+        'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-1 peer-focus:scale-90',
+        'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-1 peer-valid:scale-90',
+        'peer-disabled:-top-2.5 peer-disabled:text-xs peer-disabled:bg-gray-200/60 peer-disabled:px-1 peer-disabled:scale-90 peer-disabled:text-gray-400',
         error ? 'text-red-500' : labelColor || 'text-[#2D6A4F]'
       ]"
     >
@@ -44,7 +44,7 @@
       enter-from-class="transform -translate-y-1 opacity-0" 
       enter-to-class="transform translate-y-0 opacity-100"
     >
-      <p v-if="error && errorMessage" class="text-[10px] font-bold text-red-500 mt-1.5 ml-2 text-left" role="alert">
+      <p v-if="error && errorMessage" class="text-xs font-bold text-red-500 mt-1.5 ml-2 text-left" role="alert">
         {{ errorMessage }}
       </p>
     </Transition>

@@ -6,10 +6,10 @@
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 mb-6">
             <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span class="text-[10px] font-black text-[#2D6A4F] uppercase tracking-widest">Katalog Bantuan Tervalidasi</span>
+            <span class="text-xs font-black text-[#2D6A4F] uppercase tracking-widest">Katalog Bantuan Tervalidasi</span>
           </div>
           <h2 class="text-5xl md:text-6xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9]">
-            Program Bantuan <br/> <span class="text-[#D4A373] italic">Tepat Sasaran.</span>
+            Program Bantuan <br/> <span class="text-gold-text italic">Tepat Sasaran.</span>
           </h2>
         </div>
         <p class="text-gray-600 font-bold text-lg md:text-right max-w-md">
@@ -30,7 +30,7 @@
               <component :is="item.icon" class="w-8 h-8 text-white" aria-hidden="true" />
             </div>
             <div class="px-3 py-1 bg-gray-100 border border-gray-200 rounded-full">
-              <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">{{ item.badge }}</span>
+              <span class="text-xs font-black text-gray-500 uppercase tracking-widest">{{ item.badge }}</span>
             </div>
           </div>
 
@@ -46,9 +46,9 @@
           </ul>
 
           <div class="pt-6 border-t border-gray-100 relative z-10 mt-auto">
-            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Parameter Validasi Sistem:</p>
+            <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Parameter Validasi Sistem:</p>
             <div class="flex flex-wrap gap-2">
-              <span v-for="param in item.parameters" :key="param" class="px-2.5 py-1 bg-[#2D6A4F]/5 text-[#2D6A4F] text-[10px] font-bold rounded-md border border-[#2D6A4F]/10">
+              <span v-for="param in item.parameters" :key="param" class="px-2.5 py-1 bg-[#2D6A4F]/5 text-[#2D6A4F] text-xs font-bold rounded-md border border-[#2D6A4F]/10">
                 {{ param }}
               </span>
             </div>

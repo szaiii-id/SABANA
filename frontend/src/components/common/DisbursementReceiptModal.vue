@@ -3,7 +3,7 @@
     <div v-if="visible" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-[#4A3728]/30 backdrop-blur-sm" @click="$emit('close')"></div>
       
-      <div class="bg-white rounded-[2rem] max-w-lg w-full shadow-2xl relative z-10 border border-[#F3E5D8] overflow-hidden">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="bg-white rounded-[2rem] max-w-lg w-full shadow-2xl relative z-10 border border-[#F3E5D8] overflow-hidden">
         
         <!-- Header Hijau -->
         <div class="bg-[#1B4332] p-6 text-white text-center">
@@ -19,7 +19,7 @@
           
           <!-- Data Penerima -->
           <div>
-            <p class="text-[9px] font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Penerima</p>
+            <p class="text-xs font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Penerima</p>
             <div class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <span class="text-[#8B5E3C]">Nama</span>
@@ -40,7 +40,7 @@
 
           <!-- Data Bantuan -->
           <div>
-            <p class="text-[9px] font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Bantuan</p>
+            <p class="text-xs font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Bantuan</p>
             <div class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <span class="text-[#8B5E3C]">Program</span>
@@ -65,7 +65,7 @@
 
           <!-- Data Penyaluran -->
           <div>
-            <p class="text-[9px] font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Penyaluran</p>
+            <p class="text-xs font-black text-[#1B4332] uppercase tracking-[0.2em] mb-3">Data Penyaluran</p>
             <div class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <span class="text-[#8B5E3C]">Tanggal</span>
@@ -84,13 +84,13 @@
           <button 
             @click="handleDownloadPdf"
             :disabled="isDownloading"
-            class="flex-1 py-3 bg-[#1B4332] text-white font-black uppercase tracking-widest text-[10px] rounded-xl hover:bg-[#2D6A4F] transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+            class="flex-1 py-3 bg-[#1B4332] text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-[#2D6A4F] transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
             <ArrowDownTrayIcon class="w-4 h-4" />
             {{ isDownloading ? 'Mengunduh...' : 'Download PDF' }}
           </button>
           <button 
             @click="$emit('close')"
-            class="flex-1 py-3 bg-stone-100 text-[#8B5E3C] font-black uppercase tracking-widest text-[10px] rounded-xl hover:bg-stone-200 transition-colors">
+            class="flex-1 py-3 bg-stone-100 text-[#8B5E3C] font-black uppercase tracking-widest text-xs rounded-xl hover:bg-stone-200 transition-colors">
             Tutup
           </button>
         </div>
@@ -101,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFocusTrap } from '../../composables/useFocusTrap';
 import { ref } from 'vue';
 import { CheckBadgeIcon, ArrowDownTrayIcon } from '@heroicons/vue/24/outline';
 import type { DisbursementReceipt } from '../../types/assistance';
@@ -130,6 +131,9 @@ const handleDownloadPdf = () => {
     isDownloading.value = false;
   }, 2000);
 };
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.visible, () => emit('close'));
 </script>
 
 <style scoped>

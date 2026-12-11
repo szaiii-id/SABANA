@@ -107,6 +107,20 @@ describe('EvidenceGallery.vue', () => {
     expect(wrapper.emitted('zoom')![0]).toEqual(['https://example.com/ktp.jpg', 'ktp']);
   });
 
+  it('test_thumbnail_adalah_button_terfokus_keyboard_dengan_label', async () => {
+    const wrapper = mountComponent();
+    const buttons = wrapper.findAll('button[type="button"]');
+
+    // Satu button sungguhan per bukti (bukan div @click) agar bisa di-Tab.
+    expect(buttons).toHaveLength(3);
+    expect(buttons[0].attributes('aria-label')).toContain('ktp');
+    expect(buttons[0].classes()).toContain('focus-visible:ring-2');
+
+    // Aktivasi keyboard pada button memicu zoom yang sama seperti klik.
+    await buttons[0].trigger('click');
+    expect(wrapper.emitted('zoom')![0]).toEqual(['https://example.com/ktp.jpg', 'ktp']);
+  });
+
   it('test_menampilkan_centang_hijau_setelah_zoom', () => {
     const wrapper = mountComponent({ zoomedDocuments: { ktp: true } });
     // Ada SVG centang

@@ -15,7 +15,7 @@
             </p>
           </div>
         </div>
-        <span :class="totalWeight === 100 ? 'bg-green-500' : 'bg-red-500'" class="text-[10px] font-bold text-white px-3 py-1 rounded-full">{{ totalWeight }}%</span>
+        <span :class="totalWeight === 100 ? 'bg-green-500' : 'bg-red-500'" class="text-xs font-bold text-white px-3 py-1 rounded-full">{{ totalWeight }}%</span>
       </div>
 
       <div class="p-5 space-y-4">
@@ -24,8 +24,8 @@
           <div class="w-32 flex-shrink-0">
             <p class="text-[12px] font-bold text-[#1B4332] truncate">{{ input.label }}</p>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <span v-if="input.sifat === 'benefit'" class="text-[9px] px-1.5 py-0.5 bg-green-100 text-green-700 rounded font-bold">BENEFIT</span>
-              <span v-else-if="input.sifat === 'cost'" class="text-[9px] px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-bold">COST</span>
+              <span v-if="input.sifat === 'benefit'" class="text-xs px-1.5 py-0.5 bg-green-100 text-green-700 rounded font-bold">BENEFIT</span>
+              <span v-else-if="input.sifat === 'cost'" class="text-xs px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-bold">COST</span>
             </div>
           </div>
 

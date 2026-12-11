@@ -3,7 +3,7 @@
     <div class="container mx-auto px-6">
       
       <div class="text-center mb-16">
-        <span class="text-sm font-black text-[#D4A373] uppercase tracking-[0.3em] mb-4 block">
+        <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em] mb-4 block">
           Transparansi Proses
         </span>
         <h2 class="text-5xl md:text-7xl font-[1000] text-[#2D6A4F] uppercase tracking-tighter leading-none mb-6 drop-shadow-sm">
@@ -106,8 +106,8 @@ const applicationPaths = {
     category: 'Prestasi Banua',
     title: 'Beasiswa Pendidikan Banua',
     description: 'Proses khusus pengajuan Beasiswa bagi pelajar dan mahasiswa yang memiliki prestasi akademik unggul',
-    badgeClass: 'bg-[#D4A373]/10 text-[#D4A373]',
-    titleClass: 'text-[#D4A373]',
+    badgeClass: 'bg-[#D4A373]/10 text-gold-text',
+    titleClass: 'text-gold-text',
     dotClass: 'bg-[#D4A373] text-white',
     steps: [
       { name: 'Data Akademik', detail: 'Pengisian nilai rapor atau Indeks Prestasi Kumulatif terakhir secara valid dan jujur' },

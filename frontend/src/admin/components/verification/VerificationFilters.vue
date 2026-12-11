@@ -45,8 +45,8 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
       </svg>
       <span class="hidden sm:inline">SMART</span>
-      <span v-if="local.smartSort === 'desc'" class="text-[10px]">↓</span>
-      <span v-else-if="local.smartSort === 'asc'" class="text-[10px]">↑</span>
+      <span v-if="local.smartSort === 'desc'" class="text-xs">↓</span>
+      <span v-else-if="local.smartSort === 'asc'" class="text-xs">↑</span>
     </button>
   </div>
 </template>

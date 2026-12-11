@@ -3,7 +3,7 @@
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       
       <div class="lg:col-span-5 lg:sticky lg:top-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-[#D4A373] mb-6 border border-[#D4A373]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-gold-text mb-6 border border-[#D4A373]/20">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
@@ -11,7 +11,7 @@
         
         <h2 class="text-3xl lg:text-4xl font-[1000] text-gray-900 tracking-tight leading-tight mb-4">
           Layanan <br/>
-          <span class="text-[#D4A373]">Aspirasi Warga.</span>
+          <span class="text-gold-text">Aspirasi Warga.</span>
         </h2>
         
         <p class="text-gray-500 leading-relaxed font-medium mb-8">
@@ -19,12 +19,12 @@
         </p>
 
         <div class="flex items-start gap-4 p-4 rounded-2xl bg-[#D4A373]/5 border border-[#D4A373]/10 text-[#A67C52]">
-          <svg class="w-5 h-5 shrink-0 mt-0.5 text-[#D4A373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div class="flex flex-col">
             <span class="text-xs font-bold tracking-wide">Privasi Terjamin</span>
-            <span class="text-[11px] font-medium mt-1">Data NIK Anda akan dikirimkan secara aman hanya kepada sistem internal SABANA.</span>
+            <span class="text-xs font-medium mt-1">Data NIK Anda akan dikirimkan secara aman hanya kepada sistem internal SABANA.</span>
           </div>
         </div>
       </div>
@@ -35,14 +35,14 @@
           <div class="flex p-1 mb-8 bg-gray-100/80 rounded-2xl">
             <button 
               @click="activeTab = 'whatsapp'"
-              :class="activeTab === 'whatsapp' ? 'bg-white text-[#D4A373] shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700 font-medium'"
+              :class="activeTab === 'whatsapp' ? 'bg-white text-gold-text shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700 font-medium'"
               class="flex-1 py-3 text-sm rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
             >
               WhatsApp
             </button>
             <button 
               @click="activeTab = 'email'"
-              :class="activeTab === 'email' ? 'bg-white text-[#D4A373] shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700 font-medium'"
+              :class="activeTab === 'email' ? 'bg-white text-gold-text shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700 font-medium'"
               class="flex-1 py-3 text-sm rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
             >
               Email
@@ -58,11 +58,11 @@
           <form @submit.prevent="handleSubmit" class="flex flex-col gap-6">
             <div class="grid grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Pengirim</label>
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Pengirim</label>
                 <div class="px-4 py-3 bg-gray-50 text-gray-500 rounded-xl text-sm font-bold border border-gray-100 uppercase">{{ citizenData.full_name }}</div>
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">NIK</label>
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">NIK</label>
                 <div class="px-4 py-3 bg-gray-50 text-gray-500 rounded-xl text-sm font-bold border border-gray-100">{{ citizenData.nik }}</div>
               </div>
             </div>
@@ -75,7 +75,7 @@
                   @input="clearError('email')"
                   type="email" 
                   placeholder="nama@email.com"
-                  :class="emailError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-[#D4A373]/10'"
+                  :class="emailError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
                   class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all"
                 />
                 <span v-if="emailError" class="text-xs font-bold text-red-500">{{ emailError }}</span>
@@ -88,7 +88,7 @@
                   @input="clearError('subjek')"
                   type="text" 
                   placeholder="Masukkan judul laporan..."
-                  :class="subjekError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-[#D4A373]/10'"
+                  :class="subjekError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
                   class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all"
                 />
                 <span v-if="subjekError" class="text-xs font-bold text-red-500">{{ subjekError }}</span>
@@ -102,7 +102,7 @@
                 @input="clearError('pesan')"
                 rows="5"
                 placeholder="Tuliskan keluhan secara lengkap..."
-                :class="(errors.pesan || pesanError) ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-[#D4A373]/10'"
+                :class="(errors.pesan || pesanError) ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
                 class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all resize-none"
               ></textarea>
               <span v-if="errors.pesan || pesanError" class="text-xs font-bold text-red-500">{{ errors.pesan || pesanError }}</span>

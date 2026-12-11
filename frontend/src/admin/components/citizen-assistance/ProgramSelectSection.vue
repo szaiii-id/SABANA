@@ -39,12 +39,12 @@
           <div class="relative w-full sm:w-48 h-40 sm:h-auto flex-shrink-0 overflow-hidden bg-gradient-to-br from-[#1B4332]/5 to-[#D4A373]/10">
             <img v-if="selectedProgram.banner_url" :src="selectedProgram.banner_url" :alt="selectedProgram.title" class="w-full h-full object-cover" />
             <div v-else class="w-full h-full flex items-center justify-center">
-              <svg class="w-12 h-12 text-[#D4A373]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-12 h-12 text-gold-text/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
             </div>
             <div class="absolute top-2 left-2">
-              <span class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase bg-[#1B4332] text-white shadow-sm">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-[#1B4332] text-white shadow-sm">
                 Dipilih
               </span>
             </div>
@@ -54,7 +54,7 @@
             <h4 class="font-bold text-slate-800 text-[16px] leading-snug">{{ selectedProgram.title }}</h4>
             <p v-if="selectedProgram.description" class="text-[13px] text-slate-500 mt-1 line-clamp-2">{{ selectedProgram.description }}</p>
             <div class="flex items-center gap-3 mt-2">
-              <span v-if="selectedProgram.benefit_amount" class="text-[15px] font-bold text-[#D4A373]">
+              <span v-if="selectedProgram.benefit_amount" class="text-[15px] font-bold text-gold-text">
                 Rp {{ formatCurrency(selectedProgram.benefit_amount) }}
               </span>
               <span v-if="selectedProgram.quota_total" class="text-[12px] text-slate-400">
@@ -97,15 +97,15 @@
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
             />
             <div v-else class="w-full h-full flex items-center justify-center">
-              <svg class="w-12 h-12 text-[#D4A373]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-12 h-12 text-gold-text/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
             </div>
             <div class="absolute top-2 left-2">
-              <span v-if="program.has_submitted" class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-100/90 backdrop-blur-sm text-amber-700 shadow-sm">
+              <span v-if="program.has_submitted" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100/90 backdrop-blur-sm text-amber-700 shadow-sm">
                 Sudah Terdaftar
               </span>
-              <span v-else class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-[#2D6A4F] shadow-sm">
+              <span v-else class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-[#2D6A4F] shadow-sm">
                 Aktif
               </span>
             </div>
@@ -119,10 +119,10 @@
               {{ program.description }}
             </p>
             <div class="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
-              <span v-if="program.benefit_amount" class="text-[13px] font-bold text-[#D4A373]">
+              <span v-if="program.benefit_amount" class="text-[13px] font-bold text-gold-text">
                 Rp {{ formatCurrency(program.benefit_amount) }}
               </span>
-              <span v-if="program.has_submitted" class="text-[11px] font-bold text-amber-600 ml-auto">
+              <span v-if="program.has_submitted" class="text-xs font-bold text-amber-600 ml-auto">
                 Sudah Terdaftar
               </span>
               <span v-else-if="program.quota_total" class="text-[12px] text-slate-400 ml-auto">

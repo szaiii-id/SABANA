@@ -20,7 +20,7 @@
           </svg>
 
           <div>
-            <h3 :class="['text-[11px] font-black uppercase tracking-widest mb-1', isSuccessToast ? 'text-green-800' : 'text-red-800']">
+            <h3 :class="['text-xs font-black uppercase tracking-widest mb-1', isSuccessToast ? 'text-green-800' : 'text-red-800']">
               {{ isSuccessToast ? 'Berhasil' : 'Pemberitahuan Keamanan' }}
             </h3>
             <p :class="['text-xs font-bold leading-relaxed', isSuccessToast ? 'text-green-700' : 'text-red-700']">
@@ -42,7 +42,7 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-20 gap-8">
         <div class="max-w-3xl">
           <h2 class="text-6xl md:text-8xl font-[1000] text-[#2D6A4F] uppercase italic tracking-tighter leading-[0.85] mb-6">
-            Layanan <br/> <span class="text-[#D4A373]">Aspirasi</span>
+            Layanan <br/> <span class="text-gold-text">Aspirasi</span>
           </h2>
           <p class="text-gray-700 font-bold text-xl leading-relaxed">
             Tim SABANA siap mendengarkan setiap masukan Anda untuk pengembangan layanan bantuan yang lebih baik bagi seluruh Anak Banua.
@@ -75,7 +75,7 @@
             </div>
             <div class="ml-8">
               <p class="text-xl font-black text-gray-800 break-all leading-none">sabana63.id@gmail.com</p>
-              <p class="text-xs font-bold text-[#D4A373] mt-2 uppercase tracking-widest">Korespondensi Resmi</p>
+              <p class="text-xs font-bold text-gold-text mt-2 uppercase tracking-widest">Korespondensi Resmi</p>
             </div>
           </div>
         </div>
@@ -96,8 +96,8 @@
                     v$.nama.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                   ]"
                 />
-                <label for="kontak-nama" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Nama Lengkap</label>
-                <span v-if="v$.nama.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.nama.$errors[0].$message }}</span>
+                <label for="kontak-nama" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.nama.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Nama Lengkap</label>
+                <span v-if="v$.nama.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.nama.$errors[0].$message }}</span>
               </div>
               
               <div class="relative mb-2">
@@ -112,8 +112,8 @@
                     v$.email.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                   ]"
                 />
-                <label for="kontak-email" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Alamat Email</label>
-                <span v-if="v$.email.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.email.$errors[0].$message }}</span>
+                <label for="kontak-email" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.email.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Alamat Email</label>
+                <span v-if="v$.email.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.email.$errors[0].$message }}</span>
               </div>
             </div>
 
@@ -133,8 +133,8 @@
                 <option value="Pertanyaan Syarat Bantuan">Pertanyaan Syarat Bantuan</option>
                 <option value="Saran & Masukan Sistem">Saran & Masukan Sistem</option>
               </select>
-              <label for="kontak-subjek" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest', v$.subjek.$error ? 'text-red-500' : 'text-[#2D6A4F]']">Kategori</label>
-              <span v-if="v$.subjek.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.subjek.$errors[0].$message }}</span>
+              <label for="kontak-subjek" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest', v$.subjek.$error ? 'text-red-500' : 'text-[#2D6A4F]']">Kategori</label>
+              <span v-if="v$.subjek.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.subjek.$errors[0].$message }}</span>
             </div>
 
             <div class="relative mb-2">
@@ -149,8 +149,8 @@
                   v$.pesan.$error ? 'border-red-500 focus:border-red-500' : 'border-gray-300 focus:border-[#2D6A4F]'
                 ]"
               ></textarea>
-              <label for="kontak-pesan" :class="['absolute left-0 -top-4 text-[10px] font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-[10px]', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Pesan Anda</label>
-              <span v-if="v$.pesan.$error" class="absolute -bottom-5 left-0 text-[10px] font-bold text-red-500 italic">{{ v$.pesan.$errors[0].$message }}</span>
+              <label for="kontak-pesan" :class="['absolute left-0 -top-4 text-xs font-black uppercase tracking-widest transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:top-2 peer-focus:-top-4 peer-focus:text-xs', v$.pesan.$error ? 'text-red-500 peer-placeholder-shown:text-red-400 peer-focus:text-red-500' : 'text-[#2D6A4F] peer-placeholder-shown:text-gray-400 peer-focus:text-[#2D6A4F]']">Pesan Anda</label>
+              <span v-if="v$.pesan.$error" class="absolute -bottom-5 left-0 text-xs font-bold text-red-500 italic">{{ v$.pesan.$errors[0].$message }}</span>
             </div>
 
             <button :disabled="isSubmitting" type="submit" class="group flex items-center justify-between w-full p-2 bg-[#2D6A4F] rounded-3xl overflow-hidden hover:bg-[#1b4332] transition-all duration-300 shadow-xl shadow-[#2D6A4F]/20 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed mt-6">

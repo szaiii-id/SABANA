@@ -372,11 +372,11 @@ utamanya, bukan tata letaknya.
 
 | Prioritas | Item | Kategori |
 |---|---|---|
-| Tinggi | Isi DSN Sentry production + alerta eksternal | A09 (operasional) |
-| Tinggi | MFA untuk akun admin | A07 |
-| Tinggi | Kontras teks emas ≥4,5:1 (token teks khusus, emas terang hanya dekorasi) | WCAG Perceivable |
-| Tinggi | Naikkan lantai teks (label ≥12px, isi ≥14px) | WCAG + mobile |
-| Tinggi | Galeri bukti bisa keyboard (button sungguhan) + modal focus-trap/Escape | WCAG Operable |
+| Tinggi | Isi DSN Sentry production + alerta eksternal | A09 (operasional) — **guardrail selesai**: health-check gagal di production tanpa DSN + peringatan boot/build + runbook pengisian di `docs/ARCHITECTURE.md`; pengisian DSN asli + alert tetap tugas pemilik |
+| Tinggi | MFA untuk akun admin | A07 — **selesai**: TOTP RFC 6238, token tantangan 10 menit, enrollment wajib pada login pertama, kode pemulihan sekali pakai, anti-replay timestep |
+| Tinggi | Kontras teks emas ≥4,5:1 (token teks khusus, emas terang hanya dekorasi) | WCAG Perceivable — **selesai**: `text-gold-text` #8C5A24 (5,8:1 di putih) untuk semua teks emas; #D4A373 hanya dekorasi/di atas hijau tua |
+| Tinggi | Naikkan lantai teks (label ≥12px, isi ≥14px) | WCAG + mobile — **selesai untuk lantai 12px**: semua `text-[7–11px]` → `text-xs`, dijaga test `designTokens.spec.ts` |
+| Tinggi | Galeri bukti bisa keyboard (button sungguhan) + modal focus-trap/Escape | WCAG Operable — **selesai**: thumbnail EvidenceGallery `<button>`; `useFocusTrap` (Tab trap + Escape + restorasi fokus) pada semua komponen `*Modal.vue` dan modal inline verifikasi/profil |
 | Sedang | DAST baseline (OWASP ZAP) terjadwal di CI | A05/A06 detection |
 | Sedang | E2E role regional + CRUD admin penuh + alur OTP/reset PIN penuh | Bagian 3 |
 | Sedang | SEO dasar: meta/OG/canonical/robots/sitemap (+ prerender beranda) | Bagian 7 |

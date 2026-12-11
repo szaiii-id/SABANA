@@ -9,7 +9,7 @@
   >
     <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#1B4332]/40 backdrop-blur-sm">
       
-      <div class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 shadow-2xl border border-white relative overflow-hidden">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 shadow-2xl border border-white relative overflow-hidden">
         <div class="absolute top-0 right-0 w-24 h-24 bg-[#2D6A4F]/5 rounded-full -mr-12 -mt-12"></div>
         
         <div class="text-center relative z-10">
@@ -27,13 +27,13 @@
           <div class="grid grid-cols-2 gap-4">
             <button 
               @click="$emit('close')"
-              class="py-4 px-6 rounded-2xl bg-gray-50 text-gray-500 font-black text-[10px] uppercase tracking-widest hover:bg-gray-100 transition-colors"
+              class="py-4 px-6 rounded-2xl bg-gray-50 text-gray-500 font-black text-xs uppercase tracking-widest hover:bg-gray-100 transition-colors"
             >
               Batal
             </button>
             <button 
               @click="$emit('confirm')"
-              class="py-4 px-6 rounded-2xl bg-red-500 text-white font-black text-[10px] uppercase tracking-widest shadow-lg shadow-red-500/30 hover:bg-red-600 transition-all"
+              class="py-4 px-6 rounded-2xl bg-red-500 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-red-500/30 hover:bg-red-600 transition-all"
             >
               Ya, Keluar
             </button>
@@ -45,6 +45,11 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ show: boolean }>();
-defineEmits(['close', 'confirm']);
+import { useFocusTrap } from '../../composables/useFocusTrap';
+import { ref } from 'vue';
+const props = defineProps<{ show: boolean }>();
+const emit = defineEmits(['close', 'confirm']);
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.show, () => emit('close'));
 </script>

@@ -7,7 +7,7 @@
           <tr class="bg-[#FAF6F0]/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
             <th class="px-4 py-3">No</th>
             <th class="px-4 py-3">Nama Alternatif</th>
-            <th v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center">{{ c.label }}<br><span class="font-normal text-[10px] text-[#6B705C]">x {{ c.weight }}%</span></th>
+            <th v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center">{{ c.label }}<br><span class="font-normal text-xs text-[#6B705C]">x {{ c.weight }}%</span></th>
             <th class="px-4 py-3 text-center">TOTAL</th>
             <th class="px-4 py-3 text-center">Status</th>
           </tr>
@@ -17,15 +17,15 @@
             <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">A{{ index + 1 }}</td>
             <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">{{ row.name }}</td>
             <td v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center">
-              <span class="text-[10px] text-[#6B705C] leading-relaxed">{{ getFormulaText(row, c) }}</span><br>
+              <span class="text-xs text-[#6B705C] leading-relaxed">{{ getFormulaText(row, c) }}</span><br>
               <span class="text-sm font-bold text-[#1B4332]">{{ formatValue(row[c.key + '_weighted']) }}</span>
             </td>
             <td class="px-4 py-3 text-center">
-              <span class="text-[10px] text-[#6B705C] leading-relaxed">{{ getTotalFormula(row) }}</span><br>
+              <span class="text-xs text-[#6B705C] leading-relaxed">{{ getTotalFormula(row) }}</span><br>
               <span class="text-sm font-black text-[#1B4332]">{{ formatValue(row.total) }}</span>
             </td>
             <td class="px-4 py-3 text-center">
-              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-[9px] font-bold uppercase">{{ statusLabel(row.status) }}</span>
+              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-xs font-bold uppercase">{{ statusLabel(row.status) }}</span>
             </td>
           </tr>
         </tbody>

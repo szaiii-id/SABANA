@@ -66,7 +66,7 @@
       </div>
 
       <div v-else class="px-4 py-2.5 text-center border-t border-slate-100">
-        <p class="text-[11px] text-slate-400">Semua data telah ditampilkan</p>
+        <p class="text-xs text-slate-400">Semua data telah ditampilkan</p>
       </div>
     </div>
 

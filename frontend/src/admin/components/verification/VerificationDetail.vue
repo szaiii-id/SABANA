@@ -18,11 +18,11 @@
     <div v-else class="max-w-5xl mx-auto space-y-4 animate-fade-in">
       
       <div class="flex items-center justify-between">
-        <button @click="$router.push({ name: 'admin.verifications' })" class="flex items-center gap-1.5 text-[#8B5E3C] hover:text-[#1B4332] font-black text-[10px] uppercase tracking-widest">
+        <button @click="$router.push({ name: 'admin.verifications' })" class="flex items-center gap-1.5 text-[#8B5E3C] hover:text-[#1B4332] font-black text-xs uppercase tracking-widest">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
           Antrean Verifikasi
         </button>
-        <span class="text-[10px] font-black text-[#8B5E3C]/40 uppercase tracking-[0.3em]">Detail</span>
+        <span class="text-xs font-black text-[#8B5E3C]/40 uppercase tracking-[0.3em]">Detail</span>
       </div>
       
       <!-- CARD IDENTITAS -->
@@ -36,29 +36,29 @@
               <span>{{ detail.registration_number }}</span>
             </div>
           </div>
-          <span :class="statusBadge(detail.status)" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase shadow-sm flex-shrink-0">{{ formatStatus(detail.status) }}</span>
+          <span :class="statusBadge(detail.status)" class="px-3 py-1.5 rounded-xl text-xs font-black uppercase shadow-sm flex-shrink-0">{{ formatStatus(detail.status) }}</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-[#E8D5C4]">
           <div class="flex items-center gap-2 p-2.5 bg-[#FAF6F0] rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
-            <div><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Program</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.program?.name }}</p></div>
+            <div><p class="text-xs font-black text-[#8B5E3C] uppercase">Program</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.program?.name }}</p></div>
           </div>
           <div class="flex items-center gap-2 p-2.5 bg-[#FAF6F0] rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-            <div class="flex-1"><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Skor SMART</p><div class="flex items-center gap-1.5"><span class="text-xs font-black" :class="smartScoreClass(detail.smart_score)">{{ detail.smart_score ? (detail.smart_score * 100).toFixed(1) : '-' }}</span><span :class="recommendationBadge(detail.recommendation?.color)" class="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase">{{ detail.recommendation?.label || '-' }}</span></div></div>
-            <button @click="showSmartModal = true" class="px-2 py-1 rounded-lg text-[8px] font-bold text-[#1B4332] bg-white border border-[#E8D5C4] hover:bg-[#1B4332] hover:text-white">Rincian</button>
+            <div class="flex-1"><p class="text-xs font-black text-[#8B5E3C] uppercase">Skor SMART</p><div class="flex items-center gap-1.5"><span class="text-xs font-black" :class="smartScoreClass(detail.smart_score)">{{ detail.smart_score ? (detail.smart_score * 100).toFixed(1) : '-' }}</span><span :class="recommendationBadge(detail.recommendation?.color)" class="px-1.5 py-0.5 rounded text-xs font-bold uppercase">{{ detail.recommendation?.label || '-' }}</span></div></div>
+            <button @click="showSmartModal = true" class="px-2 py-1 rounded-lg text-xs font-bold text-[#1B4332] bg-white border border-[#E8D5C4] hover:bg-[#1B4332] hover:text-white">Rincian</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-[#E8D5C4]">
           <div class="flex items-center gap-2 p-2.5 bg-[#FAF6F0] rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></div>
-            <div><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Metode</p><p class="text-xs font-bold text-[#1B4332]">{{ formatDisbursement(detail.disbursement_method) }}</p></div>
+            <div><p class="text-xs font-black text-[#8B5E3C] uppercase">Metode</p><p class="text-xs font-bold text-[#1B4332]">{{ formatDisbursement(detail.disbursement_method) }}</p></div>
           </div>
           <div class="flex items-center gap-2 p-2.5 bg-[#FAF6F0] rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-            <div><p class="text-[8px] font-black text-[#8B5E3C] uppercase">Lokasi</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.wilayah?.village || '-' }}, {{ detail.wilayah?.district || '-' }}, {{ detail.wilayah?.regency || '-' }}</p></div>
+            <div><p class="text-xs font-black text-[#8B5E3C] uppercase">Lokasi</p><p class="text-xs font-bold text-[#1B4332]">{{ detail.wilayah?.village || '-' }}, {{ detail.wilayah?.district || '-' }}, {{ detail.wilayah?.regency || '-' }}</p></div>
           </div>
         </div>
       </div>
@@ -69,28 +69,28 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         
         <div v-if="displayableData && Object.keys(displayableData).length" class="md:col-span-2 bg-white rounded-2xl p-4 border border-[#E8D5C4] shadow-sm">
-          <h3 class="text-[#8B5E3C] font-black uppercase text-[10px] tracking-[0.15em] mb-3 flex items-center gap-2">
+          <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.15em] mb-3 flex items-center gap-2">
             <div class="w-7 h-7 bg-[#FAF6F0] rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
             Data Pengajuan
           </h3>
           <div class="grid grid-cols-2 gap-1.5">
             <div v-for="(value, key) in displayableData" :key="key" class="flex justify-between items-center py-2 px-3 bg-[#FAF6F0] rounded-xl">
-              <span class="text-[11px] font-bold text-[#6B705C]">{{ formatKey(key) }}</span>
-              <span class="text-[11px] font-bold text-[#1B4332]">{{ formatValue(key, value) }}</span>
+              <span class="text-xs font-bold text-[#6B705C]">{{ formatKey(key) }}</span>
+              <span class="text-xs font-bold text-[#1B4332]">{{ formatValue(key, value) }}</span>
             </div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-[#E8D5C4] shadow-sm">
-          <h3 class="text-[#8B5E3C] font-black uppercase text-[9px] tracking-[0.15em] mb-3">Aksi</h3>
+          <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.15em] mb-3">Aksi</h3>
           <VerificationActions v-if="detail.status === 'pending'" :disabled="!allRequiredDocumentsZoomed" :submitting="submitting" :documents="requiredDocuments.map(d => ({ key: getDocKey(d), label: formatKey(getDocKey(d)) }))" :inputs="programInputs" @approve="handleApprove" @reject="(notes: string) => handleReject(notes)" @revision="(notes: string, items: string[]) => handleRevision(notes, items)"/>
           <div v-else-if="detail.status === 'validated'" class="space-y-2">
-            <div class="flex items-center gap-2 p-2 bg-green-50 rounded-xl border border-green-200"><svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-[10px] font-bold text-green-700">Disetujui</p></div>
+            <div class="flex items-center gap-2 p-2 bg-green-50 rounded-xl border border-green-200"><svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-xs font-bold text-green-700">Disetujui</p></div>
             <button v-if="!detail.disbursement" @click="openDisburseModal" :disabled="submitting" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-white bg-[#1B4332] hover:bg-[#2D6A4F] disabled:opacity-50">Salurkan Bantuan</button>
-            <div v-else class="flex items-center gap-2 p-2 bg-blue-50 rounded-xl border border-blue-200"><p class="text-[10px] font-bold text-blue-700">Sudah disalurkan</p></div>
+            <div v-else class="flex items-center gap-2 p-2 bg-blue-50 rounded-xl border border-blue-200"><p class="text-xs font-bold text-blue-700">Sudah disalurkan</p></div>
             <button @click="handleUnvalidate" :disabled="submitting" class="w-full px-3 py-2 rounded-xl text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 disabled:opacity-50">Batalkan Persetujuan</button>
           </div>
-          <div v-else class="text-center py-3"><p class="text-sm font-bold text-[#1B4332]">{{ formatStatus(detail.status) }}</p><p class="text-[10px] text-[#6B705C] mt-1">{{ statusDescription(detail.status) }}</p></div>
+          <div v-else class="text-center py-3"><p class="text-sm font-bold text-[#1B4332]">{{ formatStatus(detail.status) }}</p><p class="text-xs text-[#6B705C] mt-1">{{ statusDescription(detail.status) }}</p></div>
         </div>
       </div>
 
@@ -99,9 +99,9 @@
     </div>
 
     <ConfirmModal :open="showCompleteConfirm" title="Tandai Selesai?" message="Bantuan akan ditandai sudah disalurkan." variant="warning" confirm-text="Ya" cancel-text="Batal" @close="showCompleteConfirm = false" @confirm="executeComplete"/>
-    <Transition name="fade"><div v-if="showUnvalidateConfirm" class="fixed inset-0 z-[100] flex items-center justify-center p-4"><div class="absolute inset-0 bg-black/40" @click="showUnvalidateConfirm = false"></div><div class="bg-white rounded-2xl p-5 max-w-sm w-full shadow-xl relative z-10 border border-[#E8D5C4]"><h3 class="text-base font-black mb-2">Batalkan Persetujuan?</h3><p class="text-[#8B5E3C] text-[10px] mb-3">Tulis alasan pembatalan (min. 10 karakter).</p><textarea v-model="unvalidateNotes" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E8D5C4] text-xs focus:border-amber-500 outline-none resize-none mb-2" placeholder="Alasan..."></textarea><p class="text-[9px] text-[#6B705C] mb-3">{{ unvalidateNotes.length }}/500</p><div class="grid grid-cols-2 gap-2"><button @click="showUnvalidateConfirm = false" class="py-2 bg-stone-100 text-[#8B5E3C] font-bold text-[10px] rounded-xl">Batal</button><button @click="executeUnvalidate" :disabled="unvalidateNotes.trim().length < 10" class="py-2 bg-amber-500 text-white font-bold text-[10px] rounded-xl disabled:opacity-50">Batalkan</button></div></div></div></Transition>
+    <Transition name="fade"><div v-if="showUnvalidateConfirm" class="fixed inset-0 z-[100] flex items-center justify-center p-4"><div class="absolute inset-0 bg-black/40" @click="showUnvalidateConfirm = false"></div><div ref="unvalidatePanelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Batalkan persetujuan" class="bg-white rounded-2xl p-5 max-w-sm w-full shadow-xl relative z-10 border border-[#E8D5C4]"><h3 class="text-base font-black mb-2">Batalkan Persetujuan?</h3><p class="text-[#8B5E3C] text-xs mb-3">Tulis alasan pembatalan (min. 10 karakter).</p><textarea v-model="unvalidateNotes" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#E8D5C4] text-xs focus:border-amber-500 outline-none resize-none mb-2" placeholder="Alasan..."></textarea><p class="text-xs text-[#6B705C] mb-3">{{ unvalidateNotes.length }}/500</p><div class="grid grid-cols-2 gap-2"><button @click="showUnvalidateConfirm = false" class="py-2 bg-stone-100 text-[#8B5E3C] font-bold text-xs rounded-xl">Batal</button><button @click="executeUnvalidate" :disabled="unvalidateNotes.trim().length < 10" class="py-2 bg-amber-500 text-white font-bold text-xs rounded-xl disabled:opacity-50">Batalkan</button></div></div></div></Transition>
 <Transition name="fade">
-  <div v-if="previewImage" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80" @click="previewImage = null">
+  <div v-if="previewImage" ref="previewPanelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Pratinjau dokumen bukti" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80" @click="previewImage = null">
     <img :src="previewImage" :style="{ transform: `scale(${zoomLevel})` }" class="max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-200 rounded-2xl shadow-2xl" @click.stop @wheel.prevent="handleWheel"/>
     <button @click="previewImage = null" class="absolute top-3 right-3 w-9 h-9 bg-black/50 rounded-full flex items-center justify-center">
       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -115,6 +115,7 @@
 </template>
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { useFocusTrap } from '../../../composables/useFocusTrap';
 import { useRoute, useRouter } from 'vue-router';
 import VerificationActions from './VerificationActions.vue';
 import SuspiciousActivity from './detail/SuspiciousActivity.vue';
@@ -134,6 +135,11 @@ const previewImage = ref<string | null>(null);
 const showCompleteConfirm = ref(false);
 const showUnvalidateConfirm = ref(false);
 const unvalidateNotes = ref('');
+
+const previewPanelRef = ref<HTMLElement | null>(null);
+const unvalidatePanelRef = ref<HTMLElement | null>(null);
+useFocusTrap(previewPanelRef, () => previewImage.value !== null, () => { previewImage.value = null; });
+useFocusTrap(unvalidatePanelRef, () => showUnvalidateConfirm.value, () => { showUnvalidateConfirm.value = false; });
 
 const showSmartModal = ref(false);
 const zoomedDocuments = ref<Record<string, boolean>>({});

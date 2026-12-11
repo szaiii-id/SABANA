@@ -2,7 +2,7 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" @click="submitting ? null : $emit('close')"></div>
-      <div class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden border border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden border border-[#E8D5C4]">
         
         <div class="flex-shrink-0 px-10 py-6 border-b border-[#E8D5C4] flex justify-between items-center bg-[#FAF6F0]">
           <h3 class="text-xl font-black text-[#1B4332]">{{ mode === 'add' ? 'Tambah Program' : 'Edit Program' }}</h3>
@@ -43,9 +43,11 @@
 </template>
 
 <script setup lang="ts">
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { ref } from 'vue';
 import UploadProgress from '../common/UploadProgress.vue';
 
-defineProps<{ 
+const props = defineProps<{ 
   open: boolean; 
   mode: 'add' | 'edit'; 
   submitting: boolean; 
@@ -55,5 +57,8 @@ defineProps<{
   validationError?: string;
 }>();
 
-defineEmits<{ close: []; save: [] }>();
+const emit = defineEmits<{ close: []; save: [] }>();
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.open, () => { if (!props.submitting) emit('close'); });
 </script>

@@ -28,7 +28,7 @@
           :class="[
             'text-sm font-bold transition-all duration-300 cursor-pointer relative py-1',
             activeSection === item.id 
-              ? 'text-[#D4A373] scale-110' 
+              ? 'text-gold-text scale-110' 
               : (isScrolled ? 'text-white/70 hover:text-white' : 'text-gray-600 hover:text-[#2D6A4F]')
           ]"
         >
