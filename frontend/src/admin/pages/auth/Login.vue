@@ -200,6 +200,7 @@
 </template>
 
 <script setup lang="ts">
+import { session } from '../../../lib/session';
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuth } from '../../composables/useAuth';
@@ -228,7 +229,7 @@ const formData = ref({
 });
 
 onMounted(() => {
-  const isSessionExpired = localStorage.getItem('admin_session_expired');
+  const isSessionExpired = localStorage.getItem('admin_session_expired') !== null;
   const savedNip = localStorage.getItem('remembered_nip');
   
   if (savedNip) {
@@ -245,7 +246,7 @@ onMounted(() => {
   
   if (isSessionExpired) {
     sessionAlert.value = 'Sesi Anda telah berakhir otomatis demi keamanan. Silakan masuk kembali untuk melanjutkan pekerjaan.';
-    localStorage.removeItem('admin_session_expired'); 
+    session.clearAdmin(); 
   }
 });
 

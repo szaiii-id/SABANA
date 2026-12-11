@@ -73,11 +73,11 @@ const { sidebarOpen, toggleSidebar } = useSidebarState();
 const { isSubmitting, handleLogout } = useAuth();
 const navbarRef = ref<InstanceType<typeof DashboardNavbar>>();
 
-// Idle timeout 5 menit + warning 60 detik
+// Idle timeout 30 menit + warning 60 detik
 const { isWarning, remainingSeconds } = useIdleTimeout(async () => {
   await handleLogout();
 }, {
-  timeoutMinutes: 5,
+  timeoutMinutes: 30,
   enableWarning: true,
   debug: import.meta.env.DEV,
 });

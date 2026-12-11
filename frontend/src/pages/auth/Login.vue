@@ -293,6 +293,7 @@
 </template>
 
 <script setup lang="ts">
+import { session } from '../../lib/session';
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useVuelidate } from '@vuelidate/core';
@@ -346,14 +347,14 @@ onMounted(() => {
     });
   }
 
-  localStorage.removeItem('sabana_token');
+  session.clearCitizen();
 
   if (successMessage) {
     sessionAlert.value = successMessage;
-  } else if (localStorage.getItem('session_expired')) {
+  } else if (session.hasCitizenSessionExpired()) {
     sessionAlert.value =
       'Sesi Anda telah berakhir otomatis demi keamanan. Silakan masuk kembali menggunakan PIN Anda.';
-    localStorage.removeItem('session_expired');
+    session.clearCitizenSessionExpired();
   }
 });
 

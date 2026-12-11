@@ -7,6 +7,7 @@
 
 export const SESSION_KEYS = {
   citizenToken: 'sabana_token',
+  citizenSessionExpired: 'session_expired',
   adminToken: 'admin_token',
   adminUser: 'admin_user',
   adminSessionExpired: 'admin_session_expired',
@@ -45,6 +46,15 @@ export const session = {
   },
   clearCitizen(): void {
     localStorage.removeItem(SESSION_KEYS.citizenToken);
+  },
+  markCitizenSessionExpired(): void {
+    localStorage.setItem(SESSION_KEYS.citizenSessionExpired, 'true');
+  },
+  hasCitizenSessionExpired(): boolean {
+    return localStorage.getItem(SESSION_KEYS.citizenSessionExpired) !== null;
+  },
+  clearCitizenSessionExpired(): void {
+    localStorage.removeItem(SESSION_KEYS.citizenSessionExpired);
   },
   isCitizenAuthenticated(): boolean {
     return this.getCitizenToken() !== null;

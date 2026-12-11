@@ -18,7 +18,7 @@ final class AdminAuthService
 
     public function login(array $credentials): array
     {
-        $admin = $this->adminRepository->findByNip($credentials['nip']);
+        $admin = $this->adminRepository->findByNipWithTrashed($credentials['nip']);
 
         if (! $admin || ! Hash::check($credentials['password'], $admin->password)) {
             throw ValidationException::withMessages(['nip' => ['Kredensial tidak cocok.']]);

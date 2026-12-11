@@ -57,7 +57,7 @@ final class AdminAuthServiceTest extends TestCase
         $credentials = $this->validCredentials();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->with($credentials['nip'])
             ->once()
             ->andReturn($admin);
@@ -83,7 +83,7 @@ final class AdminAuthServiceTest extends TestCase
         $credentials = $this->validCredentials();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -118,7 +118,7 @@ final class AdminAuthServiceTest extends TestCase
     public function test_login_throws_exception_for_invalid_credentials(): void
     {
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->with('123456789012345678')
             ->once()
             ->andReturn(null);
@@ -135,7 +135,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin->delete();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -150,7 +150,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin(['is_active' => false]);
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -168,7 +168,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin(['nip' => $nip]);
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->with($nip)
             ->once()
             ->andReturn($admin);
@@ -188,7 +188,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin(['nip' => '12']);
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->with('12')
             ->once()
             ->andReturn($admin);
@@ -221,7 +221,7 @@ final class AdminAuthServiceTest extends TestCase
     public function test_login_with_empty_nip(): void
     {
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->with('')
             ->once()
             ->andReturn(null);
@@ -236,7 +236,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -253,7 +253,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -280,7 +280,7 @@ final class AdminAuthServiceTest extends TestCase
             $admin = $this->createAdmin(['role' => $role, 'nip' => $nip]);
 
             $this->adminRepository
-                ->shouldReceive('findByNip')
+                ->shouldReceive('findByNipWithTrashed')
                 ->with($nip)
                 ->once()
                 ->andReturn($admin);
@@ -301,7 +301,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin->delete();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -319,7 +319,7 @@ final class AdminAuthServiceTest extends TestCase
     public function test_login_does_not_reveal_valid_nip_on_failure(): void
     {
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn(null);
 
@@ -336,7 +336,7 @@ final class AdminAuthServiceTest extends TestCase
     {
         // Wrong NIP
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn(null);
 
@@ -349,7 +349,7 @@ final class AdminAuthServiceTest extends TestCase
         // Wrong password (admin exists)
         $admin = $this->createAdmin();
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 
@@ -367,7 +367,7 @@ final class AdminAuthServiceTest extends TestCase
         $admin = $this->createAdmin();
 
         $this->adminRepository
-            ->shouldReceive('findByNip')
+            ->shouldReceive('findByNipWithTrashed')
             ->once()
             ->andReturn($admin);
 

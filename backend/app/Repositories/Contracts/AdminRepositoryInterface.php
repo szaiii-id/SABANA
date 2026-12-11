@@ -11,6 +11,8 @@ interface AdminRepositoryInterface
 {
     public function findByNip(string $nip): ?Admin;
 
+    public function findByNipWithTrashed(string $nip): ?Admin;
+
     public function updateLastLogin(string $id): void;
 
     public function getHierarchicalAdmins(Admin $actor, array $filters, int $perPage = 15): LengthAwarePaginator;
