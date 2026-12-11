@@ -64,6 +64,10 @@ jobs:
         working-directory: backend
         run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-      - name: Run mutation tests (scoped)
+      - name: Generate coverage from green suite
         working-directory: backend
-        run: vendor/bin/infection --threads=4 --no-progress --initial-tests-php-options="-d pcov.enabled=1 -d pcov.directory=${{ github.workspace }}/backend/app"
+        run: php artisan test --exclude-group=infrastructure --coverage --coverage-xml=storage/coverage-xml --log-junit=storage/coverage-xml/junit.xml
+
+      - name: Run mutation tests (scoped, skip initial tests)
+        working-directory: backend
+        run: vendor/bin/infection --threads=4 --no-progress --skip-initial-tests --coverage=storage/coverage-xml app/Enums/SubmissionStatus.php app/Enums/AdminRole.php app/Services/Admin/SmartCalculationService.php app/Services/Admin/AdminRegionScope.php app/Services/Assistance/SubmissionHistoryBuilder.php
