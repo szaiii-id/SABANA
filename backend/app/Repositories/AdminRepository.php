@@ -16,11 +16,6 @@ final class AdminRepository implements AdminRepositoryInterface
         return Admin::where('nip', $nip)->first();
     }
 
-    public function findByNipWithTrashed(string $nip): ?Admin
-    {
-        return Admin::withTrashed()->where('nip', $nip)->first();
-    }
-
     public function updateLastLogin(string $id): void
     {
         Admin::where('id', $id)->update(['last_login_at' => now()]);

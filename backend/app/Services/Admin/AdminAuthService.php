@@ -18,14 +18,10 @@ final class AdminAuthService
 
     public function login(array $credentials): array
     {
-        $admin = $this->adminRepository->findByNipWithTrashed($credentials['nip']);
+        $admin = $this->adminRepository->findByNip($credentials['nip']);
 
         if (! $admin || ! Hash::check($credentials['password'], $admin->password)) {
             throw ValidationException::withMessages(['nip' => ['Kredensial tidak cocok.']]);
-        }
-
-        if ($admin->trashed()) {
-            throw ValidationException::withMessages(['nip' => ['Akun Anda telah dinonaktifkan.']]);
         }
 
         if (! $admin->is_active) {

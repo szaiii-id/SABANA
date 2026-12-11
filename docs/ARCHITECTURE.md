@@ -26,7 +26,7 @@ Dokumen ini menjelaskan bentuk sistem saat ini dan prosedur operasionalnya. Untu
 - Frontend memakai satu abstraksi sesi: `frontend/src/lib/session.ts`.
 - Guard router hanya untuk UX; backend tetap otoritatif.
 - Idle timeout seragam 30 menit untuk warga dan admin, dengan peringatan 60 detik; gunakan `frontend/src/lib/session.ts` untuk membersihkan sesi.
-- Login admin menggunakan `findByNipWithTrashed` agar akun yang di-soft-delete mendapat pesan yang jelas, bukan "kredensial salah".
+- Login admin sengaja memakai pencarian NIP yang ketat: akun yang di-soft-delete tidak ditemukan dan mendapat pesan generik yang sama dengan NIP salah (mencegah enumerasi akun).
 
 ## 3. Otorisasi wilayah admin
 

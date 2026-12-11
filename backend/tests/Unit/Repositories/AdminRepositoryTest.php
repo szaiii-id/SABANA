@@ -143,17 +143,6 @@ final class AdminRepositoryTest extends TestCase
         $this->assertNull($found);
     }
 
-    public function test_find_by_nip_with_trashed_finds_soft_deleted_admin(): void
-    {
-        $admin = $this->createAdmin(['nip' => '444444444444444444']);
-        $admin->delete();
-
-        $found = $this->repository->findByNipWithTrashed('444444444444444444');
-
-        $this->assertNotNull($found);
-        $this->assertTrue($found->trashed());
-    }
-
     // ===== BOUNDARY (2 test) =====
 
     public function test_get_hierarchical_admins_with_empty_filters(): void
