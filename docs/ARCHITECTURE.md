@@ -158,7 +158,7 @@ Sentry — tidak pernah di-commit; pemilik mengisinya di environment deployment:
 
 1. Buat dua proyek Sentry (atau satu proyek dengan dua DSN terpisah): backend (Laravel)
    dan frontend (Vue). Salin DSN masing-masing.
-2. Backend: isi `SENTRY_LARABACK_DSN` di `backend/.env` production, lalu restart worker
+2. Backend: isi `SENTRY_LARAVEL_DSN` di `backend/.env` production, lalu restart worker
    (`docker compose restart backend queue_worker scheduler`) atau `octane:reload`.
 3. Frontend: isi `VITE_SENTRY_DSN` **sebelum `npm run build`** — nilainya tertanam pada
    bundle saat build time. Build production tanpa nilai ini mencetak peringatan konsol

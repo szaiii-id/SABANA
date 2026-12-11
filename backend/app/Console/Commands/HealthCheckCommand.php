@@ -65,7 +65,7 @@ final class HealthCheckCommand extends Command
         }
 
         if (! config('sentry.dsn')) {
-            throw new \RuntimeException('SENTRY_LARABACK_DSN is not set; production errors will not be reported');
+            throw new \RuntimeException('SENTRY_LARAVEL_DSN is not set; production errors will not be reported');
         }
 
         return 'configured';

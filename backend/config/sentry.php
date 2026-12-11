@@ -2,8 +2,9 @@
 
 return [
     // Only active when a DSN is configured; empty by default so local/CI
-    // runs never phone home.
-    'dsn' => env('SENTRY_LARABACK_DSN'),
+    // runs never phone home. SENTRY_LARABACK_DSN is the legacy (typo'd)
+    // name kept as a fallback so existing deployments keep working.
+    'dsn' => env('SENTRY_LARAVEL_DSN', env('SENTRY_LARABACK_DSN')),
 
     // Environment falls back to APP_ENV.
     'environment' => env('SENTRY_ENVIRONMENT', env('APP_ENV')),

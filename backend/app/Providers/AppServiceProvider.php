@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
         // Sentry DSN in the logs instead of failing silently. The scheduled
         // health check enforces it as a hard failure.
         if (config('app.env') === 'production' && ! config('sentry.dsn')) {
-            Log::warning('SENTRY_LARABACK_DSN is not set in production; error reporting is disabled.');
+            Log::warning('SENTRY_LARAVEL_DSN is not set in production; error reporting is disabled.');
         }
 
         RateLimiter::for('submissions', function (Request $request) {
