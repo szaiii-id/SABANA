@@ -21,7 +21,7 @@
       </div>
       <h2 class="text-3xl font-extrabold mb-2 text-slate-800">{{ isEvaluation ? 'Evaluasi Terkirim!' : 'Perbaikan Berhasil!' }}</h2>
       <p class="text-slate-500 mb-8 font-medium">{{ isEvaluation ? 'Data evaluasi Anda telah diterima.' : 'Data Anda telah diperbarui.' }}</p>
-      <button @click="$router.push({ name: 'history' })" class="block w-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+      <button @click="$router.push({ name: 'history' })" class="block w-full bg-primary-light hover:bg-primary text-white font-bold py-4 rounded-xl transition-all shadow-lg">
         Kembali ke Riwayat
       </button>
     </div>

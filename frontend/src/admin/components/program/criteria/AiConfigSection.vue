@@ -1,19 +1,19 @@
 <template>
-  <div class="bg-white rounded-2xl border border-[#E8D5C4] overflow-hidden shadow-sm">
-    <div class="px-6 py-4 bg-gradient-to-r from-[#1B4332]/5 to-transparent border-b border-[#E8D5C4] flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-[#1B4332] flex items-center justify-center shadow-sm">
+  <div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-sm">
+    <div class="px-6 py-4 bg-gradient-to-r from-primary/5 to-transparent border-b border-sand flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
       </div>
       <div>
-        <h4 class="text-sm font-black text-[#1B4332] uppercase tracking-wider">Konfigurasi AI per Dokumen</h4>
-        <p class="text-xs text-[#6B705C]">Pilih AI yang aktif untuk setiap dokumen</p>
+        <h4 class="text-sm font-black text-primary uppercase tracking-wider">Konfigurasi AI per Dokumen</h4>
+        <p class="text-xs text-sage">Pilih AI yang aktif untuk setiap dokumen</p>
       </div>
     </div>
 
     <div class="p-5">
       <div v-if="activeDocuments.length" class="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <div v-for="doc in activeDocuments" :key="doc.key" class="flex items-center justify-between p-3 bg-[#FAF6F0] rounded-xl border border-[#E8D5C4]">
-          <span class="text-xs font-bold text-[#1B4332]">{{ doc.label }}</span>
+        <div v-for="doc in activeDocuments" :key="doc.key" class="flex items-center justify-between p-3 bg-cream rounded-xl border border-sand">
+          <span class="text-xs font-bold text-primary">{{ doc.label }}</span>
           <div class="flex items-center gap-3">
             <label :for="`ocr-${doc.key}`" class="flex items-center gap-1 text-xs cursor-pointer">
               <input 
@@ -22,7 +22,7 @@
                 :checked="getAi(doc.key, 'ocr')" 
                 :aria-label="`Aktifkan OCR untuk ${doc.label}`"
                 @change="toggleAi(doc.key, 'ocr')" 
-                class="w-3 h-3 rounded border-[#D4A373] text-[#1B4332]" 
+                class="w-3 h-3 rounded border-gold text-primary" 
               />
               OCR
             </label>
@@ -33,14 +33,14 @@
                 :checked="getAi(doc.key, 'nlp_match')" 
                 :aria-label="`Aktifkan NLP matching untuk ${doc.label}`"
                 @change="toggleAi(doc.key, 'nlp_match')" 
-                class="w-3 h-3 rounded border-[#D4A373] text-[#1B4332]" 
+                class="w-3 h-3 rounded border-gold text-primary" 
               />
               NLP
             </label>
           </div>
         </div>
       </div>
-      <p v-else class="text-xs text-[#6B705C] text-center py-4">Pilih dokumen terlebih dahulu di bagian Dokumen Persyaratan.</p>
+      <p v-else class="text-xs text-sage text-center py-4">Pilih dokumen terlebih dahulu di bagian Dokumen Persyaratan.</p>
     </div>
   </div>
 </template>

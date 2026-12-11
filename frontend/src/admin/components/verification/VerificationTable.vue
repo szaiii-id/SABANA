@@ -1,10 +1,10 @@
 <template>
-  <div class="bg-white border border-[#E8D5C4] rounded-3xl shadow-sm overflow-hidden flex flex-col">
+  <div class="bg-white border border-sand rounded-3xl shadow-sm overflow-hidden flex flex-col">
     
     <!-- Bulk Action Bar -->
     <Transition name="slide-down">
       <div v-if="selectedIds.length > 0 && showCheckbox" 
-        class="px-6 py-3 bg-[#1B4332] text-white flex items-center justify-between">
+        class="px-6 py-3 bg-primary text-white flex items-center justify-between">
         <span class="text-xs font-bold">
           {{ selectedIds.length }} pengajuan dipilih
         </span>
@@ -14,7 +14,7 @@
             Batal
           </button>
           <button @click="$emit('bulkComplete')" 
-            class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-white text-[#1B4332] rounded-xl hover:bg-emerald-100 transition-all shadow-sm">
+            class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-white text-primary rounded-xl hover:bg-emerald-100 transition-all shadow-sm">
             Tandai Selesai
           </button>
         </div>
@@ -24,14 +24,14 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-[#FAF6F0] text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
+          <tr class="bg-cream text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th v-if="showCheckbox" class="px-4 py-4 w-12 rounded-tl-3xl">
               <label class="flex items-center justify-center cursor-pointer">
                 <div :class="[
                   'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200',
-                  isAllSelected ? 'bg-[#1B4332] border-[#1B4332]' : 
-                  isIndeterminate ? 'bg-[#1B4332] border-[#1B4332]' : 
-                  'border-[#D4A373] bg-white hover:border-[#1B4332]'
+                  isAllSelected ? 'bg-primary border-primary' : 
+                  isIndeterminate ? 'bg-primary border-primary' : 
+                  'border-gold bg-white hover:border-primary'
                 ]">
                   <svg v-if="isAllSelected" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4"><path d="M5 13l4 4L19 7" /></svg>
                   <svg v-else-if="isIndeterminate" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4"><path d="M5 12h14" /></svg>
@@ -48,10 +48,10 @@
             <th class="px-6 py-4 text-center rounded-tr-3xl w-20">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E8D5C4]/30">
+        <tbody class="divide-y divide-sand/30">
           <tr v-if="loading">
             <td :colspan="showCheckbox ? 7 : 6" class="px-6 py-12 text-center">
-              <div class="flex items-center justify-center gap-2 text-[#6B705C]">
+              <div class="flex items-center justify-center gap-2 text-sage">
                 <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -61,7 +61,7 @@
             </td>
           </tr>
           <tr v-else-if="!verifications.length">
-            <td :colspan="showCheckbox ? 7 : 6" class="px-6 py-12 text-center text-[#6B705C]">
+            <td :colspan="showCheckbox ? 7 : 6" class="px-6 py-12 text-center text-sage">
               <svg class="mx-auto h-12 w-12 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -73,8 +73,8 @@
             :class="[
               'transition-colors group',
               selectedIds.includes(item.id) 
-                ? 'bg-[#1B4332]/5' 
-                : 'hover:bg-[#FAF6F0]/30'
+                ? 'bg-primary/5' 
+                : 'hover:bg-cream/30'
             ]"
           >
             <td v-if="showCheckbox" class="px-4 py-4" @click.stop>
@@ -82,8 +82,8 @@
                 <div :class="[
                   'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200',
                   selectedIds.includes(item.id) 
-                    ? 'bg-[#1B4332] border-[#1B4332]' 
-                    : 'border-[#D4A373] bg-white hover:border-[#1B4332]'
+                    ? 'bg-primary border-primary' 
+                    : 'border-gold bg-white hover:border-primary'
                 ]">
                   <svg v-if="selectedIds.includes(item.id)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4"><path d="M5 13l4 4L19 7" /></svg>
                 </div>
@@ -92,11 +92,11 @@
             </td>
             <td v-else class="px-4 py-4"></td>
             <td class="px-6 py-4 text-left cursor-pointer" @click="$emit('select', item)">
-              <p class="font-bold text-[#1B4332] text-sm">{{ item.citizen?.full_name || 'Tidak diketahui' }}</p>
-              <p class="text-xs text-[#6B705C] mt-0.5">{{ item.citizen?.nik || '-' }}</p>
+              <p class="font-bold text-primary text-sm">{{ item.citizen?.full_name || 'Tidak diketahui' }}</p>
+              <p class="text-xs text-sage mt-0.5">{{ item.citizen?.nik || '-' }}</p>
             </td>
             <td class="px-6 py-4 text-center cursor-pointer" @click="$emit('select', item)">
-              <span class="text-xs font-bold text-[#1B4332]">{{ item.program?.name || '-' }}</span>
+              <span class="text-xs font-bold text-primary">{{ item.program?.name || '-' }}</span>
             </td>
             <td class="px-6 py-4 text-center cursor-pointer" @click="$emit('select', item)">
               <div class="inline-flex flex-col items-center">
@@ -110,7 +110,7 @@
               </div>
             </td>
             <td class="px-6 py-4 text-center hidden md:table-cell cursor-pointer" @click="$emit('select', item)">
-              <p class="text-xs text-[#6B705C]">{{ item.wilayah?.village || item.wilayah?.district || '-' }}</p>
+              <p class="text-xs text-sage">{{ item.wilayah?.village || item.wilayah?.district || '-' }}</p>
             </td>
             <td class="px-6 py-4 text-center cursor-pointer" @click="$emit('select', item)">
               <span :class="statusBadge(item.status)" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wide">
@@ -118,7 +118,7 @@
               </span>
             </td>
             <td class="px-6 py-4 text-right">
-              <button @click.stop="$emit('select', item)" class="px-4 py-2 text-xs font-bold text-[#1B4332] bg-[#FAF6F0] rounded-xl hover:bg-[#1B4332] hover:text-white transition-all group-hover:shadow-sm">
+              <button @click.stop="$emit('select', item)" class="px-4 py-2 text-xs font-bold text-primary bg-cream rounded-xl hover:bg-primary hover:text-white transition-all group-hover:shadow-sm">
                 Detail
               </button>
             </td>
@@ -126,12 +126,12 @@
         </tbody>
       </table>
     </div>
-    <div v-if="!loading && verifications.length > 0" class="px-6 py-3 border-t border-[#E8D5C4] bg-[#FAF6F0]/50 flex items-center justify-between">
-      <span class="text-xs font-medium text-[#6B705C]">Menampilkan <span class="font-bold text-[#1B4332]">{{ verifications.length }}</span> dari <span class="font-bold text-[#1B4332]">{{ total }}</span> pengajuan</span>
+    <div v-if="!loading && verifications.length > 0" class="px-6 py-3 border-t border-sand bg-cream/50 flex items-center justify-between">
+      <span class="text-xs font-medium text-sage">Menampilkan <span class="font-bold text-primary">{{ verifications.length }}</span> dari <span class="font-bold text-primary">{{ total }}</span> pengajuan</span>
       <div v-if="totalPages > 1" class="flex items-center gap-2">
-        <button :disabled="currentPage <= 1" @click="$emit('pageChange', currentPage - 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'">← Prev</button>
-        <span class="text-xs font-bold text-[#1B4332]">{{ currentPage }} / {{ totalPages }}</span>
-        <button :disabled="currentPage >= totalPages" @click="$emit('pageChange', currentPage + 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'">Next →</button>
+        <button :disabled="currentPage <= 1" @click="$emit('pageChange', currentPage - 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">← Prev</button>
+        <span class="text-xs font-bold text-primary">{{ currentPage }} / {{ totalPages }}</span>
+        <button :disabled="currentPage >= totalPages" @click="$emit('pageChange', currentPage + 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Next →</button>
       </div>
     </div>
   </div>

@@ -3,22 +3,22 @@
     
     <div class="min-h-screen flex items-center relative py-32 overflow-hidden">
       <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none select-none opacity-[0.03]">
-        <h2 class="text-[15rem] md:text-[25rem] font-black leading-none text-[#2D6A4F] uppercase tracking-tighter">INTEGRITAS</h2>
+        <h2 class="text-[15rem] md:text-[25rem] font-black leading-none text-primary-light uppercase tracking-tighter">INTEGRITAS</h2>
       </div>
 
       <div class="container mx-auto px-6 relative z-10">
         <div class="max-w-5xl">
           <div class="inline-flex items-center gap-4 mb-10">
-            <div class="w-12 h-1 bg-[#D4A373]"></div>
+            <div class="w-12 h-1 bg-gold"></div>
             <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em]">Mengapa SABANA Dibuat?</span>
           </div>
 
           <h2 class="text-5xl md:text-7xl lg:text-8xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9] mb-10 drop-shadow-sm">
             Bukan Sekadar Portal.<br/>
-            <span class="text-[#2D6A4F] italic">Ini Adalah Kepastian.</span>
+            <span class="text-primary-light italic">Ini Adalah Kepastian.</span>
           </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16 border-t-2 border-[#D4A373]/20 pt-16 relative">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16 border-t-2 border-gold/20 pt-16 relative">
             <p class="text-xl md:text-2xl font-black text-gray-800 leading-snug relative z-10">
               SABANA (Sarana Bantuan Anak Banua) hadir untuk meruntuhkan keraguan masyarakat terhadap sistem penyaluran bantuan sosial.
             </p>
@@ -35,8 +35,8 @@
       </div>
     </div>
 
-    <div class="bg-[#2D6A4F] py-32 relative">
-      <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#D4A373] via-yellow-400 to-[#D4A373]"></div>
+    <div class="bg-primary-light py-32 relative">
+      <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-gold via-yellow-400 to-gold"></div>
 
       <div class="container mx-auto px-6">
         <div class="flex flex-col lg:flex-row gap-20">
@@ -71,14 +71,14 @@
               </p>
             </div>
 
-            <div class="md:col-span-2 p-10 bg-[#D4A373] text-[#2D6A4F] rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+            <div class="md:col-span-2 p-10 bg-gold text-primary-light rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
               <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10 group-hover:scale-110 transition-transform duration-700">
                 <span class="text-9xl">⚖️</span>
               </div>
-              <h4 class="text-[#2D6A4F] text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4 relative z-10">
+              <h4 class="text-primary-light text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4 relative z-10">
                 <span class="text-3xl">03.</span> Transparansi Alasan
               </h4>
-              <p class="text-[#2D6A4F]/90 font-bold text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
+              <p class="text-primary-light/90 font-bold text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
                 SABANA tidak pernah menolak pengajuan tanpa alasan. Setiap warga berhak mengetahui persis parameter mana yang membuat pengajuan mereka disetujui atau ditunda. Keterbukaan adalah hak Anda.
               </p>
             </div>

@@ -6,7 +6,7 @@
         :key="item.path"
         :to="item.path"
         class="flex items-center gap-4 px-6 py-4 rounded-[2rem] font-bold text-xs uppercase tracking-wider transition-all duration-300 group"
-        :class="isActive(item.path) ? 'bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] text-white shadow-lg shadow-[#2D6A4F]/20 scale-[1.02]' : 'text-gray-600 hover:bg-white/90 hover:text-[#2D6A4F]'"
+        :class="isActive(item.path) ? 'bg-gradient-to-r from-primary-light to-primary text-white shadow-lg shadow-primary-light/20 scale-[1.02]' : 'text-gray-600 hover:bg-white/90 hover:text-primary-light'"
       >
         <component :is="item.icon" class="w-6 h-6 transition-transform group-hover:scale-110" />
         {{ item.name }}

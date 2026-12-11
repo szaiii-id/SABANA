@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-[#FDF8F4] p-6 sm:p-8 rounded-[2.5rem] border-2 border-[#F3E5D8]">
+  <div class="bg-[#FDF8F4] p-6 sm:p-8 rounded-[2.5rem] border-2 border-sand-soft">
     
     <!-- Empty State -->
-    <div v-if="!inputs.length" class="text-center py-10 text-[#8B5E3C]/50 text-xs font-medium">
+    <div v-if="!inputs.length" class="text-center py-10 text-brown/50 text-xs font-medium">
       Tidak ada data tambahan yang diperlukan.
     </div>
 
@@ -12,7 +12,7 @@
         
         <!-- Label + Badge Revisi -->
         <div class="flex items-center gap-2 px-1">
-          <label :for="'input-' + input.key" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em]">
+          <label :for="'input-' + input.key" class="text-xs font-black text-brown uppercase tracking-[0.2em]">
             {{ input.label }}
           </label>
           <span 
@@ -30,7 +30,7 @@
           :value="modelValue[input.key]"
           :aria-label="input.label"
           @change="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLSelectElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold custom-select appearance-none"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold custom-select appearance-none"
         >
           <option value="" disabled class="text-gray-400">Pilih {{ input.label }}</option>
           <option v-for="opt in input.options" :key="opt.value" :value="opt.value" class="text-[#4A3728] font-bold">
@@ -57,7 +57,7 @@
           :value="modelValue[input.key]"
           :aria-label="input.label"
           @input="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLInputElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
         <!-- ✅ TEXTAREA -->
@@ -69,7 +69,7 @@
           :placeholder="'Masukkan ' + input.label + '...'"
           rows="3"
           @input="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLTextAreaElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold resize-none"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold resize-none"
         ></textarea>
 
         <!-- ✅ DECIMAL — pakai type number -->
@@ -82,7 +82,7 @@
           :aria-label="input.label"
           :placeholder="'Masukkan ' + input.label + '...'"
           @input="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLInputElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
         <!-- ✅ NUMBER -->
@@ -95,7 +95,7 @@
           :aria-label="input.label"
           :placeholder="'Masukkan ' + input.label + '...'"
           @input="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLInputElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
         <!-- TEXT (default) -->
@@ -107,7 +107,7 @@
           :aria-label="input.label"
           :placeholder="'Masukkan ' + input.label + '...'"
           @input="$emit('update:modelValue', { ...modelValue, [input.key]: ($event.target as HTMLInputElement).value }); $emit('clearError', input.key)"
-          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold"
+          class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
         <!-- Error -->

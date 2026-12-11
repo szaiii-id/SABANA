@@ -35,25 +35,25 @@ onMounted(async () => {
     <div class="max-w-6xl mx-auto">
       
       <header class="mb-16">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#2D6A4F]/10 text-[#2D6A4F] mb-6 border border-[#2D6A4F]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-light/10 text-primary-light mb-6 border border-primary-light/20">
           <ShieldCheckIcon class="w-7 h-7" />
         </div>
-        <h2 class="text-xs font-[1000] text-[#2D6A4F] uppercase tracking-[0.4em] mb-4">Portal Warga Banua</h2>
+        <h2 class="text-xs font-[1000] text-primary-light uppercase tracking-[0.4em] mb-4">Portal Warga Banua</h2>
         <h1 class="text-6xl md:text-7xl font-[1000] text-gray-900 tracking-tighter mb-6 leading-none">Selamat Datang</h1>
         <p class="text-gray-500 font-medium max-w-lg leading-relaxed text-base">
-          Kelola data bantuan dan pantau status pendaftaran Anda melalui sistem keamanan <span class="text-[#2D6A4F] font-black">SABANA</span> yang terintegrasi.
+          Kelola data bantuan dan pantau status pendaftaran Anda melalui sistem keamanan <span class="text-primary-light font-black">SABANA</span> yang terintegrasi.
         </p>
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
         
         <div class="lg:col-span-8">
-          <div class="p-10 md:p-14 bg-white border-2 border-gray-100 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] h-full flex flex-col justify-between group hover:border-[#2D6A4F]/30 transition-all duration-500 relative overflow-hidden">
+          <div class="p-10 md:p-14 bg-white border-2 border-gray-100 rounded-[3rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] h-full flex flex-col justify-between group hover:border-primary-light/30 transition-all duration-500 relative overflow-hidden">
             
             <div class="relative z-10">
               <div class="flex items-center justify-between mb-16">
                 <div class="flex items-center space-x-4">
-                  <span class="w-12 h-[2px] bg-[#2D6A4F]"></span>
+                  <span class="w-12 h-[2px] bg-primary-light"></span>
                   <div class="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Status Pengajuan</div>
                 </div>
                 <!-- PERBAIKAN: Gunakan !isLoading.value untuk unwrap ref -->
@@ -70,7 +70,7 @@ onMounted(async () => {
               <div v-else-if="hasSubmissions" class="animate-fade-in">
                 <h4 class="text-5xl md:text-6xl font-[1000] text-gray-900 tracking-tight leading-[1.15] mb-10">
                   Terdapat 
-                  <span class="text-[#2D6A4F] mx-1">{{ submissionCount }} Berkas</span> 
+                  <span class="text-primary-light mx-1">{{ submissionCount }} Berkas</span> 
                   <br/>
                   dalam antrean sistem.
                 </h4>
@@ -95,7 +95,7 @@ onMounted(async () => {
               <button 
                 v-if="hasSubmissions"
                 @click="router.push({ name: 'history' })" 
-                class="group/btn inline-flex items-center gap-4 px-12 py-5 bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all hover:scale-105 shadow-lg shadow-[#2D6A4F]/25"
+                class="group/btn inline-flex items-center gap-4 px-12 py-5 bg-gradient-to-r from-primary-light to-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all hover:scale-105 shadow-lg shadow-primary-light/25"
               >
                 BUKA RIWAYAT BERKAS
               </button>
@@ -103,7 +103,7 @@ onMounted(async () => {
               <button 
                 v-else
                 @click="router.push({ name: 'assistance' })" 
-                class="group/btn inline-flex items-center gap-4 px-12 py-5 bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all hover:scale-105 shadow-lg shadow-[#2D6A4F]/25"
+                class="group/btn inline-flex items-center gap-4 px-12 py-5 bg-gradient-to-r from-primary-light to-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all hover:scale-105 shadow-lg shadow-primary-light/25"
               >
                 MULAI DAFTAR BARU
               </button>
@@ -115,8 +115,8 @@ onMounted(async () => {
           
           <!-- PERBAIKAN: Gunakan router.push, bukan $router.push -->
           <div @click="router.push({ name: 'profile' })" 
-               class="p-10 bg-white border border-gray-100 rounded-[2.5rem] cursor-pointer hover:shadow-xl hover:border-[#2D6A4F]/20 hover:-translate-y-1 transition-all duration-300 group">
-            <div class="w-14 h-14 bg-gray-50 text-[#2D6A4F] rounded-2xl flex items-center justify-center mb-10 group-hover:bg-[#2D6A4F] group-hover:text-white transition-all duration-500">
+               class="p-10 bg-white border border-gray-100 rounded-[2.5rem] cursor-pointer hover:shadow-xl hover:border-primary-light/20 hover:-translate-y-1 transition-all duration-300 group">
+            <div class="w-14 h-14 bg-gray-50 text-primary-light rounded-2xl flex items-center justify-center mb-10 group-hover:bg-primary-light group-hover:text-white transition-all duration-500">
               <UserIcon class="w-7 h-7" />
             </div>
             <h4 class="font-[1000] text-gray-900 tracking-tight text-xl leading-none">Data Saya</h4>
@@ -125,7 +125,7 @@ onMounted(async () => {
 
           <!-- PERBAIKAN: Gunakan router.push, bukan $router.push -->
           <div @click="router.push({ name: 'report' })" 
-               class="p-10 bg-gradient-to-br from-[#2D6A4F] to-[#1B4332] rounded-[2.5rem] cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden text-white">
+               class="p-10 bg-gradient-to-br from-primary-light to-primary rounded-[2.5rem] cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden text-white">
             
             <div class="w-14 h-14 bg-white/10 text-white rounded-2xl flex items-center justify-center mb-10 group-hover:bg-red-500 transition-all duration-500">
               <ExclamationTriangleIcon class="w-7 h-7" />

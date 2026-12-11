@@ -3,14 +3,14 @@
     
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
       <div>
-        <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.3em] mb-1">Sistem Verifikasi</p>
-        <h2 class="text-2xl font-black text-[#1B4332] tracking-tight leading-none">Antrean Verifikasi</h2>
-        <p class="text-[#6B705C] font-medium mt-0.5 text-xs">Tinjau dan proses pengajuan bantuan warga berdasarkan prioritas.</p>
+        <p class="text-primary-light font-black text-xs uppercase tracking-[0.3em] mb-1">Sistem Verifikasi</p>
+        <h2 class="text-2xl font-black text-primary tracking-tight leading-none">Antrean Verifikasi</h2>
+        <p class="text-sage font-medium mt-0.5 text-xs">Tinjau dan proses pengajuan bantuan warga berdasarkan prioritas.</p>
       </div>
-      <div class="flex items-center gap-3 bg-[#FAF6F0] px-4 py-2.5 rounded-2xl border border-[#E8D5C4]">
+      <div class="flex items-center gap-3 bg-cream px-4 py-2.5 rounded-2xl border border-sand">
         <div class="text-right">
-          <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">{{ summaryLabel }}</p>
-          <p class="text-lg font-black text-[#1B4332] leading-none">{{ total }}</p>
+          <p class="text-xs font-black text-brown uppercase tracking-widest">{{ summaryLabel }}</p>
+          <p class="text-lg font-black text-primary leading-none">{{ total }}</p>
         </div>
         <div class="w-8 h-8 rounded-lg flex items-center justify-center" :class="summaryBadgeColor">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
@@ -139,7 +139,7 @@ const summaryBadgeColor = computed(() => {
     case 'validated': return 'bg-green-500';
     case 'rejected': return 'bg-red-500';
     case 'completed': return 'bg-gray-500';
-    default: return 'bg-[#1B4332]';
+    default: return 'bg-primary';
   }
 });
 

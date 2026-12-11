@@ -68,7 +68,7 @@
             :class="[
               'w-8 h-8 text-[12px] font-medium rounded-lg transition-all',
               currentPage === page 
-                ? 'bg-[#1B4332] text-white shadow-sm' 
+                ? 'bg-primary text-white shadow-sm' 
                 : 'text-slate-600 hover:bg-slate-100'
             ]"
           >

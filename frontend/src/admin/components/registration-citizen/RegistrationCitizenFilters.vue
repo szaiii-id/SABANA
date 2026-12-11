@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white p-4 rounded-3xl border border-[#E8D5C4] shadow-sm">
+  <div class="bg-white p-4 rounded-3xl border border-sand shadow-sm">
     <div class="relative">
       
       <!-- Search Icon / Loading Spinner -->
@@ -7,7 +7,7 @@
         <!-- Spinner saat searching -->
         <svg 
           v-if="isSearching"
-          class="animate-spin h-5 w-5 text-[#1B4332]" 
+          class="animate-spin h-5 w-5 text-primary" 
           fill="none" 
           viewBox="0 0 24 24"
         >
@@ -32,7 +32,7 @@
         @input="onSearchInput"
         type="text" 
         placeholder="Cari NIK atau Nama..." 
-        class="w-full pl-11 pr-10 py-3 bg-[#FAF6F0] border-transparent focus:border-[#D4A373] focus:bg-white focus:ring-0 rounded-2xl text-sm font-medium transition-colors"
+        class="w-full pl-11 pr-10 py-3 bg-cream border-transparent focus:border-gold focus:bg-white focus:ring-0 rounded-2xl text-sm font-medium transition-colors"
         autocomplete="off"
       />
 

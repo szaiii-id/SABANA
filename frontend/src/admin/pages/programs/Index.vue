@@ -2,13 +2,13 @@
   <div class="flex flex-col space-y-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-black text-[#1B4332] tracking-tight">Manajemen Program</h1>
-        <p class="text-[#6B705C] font-medium mt-1 text-sm">Kelola program bantuan sosial SABANA Center.</p>
+        <h1 class="text-3xl font-black text-primary tracking-tight">Manajemen Program</h1>
+        <p class="text-sage font-medium mt-1 text-sm">Kelola program bantuan sosial SABANA Center.</p>
       </div>
       <button 
         @click="openAddModal" 
         aria-label="Tambah program baru"
-        class="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white font-bold rounded-2xl shadow-lg shadow-[#1B4332]/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
+        class="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-light text-white font-bold rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
         Tambah Program
@@ -64,15 +64,15 @@
         @click="changePage(currentPage - 1)" 
         aria-label="Halaman sebelumnya"
         class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
-        :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'"
+        :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
       >← Sebelumnya</button>
-      <span class="text-sm font-bold text-[#1B4332]" aria-live="polite">{{ currentPage }} / {{ totalPages }}</span>
+      <span class="text-sm font-bold text-primary" aria-live="polite">{{ currentPage }} / {{ totalPages }}</span>
       <button 
         :disabled="currentPage >= totalPages" 
         @click="changePage(currentPage + 1)" 
         aria-label="Halaman selanjutnya"
         class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
-        :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'"
+        :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
       >Selanjutnya →</button>
     </div>
 

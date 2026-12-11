@@ -1,16 +1,16 @@
 <template>
-  <div class="bg-[#FDF8F4] p-6 sm:p-8 rounded-[2.5rem] border-2 border-[#F3E5D8] space-y-5">
+  <div class="bg-[#FDF8F4] p-6 sm:p-8 rounded-[2.5rem] border-2 border-sand-soft space-y-5">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       
       <!-- Kabupaten -->
       <div class="space-y-2">
-        <label for="assistance-regency" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
+        <label for="assistance-regency" class="text-xs font-black text-brown uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
         <select id="assistance-regency"
           :value="regencyId"
           @change="$emit('update:regencyId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'regency_id')"
           :class="[
             'w-full p-4 rounded-2xl border-2 bg-white transition-all outline-none custom-select',
-            regencyError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-[#2D6A4F] text-[#4A3728] font-bold'
+            regencyError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-primary-light text-[#4A3728] font-bold'
           ]"
         >
           <option value="">Pilih Kabupaten</option>
@@ -21,13 +21,13 @@
 
       <!-- Kecamatan -->
       <div class="space-y-2">
-        <label for="assistance-district" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kecamatan</label>
+        <label for="assistance-district" class="text-xs font-black text-brown uppercase tracking-[0.2em] px-1">Kecamatan</label>
         <select id="assistance-district"
           :value="districtId"
           @change="$emit('update:districtId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'district_id')"
           :class="[
             'w-full p-4 rounded-2xl border-2 bg-white transition-all outline-none custom-select',
-            districtError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-[#2D6A4F] text-[#4A3728] font-bold'
+            districtError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-primary-light text-[#4A3728] font-bold'
           ]"
         >
           <option value="">Pilih Kecamatan</option>
@@ -38,13 +38,13 @@
 
       <!-- Desa -->
       <div class="space-y-2">
-        <label for="assistance-village" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
+        <label for="assistance-village" class="text-xs font-black text-brown uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
         <select id="assistance-village"
           :value="villageId"
           @change="$emit('update:villageId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'village_id')"
           :class="[
             'w-full p-4 rounded-2xl border-2 bg-white transition-all outline-none custom-select',
-            villageError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-[#2D6A4F] text-[#4A3728] font-bold'
+            villageError ? 'border-red-200' : 'border-transparent shadow-sm focus:border-primary-light text-[#4A3728] font-bold'
           ]"
         >
           <option value="">Pilih Desa</option>

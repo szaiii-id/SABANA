@@ -1,33 +1,33 @@
 <template>
-  <header class="bg-white/95 backdrop-blur-xl border border-[#E8D5C4] rounded-[3rem] shadow-[0_10px_30px_rgba(27,67,50,0.04)] px-8 py-4 flex justify-between items-center">
+  <header class="bg-white/95 backdrop-blur-xl border border-sand rounded-[3rem] shadow-[0_10px_30px_rgba(27,67,50,0.04)] px-8 py-4 flex justify-between items-center">
     
     <div class="flex items-center gap-3">
-      <div class="w-1 h-8 bg-gradient-to-b from-[#1B4332] to-[#D4A373] rounded-full"></div>
+      <div class="w-1 h-8 bg-gradient-to-b from-primary to-gold rounded-full"></div>
       <div>
         <p class="text-xs font-black text-gold-text uppercase tracking-[0.2em]">Workspace</p>
-        <p class="text-sm font-bold text-[#1B4332]">{{ currentRouteName }}</p>
+        <p class="text-sm font-bold text-primary">{{ currentRouteName }}</p>
       </div>
     </div>
 
     <div class="flex items-center gap-6">
       <div class="text-right">
-        <p class="text-sm font-bold text-[#1B4332] leading-tight">{{ adminInfo.name }}</p>
+        <p class="text-sm font-bold text-primary leading-tight">{{ adminInfo.name }}</p>
         <p class="text-xs font-bold text-gold-text uppercase tracking-wider">{{ adminInfo.roleLabel }}</p>
       </div>
       
       <div class="relative">
-        <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white font-black text-lg shadow-lg shadow-[#1B4332]/20 border-2 border-white">
+        <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/20 border-2 border-white">
           {{ adminInfo.initial }}
         </div>
         <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
       </div>
 
-      <div class="w-px h-10 bg-gradient-to-b from-transparent via-[#E8D5C4] to-transparent"></div>
+      <div class="w-px h-10 bg-gradient-to-b from-transparent via-sand to-transparent"></div>
 
       <button 
         @click="$emit('logout')" 
         :disabled="loading"
-        class="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-[#6B705C] bg-[#FAF6F0] rounded-2xl hover:bg-red-50 hover:text-red-600 transition-all duration-300 disabled:opacity-50 border border-[#E8D5C4] hover:border-red-200 group"
+        class="flex items-center gap-3 px-5 py-2.5 text-sm font-bold text-sage bg-cream rounded-2xl hover:bg-red-50 hover:text-red-600 transition-all duration-300 disabled:opacity-50 border border-sand hover:border-red-200 group"
       >
         <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

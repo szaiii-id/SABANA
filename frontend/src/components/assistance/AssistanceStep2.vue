@@ -133,11 +133,11 @@ const tabs = [
     
     <div class="mb-8 text-center">
       <div class="inline-flex items-center gap-2 px-4 py-2 bg-[#FDF8F1] rounded-full mb-4">
-        <span class="w-2 h-2 bg-[#2D6A4F] rounded-full animate-pulse"></span>
-        <span class="text-xs font-black text-[#2D6A4F] uppercase tracking-[0.3em]">Langkah 2 dari 3</span>
+        <span class="w-2 h-2 bg-primary-light rounded-full animate-pulse"></span>
+        <span class="text-xs font-black text-primary-light uppercase tracking-[0.3em]">Langkah 2 dari 3</span>
       </div>
-      <h3 class="text-2xl font-black text-[#1B4332] tracking-tight">Lengkapi Data</h3>
-      <p class="text-[#8B5E3C]/50 text-xs font-medium mt-1">Pastikan semua informasi terisi dengan benar.</p>
+      <h3 class="text-2xl font-black text-primary tracking-tight">Lengkapi Data</h3>
+      <p class="text-brown/50 text-xs font-medium mt-1">Pastikan semua informasi terisi dengan benar.</p>
     </div>
 
     <div class="flex bg-[#FDF8F1] rounded-2xl p-1.5 mb-6">
@@ -147,8 +147,8 @@ const tabs = [
         :class="[
           'flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold transition-all duration-300',
           activeTab === tab.key 
-            ? 'bg-white text-[#2D6A4F] shadow-sm' 
-            : 'text-[#8B5E3C]/60 hover:text-[#4A3728]'
+            ? 'bg-white text-primary-light shadow-sm' 
+            : 'text-brown/60 hover:text-[#4A3728]'
         ]"
       >
         <component :is="tab.icon" class="w-4 h-4" />
@@ -196,7 +196,7 @@ const tabs = [
       />
 
       <div class="flex items-center justify-between pt-8">
-        <button type="button" @click="handleBack" class="text-[#8B5E3C] font-black text-xs tracking-[0.2em] uppercase hover:text-[#2D6A4F] transition-all">← Kembali</button>
+        <button type="button" @click="handleBack" class="text-brown font-black text-xs tracking-[0.2em] uppercase hover:text-primary-light transition-all">← Kembali</button>
         
         <div class="flex gap-2">
           <button 
@@ -207,7 +207,7 @@ const tabs = [
             :class="[
               'px-8 py-4 font-black text-xs uppercase tracking-[0.3em] rounded-2xl transition-all',
               canProceed 
-                ? 'bg-[#2D6A4F] text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
+                ? 'bg-primary-light text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
             ]"
           >
@@ -220,7 +220,7 @@ const tabs = [
             :class="[
               'px-8 py-4 font-black text-xs uppercase tracking-[0.3em] rounded-2xl transition-all',
               canProceed 
-                ? 'bg-[#2D6A4F] text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
+                ? 'bg-primary-light text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
             ]"
           >

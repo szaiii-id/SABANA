@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #1e40af;
-  --color-accent: #aa3bff;
-
-  /* Gold scale (Section 9): light gold #D4A373 is decoration-only
-     (2.26:1 on white). Text on light surfaces must use gold-text
-     (#8C5A24: 5.8:1 on white, 4.7:1 on #F3E5D8). On dark green
-     surfaces use gold (4.9:1 on #1B4332). */
+  /* Semantic SABANA palette (Section 9 design-system cleanup).
+     Tekst pada permukaan terang wajib kontras AA: gunakan gold-text
+     untuk teks emas di permukaan terang, gold hanya dekorasi atau
+     teks di atas hijau tua (primary). */
+  --color-primary: #1B4332;
+  --color-primary-light: #2D6A4F;
   --color-gold: #D4A373;
   --color-gold-text: #8C5A24;
+  --color-brown: #8B5E3C;
+  --color-sage: #6B705C;
+  --color-sand: #E8D5C4;
+  --color-sand-soft: #F3E5D8;
+  --color-cream: #FAF6F0;
 }

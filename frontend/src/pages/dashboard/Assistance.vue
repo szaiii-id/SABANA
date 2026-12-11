@@ -129,7 +129,7 @@ const displayHeaderTitle = computed(() => {
     
     <div v-if="isSuccess" class="max-w-4xl mx-auto mt-6">
       <div class="bg-white rounded-[3rem] overflow-hidden shadow-2xl shadow-slate-200 border border-white">
-        <div class="bg-[#2D6A4F] p-12 text-center text-white relative">
+        <div class="bg-primary-light p-12 text-center text-white relative">
           <div class="relative z-10">
             <CheckBadgeIcon class="w-20 h-20 text-emerald-400 mx-auto mb-4 drop-shadow-lg" />
             <h2 class="text-4xl font-black mb-2 italic">BERHASIL TERKIRIM!</h2>
@@ -141,7 +141,7 @@ const displayHeaderTitle = computed(() => {
         <div class="p-8 md:p-12">
           <div class="flex flex-col items-center mb-12 text-center">
              <span class="text-xs font-black text-slate-400 uppercase tracking-[0.3em] mb-4">Kode Lacak Registrasi</span>
-             <div class="bg-slate-50 border-2 border-dashed border-slate-200 px-12 py-6 rounded-3xl group transition-all hover:border-[#2D6A4F]">
+             <div class="bg-slate-50 border-2 border-dashed border-slate-200 px-12 py-6 rounded-3xl group transition-all hover:border-primary-light">
                 <span class="text-4xl md:text-6xl font-black text-slate-800 tracking-widest font-mono">{{ registrationNumber }}</span>
              </div>
              <p class="mt-4 text-xs text-slate-400">Silakan tangkap layar (screenshot) halaman ini sebagai bukti.</p>
@@ -156,7 +156,7 @@ const displayHeaderTitle = computed(() => {
             </div>
           </div>
 
-          <button @click="$router.push({ name: 'history' })" class="w-full py-5 bg-slate-900 text-white rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-[#2D6A4F] transition-all shadow-xl shadow-slate-200">
+          <button @click="$router.push({ name: 'history' })" class="w-full py-5 bg-slate-900 text-white rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-primary-light transition-all shadow-xl shadow-slate-200">
             Lihat Riwayat Sekarang
           </button>
         </div>
@@ -166,7 +166,7 @@ const displayHeaderTitle = computed(() => {
     <div v-else-if="isProcessingLong" class="max-w-2xl mx-auto mt-20 text-center animate-fade-in">
        <div class="relative w-24 h-24 mx-auto mb-8">
           <div class="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
-          <div class="absolute inset-0 border-4 border-[#2D6A4F] rounded-full border-t-transparent animate-spin"></div>
+          <div class="absolute inset-0 border-4 border-primary-light rounded-full border-t-transparent animate-spin"></div>
        </div>
        <h2 class="text-3xl font-black text-slate-800 mb-2">MENGUNGGAH BERKAS...</h2>
        <p class="text-slate-500 font-medium px-8">Server sedang memproses data biner Anda. Jangan tutup halaman ini sampai proses selesai.</p>
@@ -185,7 +185,7 @@ const displayHeaderTitle = computed(() => {
           </div>
         </div>
         <div class="hidden md:flex items-center gap-2">
-            <div v-for="s in 3" :key="s" :class="[currentStep >= s ? 'w-8 bg-[#2D6A4F]' : 'w-2 bg-slate-200']" class="h-2 rounded-full transition-all duration-500"></div>
+            <div v-for="s in 3" :key="s" :class="[currentStep >= s ? 'w-8 bg-primary-light' : 'w-2 bg-slate-200']" class="h-2 rounded-full transition-all duration-500"></div>
         </div>
       </div>
 
@@ -193,7 +193,7 @@ const displayHeaderTitle = computed(() => {
         
         <div v-if="isLoading" class="absolute inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
             <div class="flex flex-col items-center animate-bounce">
-              <RocketLaunchIcon class="w-16 h-16 text-[#2D6A4F] mb-4" />
+              <RocketLaunchIcon class="w-16 h-16 text-primary-light mb-4" />
               <span class="font-black text-slate-800 uppercase tracking-widest">SABANA SENDING DATA...</span>
             </div>
         </div>

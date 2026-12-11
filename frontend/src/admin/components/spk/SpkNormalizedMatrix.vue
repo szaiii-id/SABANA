@@ -4,24 +4,24 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-[#FAF6F0]/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
+          <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-4 py-3">No</th>
             <th class="px-4 py-3">Nama Alternatif</th>
             <th v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center">
               {{ c.label }}<br>
-              <span class="font-normal text-xs text-[#6B705C]">({{ c.sifat === 'benefit' ? 'Benefit' : 'Cost' }})</span>
+              <span class="font-normal text-xs text-sage">({{ c.sifat === 'benefit' ? 'Benefit' : 'Cost' }})</span>
             </th>
             <th class="px-4 py-3 text-center">Status</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E8D5C4]/30">
-          <tr v-for="(row, index) in data" :key="row.id" class="hover:bg-[#FAF6F0]/30">
-            <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">A{{ index + 1 }}</td>
-            <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">{{ row.name }}</td>
+        <tbody class="divide-y divide-sand/30">
+          <tr v-for="(row, index) in data" :key="row.id" class="hover:bg-cream/30">
+            <td class="px-4 py-3 text-sm font-bold text-primary">A{{ index + 1 }}</td>
+            <td class="px-4 py-3 text-sm font-bold text-primary">{{ row.name }}</td>
             <td v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center">
-              <span class="text-xs text-[#6B705C] leading-relaxed">{{ getFormulaText(row, c) }}</span>
+              <span class="text-xs text-sage leading-relaxed">{{ getFormulaText(row, c) }}</span>
               <br>
-              <span class="text-sm font-black text-[#1B4332]">{{ formatValue(row[c.key]) }}</span>
+              <span class="text-sm font-black text-primary">{{ formatValue(row[c.key]) }}</span>
             </td>
             <td class="px-4 py-3 text-center">
               <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-xs font-bold uppercase">{{ statusLabel(row.status) }}</span>

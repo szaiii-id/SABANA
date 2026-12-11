@@ -3,7 +3,7 @@
     <div class="max-w-6xl mx-auto px-4 py-6 md:px-6 space-y-5">
       
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-xl flex items-center justify-center shadow-md">
+        <div class="w-11 h-11 bg-gradient-to-br from-primary to-primary-light rounded-xl flex items-center justify-center shadow-md">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
@@ -64,7 +64,7 @@
         </div>
         <h3 class="text-xl font-bold text-slate-800 mb-1">{{ successMessage }}</h3>
         <p class="text-sm text-slate-500 mb-4">No. Registrasi: {{ lastRegistrationNumber }}</p>
-        <button @click="handleReset" class="px-6 py-2.5 bg-[#1B4332] text-white text-sm font-bold rounded-xl hover:bg-[#2D6A4F] transition-all">
+        <button @click="handleReset" class="px-6 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-light transition-all">
           Ajukan Lagi
         </button>
       </div>

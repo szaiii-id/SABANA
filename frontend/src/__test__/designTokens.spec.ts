@@ -32,6 +32,19 @@ describe('design tokens (Section 9)', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('palet inti memakai token semantik @theme, bukan hex arbitrer', () => {
+    const corePalette = ['#1B4332', '#2D6A4F', '#E8D5C4', '#6B705C', '#FAF6F0', '#D4A373', '#8B5E3C', '#F3E5D8'];
+    const offenders: string[] = [];
+
+    for (const [file, content] of files) {
+      for (const hex of corePalette) {
+        if (content.includes(`[${hex}]`)) offenders.push(`${file}: ${hex}`);
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
   it('tidak ada teks emas terang #D4A373 (kontras gagal di permukaan terang)', () => {
     const offenders = files
       .filter(([, content]) => /text-\[#D4A373\]/.test(content))

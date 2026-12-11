@@ -61,12 +61,12 @@ function formatRupiah(value: number): string {
   <div class="p-6 max-w-7xl mx-auto">
     
     <div class="mb-8">
-      <h2 class="text-3xl font-black text-[#1B4332] tracking-tight">Dashboard Kabupaten</h2>
-      <p class="text-[#6B705C] mt-1">Ringkasan penyaluran bantuan sosial di wilayah Anda</p>
+      <h2 class="text-3xl font-black text-primary tracking-tight">Dashboard Kabupaten</h2>
+      <p class="text-sage mt-1">Ringkasan penyaluran bantuan sosial di wilayah Anda</p>
     </div>
 
     <div v-if="isLoading" class="text-center py-20">
-      <p class="text-[#6B705C]">Memuat data...</p>
+      <p class="text-sage">Memuat data...</p>
     </div>
 
     <template v-else>
@@ -78,23 +78,23 @@ function formatRupiah(value: number): string {
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
-        <div class="bg-white border border-[#E8D5C4] rounded-3xl p-6 shadow-sm">
-          <h3 class="font-bold text-[#1B4332] mb-4">Penerima per Kecamatan</h3>
+        <div class="bg-white border border-sand rounded-3xl p-6 shadow-sm">
+          <h3 class="font-bold text-primary mb-4">Penerima per Kecamatan</h3>
           <BarChart :labels="districtDistribution.map(d => d.name)" :values="districtDistribution.map(d => d.count)" label="Penerima" color="#2D6A4F" />
         </div>
-        <div class="bg-white border border-[#E8D5C4] rounded-3xl p-6 shadow-sm">
-          <h3 class="font-bold text-[#1B4332] mb-4">Status Verifikasi</h3>
+        <div class="bg-white border border-sand rounded-3xl p-6 shadow-sm">
+          <h3 class="font-bold text-primary mb-4">Status Verifikasi</h3>
           <DonutChart :labels="verificationStatus.map(v => v.label)" :values="verificationStatus.map(v => v.count)" :colors="verificationStatus.map(v => v.color)" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white border border-[#E8D5C4] rounded-3xl p-6 shadow-sm">
-          <h3 class="font-bold text-[#1B4332] mb-4">Tren Penyaluran 6 Bulan</h3>
+        <div class="bg-white border border-sand rounded-3xl p-6 shadow-sm">
+          <h3 class="font-bold text-primary mb-4">Tren Penyaluran 6 Bulan</h3>
           <LineChart :labels="monthlyTrend.map(m => m.month)" :values="monthlyTrend.map(m => m.amount)" label="Dana Tersalurkan" color="#D4A373" />
         </div>
-        <div class="bg-white border border-[#E8D5C4] rounded-3xl p-6 shadow-sm">
-          <h3 class="font-bold text-[#1B4332] mb-4">Top Desa Penerima</h3>
+        <div class="bg-white border border-sand rounded-3xl p-6 shadow-sm">
+          <h3 class="font-bold text-primary mb-4">Top Desa Penerima</h3>
           <BarChart :labels="topVillages.map(v => v.name)" :values="topVillages.map(v => v.count)" label="Penerima" color="#1B4332" />
         </div>
       </div>

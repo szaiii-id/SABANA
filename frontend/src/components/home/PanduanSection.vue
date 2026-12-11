@@ -6,7 +6,7 @@
         <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em] mb-4 block">
           Transparansi Proses
         </span>
-        <h2 class="text-5xl md:text-7xl font-[1000] text-[#2D6A4F] uppercase tracking-tighter leading-none mb-6 drop-shadow-sm">
+        <h2 class="text-5xl md:text-7xl font-[1000] text-primary-light uppercase tracking-tighter leading-none mb-6 drop-shadow-sm">
           ALUR PENGAJUAN
         </h2>
         <p class="text-gray-600 font-bold text-lg max-w-2xl mx-auto">
@@ -22,8 +22,8 @@
           :class="[
             'px-8 py-4 rounded-[2rem] font-black uppercase tracking-widest text-sm transition-all duration-500 border-2 shadow-sm',
             activeTab === tab.id 
-              ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] scale-105 shadow-[#2D6A4F]/30 shadow-xl' 
-              : 'bg-white text-gray-500 border-gray-200 hover:border-[#2D6A4F]/50 hover:text-[#2D6A4F]'
+              ? 'bg-primary-light text-white border-primary-light scale-105 shadow-primary-light/30 shadow-xl' 
+              : 'bg-white text-gray-500 border-gray-200 hover:border-primary-light/50 hover:text-primary-light'
           ]"
         >
           {{ tab.name }}
@@ -92,9 +92,9 @@ const applicationPaths = {
     category: 'Jalur Utama',
     title: 'Bantuan Reguler Terpadu',
     description: 'Rangkaian verifikasi standar untuk bantuan Sembako Lansia dan Jaminan Kesehatan Dasar',
-    badgeClass: 'bg-[#2D6A4F]/10 text-[#2D6A4F]',
-    titleClass: 'text-[#2D6A4F]',
-    dotClass: 'bg-[#2D6A4F] text-white',
+    badgeClass: 'bg-primary-light/10 text-primary-light',
+    titleClass: 'text-primary-light',
+    dotClass: 'bg-primary-light text-white',
     steps: [
       { name: 'Verifikasi Identitas', detail: 'Sistem mencocokkan NIK dan Nomor KK Anda secara otomatis dengan basis data kependudukan' },
       { name: 'Formulir Ekonomi', detail: 'Pendataan mandiri terkait tingkat penghasilan daya listrik dan jumlah tanggungan keluarga' },
@@ -106,9 +106,9 @@ const applicationPaths = {
     category: 'Prestasi Banua',
     title: 'Beasiswa Pendidikan Banua',
     description: 'Proses khusus pengajuan Beasiswa bagi pelajar dan mahasiswa yang memiliki prestasi akademik unggul',
-    badgeClass: 'bg-[#D4A373]/10 text-gold-text',
+    badgeClass: 'bg-gold/10 text-gold-text',
     titleClass: 'text-gold-text',
-    dotClass: 'bg-[#D4A373] text-white',
+    dotClass: 'bg-gold text-white',
     steps: [
       { name: 'Data Akademik', detail: 'Pengisian nilai rapor atau Indeks Prestasi Kumulatif terakhir secara valid dan jujur' },
       { name: 'Sertifikat Prestasi', detail: 'Melampirkan bukti piagam penghargaan atau sertifikat lomba tingkat daerah hingga nasional' },

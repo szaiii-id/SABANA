@@ -4,7 +4,7 @@
       
       <!-- Avatar + Info -->
       <div class="flex items-center gap-4 flex-1 min-w-0">
-        <div class="w-12 h-12 bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-sm">
+        <div class="w-12 h-12 bg-gradient-to-br from-primary to-primary-light rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-sm">
           {{ evaluation.citizen.full_name?.charAt(0) }}
         </div>
         <div class="min-w-0">

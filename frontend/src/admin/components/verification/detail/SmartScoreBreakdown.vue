@@ -3,24 +3,24 @@
   <Transition name="fade">
     <div v-if="modelValue" class="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="$emit('update:modelValue', false)"></div>
-      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Rincian Skor SMART" class="relative bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Rincian Skor SMART" class="relative bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-sand">
         
         <!-- Header -->
-        <div class="sticky top-0 bg-white rounded-t-[3rem] p-8 border-b-2 border-[#E8D5C4] flex items-center justify-between z-10">
+        <div class="sticky top-0 bg-white rounded-t-[3rem] p-8 border-b-2 border-sand flex items-center justify-between z-10">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-[#FAF6F0] rounded-2xl flex items-center justify-center text-[#1B4332]">
+            <div class="w-12 h-12 bg-cream rounded-2xl flex items-center justify-center text-primary">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
             </div>
             <div>
-              <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em]">Rincian Skor SMART</h3>
-              <p class="text-xs text-[#6B705C] flex items-center gap-1 mt-1">
+              <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em]">Rincian Skor SMART</h3>
+              <p class="text-xs text-sage flex items-center gap-1 mt-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 Skor berdasarkan standar nilai ideal
               </p>
             </div>
           </div>
-          <button @click="$emit('update:modelValue', false)" class="w-12 h-12 bg-[#FAF6F0] hover:bg-[#E8D5C4] rounded-full flex items-center justify-center transition-all">
-            <svg class="w-6 h-6 text-[#8B5E3C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          <button @click="$emit('update:modelValue', false)" class="w-12 h-12 bg-cream hover:bg-sand rounded-full flex items-center justify-center transition-all">
+            <svg class="w-6 h-6 text-brown" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
@@ -28,8 +28,8 @@
         <div class="p-8 space-y-6">
           
           <!-- Skor Akhir -->
-          <div class="text-center py-6 bg-[#FAF6F0] rounded-[2rem]">
-            <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider mb-2">Skor Akhir</p>
+          <div class="text-center py-6 bg-cream rounded-[2rem]">
+            <p class="text-xs font-black text-brown uppercase tracking-wider mb-2">Skor Akhir</p>
             <p class="text-5xl font-black" :class="scoreColor">{{ displayScore }}</p>
             <div class="flex items-center justify-center gap-3 mt-3">
               <span :class="recommendationBadgeClass" class="px-4 py-1.5 rounded-full text-xs font-bold uppercase">{{ recommendationText }}</span>
@@ -40,7 +40,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead>
-                <tr class="text-[#8B7355] uppercase tracking-wider border-b-2 border-[#E8D5C4]">
+                <tr class="text-[#8B7355] uppercase tracking-wider border-b-2 border-sand">
                   <th class="py-3 font-black">Kriteria</th>
                   <th class="py-3 font-black text-center">Sifat</th>
                   <th class="py-3 font-black text-right">Nilai Input</th>
@@ -51,27 +51,27 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in breakdown" :key="item.key" class="border-b border-[#E8D5C4]/30 hover:bg-[#FAF6F0]/50">
-                  <td class="py-3.5 font-bold text-[#1B4332]">{{ item.label }}</td>
+                <tr v-for="item in breakdown" :key="item.key" class="border-b border-sand/30 hover:bg-cream/50">
+                  <td class="py-3.5 font-bold text-primary">{{ item.label }}</td>
                   <td class="py-3.5 text-center">
                     <span :class="item.sifat === 'benefit' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'" class="px-3 py-1 rounded-full font-bold text-xs uppercase">
                       {{ item.sifat === 'benefit' ? 'Benefit ↑' : 'Cost ↓' }}
                     </span>
                   </td>
-                  <td class="py-3.5 text-right font-mono text-[#1B4332] font-bold">
+                  <td class="py-3.5 text-right font-mono text-primary font-bold">
                     {{ item.displayValue }}
-                    <span v-if="item.type === 'select'" class="text-xs text-[#6B705C] block">Score: {{ item.value }}</span>
+                    <span v-if="item.type === 'select'" class="text-xs text-sage block">Score: {{ item.value }}</span>
                   </td>
-                  <td class="py-3.5 text-right font-mono text-[#1B4332] font-bold">{{ formatNumber(item.ideal) }}</td>
+                  <td class="py-3.5 text-right font-mono text-primary font-bold">{{ formatNumber(item.ideal) }}</td>
                   <td class="py-3.5 text-right font-mono font-bold">{{ formatDecimal(item.normalized) }}</td>
                   <td class="py-3.5 text-right font-mono font-bold">{{ item.weight }}%</td>
-                  <td class="py-3.5 text-right font-mono font-bold text-[#1B4332] text-sm">{{ formatDecimal(item.score) }}</td>
+                  <td class="py-3.5 text-right font-mono font-bold text-primary text-sm">{{ formatDecimal(item.score) }}</td>
                 </tr>
               </tbody>
               <tfoot>
-                <tr class="bg-[#FAF6F0] font-black">
-                  <td colspan="6" class="py-4 text-right text-[#1B4332] uppercase text-xs">TOTAL SKOR</td>
-                  <td class="py-4 text-right font-mono text-[#1B4332] text-lg">{{ displayScore }}</td>
+                <tr class="bg-cream font-black">
+                  <td colspan="6" class="py-4 text-right text-primary uppercase text-xs">TOTAL SKOR</td>
+                  <td class="py-4 text-right font-mono text-primary text-lg">{{ displayScore }}</td>
                 </tr>
               </tfoot>
             </table>

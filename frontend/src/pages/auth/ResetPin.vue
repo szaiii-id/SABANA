@@ -4,8 +4,8 @@
     <!-- Header -->
     <header class="text-center mb-10">
       <!-- Icon Lock dengan efek glass -->
-      <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 backdrop-blur-sm mb-6 shadow-lg shadow-[#2D6A4F]/5">
-        <svg class="w-10 h-10 text-[#2D6A4F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-primary-light/10 border border-primary-light/20 backdrop-blur-sm mb-6 shadow-lg shadow-primary-light/5">
+        <svg class="w-10 h-10 text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
         </svg>
       </div>
@@ -32,7 +32,7 @@
       <!-- OTP Field -->
       <div class="relative">
         <div class="absolute -top-3 left-4 z-10">
-          <span class="px-2 py-0.5 bg-[#2D6A4F]/10 text-[#2D6A4F] text-xs font-black uppercase tracking-widest rounded-lg border border-[#2D6A4F]/20 backdrop-blur-sm">
+          <span class="px-2 py-0.5 bg-primary-light/10 text-primary-light text-xs font-black uppercase tracking-widest rounded-lg border border-primary-light/20 backdrop-blur-sm">
             Langkah 1
           </span>
         </div>
@@ -42,8 +42,8 @@
           type="numeric"
           :maxlength="6"
           input-class="text-center tracking-[1em] text-xl"
-          label-color="text-[#2D6A4F]"
-          focus-color="focus:border-[#2D6A4F]"
+          label-color="text-primary-light"
+          focus-color="focus:border-primary-light"
           @update:model-value="() => formatNumeric('otp', 6)"
         />
       </div>
@@ -51,7 +51,7 @@
       <!-- PIN Fields -->
       <div class="relative">
         <div class="absolute -top-3 left-4 z-10">
-          <span class="px-2 py-0.5 bg-[#D4A373]/10 text-gold-text text-xs font-black uppercase tracking-widest rounded-lg border border-[#D4A373]/20 backdrop-blur-sm">
+          <span class="px-2 py-0.5 bg-gold/10 text-gold-text text-xs font-black uppercase tracking-widest rounded-lg border border-gold/20 backdrop-blur-sm">
             Langkah 2
           </span>
         </div>
@@ -63,7 +63,7 @@
             :maxlength="6"
             input-class="text-center tracking-[1em] text-xl"
             label-color="text-gold-text"
-            focus-color="focus:border-[#D4A373]"
+            focus-color="focus:border-gold"
             @update:model-value="() => formatNumeric('new_pin', 6)"
           />
 
@@ -76,7 +76,7 @@
             :maxlength="6"
             input-class="text-center tracking-[1em] text-xl"
             label-color="text-gold-text"
-            focus-color="focus:border-[#D4A373]"
+            focus-color="focus:border-gold"
             @update:model-value="() => formatNumeric('new_pin_confirmation', 6)"
           />
         </div>
@@ -87,10 +87,10 @@
         :disabled="isSubmitting" 
         type="submit" 
         :class="[
-          'group relative w-full py-5 bg-[#2D6A4F] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-500 flex items-center justify-center overflow-hidden',
-          'hover:bg-[#1b4332] hover:shadow-xl hover:shadow-[#2D6A4F]/30 hover:-translate-y-0.5',
+          'group relative w-full py-5 bg-primary-light text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-500 flex items-center justify-center overflow-hidden',
+          'hover:bg-[#1b4332] hover:shadow-xl hover:shadow-primary-light/30 hover:-translate-y-0.5',
           'active:scale-[0.98] active:shadow-md active:translate-y-0',
-          'focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus:outline-none',
+          'focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus:outline-none',
           isSubmitting ? 'opacity-70 cursor-not-allowed' : 'opacity-100 cursor-pointer'
         ]"
       >

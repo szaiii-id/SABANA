@@ -2,23 +2,23 @@
   <div class="min-h-screen bg-[#FDFBF9] p-4 md:p-8 font-sans text-[#4A3728]">
     <div v-if="submission" class="max-w-4xl mx-auto space-y-6 animate-fade-in">
       
-      <button @click="router.back()" class="flex items-center gap-2 text-[#8B5E3C] hover:text-[#2D6A4F] font-black text-xs uppercase tracking-widest transition-all group">
+      <button @click="router.back()" class="flex items-center gap-2 text-brown hover:text-primary-light font-black text-xs uppercase tracking-widest transition-all group">
         <ArrowLeftIcon class="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Kembali Ke Riwayat
       </button>
 
       <!-- HEADER -->
-      <div class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-[#F3E5D8] shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
+      <div class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-sand-soft shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
         <div class="absolute top-0 right-0 p-10 opacity-[0.03] pointer-events-none"><CheckBadgeIcon class="w-40 h-40" /></div>
         <div class="relative z-10">
           <div class="flex items-center gap-2 mb-3">
             <div class="w-2 h-2 rounded-full" :class="statusDot(submission.status)"></div>
-            <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.4em]">Detail Pengajuan</p>
+            <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Detail Pengajuan</p>
           </div>
           <h1 class="text-3xl font-black tracking-tighter leading-tight mb-2">{{ submission.program?.name || submission.program?.title }}</h1>
           <div class="flex items-center gap-3">
-            <span class="font-mono text-xs font-bold text-[#8B5E3C] tracking-[0.2em] bg-[#FDF8F5] px-4 py-1 rounded-full border border-[#F3E5D8]">{{ submission.registration_number }}</span>
-            <span class="text-xs text-[#8B5E3C]">·</span>
-            <span class="text-xs font-bold text-[#8B5E3C]">{{ formatDate(submission.submitted_at) }}</span>
+            <span class="font-mono text-xs font-bold text-brown tracking-[0.2em] bg-[#FDF8F5] px-4 py-1 rounded-full border border-sand-soft">{{ submission.registration_number }}</span>
+            <span class="text-xs text-brown">·</span>
+            <span class="text-xs font-bold text-brown">{{ formatDate(submission.submitted_at) }}</span>
           </div>
         </div>
         <div :class="getStatusStyle(submission.status)" class="px-6 py-3 rounded-2xl border-2 text-xs font-black uppercase tracking-widest relative z-10">{{ getStatusLabel(submission.status) }}</div>
@@ -84,9 +84,9 @@
         
         <div class="lg:col-span-2 space-y-6">
           
-          <div class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-[#F3E5D8] shadow-sm">
-            <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-8 flex items-center gap-3">
-              <div class="w-8 h-8 bg-[#FDF8F5] rounded-xl flex items-center justify-center text-[#2D6A4F]"><IdentificationIcon class="w-5 h-5" /></div>Data Pengajuan
+          <div class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-sand-soft shadow-sm">
+            <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-8 flex items-center gap-3">
+              <div class="w-8 h-8 bg-[#FDF8F5] rounded-xl flex items-center justify-center text-primary-light"><IdentificationIcon class="w-5 h-5" /></div>Data Pengajuan
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-1">
@@ -108,12 +108,12 @@
             </div>
           </div>
 
-          <div v-if="submission.evidences?.length" class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-[#F3E5D8] shadow-sm">
-            <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-8 flex items-center gap-3">
-              <div class="w-8 h-8 bg-[#FDF8F5] rounded-xl flex items-center justify-center text-[#2D6A4F]"><PhotoIcon class="w-5 h-5" /></div>Dokumen Bukti
+          <div v-if="submission.evidences?.length" class="bg-white rounded-[2.5rem] p-8 md:p-10 border-2 border-sand-soft shadow-sm">
+            <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-8 flex items-center gap-3">
+              <div class="w-8 h-8 bg-[#FDF8F5] rounded-xl flex items-center justify-center text-primary-light"><PhotoIcon class="w-5 h-5" /></div>Dokumen Bukti
             </h3>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div v-for="img in submission.evidences" :key="img.id" class="relative group cursor-pointer rounded-2xl overflow-hidden border-2 border-[#E8D5C4] bg-[#FAF6F0] hover:border-[#1B4332] transition-all" @click="previewImage = img.image_url">
+              <div v-for="img in submission.evidences" :key="img.id" class="relative group cursor-pointer rounded-2xl overflow-hidden border-2 border-sand bg-cream hover:border-primary transition-all" @click="previewImage = img.image_url">
                 <img :src="img.image_url" :alt="img.image_type" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
                   <span class="text-white text-xs font-bold uppercase tracking-wider">{{ formatKey(String(img.image_type)) }}</span>
@@ -124,23 +124,23 @@
         </div>
 
         <div class="space-y-6">
-          <div class="bg-white rounded-[2.5rem] p-6 border-2 border-[#E8D5C4] shadow-sm">
-            <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-4 flex items-center gap-2"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg> Penyaluran</h3>
-            <p class="text-sm font-bold text-[#1B4332]">{{ formatDisbursement(submission.disbursement_method) }}</p>
-            <p v-if="submission.bank_account_number" class="text-xs text-[#6B705C] mt-1 font-mono tracking-wider">{{ submission.bank_account_number }}</p>
+          <div class="bg-white rounded-[2.5rem] p-6 border-2 border-sand shadow-sm">
+            <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-4 flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg> Penyaluran</h3>
+            <p class="text-sm font-bold text-primary">{{ formatDisbursement(submission.disbursement_method) }}</p>
+            <p v-if="submission.bank_account_number" class="text-xs text-sage mt-1 font-mono tracking-wider">{{ submission.bank_account_number }}</p>
           </div>
 
-          <div class="bg-white rounded-[2.5rem] p-6 border-2 border-[#E8D5C4] shadow-sm">
-            <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-4 flex items-center gap-2"><svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg> Lokasi</h3>
+          <div class="bg-white rounded-[2.5rem] p-6 border-2 border-sand shadow-sm">
+            <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-4 flex items-center gap-2"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg> Lokasi</h3>
             <p class="text-sm font-bold text-[#4A3728] leading-relaxed">{{ submission.village?.name || '-' }}, {{ submission.district?.name || '-' }}</p>
-            <p class="text-xs text-[#8B5E3C] uppercase tracking-wider mt-1">{{ submission.regency?.name || '-' }}</p>
+            <p class="text-xs text-brown uppercase tracking-wider mt-1">{{ submission.regency?.name || '-' }}</p>
           </div>
 
           <button 
             v-if="['validated', 'approved', 'completed'].includes(submission.status)"
             @click="handleDownload"
             :disabled="isLoading"
-            class="w-full py-5 bg-[#2D6A4F] text-white rounded-[2rem] font-black uppercase text-xs tracking-[0.3em] shadow-xl shadow-green-900/20 hover:-translate-y-1 active:scale-95 transition-all flex items-center justify-center gap-3"
+            class="w-full py-5 bg-primary-light text-white rounded-[2rem] font-black uppercase text-xs tracking-[0.3em] shadow-xl shadow-green-900/20 hover:-translate-y-1 active:scale-95 transition-all flex items-center justify-center gap-3"
           >
             <ArrowDownTrayIcon v-if="!isLoading" class="w-4 h-4" />
             <div v-else class="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -151,7 +151,7 @@
     </div>
 
     <Transition name="fade">
-      <div v-if="previewImage" class="fixed inset-0 z-[60] flex items-center justify-center p-8 bg-[#1B4332]/95 backdrop-blur-sm" @click="previewImage = null">
+      <div v-if="previewImage" class="fixed inset-0 z-[60] flex items-center justify-center p-8 bg-primary/95 backdrop-blur-sm" @click="previewImage = null">
         <img :src="previewImage" class="max-w-[600px] max-h-[75vh] rounded-2xl shadow-2xl object-contain" />
         <button @click="previewImage = null" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
       </div>
@@ -208,7 +208,7 @@ const handleDownload = async (): Promise<void> => {
 };
 
 const getStatusLabel = (s: string): string => ({ pending: 'Proses Verifikasi', needs_revision: 'Perlu Revisi', validated: 'Tervalidasi', approved: 'Disetujui', rejected: 'Ditolak', completed: 'Selesai' }[s] || s);
-const getStatusStyle = (s: string): string => ({ pending: 'text-amber-700 bg-amber-50 border-amber-200/50', needs_revision: 'text-blue-700 bg-blue-50 border-blue-200/50', validated: 'text-[#2D6A4F] bg-green-50 border-green-200/50', approved: 'text-[#2D6A4F] bg-green-50 border-green-200/50', rejected: 'text-red-700 bg-red-50 border-red-200/50', completed: 'text-gray-500 bg-gray-50 border-gray-200' }[s] || 'bg-stone-50 text-stone-400');
+const getStatusStyle = (s: string): string => ({ pending: 'text-amber-700 bg-amber-50 border-amber-200/50', needs_revision: 'text-blue-700 bg-blue-50 border-blue-200/50', validated: 'text-primary-light bg-green-50 border-green-200/50', approved: 'text-primary-light bg-green-50 border-green-200/50', rejected: 'text-red-700 bg-red-50 border-red-200/50', completed: 'text-gray-500 bg-gray-50 border-gray-200' }[s] || 'bg-stone-50 text-stone-400');
 const statusDot = (s: string): string => ({ pending: 'bg-amber-500', needs_revision: 'bg-blue-500', validated: 'bg-green-500', approved: 'bg-green-500', rejected: 'bg-red-500', completed: 'bg-gray-400' }[s] || 'bg-gray-400');
 const formatRevisionItem = (k: string): string => k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 

@@ -1,10 +1,10 @@
 <template>
-  <div class="min-h-screen bg-[#FAF6F0] relative overflow-hidden font-sans">
+  <div class="min-h-screen bg-cream relative overflow-hidden font-sans">
     
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      <div class="absolute top-[-5%] right-[-5%] w-[50%] h-[60%] bg-[#1B4332]/5 rounded-full blur-[150px] animate-blob"></div>
-      <div class="absolute bottom-[-10%] left-[-5%] w-[45%] h-[55%] bg-[#D4A373]/8 rounded-full blur-[130px] animate-blob animation-delay-2000"></div>
-      <div class="absolute top-[40%] left-[30%] w-[40%] h-[40%] bg-[#2D6A4F]/4 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
+      <div class="absolute top-[-5%] right-[-5%] w-[50%] h-[60%] bg-primary/5 rounded-full blur-[150px] animate-blob"></div>
+      <div class="absolute bottom-[-10%] left-[-5%] w-[45%] h-[55%] bg-gold/8 rounded-full blur-[130px] animate-blob animation-delay-2000"></div>
+      <div class="absolute top-[40%] left-[30%] w-[40%] h-[40%] bg-primary-light/4 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
     </div>
 
     <div class="relative z-10 min-h-screen p-2 md:p-3 flex flex-col gap-3">
@@ -14,14 +14,14 @@
         <div class="flex items-center justify-between md:justify-center">
         <router-link :to="{ name: 'admin.dashboard' }" class="flex items-center justify-center">
           <div class="text-center leading-none">
-            <h1 class="text-3xl font-black italic tracking-tight text-[#1B4332]">SABANA</h1>
+            <h1 class="text-3xl font-black italic tracking-tight text-primary">SABANA</h1>
             <span class="block text-xs font-bold not-italic tracking-[0.2em] text-gold-text mt-1 uppercase">Center</span>
-            <div class="mt-2 w-10 h-1 bg-gradient-to-r from-[#1B4332] to-[#D4A373] rounded-full mx-auto"></div>
+            <div class="mt-2 w-10 h-1 bg-gradient-to-r from-primary to-gold rounded-full mx-auto"></div>
           </div>
         </router-link>
         <button
           type="button"
-          class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-[#D4A373] text-[#1B4332]"
+          class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary"
           :aria-expanded="sidebarOpen"
           aria-label="Buka atau tutup menu navigasi"
           @click="toggleSidebar"
@@ -40,7 +40,7 @@
           <AdminSidebar />
         </div>
         <main class="flex flex-col gap-3 min-h-0">
-          <div class="flex-1 bg-white/95 backdrop-blur-xl border border-[#E8D5C4] rounded-[2rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-2 overflow-y-auto">
+          <div class="flex-1 bg-white/95 backdrop-blur-xl border border-sand rounded-[2rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-2 overflow-y-auto">
             <router-view />
           </div>
           <AdminFooter class="flex-shrink-0" />

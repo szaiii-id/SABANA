@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border border-[#E8D5C4] rounded-3xl shadow-sm overflow-hidden flex flex-col">
+  <div class="bg-white border border-sand rounded-3xl shadow-sm overflow-hidden flex flex-col">
     
     <div v-if="loading" class="p-8 space-y-4">
       <div v-for="i in 3" :key="i" class="flex items-center gap-4 animate-pulse">
@@ -13,40 +13,40 @@
     </div>
 
     <div v-else-if="!citizens.length" class="py-16 text-center">
-      <div class="w-20 h-20 bg-[#FAF6F0] rounded-3xl flex items-center justify-center mx-auto mb-4">
+      <div class="w-20 h-20 bg-cream rounded-3xl flex items-center justify-center mx-auto mb-4">
         <svg class="w-10 h-10 text-gold-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       </div>
-      <p class="font-bold text-[#1B4332] text-lg">Belum ada warga terdaftar</p>
-      <p class="text-sm text-[#6B705C] mt-1">Klik "Daftarkan Warga" untuk menambahkan.</p>
+      <p class="font-bold text-primary text-lg">Belum ada warga terdaftar</p>
+      <p class="text-sm text-sage mt-1">Klik "Daftarkan Warga" untuk menambahkan.</p>
     </div>
 
     <div v-else class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-[#FAF6F0] text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
+          <tr class="bg-cream text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-8 py-5 rounded-tl-3xl w-[38%]">Warga</th>
             <th class="px-5 py-5 w-[17%]">No. KK</th>
             <th class="px-5 py-5 w-[14%]">WhatsApp</th>
             <th class="px-8 py-5 text-right rounded-tr-3xl w-[31%]">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E8D5C4]/30">
-          <tr v-for="citizen in citizens" :key="citizen.id" class="hover:bg-[#FAF6F0]/30 transition-colors">
+        <tbody class="divide-y divide-sand/30">
+          <tr v-for="citizen in citizens" :key="citizen.id" class="hover:bg-cream/30 transition-colors">
             <td class="px-8 py-5">
               <div class="flex items-center gap-4">
-                <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white font-black text-base shadow-md flex-shrink-0">
+                <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-black text-base shadow-md flex-shrink-0">
                   {{ citizen.full_name?.charAt(0).toUpperCase() || 'W' }}
                 </div>
                 <div class="min-w-0">
                   <router-link 
                     :to="{ name: 'admin.citizen-registration.detail', params: { id: citizen.id } }"
-                    class="font-bold text-[#1F2937] text-sm truncate hover:text-[#1B4332] hover:underline transition-colors block"
+                    class="font-bold text-[#1F2937] text-sm truncate hover:text-primary hover:underline transition-colors block"
                   >
                     {{ citizen.full_name }}
                   </router-link>
-                  <p class="text-xs text-[#6B705C] font-medium mt-1">{{ citizen.nik }}</p>
+                  <p class="text-xs text-sage font-medium mt-1">{{ citizen.nik }}</p>
                 </div>
               </div>
             </td>
@@ -54,7 +54,7 @@
               <span class="text-sm font-bold text-[#4A3728] tracking-wide">{{ citizen.family_card_number }}</span>
             </td>
             <td class="px-5 py-5">
-              <span :class="citizen.whatsapp_number ? 'text-[#1B4332] font-bold' : 'text-[#6B705C]/50'" class="text-sm">
+              <span :class="citizen.whatsapp_number ? 'text-primary font-bold' : 'text-sage/50'" class="text-sm">
                 {{ citizen.whatsapp_number || '—' }}
               </span>
             </td>
@@ -68,7 +68,7 @@
                 </button>
                 <router-link 
                   :to="{ name: 'admin.citizen-registration.detail', params: { id: citizen.id } }"
-                  class="px-4 py-2.5 text-xs font-bold text-[#1B4332] bg-[#FAF6F0] rounded-xl hover:bg-[#1B4332] hover:text-white transition-all duration-300 shadow-sm"
+                  class="px-4 py-2.5 text-xs font-bold text-primary bg-cream rounded-xl hover:bg-primary hover:text-white transition-all duration-300 shadow-sm"
                 >
                   Detail
                 </router-link>
@@ -86,23 +86,23 @@
       </table>
     </div>
 
-    <div v-if="!loading && citizens.length > 0" class="px-8 py-4 border-t border-[#E8D5C4] bg-[#FAF6F0]/50 flex items-center justify-between">
-      <span class="text-xs font-medium text-[#6B705C]">
-        Total <span class="font-bold text-[#1B4332]">{{ total }}</span> warga
+    <div v-if="!loading && citizens.length > 0" class="px-8 py-4 border-t border-sand bg-cream/50 flex items-center justify-between">
+      <span class="text-xs font-medium text-sage">
+        Total <span class="font-bold text-primary">{{ total }}</span> warga
       </span>
       <div class="flex items-center gap-2">
         <button 
           :disabled="currentPage <= 1" 
           @click="$emit('pageChange', currentPage - 1)" 
           class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
-          :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'"
+          :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
         >Prev</button>
-        <span class="text-xs font-bold text-[#1B4332]">{{ currentPage }} / {{ totalPages || 1 }}</span>
+        <span class="text-xs font-bold text-primary">{{ currentPage }} / {{ totalPages || 1 }}</span>
         <button 
           :disabled="currentPage >= totalPages" 
           @click="$emit('pageChange', currentPage + 1)" 
           class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
-          :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-[#1B4332] hover:bg-[#1B4332]/10'"
+          :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
         >Next</button>
       </div>
     </div>

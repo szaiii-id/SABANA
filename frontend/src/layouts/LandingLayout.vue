@@ -1,9 +1,9 @@
 <template>
   <div class="min-h-screen flex flex-col relative bg-[#fdfaf5]">
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A4F]/15 rounded-full blur-[120px] animate-blob"></div>
-      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-[#D4A373]/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
-      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-[#2D6A4F]/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
+      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-primary-light/15 rounded-full blur-[120px] animate-blob"></div>
+      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-gold/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
+      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-primary-light/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
       
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
     </div>

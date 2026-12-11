@@ -6,7 +6,7 @@
       <div class="flex flex-col items-center animate-pulse">
         <div class="relative w-20 h-20 mb-5">
           <div class="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
-          <div class="absolute inset-0 border-4 border-[#1B4332] rounded-full border-t-transparent animate-spin"></div>
+          <div class="absolute inset-0 border-4 border-primary rounded-full border-t-transparent animate-spin"></div>
         </div>
         <h3 class="text-lg font-black text-slate-800 mb-1">MENGUNGGAH BERKAS...</h3>
         <p class="text-sm text-slate-500">Server sedang memproses data. Jangan tutup halaman.</p>
@@ -23,13 +23,13 @@
 
     <!-- Step Indicator -->
     <div class="flex items-center gap-2 mb-8">
-      <div :class="['flex items-center gap-2', currentStep >= 2 ? 'text-[#1B4332]' : 'text-slate-300']">
-        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black', currentStep >= 2 ? 'bg-[#1B4332] text-white' : 'bg-slate-100 text-slate-400']">1</div>
+      <div :class="['flex items-center gap-2', currentStep >= 2 ? 'text-primary' : 'text-slate-300']">
+        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black', currentStep >= 2 ? 'bg-primary text-white' : 'bg-slate-100 text-slate-400']">1</div>
         <span class="text-xs font-bold hidden sm:inline">Data</span>
       </div>
-      <div :class="['flex-1 h-1 rounded-full', currentStep >= 3 ? 'bg-[#1B4332]' : 'bg-slate-200']"></div>
-      <div :class="['flex items-center gap-2', currentStep >= 3 ? 'text-[#1B4332]' : 'text-slate-300']">
-        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black', currentStep >= 3 ? 'bg-[#1B4332] text-white' : 'bg-slate-100 text-slate-400']">2</div>
+      <div :class="['flex-1 h-1 rounded-full', currentStep >= 3 ? 'bg-primary' : 'bg-slate-200']"></div>
+      <div :class="['flex items-center gap-2', currentStep >= 3 ? 'text-primary' : 'text-slate-300']">
+        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black', currentStep >= 3 ? 'bg-primary text-white' : 'bg-slate-100 text-slate-400']">2</div>
         <span class="text-xs font-bold hidden sm:inline">Berkas</span>
       </div>
     </div>
@@ -66,9 +66,9 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h3 class="text-xl font-black text-[#1B4332] mb-2">{{ success }}</h3>
+      <h3 class="text-xl font-black text-primary mb-2">{{ success }}</h3>
       <p class="text-sm text-slate-500 mb-6">{{ registrationNumber }}</p>
-      <button @click="$emit('reset')" class="px-6 py-3 bg-[#1B4332] text-white font-bold rounded-xl hover:bg-[#2D6A4F] transition-all">
+      <button @click="$emit('reset')" class="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-light transition-all">
         Ajukan Lagi
       </button>
     </div>

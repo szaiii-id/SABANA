@@ -46,12 +46,12 @@ function handleDownload(_endpoint: string, reportId: string): void {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-[#FAF6F0] via-white to-[#F0F7F4]">
+  <div class="min-h-screen bg-gradient-to-br from-cream via-white to-[#F0F7F4]">
     <div class="p-6 max-w-7xl mx-auto">
       
       <div class="mb-8 text-center">
-        <h1 class="text-3xl font-bold text-[#1B4332] tracking-tight">📊 Laporan</h1>
-        <p class="text-[#6B705C] mt-2 text-sm">Cetak laporan bantuan sosial dalam format PDF siap arsip</p>
+        <h1 class="text-3xl font-bold text-primary tracking-tight">📊 Laporan</h1>
+        <p class="text-sage mt-2 text-sm">Cetak laporan bantuan sosial dalam format PDF siap arsip</p>
       </div>
 
       <ReportFilterBar
@@ -82,7 +82,7 @@ function handleDownload(_endpoint: string, reportId: string): void {
       </div>
 
       <div v-if="REPORT_LIST.length === 0" class="text-center py-20">
-        <p class="text-[#6B705C] text-lg">Belum ada laporan tersedia</p>
+        <p class="text-sage text-lg">Belum ada laporan tersedia</p>
       </div>
 
     </div>

@@ -43,9 +43,9 @@ const formatCurrency = (amount: number | null) => {
   <div class="animate-fade-in">
     
     <div class="mb-10 text-center">
-      <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.4em] mb-2">Program Bantuan Aktif</p>
-      <h3 class="text-4xl font-black text-[#1B4332] tracking-tight leading-none mb-2">Pilih Bantuan</h3>
-      <p class="text-[#8B5E3C]/50 text-xs font-medium max-w-md mx-auto leading-relaxed">
+      <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em] mb-2">Program Bantuan Aktif</p>
+      <h3 class="text-4xl font-black text-primary tracking-tight leading-none mb-2">Pilih Bantuan</h3>
+      <p class="text-brown/50 text-xs font-medium max-w-md mx-auto leading-relaxed">
         Temukan program yang sesuai dengan kondisi Anda. Data dijamin aman.
       </p>
     </div>
@@ -57,10 +57,10 @@ const formatCurrency = (amount: number | null) => {
         </svg>
       </div>
       <p class="text-[#4A3728] font-bold text-lg mb-1">Belum Ada Program</p>
-      <p class="text-[#8B5E3C]/50 text-xs mb-6">Admin sedang menyiapkan program bantuan untuk Anda.</p>
+      <p class="text-brown/50 text-xs mb-6">Admin sedang menyiapkan program bantuan untuk Anda.</p>
       <button 
         @click="$emit('refresh')" 
-        class="px-6 py-3 bg-[#2D6A4F] text-white text-xs font-bold rounded-xl hover:bg-[#1B4332] transition-all"
+        class="px-6 py-3 bg-primary-light text-white text-xs font-bold rounded-xl hover:bg-primary transition-all"
       >
         Muat Ulang
       </button>
@@ -75,12 +75,12 @@ const formatCurrency = (amount: number | null) => {
         :class="[
           'group bg-white border-2 rounded-3xl p-5 transition-all duration-300 flex flex-col sm:flex-row gap-5 items-start',
           item.has_submitted 
-            ? 'border-[#F3E5D8] opacity-75 cursor-default' 
-            : 'border-[#F3E5D8] cursor-pointer hover:border-[#2D6A4F] hover:shadow-xl hover:shadow-[#2D6A4F]/5'
+            ? 'border-sand-soft opacity-75 cursor-default' 
+            : 'border-sand-soft cursor-pointer hover:border-primary-light hover:shadow-xl hover:shadow-primary-light/5'
         ]"
       >
         
-        <div class="relative w-full sm:w-48 h-36 sm:h-32 flex-shrink-0 rounded-2xl overflow-hidden bg-gradient-to-br from-[#1B4332]/5 to-[#D4A373]/10">
+        <div class="relative w-full sm:w-48 h-36 sm:h-32 flex-shrink-0 rounded-2xl overflow-hidden bg-gradient-to-br from-primary/5 to-gold/10">
           <img 
             v-if="item.banner_url" 
             :src="item.banner_url" 
@@ -98,7 +98,7 @@ const formatCurrency = (amount: number | null) => {
               'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-sm',
               item.has_submitted 
                 ? 'bg-amber-100/90 backdrop-blur-sm text-amber-700' 
-                : 'bg-white/90 backdrop-blur-sm text-[#2D6A4F]'
+                : 'bg-white/90 backdrop-blur-sm text-primary-light'
             ]">
               {{ item.has_submitted ? 'Sudah Terdaftar' : item.badge }}
             </span>
@@ -108,12 +108,12 @@ const formatCurrency = (amount: number | null) => {
         <div class="flex-1 min-w-0 flex flex-col justify-between self-stretch">
           
           <div>
-            <h4 class="text-xl font-black text-[#1B4332] tracking-tight leading-tight">
+            <h4 class="text-xl font-black text-primary tracking-tight leading-tight">
               {{ item.title }}
             </h4>
             
             <p 
-              class="text-[13px] text-[#6B705C] leading-relaxed mt-1.5"
+              class="text-[13px] text-sage leading-relaxed mt-1.5"
               :class="showFull[item.id] ? '' : 'line-clamp-2'"
             >
               {{ item.description }}
@@ -121,7 +121,7 @@ const formatCurrency = (amount: number | null) => {
             <button 
               v-if="item.description && item.description.length > 100"
               @click.stop="toggleDescription(item.id)"
-              class="text-xs font-bold text-gold-text hover:text-[#2D6A4F] transition-colors mt-0.5"
+              class="text-xs font-bold text-gold-text hover:text-primary-light transition-colors mt-0.5"
             >
               {{ showFull[item.id] ? '▲ Sembunyikan' : '▼ Selengkapnya' }}
             </button>
@@ -132,48 +132,48 @@ const formatCurrency = (amount: number | null) => {
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               
               <div v-if="item.start_date" class="flex items-center gap-2 p-2 bg-[#FDF8F1] rounded-xl">
-                <div class="w-7 h-7 rounded-lg bg-[#2D6A4F]/10 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-3 h-3 text-[#2D6A4F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-7 h-7 rounded-lg bg-primary-light/10 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Periode</p>
+                  <p class="text-xs font-black text-brown uppercase tracking-wider">Periode</p>
                   <p class="text-xs font-bold text-[#4A3728] truncate">{{ formatDate(item.start_date) }} - {{ formatDate(item.end_date) }}</p>
                 </div>
               </div>
 
               <div v-if="item.quota_total" class="flex items-center gap-2 p-2 bg-[#FDF8F1] rounded-xl">
-                <div class="w-7 h-7 rounded-lg bg-[#2D6A4F]/10 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-3 h-3 text-[#2D6A4F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-7 h-7 rounded-lg bg-primary-light/10 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Kuota</p>
+                  <p class="text-xs font-black text-brown uppercase tracking-wider">Kuota</p>
                   <p class="text-xs font-bold text-[#4A3728] truncate">{{ formatCurrency(item.quota_total) }}</p>
                 </div>
               </div>
 
               <div v-if="item.benefit_amount" class="flex items-center gap-2 p-2 bg-[#FDF8F1] rounded-xl">
-                <div class="w-7 h-7 rounded-lg bg-[#2D6A4F]/10 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-3 h-3 text-[#2D6A4F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-7 h-7 rounded-lg bg-primary-light/10 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Bantuan</p>
+                  <p class="text-xs font-black text-brown uppercase tracking-wider">Bantuan</p>
                   <p class="text-xs font-bold text-gold-text truncate">Rp {{ formatCurrency(item.benefit_amount) }}</p>
                 </div>
               </div>
 
             </div>
 
-            <div class="flex justify-end mt-3 pt-2 border-t border-[#F3E5D8]">
+            <div class="flex justify-end mt-3 pt-2 border-t border-sand-soft">
               <span v-if="item.has_submitted" class="text-amber-600 font-bold text-xs">
                 Lihat di Riwayat
               </span>
-              <span v-else class="text-[#2D6A4F] font-bold text-xs group-hover:tracking-wider transition-all">
+              <span v-else class="text-primary-light font-bold text-xs group-hover:tracking-wider transition-all">
                 Daftar Sekarang
               </span>
             </div>

@@ -69,7 +69,7 @@
         </div>
 
         <div v-if="revisionItems.length" class="bg-white rounded-xl border border-blue-200 p-3">
-          <p class="text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-3">Item yang perlu diperbaiki:</p>
+          <p class="text-xs font-bold text-sage uppercase tracking-wider mb-3">Item yang perlu diperbaiki:</p>
           <div class="flex flex-wrap gap-2">
             <button 
               v-for="item in revisionItems" :key="item.key"
@@ -78,13 +78,13 @@
                 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
                 isItemSelected(item.key)
                   ? 'bg-blue-500 text-white shadow-sm'
-                  : 'bg-white text-[#6B705C] border border-gray-200 hover:border-blue-300 hover:text-blue-600'
+                  : 'bg-white text-sage border border-gray-200 hover:border-blue-300 hover:text-blue-600'
               ]"
             >
               {{ item.label }}
             </button>
           </div>
-          <p class="text-xs text-[#6B705C] mt-2">{{ selectedItems.length }} item dipilih</p>
+          <p class="text-xs text-sage mt-2">{{ selectedItems.length }} item dipilih</p>
         </div>
 
         <textarea 
@@ -95,7 +95,7 @@
         ></textarea>
         
         <div class="flex items-center justify-between pt-1">
-          <p class="text-xs text-[#6B705C]">{{ revisionNotes.length }}/500 karakter (min. 10)</p>
+          <p class="text-xs text-sage">{{ revisionNotes.length }}/500 karakter (min. 10)</p>
           <button @click="cancelForm" class="px-4 py-2 text-xs font-bold text-gray-500 hover:text-gray-700 transition-colors">Batal</button>
         </div>
       </div>
@@ -115,7 +115,7 @@
           placeholder="Tulis alasan penolakan..."
         ></textarea>
         <div class="flex items-center justify-between pt-1">
-          <p class="text-xs text-[#6B705C]">{{ rejectNotes.length }}/500 karakter (min. 10)</p>
+          <p class="text-xs text-sage">{{ rejectNotes.length }}/500 karakter (min. 10)</p>
           <button @click="cancelForm" class="px-4 py-2 text-xs font-bold text-gray-500 hover:text-gray-700 transition-colors">Batal</button>
         </div>
       </div>

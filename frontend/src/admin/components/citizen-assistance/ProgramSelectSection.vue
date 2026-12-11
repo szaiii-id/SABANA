@@ -34,9 +34,9 @@
 
     <!-- STATE 3: Program Terpilih -->
     <div v-else-if="selectedProgram" class="space-y-3">
-      <div class="rounded-2xl border-2 border-[#1B4332] bg-gradient-to-br from-[#1B4332]/[0.03] to-[#2D6A4F]/[0.03] overflow-hidden">
+      <div class="rounded-2xl border-2 border-primary bg-gradient-to-br from-primary/[0.03] to-primary-light/[0.03] overflow-hidden">
         <div class="flex flex-col sm:flex-row">
-          <div class="relative w-full sm:w-48 h-40 sm:h-auto flex-shrink-0 overflow-hidden bg-gradient-to-br from-[#1B4332]/5 to-[#D4A373]/10">
+          <div class="relative w-full sm:w-48 h-40 sm:h-auto flex-shrink-0 overflow-hidden bg-gradient-to-br from-primary/5 to-gold/10">
             <img v-if="selectedProgram.banner_url" :src="selectedProgram.banner_url" :alt="selectedProgram.title" class="w-full h-full object-cover" />
             <div v-else class="w-full h-full flex items-center justify-center">
               <svg class="w-12 h-12 text-gold-text/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@
               </svg>
             </div>
             <div class="absolute top-2 left-2">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-[#1B4332] text-white shadow-sm">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-primary text-white shadow-sm">
                 Dipilih
               </span>
             </div>
@@ -67,7 +67,7 @@
 
       <button 
         @click="$emit('unselect')"
-        class="text-[13px] font-medium text-slate-500 hover:text-[#1B4332] transition-colors flex items-center gap-1"
+        class="text-[13px] font-medium text-slate-500 hover:text-primary transition-colors flex items-center gap-1"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -86,10 +86,10 @@
             'rounded-2xl border-2 overflow-hidden transition-all duration-300',
             program.has_submitted 
               ? 'border-slate-100 opacity-60 cursor-not-allowed' 
-              : 'border-slate-200 cursor-pointer hover:border-[#1B4332]/40 hover:shadow-lg'
+              : 'border-slate-200 cursor-pointer hover:border-primary/40 hover:shadow-lg'
           ]"
         >
-          <div class="relative h-40 overflow-hidden bg-gradient-to-br from-[#1B4332]/5 to-[#D4A373]/10">
+          <div class="relative h-40 overflow-hidden bg-gradient-to-br from-primary/5 to-gold/10">
             <img 
               v-if="program.banner_url" 
               :src="program.banner_url" 
@@ -105,7 +105,7 @@
               <span v-if="program.has_submitted" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100/90 backdrop-blur-sm text-amber-700 shadow-sm">
                 Sudah Terdaftar
               </span>
-              <span v-else class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-[#2D6A4F] shadow-sm">
+              <span v-else class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-primary-light shadow-sm">
                 Aktif
               </span>
             </div>
@@ -136,7 +136,7 @@
       <div v-if="totalPages > 1" class="flex justify-center mt-5">
         <nav class="flex items-center gap-1">
           <button :disabled="currentPage === 1" @click="currentPage--" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">←</button>
-          <button v-for="page in totalPages" :key="page" @click="currentPage = page" :class="['w-8 h-8 text-[12px] font-medium rounded-lg', currentPage === page ? 'bg-[#1B4332] text-white' : 'text-slate-600 hover:bg-slate-100']">{{ page }}</button>
+          <button v-for="page in totalPages" :key="page" @click="currentPage = page" :class="['w-8 h-8 text-[12px] font-medium rounded-lg', currentPage === page ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100']">{{ page }}</button>
           <button :disabled="currentPage === totalPages" @click="currentPage++" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">→</button>
         </nav>
       </div>

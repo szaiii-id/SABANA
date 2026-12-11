@@ -2,7 +2,7 @@
   <div class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200/60">
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
       
-      <select v-model="filters.module" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-[#1B4332]">
+      <select v-model="filters.module" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-primary">
         <option value="">Semua Modul</option>
         <option value="auth">Auth</option>
         <option value="program">Program</option>
@@ -14,7 +14,7 @@
         <option value="submission">Pengajuan</option>
       </select>
 
-      <select v-model="filters.actor_role" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-[#1B4332]">
+      <select v-model="filters.actor_role" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-primary">
         <option value="">Semua Role</option>
         <option value="super_admin">Super Admin</option>
         <option value="regency_admin">Admin Kabupaten</option>
@@ -24,11 +24,11 @@
         <option value="system">Sistem</option>
       </select>
 
-      <input v-model="filters.actor_name" @input="debounceApply" placeholder="Cari nama..." class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-[#1B4332]" />
+      <input v-model="filters.actor_name" @input="debounceApply" placeholder="Cari nama..." class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-primary" />
 
-      <input type="date" v-model="filters.from" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-[#1B4332]" />
+      <input type="date" v-model="filters.from" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-primary" />
 
-      <input type="date" v-model="filters.to" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-[#1B4332]" />
+      <input type="date" v-model="filters.to" @change="apply" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-700 outline-none focus:border-primary" />
 
     </div>
   </div>

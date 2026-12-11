@@ -3,7 +3,7 @@
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       
       <div class="lg:col-span-5 lg:sticky lg:top-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-gold-text mb-6 border border-[#D4A373]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold/10 text-gold-text mb-6 border border-gold/20">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
@@ -18,7 +18,7 @@
           Sampaikan kendala atau keluhan Anda. Laporan akan diteruskan secara otomatis ke tim terkait.
         </p>
 
-        <div class="flex items-start gap-4 p-4 rounded-2xl bg-[#D4A373]/5 border border-[#D4A373]/10 text-[#A67C52]">
+        <div class="flex items-start gap-4 p-4 rounded-2xl bg-gold/5 border border-gold/10 text-[#A67C52]">
           <svg class="w-5 h-5 shrink-0 mt-0.5 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -75,7 +75,7 @@
                   @input="clearError('email')"
                   type="email" 
                   placeholder="nama@email.com"
-                  :class="emailError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
+                  :class="emailError ? 'border-red-300' : 'border-gray-200 focus:border-gold focus:ring-gold-text/10'"
                   class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all"
                 />
                 <span v-if="emailError" class="text-xs font-bold text-red-500">{{ emailError }}</span>
@@ -88,7 +88,7 @@
                   @input="clearError('subjek')"
                   type="text" 
                   placeholder="Masukkan judul laporan..."
-                  :class="subjekError ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
+                  :class="subjekError ? 'border-red-300' : 'border-gray-200 focus:border-gold focus:ring-gold-text/10'"
                   class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all"
                 />
                 <span v-if="subjekError" class="text-xs font-bold text-red-500">{{ subjekError }}</span>
@@ -102,7 +102,7 @@
                 @input="clearError('pesan')"
                 rows="5"
                 placeholder="Tuliskan keluhan secara lengkap..."
-                :class="(errors.pesan || pesanError) ? 'border-red-300' : 'border-gray-200 focus:border-[#D4A373] focus:ring-gold-text/10'"
+                :class="(errors.pesan || pesanError) ? 'border-red-300' : 'border-gray-200 focus:border-gold focus:ring-gold-text/10'"
                 class="w-full px-5 py-3.5 bg-white rounded-xl text-sm border-2 outline-none transition-all resize-none"
               ></textarea>
               <span v-if="errors.pesan || pesanError" class="text-xs font-bold text-red-500">{{ errors.pesan || pesanError }}</span>
@@ -111,7 +111,7 @@
             <button 
               type="submit"
               :disabled="isSubmitting"
-              class="w-full py-4 bg-gradient-to-r from-[#D4A373] to-[#BC8A5F] text-white rounded-xl font-extrabold text-sm tracking-widest shadow-lg shadow-[#D4A373]/20 hover:shadow-[#D4A373]/40 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:hover:translate-y-0 flex items-center justify-center gap-3 uppercase"
+              class="w-full py-4 bg-gradient-to-r from-gold to-[#BC8A5F] text-white rounded-xl font-extrabold text-sm tracking-widest shadow-lg shadow-gold/20 hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:hover:translate-y-0 flex items-center justify-center gap-3 uppercase"
             >
               <svg v-if="isSubmitting" class="animate-spin h-5 w-5" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>

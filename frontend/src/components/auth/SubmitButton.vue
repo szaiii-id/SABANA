@@ -3,10 +3,10 @@
     :disabled="isSubmitting" 
     type="submit" 
     :class="[
-      'w-full py-4 bg-[#2D6A4F] text-white rounded-2xl font-black uppercase tracking-widest text-sm transition-all duration-300 flex items-center justify-center mt-2',
+      'w-full py-4 bg-primary-light text-white rounded-2xl font-black uppercase tracking-widest text-sm transition-all duration-300 flex items-center justify-center mt-2',
       'hover:bg-[#1b4332] hover:shadow-[0_10px_20px_rgba(45,106,79,0.3)] hover:-translate-y-0.5',
       'active:scale-[0.98] active:shadow-[0_5px_10px_rgba(45,106,79,0.2)] active:translate-y-0',
-      'focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus:outline-none',
+      'focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus:outline-none',
       isSubmitting 
         ? 'opacity-70 cursor-not-allowed animate-pulse-subtle' 
         : 'opacity-100 cursor-pointer'

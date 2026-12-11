@@ -7,10 +7,10 @@
     leave-from-class="opacity-100 scale-100"
     leave-to-class="opacity-0 scale-95"
   >
-    <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#1B4332]/40 backdrop-blur-sm">
+    <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-primary/40 backdrop-blur-sm">
       
       <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 shadow-2xl border border-white relative overflow-hidden">
-        <div class="absolute top-0 right-0 w-24 h-24 bg-[#2D6A4F]/5 rounded-full -mr-12 -mt-12"></div>
+        <div class="absolute top-0 right-0 w-24 h-24 bg-primary-light/5 rounded-full -mr-12 -mt-12"></div>
         
         <div class="text-center relative z-10">
           <div class="w-20 h-20 bg-red-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
