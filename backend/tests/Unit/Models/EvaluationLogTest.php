@@ -10,11 +10,19 @@ use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Models\EvaluationLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class EvaluationLogTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedRegions();
+    }
 
     // ===== HELPER =====
 

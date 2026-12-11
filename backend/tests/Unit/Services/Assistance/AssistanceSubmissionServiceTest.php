@@ -144,10 +144,10 @@ final class AssistanceSubmissionServiceTest extends TestCase
     public function test_get_history_with_empty_result(): void
     {
         $this->repository
-            ->shouldReceive('getAllHistoryByCitizenId')
-            ->with('550e8400-e29b-41d4-a716-446655440001')
+            ->shouldReceive('paginateHistoryPrograms')
+            ->with('550e8400-e29b-41d4-a716-446655440001', 10, 1)
             ->once()
-            ->andReturn(collect([]));
+            ->andReturn(new LengthAwarePaginator([], 0, 10, 1));
 
         $result = $this->service->getCitizenHistory('550e8400-e29b-41d4-a716-446655440001', 10);
 

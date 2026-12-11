@@ -58,6 +58,30 @@ class AssistanceRepository implements AssistanceRepositoryInterface
             ->get();
     }
 
+    public function paginateHistoryPrograms(string $citizenId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return AssistanceSubmission::query()
+            ->select('program_id')
+            ->selectRaw('MIN(created_at) as first_submitted_at')
+            ->where('citizen_id', $citizenId)
+            ->groupBy('program_id')
+            ->orderBy('first_submitted_at', 'asc')
+            ->paginate($perPage, ['program_id'], 'page', $page);
+    }
+
+    public function getHistoryByCitizenIdAndPrograms(string $citizenId, array $programIds): Collection
+    {
+        if ($programIds === []) {
+            return collect();
+        }
+
+        return AssistanceSubmission::with(['program', 'evidences', 'evaluationLog', 'verifications'])
+            ->where('citizen_id', $citizenId)
+            ->whereIn('program_id', $programIds)
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
     public function findById(string $id): AssistanceSubmission
     {
         return AssistanceSubmission::with($this->detailRelations())->findOrFail($id);

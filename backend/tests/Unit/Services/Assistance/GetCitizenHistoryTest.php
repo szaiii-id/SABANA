@@ -8,6 +8,7 @@ use App\Contracts\Storage\FileStorageInterface;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
+use App\Repositories\AssistanceRepository;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
@@ -41,10 +42,7 @@ final class GetCitizenHistoryTest extends TestCase
 
         $this->storage = Mockery::mock(FileStorageInterface::class);
         $this->smartService = Mockery::mock(SmartCalculationService::class);
-        $this->repository = $this->createMock(AssistanceRepositoryInterface::class);
-        $this->repository->method('getAllHistoryByCitizenId')->willReturnCallback(
-            fn (string $citizenId) => AssistanceSubmission::where('citizen_id', $citizenId)->get()
-        );
+        $this->repository = new AssistanceRepository;
         $this->service = new AssistanceSubmissionService(
             $this->repository,
             $this->smartService,

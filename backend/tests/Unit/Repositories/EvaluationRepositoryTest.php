@@ -13,17 +13,20 @@ use App\Models\EvaluationLog;
 use App\Repositories\EvaluationRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class EvaluationRepositoryTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private EvaluationRepository $repository;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedRegions();
         $this->repository = app(EvaluationRepository::class);
     }
 

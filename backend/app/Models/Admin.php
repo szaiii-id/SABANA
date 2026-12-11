@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AdminRole;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -103,22 +104,22 @@ class Admin extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'super_admin';
+        return $this->role === AdminRole::SuperAdmin->value;
     }
 
     public function isRegencyAdmin(): bool
     {
-        return $this->role === 'regency_admin';
+        return $this->role === AdminRole::RegencyAdmin->value;
     }
 
     public function isDistrictAdmin(): bool
     {
-        return $this->role === 'district_admin';
+        return $this->role === AdminRole::DistrictAdmin->value;
     }
 
     public function isVillageOfficer(): bool
     {
-        return $this->role === 'village_officer';
+        return $this->role === AdminRole::VillageOfficer->value;
     }
 
     /*

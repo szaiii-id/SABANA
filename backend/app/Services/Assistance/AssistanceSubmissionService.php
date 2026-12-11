@@ -186,15 +186,25 @@ final class AssistanceSubmissionService
 
     public function getCitizenHistory(string $citizenId, int $perPage = 10): LengthAwarePaginator
     {
-        $allSubmissions = $this->repository->getAllHistoryByCitizenId($citizenId);
+        $perPage = max(1, $perPage);
+        $page = max(1, (int) request()->get('page', 1));
 
-        $grouped = $this->history->build($allSubmissions);
+        // Paginate distinct programs in SQL first, then load only that
+        // page's submissions instead of building the whole history in memory.
+        $programPage = $this->repository->paginateHistoryPrograms($citizenId, $perPage, $page);
+        $programIds = collect($programPage->items())
+            ->map(static fn ($item): string => (string) $item->program_id)
+            ->all();
 
-        $page = (int) request()->get('page', 1);
+        $grouped = $programIds === []
+            ? collect()
+            : $this->history->build(
+                $this->repository->getHistoryByCitizenIdAndPrograms($citizenId, $programIds)
+            );
 
         return new LengthAwarePaginator(
-            $grouped->forPage($page, $perPage)->values(),
-            $grouped->count(),
+            $grouped->values(),
+            $programPage->total(),
             $perPage,
             $page,
             ['path' => request()->url(), 'query' => request()->query()]

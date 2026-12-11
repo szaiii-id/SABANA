@@ -28,7 +28,17 @@ Dokumen ini menjelaskan bentuk sistem saat ini dan prosedur operasionalnya. Untu
 - Idle timeout seragam 30 menit untuk warga dan admin, dengan peringatan 60 detik; gunakan `frontend/src/lib/session.ts` untuk membersihkan sesi.
 - Login admin sengaja memakai pencarian NIP yang ketat: akun yang di-soft-delete tidak ditemukan dan mendapat pesan generik yang sama dengan NIP salah (mencegah enumerasi akun).
 
-## 3. Otorisasi wilayah admin
+## 3. Model domain & integritas data
+
+- Status submission adalah `App\Enums\SubmissionStatus` (string persisten tidak berubah); konstanta model lama dipertahankan sebagai alias.
+- Satu definisi kuota (`QUOTA_STATUSES`) dipakai submit dan approve; guard mengunci baris program sebelum menghitung.
+- Database menegakkan: satu disbursement per submission (`unique`), check constraint status submission/evaluasi yang valid, dan foreign key wilayah pada `evaluation_logs` (baris yatim dinull-kan saat migrasi).
+- Transisi status yang diizinkan dinyatakan di `SubmissionStatus::allowedTargets()`.
+- Riwayat warga dipaginasi per program di SQL (`paginateHistoryPrograms`), bukan dimuat seluruhnya ke memori.
+- Kontrak API didokumentasikan di `docs/openapi.yaml`. Envelope respons masih dua bentuk (warga `success`, admin `status`) — unifikasi adalah breaking change terencana yang butuh migrasi frontend tersendiri, bukan perubahan diam-diam.
+- Outbox pattern untuk efek eksternal (WhatsApp/ES/Cloudinary) adalah langkah berikutnya yang disengaja: fondasinya (`afterCommit` dispatch) sudah ada; migrasi penuh ke tabel outbox perlu PR khusus dengan worker dan backoff-nya sendiri.
+
+## 4. Otorisasi wilayah admin
 
 `App\Services\Admin\AdminRegionScope` adalah satu-satunya sumber kebenaran:
 
@@ -51,7 +61,7 @@ Diterapkan pada:
 
 Error lintas wilayah → `403`. Objek yang bukan milik warga → `404` (tidak membocorkan keberadaan).
 
-## 4. Validasi & error
+## 5. Validasi & error
 
 - Semua mutation warga memakai FormRequest:
   - `StoreAssistanceRequest`, `UpdateAssistanceRequest`.
@@ -62,19 +72,19 @@ Error lintas wilayah → `403`. Objek yang bukan milik warga → `404` (tidak me
 - Exception tak terduga dilaporkan dan dirender sebagai 500 generik oleh `bootstrap/app.php`.
 - `ModelNotFoundException` → 404 JSON; `AuthenticationException` → 401; HTTP exception lain mempertahankan statusnya.
 
-## 5. Kuota & perhitungan
+## 6. Kuota & perhitungan
 
 - `AssistanceSubmission::QUOTA_STATUSES` dipakai baik saat submit maupun approve.
 - `VerificationGuard` mengunci baris program (`lockForUpdate`) sebelum menghitung kuota.
 - `SmartCalculationService` menormalkan skor terhadap total bobot yang benar-benar diproses; input tanpa data dilewati, bukan dianggap 0.
 
-## 6. Cache & pencarian
+## 7. Cache & pencarian
 
 - `CACHE_STORE=redis` wajib karena `Cache::tags()` dipakai di verifikasi, evaluasi, dan pencarian warga.
 - `withCount('submissions')` dipakai langsung; accessor count yang basi sudah dihapus.
 - Pencarian warga oleh admin non-super-admin memakai query PostgreSQL (`ilike`) yang discope; Elasticsearch hanya dipakai untuk super admin.
 
-## 7. Service AI
+## 8. Service AI
 
 - Backend mengirim header `X-Internal-Token` dari `config('services.*.internal_token')`.
 - Nilai default lokal: `sabana-local-token`; set `INTERNAL_API_TOKEN` di produksi.
@@ -82,7 +92,7 @@ Error lintas wilayah → `403`. Objek yang bukan milik warga → `404` (tidak me
 - Whitelist URL OCR hanya host penyimpanan publik; tidak ada `localhost`/service internal.
 - Batas: OCR 5MB ter-stream, `field_labels` maksimal 50, teks NLP maksimal 50.000 karakter, field maksimal 100.
 
-## 8. Variabel lingkungan penting
+## 9. Variabel lingkungan penting
 
 | Variabel | Tempat | Fungsi |
 |---|---|---|
@@ -95,7 +105,7 @@ Error lintas wilayah → `403`. Objek yang bukan milik warga → `404` (tidak me
 | `ALLOWED_ORIGINS` | ML | CORS |
 | `SEED_ON_BOOT` | root | `false` untuk hanya migrasi |
 
-## 9. Runbook
+## 10. Runbook
 
 ### Menjalankan test
 
@@ -145,7 +155,7 @@ docker compose exec backend php artisan sabana:reindex   # bila command tersedia
 - Latency OCR/NLP: catat waktu di `AnalyzeEvidenceJob`.
 - Queue backlog: `docker compose exec backend php artisan queue:monitor redis`.
 
-## 10. Piramida pengujian
+## 11. Piramida pengujian
 
 | Level | Cakupan di repositori |
 |---|---|
@@ -157,7 +167,7 @@ docker compose exec backend php artisan sabana:reindex   # bila command tersedia
 
 Playwright dijalankan pada Chromium, WebKit, Mobile Chrome, dan Mobile Safari. CI menginstal browser `chromium webkit`.
 
-## 11. Alur pengajuan (ringkas)
+## 12. Alur pengajuan (ringkas)
 
 ```
 register → OTP (WA) → verified
