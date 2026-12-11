@@ -6,6 +6,7 @@ namespace Tests\Unit\Services\Admin;
 
 use App\Models\Admin;
 use App\Repositories\Contracts\EvaluationRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\EvaluationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +28,7 @@ final class EvaluationServiceTest extends TestCase
         Bus::fake();
 
         $this->repository = Mockery::mock(EvaluationRepositoryInterface::class);
-        $this->service = new EvaluationService($this->repository, new \App\Services\Admin\AdminRegionScope);
+        $this->service = new EvaluationService($this->repository, new AdminRegionScope);
     }
 
     // ===== HELPER =====

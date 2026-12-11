@@ -6,6 +6,7 @@ namespace Tests\Unit\Services\Admin;
 
 use App\Models\Admin;
 use App\Repositories\Contracts\DisbursementRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\DisbursementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +28,7 @@ final class DisbursementServiceTest extends TestCase
         Bus::fake();
 
         $this->repository = Mockery::mock(DisbursementRepositoryInterface::class);
-        $this->service = new DisbursementService($this->repository, new \App\Services\Admin\AdminRegionScope);
+        $this->service = new DisbursementService($this->repository, new AdminRegionScope);
     }
 
     // ===== HELPER =====

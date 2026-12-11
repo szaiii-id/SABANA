@@ -9,6 +9,7 @@ use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Admin\VerificationGuard;
 use App\Services\Admin\VerificationNotifier;
@@ -41,7 +42,7 @@ final class VerificationServiceTest extends TestCase
             new VerificationGuard,
             new VerificationQuotaManager,
             new VerificationNotifier,
-            new \App\Services\Admin\AdminRegionScope
+            new AdminRegionScope
         );
     }
 
