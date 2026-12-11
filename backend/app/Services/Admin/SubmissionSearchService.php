@@ -69,9 +69,11 @@ final readonly class SubmissionSearchService
                 );
             }
 
+            [$orderSql, $orderBindings] = $this->queryBuilder->buildArrayPositionOrder($ids);
+
             $submissions = AssistanceSubmission::whereIn('id', $ids)
                 ->with(['citizen', 'program', 'village', 'district', 'regency'])
-                ->orderByRaw($this->queryBuilder->buildArrayPositionOrder($ids))
+                ->orderByRaw($orderSql, $orderBindings)
                 ->get();
 
             return new LengthAwarePaginator(

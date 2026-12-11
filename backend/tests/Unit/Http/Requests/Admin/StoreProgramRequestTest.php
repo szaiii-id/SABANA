@@ -29,6 +29,41 @@ final class StoreProgramRequestTest extends TestCase
         ];
     }
 
+    // ===== CRITERIA KEYS (injection guard) =====
+
+    public function test_criteria_key_lowercase_snake_passes(): void
+    {
+        $data = $this->validData();
+        $data['criteria'] = ['inputs' => [
+            ['key' => 'penghasilan_bulanan', 'label' => 'Penghasilan', 'type' => 'currency'],
+        ]];
+
+        $errors = $this->validate($data);
+        $this->assertArrayNotHasKey('criteria.inputs.0.key', $errors);
+    }
+
+    public function test_criteria_key_with_sql_metacharacters_is_rejected(): void
+    {
+        $data = $this->validData();
+        $data['criteria'] = ['inputs' => [
+            ['key' => "x' OR '1'='1", 'label' => 'Lie', 'type' => 'number'],
+        ]];
+
+        $errors = $this->validate($data);
+        $this->assertArrayHasKey('criteria.inputs.0.key', $errors);
+    }
+
+    public function test_criteria_key_uppercase_and_spaces_are_rejected(): void
+    {
+        $data = $this->validData();
+        $data['criteria'] = ['inputs' => [
+            ['key' => 'Penghasilan Bulanan', 'label' => 'Penghasilan', 'type' => 'currency'],
+        ]];
+
+        $errors = $this->validate($data);
+        $this->assertArrayHasKey('criteria.inputs.0.key', $errors);
+    }
+
     // ===== NAME =====
 
     public function test_name_is_required(): void

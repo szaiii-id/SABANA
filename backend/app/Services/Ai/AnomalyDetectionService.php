@@ -7,7 +7,6 @@ namespace App\Services\Ai;
 use App\Models\AssistanceEvidence;
 use App\Models\AssistanceSubmission;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
-use Illuminate\Support\Facades\DB;
 
 final class AnomalyDetectionService
 {
@@ -294,18 +293,29 @@ final class AnomalyDetectionService
                 continue;
             }
 
-            $key = $input['key'];
+            $key = $input['key'] ?? null;
+
+            // Criteria keys become JSON paths in SQL; only accept the safe
+            // snake_case shape. This is the runtime backstop for the
+            // request-level whitelist in Store/UpdateProgramRequest.
+            if (! is_string($key) || ! preg_match('/^[a-z0-9_]+$/', $key)) {
+                continue;
+            }
+
             $value = $this->parseNumber($data[$key] ?? null);
             if (! $value || $value <= 0) {
                 continue;
             }
 
-            $avg = AssistanceSubmission::where('program_id', $submission->program_id)
+            $avgRow = AssistanceSubmission::where('program_id', $submission->program_id)
                 ->where('id', '!=', $submission->id)
                 ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
                 ->whereNull('deleted_at')
                 ->whereNotNull("submission_data->{$key}")
-                ->avg(DB::raw("CAST(submission_data->>'{$key}' AS DECIMAL)"));
+                ->selectRaw('AVG(CAST(submission_data->>? AS DECIMAL)) AS avg_value', [$key])
+                ->first();
+
+            $avg = $avgRow?->avg_value;
 
             $avg = (float) $avg; // ← TAMBAHKAN INI
 

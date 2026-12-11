@@ -63,11 +63,27 @@ final class SubmissionSearchQueryBuilderTest extends TestCase
         );
     }
 
-    public function test_build_array_position_order_sanitizes_ids(): void
+    public function test_build_array_position_order_is_parameterized(): void
     {
-        $order = $this->builder->buildArrayPositionOrder(["abc'; DROP TABLE users;--"]);
+        $validId = '123e4567-e89b-12d3-a456-426614174000';
+        [$sql, $bindings] = $this->builder->buildArrayPositionOrder([
+            $validId,
+            "abc'; DROP TABLE users;--",
+        ]);
 
-        $this->assertStringNotContainsString('DROP', $order);
-        $this->assertStringContainsString('array_position', $order);
+        // Values travel as bindings, never interpolated into the SQL text.
+        $this->assertStringContainsString('array_position', $sql);
+        $this->assertStringContainsString('?', $sql);
+        $this->assertStringNotContainsString('DROP', $sql);
+        $this->assertStringNotContainsString($validId, $sql);
+        $this->assertSame([$validId], $bindings);
+    }
+
+    public function test_build_array_position_order_empty_falls_back(): void
+    {
+        [$sql, $bindings] = $this->builder->buildArrayPositionOrder([]);
+
+        $this->assertSame('created_at ASC', $sql);
+        $this->assertSame([], $bindings);
     }
 }

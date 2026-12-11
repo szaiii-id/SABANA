@@ -183,18 +183,24 @@ final class SubmissionSearchQueryBuilder
         ];
     }
 
-    public function buildArrayPositionOrder(array $ids): string
+    /**
+     * @param  string[]  $ids
+     * @return array{0: string, 1: string[]} SQL fragment + bindings; ids are
+     *                                       bound as parameters, never interpolated
+     */
+    public function buildArrayPositionOrder(array $ids): array
     {
+        $ids = array_values(array_filter(
+            array_map('strval', $ids),
+            fn (string $id): bool => (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)
+        ));
+
         if (empty($ids)) {
-            return 'created_at ASC';
+            return ['created_at ASC', []];
         }
 
-        $quotedIds = array_map(function (string $id): string {
-            return "'".preg_replace('/[^a-f0-9\-]/i', '', $id)."'";
-        }, $ids);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
-        $idsArray = 'ARRAY['.implode(',', $quotedIds).']::uuid[]';
-
-        return "array_position({$idsArray}, id::uuid)";
+        return ["array_position(ARRAY[{$placeholders}]::uuid[], id::uuid)", $ids];
     }
 }

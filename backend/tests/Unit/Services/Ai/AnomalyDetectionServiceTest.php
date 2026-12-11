@@ -192,6 +192,28 @@ final class AnomalyDetectionServiceTest extends TestCase
         $this->assertTrue($hasOutlier);
     }
 
+    public function test_detect_outlier_skips_malicious_criteria_key_without_error(): void
+    {
+        $maliciousKey = "x' OR '1'='1";
+        $program = $this->createProgram([
+            'inputs' => [
+                ['key' => $maliciousKey, 'label' => 'Lie', 'type' => 'number'],
+                ['key' => 'penghasilan', 'label' => 'Penghasilan', 'type' => 'currency'],
+            ],
+        ]);
+
+        $this->createSubmission($program->id, ['penghasilan' => 1000000, $maliciousKey => 999]);
+        $submission = $this->createSubmission($program->id, ['penghasilan' => 1100000, $maliciousKey => 999999]);
+
+        // Must not throw a SQL error and must not flag the malicious key.
+        $anomalies = $this->service->detect($submission);
+        $outliers = collect($anomalies)->where('type', 'outlier_value');
+
+        $this->assertFalse(
+            $outliers->contains(fn ($a) => ($a['extra']['field'] ?? null) === $maliciousKey)
+        );
+    }
+
     // ===== NULL/EMPTY (2 test) =====
 
     public function test_detect_duplicate_nik_skips_null_nik(): void

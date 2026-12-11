@@ -55,6 +55,9 @@ final class StoreProgramRequest extends FormRequest
             'status' => 'required|in:draft,active',
             'banner' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'criteria' => 'nullable|array',
+            // Keys are interpolated as JSON paths by the anomaly detector;
+            // restrict them to safe snake_case at write time.
+            'criteria.inputs.*.key' => ['sometimes', 'required', 'string', 'regex:/^[a-z0-9_]+$/', 'max:64'],
             'ai_config' => 'nullable|array',
         ];
     }
