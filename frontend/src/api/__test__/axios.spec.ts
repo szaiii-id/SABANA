@@ -40,15 +40,27 @@ afterEach(() => {
 describe('axios instance', () => {
   // ===== REQUEST INTERCEPTOR =====
   describe('Request Interceptor', () => {
-    it('menambahkan Authorization header jika token ada', async () => {
+    it('tidak menambahkan Authorization header (sesi HttpOnly cookie)', async () => {
       localStorageMock.setItem('sabana_token', 'test-token-123');
 
       mock.onGet('/test').reply((config: AxiosRequestConfig) => {
-        expect(config.headers?.Authorization).toBe('Bearer test-token-123');
+        expect(config.headers?.Authorization).toBeUndefined();
         return [200, { ok: true }];
       });
 
       await api.get('/test');
+    });
+
+    it('melampirkan X-XSRF-TOKEN dari cookie (ter-decode)', async () => {
+      document.cookie = 'XSRF-TOKEN=abc%3D';
+
+      mock.onGet('/test').reply((config: AxiosRequestConfig) => {
+        expect(config.headers?.['X-XSRF-TOKEN']).toBe('abc=');
+        return [200, { ok: true }];
+      });
+
+      await api.get('/test');
+      document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     });
 
     it('tidak menambahkan Authorization header jika token tidak ada', async () => {

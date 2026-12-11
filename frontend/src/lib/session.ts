@@ -50,6 +50,8 @@ export async function primeCsrfCookie(apiOrigin: string): Promise<void> {
   await fetch(`${apiOrigin}/sanctum/csrf-cookie`, {
     credentials: 'include',
     headers: { Accept: 'application/json' },
+    // Never let priming hang a login: proceed and let the API answer.
+    signal: AbortSignal.timeout(3_000),
   });
 }
 

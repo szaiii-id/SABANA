@@ -226,7 +226,7 @@ describe('useAuth', () => {
 
   it('test_handleLogout_hapus_token_dari_localStorage', async () => {
     (AuthService.logoutAdmin as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { handleLogout } = useAuth();
     await handleLogout();
@@ -278,7 +278,7 @@ describe('useAuth', () => {
       data: { token: 'token', admin: { id: '1' } },
     });
     (AuthService.refreshSession as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { submitLogin } = useAuth();
     await submitLogin({ nip: '199001012020011001', password: 'password123' });
@@ -296,7 +296,7 @@ describe('useAuth', () => {
       response: { status: 401 },
     });
     (AuthService.logoutAdmin as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { submitLogin } = useAuth();
     await submitLogin({ nip: '199001012020011001', password: 'password123' });
