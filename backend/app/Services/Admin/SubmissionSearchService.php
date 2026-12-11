@@ -9,6 +9,7 @@ use App\Models\AssistanceSubmission;
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\Exception\ClientResponseException;
 use Elastic\Elasticsearch\Exception\ServerResponseException;
+use Elastic\Transport\Exception\TransportException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 
@@ -92,6 +93,12 @@ final readonly class SubmissionSearchService
             return $this->fallbackDbQuery($dto);
         } catch (ServerResponseException $e) {
             Log::error('Elasticsearch server error', ['error' => $e->getMessage()]);
+
+            return $this->fallbackDbQuery($dto);
+        } catch (TransportException $e) {
+            // Node unavailable / connection failure (e.g. ES still booting):
+            // degrade to the DB fallback instead of failing the request.
+            Log::warning('Elasticsearch unavailable, falling back to DB', ['error' => $e->getMessage()]);
 
             return $this->fallbackDbQuery($dto);
         }

@@ -196,6 +196,6 @@ final class CloudinaryStorageProviderTest extends TestCase
     {
         $url = env('CLOUDINARY_URL', '');
 
-        return ! $url || str_contains($url, 'test_key') || str_contains($url, 'test@test');
+        return ! $url || str_contains($url, 'test_key') || str_contains($url, 'test@test') || str_contains($url, '@skip');
     }
 }
