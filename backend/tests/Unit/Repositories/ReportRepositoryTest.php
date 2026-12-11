@@ -228,14 +228,22 @@ final class ReportRepositoryTest extends TestCase
 
     public function test_budget_summary_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->budgetSummary([], $this->admin);
+        // Filter by a non-existent program so the assertion holds regardless
+        // of rows other tests may have committed to the shared test database.
+        $result = $this->repository->budgetSummary(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
 
     public function test_program_recipients_with_no_disbursements_returns_empty(): void
     {
-        $result = $this->repository->programRecipients([], $this->admin);
+        $result = $this->repository->programRecipients(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
@@ -245,7 +253,10 @@ final class ReportRepositoryTest extends TestCase
         $data = $this->validRegencyData();
         $data['submission']->update(['status' => 'pending']);
 
-        $result = $this->repository->readyForDisbursement([], $this->admin);
+        $result = $this->repository->readyForDisbursement(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
@@ -322,13 +333,19 @@ final class ReportRepositoryTest extends TestCase
 
     public function test_pending_evaluation_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->pendingEvaluation([], $this->admin);
+        $result = $this->repository->pendingEvaluation(
+            ['tgl_mulai' => '1990-01-01', 'tgl_akhir' => '1990-01-02'],
+            $this->admin
+        );
         $this->assertEmpty($result);
     }
 
     public function test_revoked_recipients_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->revokedRecipients([], $this->admin);
+        $result = $this->repository->revokedRecipients(
+            ['tgl_mulai' => '1990-01-01', 'tgl_akhir' => '1990-01-02'],
+            $this->admin
+        );
         $this->assertEmpty($result);
     }
 
