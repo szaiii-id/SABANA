@@ -15,6 +15,21 @@ test.describe('Admin operations', () => {
     await expect(page.getByText(/berhasil disalurkan/i)).toBeVisible()
   })
 
+  test('admin menghentikan evaluasi yang masih pending', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${adminBase}/evaluations`)
+
+    const card = page.locator('div').filter({ hasText: 'E2E Warga 4' }).filter({
+      has: page.getByRole('button', { name: /hentikan/i }),
+    }).last()
+
+    await card.getByRole('button', { name: /hentikan/i }).click()
+    await page.locator('textarea').first().fill('Data rumah sudah berubah, bantuan dihentikan.')
+    await page.getByRole('button', { name: 'Hentikan', exact: true }).last().click()
+
+    await expect(page.getByText(/evaluasi ditolak|dihentikan|berhasil/i).first()).toBeVisible()
+  })
+
   test('halaman evaluasi memuat daftar evaluasi', async ({ page }) => {
     await loginAsAdmin(page)
     await page.goto(`${adminBase}/evaluations`)

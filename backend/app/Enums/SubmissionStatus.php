@@ -65,7 +65,9 @@ enum SubmissionStatus: string
             self::NeedsRevision => [self::Pending],
             self::EvaluationPending => [self::Validated, self::Revoked],
             self::Validated => [self::Completed, self::Pending],
-            self::Rejected, self::Completed, self::Revoked => [],
+            // Post-evaluation revocation retroactively revokes a completed aid.
+            self::Completed => [self::Revoked],
+            self::Rejected, self::Revoked => [],
         };
     }
 

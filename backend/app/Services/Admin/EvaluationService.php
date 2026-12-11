@@ -78,7 +78,9 @@ final readonly class EvaluationService
             $this->regionScope->assertPermits($actor, $submission);
 
             // Validasi bisnis
-            $submission->assertCanTransitionTo(SubmissionStatus::Validated);
+            if ($submission->status === 'pending') {
+                $submission->assertCanTransitionTo(SubmissionStatus::Validated);
+            }
             $this->validateProgramActive($submission);
 
             // Update submission

@@ -3,7 +3,7 @@ import { loginAsCitizen } from './helpers'
 
 test.describe('Citizen assistance history and documents', () => {
   test('riwayat menampilkan pengajuan yang sudah disalurkan', async ({ page }) => {
-    await loginAsCitizen(page, '6301010101010004')
+    await loginAsCitizen(page, '6301010101010010')
     await page.goto('/history')
 
     await expect(page.getByText('SBN-E2E-CMPL')).toBeVisible()
@@ -11,7 +11,7 @@ test.describe('Citizen assistance history and documents', () => {
   })
 
   test('kwitansi penyaluran dapat diunduh dari riwayat', async ({ page }) => {
-    await loginAsCitizen(page, '6301010101010004')
+    await loginAsCitizen(page, '6301010101010010')
     await page.goto('/history')
 
     await page.getByRole('button', { name: /bukti/i }).first().click()

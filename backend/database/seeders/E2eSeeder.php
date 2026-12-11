@@ -96,7 +96,7 @@ final class E2eSeeder extends Seeder
         $validated = $this->submission($citizens[3], $programA, 'validated', 'SBN-E2E-VALD');
 
         // Citizen 4: completed submission with disbursement and evaluation ready.
-        $completed = $this->submission($citizens[4], $programA, 'completed', 'SBN-E2E-CMPL');
+        $completed = $this->submission($citizens[4], $programA, 'completed', 'SBN-E2E-C04');
         Disbursement::create([
             'submission_id' => $completed->id,
             'program_id' => $programA->id,
@@ -125,6 +125,54 @@ final class E2eSeeder extends Seeder
         // Citizens 7 and 8: pending submissions for admin verification actions.
         $pendingReject = $this->submission($citizens[7], $programB, 'pending', 'SBN-E2E-REJ');
         $pendingRevision = $this->submission($citizens[8], $programB, 'pending', 'SBN-E2E-RVS');
+
+        // Citizen 9: unverified, holding a known OTP for the verify flow.
+        Citizen::updateOrCreate(
+            ['nik' => '6301010101010009'],
+            [
+                'family_card_number' => '6301010101011009',
+                'full_name' => 'E2E Warga OTP',
+                'whatsapp_number' => '6281234567809',
+                'pin' => Hash::make(self::CITIZEN_PIN),
+                'is_verified' => false,
+                'temporary_pin' => Hash::make('123456'),
+                'temporary_pin_expired_at' => now()->addMinutes(10),
+            ],
+        );
+
+        // Citizen 10: clean completed history with a disbursement receipt.
+        $citizen10 = Citizen::updateOrCreate(
+            ['nik' => '6301010101010010'],
+            [
+                'family_card_number' => '6301010101011010',
+                'full_name' => 'E2E Warga Selesai',
+                'whatsapp_number' => '6281234567810',
+                'pin' => Hash::make(self::CITIZEN_PIN),
+                'is_verified' => true,
+                'temporary_pin' => null,
+                'temporary_pin_expired_at' => null,
+            ],
+        );
+        $completedHistory = $this->submission($citizen10, $programA, 'completed', 'SBN-E2E-CMPL');
+        Disbursement::updateOrCreate(
+            ['submission_id' => $completedHistory->id],
+            [
+                'program_id' => $programA->id,
+                'citizen_id' => $citizen10->id,
+                'amount' => 500000,
+                'disbursed_at' => now()->toDateString(),
+                'method' => 'village_cash',
+                'reference_number' => 'E2E-DSB-'.str_pad('10', 8, '0', STR_PAD_LEFT),
+                'disbursed_by' => $admin->id,
+            ],
+        );
+
+        // Citizen 4 also has an evaluation whose new submission is pending,
+        // so the admin "Hentikan" (revoke) action is available.
+        $evaluationSubmission = $this->submission($citizens[4], $programA, 'pending', 'SBN-E2E-EVAL');
+        EvaluationLog::query()
+            ->where('submission_id', $completed->id)
+            ->update(['new_submission_id' => $evaluationSubmission->id]);
 
         // Verification requires zooming each required document, so every
         // pending submission needs an evidence record to click.

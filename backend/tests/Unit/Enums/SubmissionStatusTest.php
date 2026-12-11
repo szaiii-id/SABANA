@@ -39,6 +39,7 @@ final class SubmissionStatusTest extends TestCase
         $this->assertTrue(SubmissionStatus::EvaluationPending->canTransitionTo(SubmissionStatus::Revoked));
         $this->assertFalse(SubmissionStatus::Rejected->canTransitionTo(SubmissionStatus::Pending));
         $this->assertFalse(SubmissionStatus::Completed->canTransitionTo(SubmissionStatus::Validated));
+        $this->assertTrue(SubmissionStatus::Completed->canTransitionTo(SubmissionStatus::Revoked));
     }
 
     public function test_admin_role_values_match_persisted_strings(): void

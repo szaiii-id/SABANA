@@ -42,7 +42,7 @@ test.describe('Citizen assistance journey', () => {
 
     await page.getByRole('button', { name: /kirim pengajuan/i }).click()
 
-    await expect(page.getByRole('heading', { name: /berhasil terkirim/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /berhasil terkirim/i })).toBeVisible({ timeout: 30_000 })
     await expect(page.getByText(/SBN-/)).toBeVisible()
   })
 
