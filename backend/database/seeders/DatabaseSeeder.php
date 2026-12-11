@@ -35,12 +35,12 @@ class DatabaseSeeder extends Seeder
             $this->command->info('⏭️  Data wilayah sudah ada, dilewati.');
         }
 
-        // FASE 2: ADMIN
-        if (! DB::table('admins')->where('role', 'super_admin')->exists()) {
+        // FASE 2: ADMIN — hanya dijalankan jika jumlah admin belum lengkap.
+        if (AdminSeeder::isComplete()) {
+            $this->command->info('⏭️  Data admin sudah lengkap, dilewati.');
+        } else {
             $this->call([AdminSeeder::class]);
             $this->command->info('✅ Admin seeding selesai.');
-        } else {
-            $this->command->info('⏭️  Admin sudah ada, dilewati.');
         }
 
         // SELESAI, tidak ada FASE 3

@@ -31,15 +31,16 @@ services:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
       - SERVER_NAME=:80
       - CADDY_GLOBAL_OPTIONS=auto_https disable_redirects
-      - CHOKIDAR_USEPOLLING=true
       - PHP_MEMORY_LIMIT=512M
     env_file:
       - ./backend/.env
-    command: php -d memory_limit=512M artisan octane:start --server=frankenphp --host=0.0.0.0 --port=80 --admin-port=2019 --watch --poll
+    command: php -d memory_limit=512M artisan octane:start --server=frankenphp --host=0.0.0.0 --port=80 --admin-port=2019 --watch
     restart: "no"
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
       backend_init:
         condition: service_completed_successfully
     networks:
@@ -56,13 +57,23 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_USERNAME=${DB_USER}
       - DB_DATABASE=${DB_NAME}
+    # Seeding bersifat opsional dan idempoten: matikan dengan SEED_ON_BOOT=false
+    # pada .env root bila bootstrap hanya perlu migrasi.
     command: >
       sh -c "php artisan migrate --force &&
-             php artisan db:seed --force"
+             if [ \"${SEED_ON_BOOT:-true}\" = 'true' ]; then
+               php artisan db:seed --force;
+             else
+               echo '⏭️  SEED_ON_BOOT=false, seeding dilewati.';
+             fi"
     restart: "no"
     depends_on:
       postgres:
         condition: service_healthy
+    # Image mewarisi healthcheck port admin Octane (:2019) yang tidak dipakai
+    # container sekali-jalan ini, sehingga statusnya selalu "unhealthy".
+    healthcheck:
+      disable: true
     networks:
       - sabana_network
       
@@ -80,6 +91,10 @@ services:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=90 --max-jobs=100 --max-time=3600
     restart: "unless-stopped"
+    # Healthcheck image menembak port admin Octane (:2019) milik `backend`,
+    # bukan worker ini; tanpa override statusnya selalu "unhealthy".
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy
