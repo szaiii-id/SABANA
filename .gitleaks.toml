@@ -1,0 +1,15 @@
+title = "SABANA gitleaks allowlist"
+
+# The RFC 6238 Appendix B test seed ("12345678901234567890", base32 below)
+# is a public test vector, used as the deterministic TOTP secret for unit
+# tests and the local E2E seeder. It is not a credential: production admins
+# generate random per-account secrets at enrollment. Scoped by path so the
+# allowlist cannot mask a real key elsewhere.
+[[allowlist]]
+description = "RFC 6238 public test vector used as deterministic test/E2E TOTP seed"
+regexes = ['''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
+paths = [
+  '''backend/database/seeders/E2eSeeder\.php''',
+  '''backend/tests/Unit/Services/Admin/TotpServiceTest\.php''',
+  '''backend/tests/Feature/Api/Admin/AdminMfaTest\.php''',
+]
