@@ -35,8 +35,8 @@ Dokumen ini menjelaskan bentuk sistem saat ini dan prosedur operasionalnya. Untu
 - Database menegakkan: satu disbursement per submission (`unique`), check constraint status submission/evaluasi yang valid, dan foreign key wilayah pada `evaluation_logs` (baris yatim dinull-kan saat migrasi).
 - Transisi status yang diizinkan dinyatakan di `SubmissionStatus::allowedTargets()`.
 - Riwayat warga dipaginasi per program di SQL (`paginateHistoryPrograms`), bukan dimuat seluruhnya ke memori.
-- Kontrak API didokumentasikan di `docs/openapi.yaml`. Envelope respons masih dua bentuk (warga `success`, admin `status`) — unifikasi adalah breaking change terencana yang butuh migrasi frontend tersendiri, bukan perubahan diam-diam.
-- Outbox pattern untuk efek eksternal (WhatsApp/ES/Cloudinary) adalah langkah berikutnya yang disengaja: fondasinya (`afterCommit` dispatch) sudah ada; migrasi penuh ke tabel outbox perlu PR khusus dengan worker dan backoff-nya sendiri.
+- Kontrak API didokumentasikan di `docs/openapi.yaml`. Semua respons memakai satu envelope `{ success, message, data }`; `NormalizeApiEnvelope` middleware menerjemahkan envelope lama (`status: 'success'|'error'`) di lapisan HTTP, dan renderer exception langsung memakai bentuk kanonis.
+- Outbox pattern diterapkan untuk jalur utama: submit/update pengajuan, verifikasi, penyaluran, evaluasi, dan pembatalan (hapus storage). Event ditulis dalam transaksi domain yang sama ke `outbox_events`; `ProcessOutboxEventsJob` (terjadwal tiap menit) mengklaim event jatuh tempo, men-dispatch job yang ada, dan mencatat retry/backoff hingga `failed`. Jalur OTP/auth dan otomasi program masih memakai dispatch `afterCommit()` — migrasi berikutnya, bukan campuran diam-diam tanpa pemilik.
 
 ## 4. Otorisasi wilayah admin
 

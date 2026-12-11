@@ -44,7 +44,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/regency/6301/stats");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_district_distribution_returns_success(): void
@@ -52,7 +52,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/regency/6301/districts");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_monthly_trend_returns_success(): void
@@ -60,7 +60,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/regency/6301/trend");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_verification_status_returns_success(): void
@@ -68,7 +68,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/regency/6301/verification-status");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_district_stats_returns_success(): void
@@ -76,7 +76,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/district/6301010/stats");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_village_stats_returns_success(): void
@@ -84,7 +84,7 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/village/6301010001/stats");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     // ===== SAD PATH (1 test) =====
@@ -115,6 +115,6 @@ final class DashboardControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/village/6301010001/recent-citizens");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 }

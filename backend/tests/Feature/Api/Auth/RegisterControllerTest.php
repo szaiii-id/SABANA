@@ -60,11 +60,11 @@ final class RegisterControllerTest extends TestCase
 
         $response->assertStatus(201);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Kode verifikasi telah dikirim melalui WhatsApp.',
         ]);
         $response->assertJsonStructure([
-            'status',
+            'success',
             'message',
             'data' => [
                 'nik',
@@ -89,7 +89,7 @@ final class RegisterControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'data' => [
                 'nik' => '6371012508900001',
                 'whatsapp_number_masked' => '6281****7890',
@@ -238,7 +238,7 @@ final class RegisterControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'data' => [
                 'nik' => '0000000000000000',
                 'whatsapp_number_masked' => null,
@@ -424,7 +424,7 @@ final class RegisterControllerTest extends TestCase
 
         $response2->assertStatus(422);
         $response2->assertJson([
-            'status' => 'error',
+            'success' => false,
             'message' => 'Kode verifikasi masih berlaku. Cek WhatsApp Anda atau tunggu 10 menit untuk kirim ulang.',
         ]);
     }

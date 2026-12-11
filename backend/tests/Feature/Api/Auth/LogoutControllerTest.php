@@ -61,7 +61,7 @@ final class LogoutControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Anda telah keluar dari sistem.',
         ]);
     }
@@ -174,7 +174,7 @@ final class LogoutControllerTest extends TestCase
         $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson($this->logoutUrl());
 
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 

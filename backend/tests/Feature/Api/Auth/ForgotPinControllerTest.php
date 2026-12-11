@@ -83,7 +83,7 @@ final class ForgotPinControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'PIN sementara telah dikirim ke nomor WhatsApp Anda.',
         ]);
     }
@@ -103,7 +103,7 @@ final class ForgotPinControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'PIN berhasil diubah. Silakan login menggunakan PIN baru Anda.',
         ]);
 
@@ -121,7 +121,7 @@ final class ForgotPinControllerTest extends TestCase
         $response = $this->postJson($this->sendOtpUrl(), $this->validSendOtpData());
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     public function test_send_otp_gagal_akun_belum_terverifikasi(): void
@@ -206,7 +206,7 @@ final class ForgotPinControllerTest extends TestCase
         $response = $this->postJson($this->resetPinUrl(), $this->validResetPinData());
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     // ============================================================
@@ -317,7 +317,7 @@ final class ForgotPinControllerTest extends TestCase
 
         $response = $this->postJson($this->sendOtpUrl(), $this->validSendOtpData());
 
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 

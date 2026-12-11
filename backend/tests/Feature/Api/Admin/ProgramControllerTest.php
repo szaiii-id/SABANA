@@ -80,7 +80,7 @@ final class ProgramControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonStructure(['data', 'current_page', 'total', 'last_page', 'per_page']);
     }
 
@@ -91,7 +91,7 @@ final class ProgramControllerTest extends TestCase
         $response = $this->postJson($this->baseUrl(), $this->validStoreData());
 
         $response->assertStatus(201);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonPath('message', 'Program berhasil dibuat.');
     }
 
@@ -174,7 +174,7 @@ final class ProgramControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/active");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     // ===== SAD PATH (7 test) =====

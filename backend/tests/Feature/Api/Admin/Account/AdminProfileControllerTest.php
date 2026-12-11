@@ -54,7 +54,7 @@ final class AdminProfileControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonPath('data.name', 'Profile Admin');
         $response->assertJsonPath('data.role', 'regency_admin');
         $response->assertJsonPath('data.region.regency', 'Tanah Laut');

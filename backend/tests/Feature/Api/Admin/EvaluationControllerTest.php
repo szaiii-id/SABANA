@@ -118,7 +118,7 @@ final class EvaluationControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_approve_evaluation(): void

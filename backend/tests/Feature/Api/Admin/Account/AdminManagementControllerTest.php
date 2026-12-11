@@ -69,7 +69,7 @@ final class AdminManagementControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonStructure([
             'data',
             'current_page',
@@ -92,7 +92,7 @@ final class AdminManagementControllerTest extends TestCase
         ]);
 
         $response->assertStatus(201);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonPath('message', 'Akun admin berhasil dibuat.');
         $response->assertJsonPath('data.role', 'village_officer');
     }
@@ -291,7 +291,7 @@ final class AdminManagementControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl().'?role=village_officer');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_index_with_is_active_filter(): void
@@ -301,7 +301,7 @@ final class AdminManagementControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl().'?is_active=1');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_reset_password_successful(): void

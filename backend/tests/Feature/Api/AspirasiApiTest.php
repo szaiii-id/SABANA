@@ -38,6 +38,6 @@ final class AspirasiApiTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['status', 'message']);
+            ->assertJsonStructure(['success', 'message']);
     }
 }

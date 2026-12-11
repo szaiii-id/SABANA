@@ -5,12 +5,10 @@ info:
   description: |
     REST API SABANA (Sistem Informasi Bantuan Sosial Kalimantan Selatan).
 
-    Envelope respons saat ini belum seragam dan merupakan kontrak resmi:
-    - Endpoint warga: `{ success, message, data }`
-    - Endpoint admin: `{ status, message, data }`
-
-    Unifikasi envelope adalah breaking change terencana (lihat
-    docs/ARCHITECTURE.md) — jangan diubah tanpa migrasi frontend.
+    Semua endpoint memakai satu envelope: `{ success, message, data }`
+    (error validasi menambahkan `errors`). Normalisasi dilakukan oleh
+    `NormalizeApiEnvelope` middleware, jadi controller lama yang masih
+    mengembalikan `status: 'success'|'error'` tetap konsisten di klien.
 servers:
   - url: http://localhost:8000/api/v1
     description: Local Docker
@@ -258,9 +256,8 @@ components:
     AdminEnvelope:
       type: object
       properties:
-        status:
-          type: string
-          enum: [success, error]
+        success:
+          type: boolean
         message:
           type: string
         data:
