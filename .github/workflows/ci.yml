@@ -93,6 +93,7 @@ jobs:
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
+      FILE_STORAGE_DRIVER: local
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
       # Tests hardcode the local portal prefix and the report flow reads the
@@ -198,6 +199,7 @@ jobs:
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
+      FILE_STORAGE_DRIVER: local
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
       PORTAL_INTERNAL_PREFIX: sabana-center-63
@@ -238,6 +240,7 @@ jobs:
           php artisan config:clear
           php artisan migrate:fresh --seed --force
           php artisan db:seed --class=E2eSeeder --force
+          php artisan storage:link || true
 
       - name: Start backend
         working-directory: backend

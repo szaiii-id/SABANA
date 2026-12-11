@@ -7,6 +7,7 @@ use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\SearchEngineInterface;
 use App\Contracts\Storage\FileStorageInterface;
 use App\Infrastructure\Storage\CloudinaryStorageProvider;
+use App\Infrastructure\Storage\LocalStorageProvider;
 use App\Repositories\AssistanceRepository;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\CitizenSearchService;
@@ -25,8 +26,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Tambahkan di method register():
-        $this->app->bind(FileStorageInterface::class, CloudinaryStorageProvider::class);
+        // Storage driver: cloudinary by default; local disk when
+        // FILE_STORAGE_DRIVER=local (CI/E2E without Cloudinary credentials).
+        $this->app->bind(FileStorageInterface::class, function (): FileStorageInterface {
+            return env('FILE_STORAGE_DRIVER', 'cloudinary') === 'local'
+                ? new LocalStorageProvider
+                : app(CloudinaryStorageProvider::class);
+        });
         $this->app->bind(AssistanceRepositoryInterface::class, AssistanceRepository::class);
         $this->app->bind(SearchEngineInterface::class, ElasticsearchAdapter::class);
         $this->app->bind(ProgramStatusAutomationInterface::class, ProgramStatusAutomation::class);
