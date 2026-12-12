@@ -298,6 +298,10 @@ jobs:
         working-directory: frontend
         run: npx playwright test --project=${{ matrix.project }}
 
+      - name: Dump backend log on failure
+        if: failure()
+        run: tail -n 300 /tmp/backend.log || true
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -306,4 +310,5 @@ jobs:
           path: |
             frontend/playwright-report
             frontend/test-results
+            /tmp/backend.log
           retention-days: 7
