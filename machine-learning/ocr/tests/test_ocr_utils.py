@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ocr_utils import extract_value, match_field, validate_image_url
+from ocr_utils import extract_value, match_field, resolve_image_url, validate_image_url
 
 
 @pytest.mark.parametrize(
@@ -36,6 +36,25 @@ def test_validate_image_url_allows_whitelisted_domains(url):
 def test_validate_image_url_rejects_untrusted_hosts(url):
     with pytest.raises(ValueError):
         validate_image_url(url)
+
+
+def test_resolve_image_url_pins_scheme_and_drops_userinfo_and_port():
+    resolved = resolve_image_url(
+        "http://user:pass@res.cloudinary.com:8443/demo/image.jpg?sig=abc"
+    )
+
+    assert resolved == "https://res.cloudinary.com/demo/image.jpg?sig=abc"
+
+
+def test_resolve_image_url_keeps_allowed_subdomains():
+    url = "https://images.res.cloudinary.com/x.jpg"
+
+    assert resolve_image_url(url) == url
+
+
+def test_resolve_image_url_rejects_unsafe_path_characters():
+    with pytest.raises(ValueError):
+        resolve_image_url("https://res.cloudinary.com/a b.jpg")
 
 
 def test_match_field_found():

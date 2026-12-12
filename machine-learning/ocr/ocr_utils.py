@@ -13,24 +13,51 @@ ALLOWED_DOMAINS = [
     's3.amazonaws.com',
 ]
 
+_SUBDOMAIN_RE = re.compile(r'[a-z0-9](?:[a-z0-9.-]{0,61}[a-z0-9])?')
+_URL_PART_RE = re.compile(r"[A-Za-z0-9._~!$&'()*+,;=:@/%?\-]*")
 
-def validate_image_url(url: str) -> str:
-    """Validasi URL gambar terhadap whitelist domain (SSRF guard)."""
+
+def resolve_image_url(url: str) -> str:
+    """Validasi URL gambar dan bangun ulang dengan otoritas yang dipin.
+
+    Skema dan host diambil dari allowlist modul ini, bukan dari pemanggil;
+    hanya path dan query yang dipertahankan (setelah lolos allowlist
+    karakter). Dengan begitu urlopen() tidak pernah bisa diarahkan ke host
+    internal, userinfo, atau port kustom.
+    """
     parsed = urlparse(url)
-    hostname = parsed.hostname
+    hostname = (parsed.hostname or '').lower()
 
     if not hostname:
         raise ValueError('URL tidak valid')
 
-    is_allowed = any(
-        hostname == domain or hostname.endswith('.' + domain)
-        for domain in ALLOWED_DOMAINS
-    )
+    host = None
+    for domain in ALLOWED_DOMAINS:
+        if hostname == domain:
+            host = domain
+            break
 
-    if not is_allowed:
+        suffix = '.' + domain
+        if hostname.endswith(suffix):
+            subdomain = hostname[:-len(suffix)]
+            if not _SUBDOMAIN_RE.fullmatch(subdomain):
+                break
+            host = subdomain + suffix
+            break
+
+    if host is None:
         raise ValueError(f'Domain {hostname} tidak diizinkan')
 
-    return url
+    path = parsed.path or '/'
+    if not _URL_PART_RE.fullmatch(path) or not _URL_PART_RE.fullmatch(parsed.query):
+        raise ValueError('URL mengandung karakter yang tidak diizinkan')
+
+    return 'https://' + host + path + (('?' + parsed.query) if parsed.query else '')
+
+
+def validate_image_url(url: str) -> str:
+    """Validasi URL gambar terhadap whitelist domain (SSRF guard)."""
+    return resolve_image_url(url)
 
 
 def match_field(ocr_text: str, field_label: str) -> dict:

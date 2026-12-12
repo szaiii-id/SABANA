@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, conlist, constr, field_validator
 import easyocr
-from ocr_utils import match_field, validate_image_url
+from ocr_utils import match_field, resolve_image_url, validate_image_url
 import logging
 import urllib.request
 import ssl
@@ -109,13 +109,17 @@ async def extract(
     tmp_path: Optional[str] = None
     
     try:
-        logger.info(f"Processing: {request.image_url}")
+        # Rebuild the URL from the allowlisted host before opening it. The
+        # pydantic validator already does this, but pinning the authority at
+        # the request site keeps SSRF protection independent of model wiring.
+        image_url = resolve_image_url(request.image_url)
+        logger.info(f"Processing: {image_url}")
 
         # ✅ SSL aman (tidak override CERT_NONE)
         ctx = ssl.create_default_context()
 
         req = urllib.request.Request(
-            request.image_url,
+            image_url,
             headers={'User-Agent': 'SABANA-OCR/1.1.0'}
         )
 
