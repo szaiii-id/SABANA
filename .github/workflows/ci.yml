@@ -217,7 +217,10 @@ jobs:
       CACHE_STORE: redis
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: 6379
-      SESSION_DRIVER: array
+      # database (shared): artisan serve may run multiple PHP_CLI workers,
+      # and the array driver keeps sessions per-process, breaking CSRF
+      # cookie flow between prime and login requests on different workers.
+      SESSION_DRIVER: database
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
