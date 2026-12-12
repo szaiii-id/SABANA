@@ -204,7 +204,7 @@ jobs:
     env:
       APP_ENV: local
       APP_DEBUG: 'true'
-      APP_URL: http://127.0.0.1:8000
+      APP_URL: http://localhost:8000
       APP_KEY: base64:Bz64LekEuEzK/ucY6vpsvJvNdWlt/pESymn2+8qUJoU=
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
@@ -225,7 +225,9 @@ jobs:
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
       PORTAL_INTERNAL_PREFIX: sabana-center-63
-      VITE_API_URL: http://127.0.0.1:8000
+      # Cookie sessions are host-scoped: the API host must match the page
+      # host (localhost) or the XSRF cookie is invisible to the SPA.
+      VITE_API_URL: http://localhost:8000
       VITE_ADMIN_PORTAL_PREFIX: sabana-center-63
       E2E_BASE_URL: http://localhost:5173
       E2E_ADMIN_PREFIX: sabana-center-63
