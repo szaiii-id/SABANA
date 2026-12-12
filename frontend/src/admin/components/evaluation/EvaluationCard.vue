@@ -26,7 +26,7 @@
           {{ evaluation.status_label }}
         </span>
 
-        <!-- ✅ Tombol berdasarkan status new_submission -->
+        <!-- Tombol berdasarkan status new_submission -->
         <EvaluationActions
           v-if="evaluation.status === 'updated'"
           :evaluation="evaluation"

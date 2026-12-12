@@ -42,7 +42,7 @@ describe('Register.vue - Professional QA Test Suite', () => {
       global: {
         stubs: {
           'router-link': { template: '<a><slot /></a>' },
-          // ✅ AuthLayout stub yang merender slot
+          // AuthLayout stub yang merender slot
           AuthLayout: {
             template: '<div class="auth-layout"><slot /></div>',
             props: ['maxWidth', 'extraPadding']

@@ -146,7 +146,7 @@ onMounted(() => {
     }
   });
   isInitialized.value = true; // ← TANDAI INIT SELESAI
-  // ❌ HAPUS emitUpdate() DARI SINI
+  // HAPUS emitUpdate() DARI SINI
 });
 
 watch(() => props.inputs, () => {
@@ -155,14 +155,14 @@ watch(() => props.inputs, () => {
     newWeights[input.key] = weights.value[input.key] ?? input.weight ?? 0;
   });
   weights.value = newWeights;
-  // ❌ HAPUS emitUpdate() DARI SINI
+  // HAPUS emitUpdate() DARI SINI
 }, { deep: true });
 
 const setWeight = (key: string, value: number) => {
   const others = otherTotal(key);
   if (others + value > 100) value = 100 - others;
   weights.value[key] = Math.max(0, value);
-  emitUpdate(); // ✅ TETAP JALAN (user action)
+  emitUpdate(); // TETAP JALAN (user action)
 };
 
 const handleInput = (key: string, raw: string) => {
@@ -170,14 +170,14 @@ const handleInput = (key: string, raw: string) => {
   const others = otherTotal(key);
   if (others + value > 100) value = 100 - others;
   weights.value[key] = Math.max(0, value);
-  emitUpdate(); // ✅ TETAP JALAN (user action)
+  emitUpdate(); // TETAP JALAN (user action)
 };
 
 const resetAllWeights = () => {
   smartInputs.value.forEach(input => {
     weights.value[input.key] = 0;
   });
-  emitUpdate(); // ✅ TETAP JALAN (user action)
+  emitUpdate(); // TETAP JALAN (user action)
 };
 </script>
 

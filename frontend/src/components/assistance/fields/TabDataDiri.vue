@@ -15,11 +15,12 @@
           <label :for="'input-' + input.key" class="text-xs font-black text-brown uppercase tracking-[0.2em]">
             {{ input.label }}
           </label>
-          <span 
-            v-if="revisionItems?.includes(input.key)" 
-            class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-bold animate-pulse"
+          <span
+            v-if="revisionItems?.includes(input.key)"
+            class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-bold"
           >
-            ⚠ Perlu Diperbaiki
+            <ExclamationTriangleIcon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Perlu Diperbaiki
           </span>
         </div>
 
@@ -49,7 +50,7 @@
           @blur="$emit('blur', input.key)"
         />
 
-        <!-- ✅ DATE -->
+        <!-- DATE -->
         <input 
           v-else-if="input.type === 'date'"
           :id="'input-' + input.key"
@@ -60,7 +61,7 @@
           class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
-        <!-- ✅ TEXTAREA -->
+        <!-- TEXTAREA -->
         <textarea 
           v-else-if="input.type === 'textarea'"
           :id="'input-' + input.key"
@@ -72,7 +73,7 @@
           class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold resize-none"
         ></textarea>
 
-        <!-- ✅ DECIMAL — pakai type number -->
+        <!-- DECIMAL — pakai type number -->
         <input 
           v-else-if="input.type === 'decimal'"
           :id="'input-' + input.key"
@@ -85,7 +86,7 @@
           class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-primary-light text-[#4A3728] font-bold"
         />
 
-        <!-- ✅ NUMBER -->
+        <!-- NUMBER -->
         <input 
           v-else-if="input.type === 'number'"
           :id="'input-' + input.key"
@@ -119,6 +120,7 @@
 
 <script setup lang="ts">
 import type { FormInputSchema } from '../../../types/assistance';
+import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 import CurrencyInput from './CurrencyInput.vue';
 
 withDefaults(defineProps<{

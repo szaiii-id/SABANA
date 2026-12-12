@@ -11,6 +11,13 @@ async function searchVerification(page: Page, query: string): Promise<void> {
   await page.getByPlaceholder(/cari nik atau nama/i).fill(query)
 }
 
+// Mobile (<md) renders the queue as cards; desktop keeps the table.
+function queueRow(page: Page, text: string) {
+  return (page.viewportSize()?.width ?? 1280) < 768
+    ? page.locator('article', { hasText: text })
+    : page.locator('tr', { hasText: text })
+}
+
 // Search by NIK, not name: the ES name match is tokenized/fuzzy, so a
 // name query matches every "E2E Warga ..." document. NIK is unique.
 const TANAH_LAUT_NIK = '6301010101010002'
@@ -23,17 +30,17 @@ test.describe('Admin regional scope (E2E)', () => {
     await loginAsRegionalAdmin(page)
     await searchVerification(page, TANAH_LAUT_NIK)
 
-    await expect(page.locator('tr', { hasText: 'E2E Warga 2' }).first()).toBeVisible()
+    await expect(queueRow(page, 'E2E Warga 2').first()).toBeVisible()
 
     await page.getByPlaceholder(/cari nik atau nama/i).fill(KOTABARU_NIK)
     await expect(page.getByText(/tidak ada antrean verifikasi/i)).toBeVisible()
-    await expect(page.locator('tr', { hasText: 'E2E Warga Kotabaru' })).toHaveCount(0)
+    await expect(queueRow(page, 'E2E Warga Kotabaru')).toHaveCount(0)
   })
 
   test('super admin melihat pengajuan Kotabaru', async ({ page }) => {
     await loginAsAdmin(page)
     await searchVerification(page, KOTABARU_NIK)
 
-    await expect(page.locator('tr', { hasText: 'E2E Warga Kotabaru' }).first()).toBeVisible()
+    await expect(queueRow(page, 'E2E Warga Kotabaru').first()).toBeVisible()
   })
 })

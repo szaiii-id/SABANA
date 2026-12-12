@@ -48,7 +48,7 @@
               </span>
             </div>
           </div>
-          <div v-else-if="ev.ai_result && !ev.ai_result.success" class="text-xs text-red-500">⚠ AI gagal</div>
+          <div v-else-if="ev.ai_result && !ev.ai_result.success" class="flex items-center gap-1 text-xs font-bold text-red-600"><ExclamationTriangleIcon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> AI gagal</div>
           <div v-else class="text-xs text-sage">Tidak mendeteksi kemiripan</div>
         </div>
 
@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 
 interface AiMatch {
   key: string;
