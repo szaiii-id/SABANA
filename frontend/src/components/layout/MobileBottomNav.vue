@@ -16,7 +16,7 @@
     <button
       type="button"
       :aria-expanded="sidebarOpen"
-      aria-label="Buka atau tutup menu navigasi"
+      aria-label="Lainnya: buka atau tutup menu navigasi"
       :class="itemClass('')"
       @click="toggleSidebar"
     >
