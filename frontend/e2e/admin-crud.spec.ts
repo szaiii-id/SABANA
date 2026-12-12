@@ -92,18 +92,25 @@ test.describe('Admin CRUD penuh (E2E)', () => {
 
     await page.getByRole('button', { name: /simpan akun/i }).click()
     await dismissSuccessModal(page)
-    const row = page.locator('tr', { hasText: uniqueName }).first()
+    // Mobile (<md) renders accounts as cards with aria-labelled buttons;
+    // desktop keeps the table with title-only icon buttons.
+    const isMobile = (page.viewportSize()?.width ?? 1280) < 768
+    const row = isMobile
+      ? page.locator('article', { hasText: uniqueName }).first()
+      : page.locator('tr', { hasText: uniqueName }).first()
+    const byAction = (label: string) =>
+      isMobile ? row.getByRole('button', { name: new RegExp(label, 'i') }) : row.getByTitle(label)
     await expect(row).toBeVisible()
 
-    await row.getByTitle('Nonaktifkan').click()
+    await byAction('Nonaktifkan').click()
     await page.getByRole('button', { name: /ya, nonaktifkan/i }).click()
-    await expect(row.getByTitle('Aktifkan')).toBeVisible()
+    await expect(byAction('Aktifkan')).toBeVisible()
 
     // A success modal overlays the page after each account action.
     await dismissSuccessModal(page)
 
-    await row.getByTitle('Aktifkan').click()
-    await expect(row.getByTitle('Nonaktifkan')).toBeVisible()
+    await byAction('Aktifkan').click()
+    await expect(byAction('Nonaktifkan')).toBeVisible()
     await dismissSuccessModal(page)
   })
 })

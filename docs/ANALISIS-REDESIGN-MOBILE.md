@@ -1,6 +1,8 @@
 # Analisis Redesign Mobile SABANA
 
 **Status:** Analisis — perbaikan mobile pada dokumen ini telah diimplementasikan di branch `feat/mobile-redesign` (drawer + bottom nav, kartu mobile verifikasi, sticky action bar wizard, kontras/tipografi, emoji → Heroicons). Desktop tidak diubah.
+
+> **Addendum putaran 2 (13 Des 2026, branch `feat/mobile-polish-round2`):** seluruh tabel admin menjadi kartu di mobile (matriks SPK tetap scroll dengan hint), skala teks mobile diturunkan di landing/dashboard/SPK, header Evaluasi dan kartu Riwayat ditata ulang, layar sukses diperkecil proporsinya dengan kode lacak satu baris, navbar mobile memakai pola hamburger-kiri/logo-tengah/aksi-kanan, badge dekoratif tanpa fungsi dihapus, permukaan konten mobile menjadi 1 box, dan label workspace admin kini Bahasa Indonesia.
 **Tanggal:** 12 Desember 2026
 **Cakupan:** Tampilan mobile (`< lg`). Desktop/laptop dipertahankan apa adanya, kecuali penggantian emoji menjadi ikon yang justru membuat desktop lebih konsisten.
 **Bukti visual:** 62 screenshot mobile di `docs/screenshots/mobile/` (Pixel-width, full-page) dan 59 screenshot laptop di `docs/screenshots/laptop/`.

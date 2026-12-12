@@ -36,10 +36,10 @@
           <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
           <h1 class="text-3xl font-black tracking-tighter leading-none">Riwayat Pendaftaran</h1>
         </div>
-        <div class="bg-white px-5 py-3 rounded-2xl border border-sand-soft flex items-center gap-4 shadow-sm">
-          <div class="text-right">
+        <div class="flex items-center justify-between gap-4 rounded-2xl border border-sand-soft bg-white px-5 py-3 shadow-sm sm:justify-start">
+          <div>
             <p class="text-xs font-black text-brown uppercase tracking-widest">Total Program</p>
-            <p class="text-lg font-black text-primary-light leading-none">{{ submissions.length }}</p>
+            <p class="mt-0.5 text-xl font-black leading-none text-primary-light tabular-nums">{{ submissions.length }}</p>
           </div>
           <div class="w-10 h-10 bg-primary-light rounded-xl flex items-center justify-center text-white">
             <InboxStackIcon class="w-5 h-5" />
@@ -73,10 +73,8 @@
               </div>
               
               <div class="min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-primary-light/40 group-hover:bg-emerald-500 transition-colors"></span>
-                  <p class="text-xs font-black text-brown uppercase tracking-[0.3em] truncate">Resmi Sabana</p>
-                  <span v-if="item.current_status === 'evaluation_pending'" 
+                <div class="mb-1 flex flex-wrap items-center gap-2">
+                  <span v-if="item.current_status === 'evaluation_pending'"
                     class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-black uppercase tracking-wider animate-pulse">
                     Evaluasi
                   </span>
@@ -84,9 +82,14 @@
                     class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-black uppercase tracking-wider">
                     Revisi
                   </span>
-                  <span v-if="item.current_status === 'completed'" 
+                  <span v-if="item.current_status === 'completed'"
                     class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-black uppercase tracking-wider">
                     Disalurkan
+                  </span>
+                  <span v-else-if="item.current_status !== 'evaluation_pending' && item.current_status !== 'needs_revision'"
+                    :class="getStatusConfig(item.current_status).color"
+                    class="rounded-full border px-2 py-0.5 text-xs font-black uppercase tracking-wider">
+                    {{ item.current_status_label }}
                   </span>
                 </div>
                 <h3 class="text-lg font-black tracking-tight group-hover:text-primary-light transition-colors truncate">
@@ -98,19 +101,15 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-stone-50">
-              <div class="text-left md:text-right shrink-0">
-                <p class="text-xs font-black text-brown/50 uppercase tracking-widest mb-1">Status</p>
-                <div :class="getStatusConfig(item.current_status).color" class="px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all">
-                  {{ item.current_status_label }}
-                </div>
-              </div>
+            <div class="flex items-center justify-between gap-3 border-t border-stone-50 pt-4 md:justify-end md:border-t-0 md:pt-0">
+              <span class="text-xs font-black uppercase tracking-widest text-brown/50 md:hidden">Aksi</span>
               
               <div class="flex items-center gap-2 shrink-0">
                   <!-- Batalkan Berkas -->
                   <button 
                     v-if="item.current_status === 'pending' || item.current_status === 'needs_revision'"
                     @click.stop="openDeleteModal(item.registration_number)"
+                    aria-label="Batalkan berkas"
                     title="Batalkan Berkas"
                     class="w-11 h-11 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-all flex items-center justify-center">
                     <TrashIcon class="w-5 h-5" />
@@ -126,7 +125,8 @@
                   </button>
 
                   <!-- Action Button -->
-                  <button @click="handleAction(item)" 
+                  <button @click="handleAction(item)"
+                    :aria-label="`Buka detail ${item.program_name || 'pengajuan'}`"
                     :class="[
                       'w-11 h-11 rounded-xl transition-all flex items-center justify-center shadow-md',
                       item.current_status === 'evaluation_pending'

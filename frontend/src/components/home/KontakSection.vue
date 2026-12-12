@@ -41,7 +41,7 @@
       
       <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-20 gap-8">
         <div class="max-w-3xl">
-          <h2 class="text-6xl md:text-8xl font-[1000] text-primary-light uppercase italic tracking-tighter leading-[0.85] mb-6">
+          <h2 class="text-5xl sm:text-6xl md:text-8xl font-[1000] text-primary-light uppercase italic tracking-tighter leading-[0.9] mb-6">
             Layanan <br/> <span class="text-gold-text">Aspirasi</span>
           </h2>
           <p class="text-gray-700 font-bold text-xl leading-relaxed">
@@ -49,10 +49,6 @@
           </p>
         </div>
         
-        <div class="flex items-center gap-4 bg-primary-light/10 backdrop-blur-md px-6 py-4 rounded-3xl border border-primary-light/20">
-          <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.8)]"></div>
-          <span class="text-xs font-black text-primary-light uppercase tracking-[0.15em]">Layanan Digital Aktif 24 Jam</span>
-        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">

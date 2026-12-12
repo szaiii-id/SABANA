@@ -74,7 +74,17 @@ watch(() => [props.villageId, props.districtId], fetchData)
           <div v-if="recentCitizens.length === 0" class="text-center py-8">
             <p class="text-sage text-sm">Belum ada warga terdaftar</p>
           </div>
-          <table v-else class="w-full text-sm">
+          <template v-else>
+          <ul class="divide-y divide-[#F0E8DA] md:hidden">
+            <li v-for="citizen in recentCitizens" :key="`m-${citizen.nik}`" class="py-3">
+              <p class="truncate text-sm font-bold text-primary">{{ citizen.full_name }}</p>
+              <p class="mt-0.5 flex items-center justify-between gap-3 text-xs text-sage">
+                <span class="tabular-nums">{{ citizen.nik }}</span>
+                <span class="shrink-0 tabular-nums">{{ citizen.created_at }}</span>
+              </p>
+            </li>
+          </ul>
+          <table class="hidden w-full text-sm md:table">
             <thead>
               <tr class="border-b border-sand">
                 <th class="text-left py-2 text-xs uppercase text-sage font-bold">NIK</th>
@@ -90,6 +100,7 @@ watch(() => [props.villageId, props.districtId], fetchData)
               </tr>
             </tbody>
           </table>
+          </template>
         </div>
       </div>
     </template>

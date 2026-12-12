@@ -105,7 +105,26 @@ onUnmounted(() => {
   window.removeEventListener('admin-profile-updated', handleProfileUpdated);
 });
 
+const ROUTE_LABELS: Record<string, string> = {
+  'admin.dashboard': 'Dashboard',
+  'admin.spk': 'SPK',
+  'admin.programs': 'Program',
+  'admin.verifications': 'Verifikasi',
+  'admin.verifications.detail': 'Detail Verifikasi',
+  'admin.citizen-registration': 'Pendaftaran Warga',
+  'admin.citizen-registration.detail': 'Detail Warga',
+  'admin.citizen-assistance': 'Ajukan Bantuan',
+  'admin.disbursements': 'Penyaluran',
+  'admin.evaluations': 'Evaluasi',
+  'admin.activity-logs': 'Log Aktivitas',
+  'admin.reports': 'Laporan',
+  'admin.accounts': 'Kelola Akun',
+  'admin.profile': 'Profil',
+  'admin.login': 'Login',
+};
+
 const currentRouteName = computed(() => {
-  return typeof route.name === 'string' ? route.name.split('.').pop()?.toUpperCase() : 'DASHBOARD';
+  if (typeof route.name !== 'string') return 'Dashboard';
+  return ROUTE_LABELS[route.name] ?? route.name.split('.').pop()?.toUpperCase() ?? 'Dashboard';
 });
 </script>

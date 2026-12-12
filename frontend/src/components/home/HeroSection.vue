@@ -6,11 +6,6 @@
         
         <div class="lg:col-span-7 flex flex-col items-start text-left">
           
-          <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-primary-light/10 border border-primary-light/20 mb-8 backdrop-blur-sm shadow-sm hover:bg-primary-light/20 transition-colors cursor-default">
-            <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]"></span>
-            <span class="text-xs font-black text-primary-light uppercase tracking-[0.2em]">Portal Resmi Terintegrasi</span>
-          </div>
-
           <h1 class="text-balance text-[2.75rem] leading-[0.95] sm:text-6xl md:text-[6rem] lg:text-[7rem] font-[1000] text-primary-light uppercase tracking-tighter lg:leading-[0.85] mb-6 drop-shadow-sm">
             Keadilan <br/>
             <span class="text-gold-text italic">Untuk Banua.</span>
@@ -48,41 +43,6 @@
           <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border-2 border-dashed border-primary-light/20 rounded-full animate-[spin_60s_linear_infinite] -z-10"></div>
           <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-gold/30 rounded-full animate-[spin_40s_linear_infinite_reverse] -z-10"></div>
 
-          <div class="absolute top-10 right-0 w-72 bg-white/60 backdrop-blur-2xl p-6 rounded-3xl border border-white/80 shadow-2xl z-20 hover:-translate-y-2 transition-transform duration-500">
-            <div class="flex items-center gap-4 mb-3">
-              <div class="w-12 h-12 bg-primary-light rounded-xl flex items-center justify-center text-white shadow-lg"><ShieldCheckIcon class="w-6 h-6" aria-hidden="true" /></div>
-              <div>
-                <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Enkripsi Sistem</p>
-                <p class="text-sm font-black text-primary-light uppercase">Privasi NIK Aman</p>
-              </div>
-            </div>
-            <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-              <div class="w-full h-full bg-primary-light"></div>
-            </div>
-          </div>
-
-          <div class="absolute top-1/3 -left-10 w-80 bg-primary-light text-white p-6 rounded-3xl shadow-2xl shadow-primary-light/30 z-30 hover:-translate-y-2 transition-transform duration-500">
-            <div class="flex justify-between items-center mb-4">
-              <span class="text-xs font-black uppercase tracking-[0.2em]">Status Algoritma</span>
-              <span class="flex h-3 w-3 relative">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-              </span>
-            </div>
-            <p class="text-xl font-black italic tracking-tight mb-1">Verifikasi Objektif</p>
-            <p class="text-xs font-bold">Menghitung kelayakan secara otomatis.</p>
-          </div>
-
-          <div class="absolute bottom-10 right-10 w-64 bg-white/60 backdrop-blur-2xl p-6 rounded-3xl border border-white/80 shadow-2xl z-10 hover:translate-y-2 transition-transform duration-500">
-            <div class="flex items-center gap-4">
-              <div class="w-12 h-12 bg-gold rounded-xl flex items-center justify-center text-white shadow-lg"><FlagIcon class="w-6 h-6" aria-hidden="true" /></div>
-              <div>
-                <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Akurasi Data</p>
-                <p class="text-sm font-black text-gold-text uppercase">Tepat Sasaran</p>
-              </div>
-            </div>
-          </div>
-
         </div>
 
       </div>
@@ -91,7 +51,6 @@
 </template>
 
 <script setup lang="ts">
-import { FlagIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline';
 // Fungsi untuk smooth scroll ke Panduan
 const scrollToSection = (id: string) => {
   const element = document.getElementById(id);

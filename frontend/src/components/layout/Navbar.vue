@@ -2,14 +2,14 @@
   <div class="fixed top-0 left-0 w-full z-50 flex justify-center p-6">
     <nav 
       :class="[
-        'relative flex items-center justify-between shadow-xl border transition-all duration-500',
+        'relative grid grid-cols-[1fr_auto_1fr] items-center shadow-xl border transition-all duration-500 md:flex md:justify-between',
         'w-full max-w-[1100px] h-16 rounded-2xl md:rounded-full px-4 md:px-8',
         isScrolled 
           ? 'bg-primary-light/90 backdrop-blur-md border-white/20 shadow-primary-light/20' 
           : 'bg-white/90 backdrop-blur-md border-gold/30'
       ]"
     >
-      <router-link to="/" class="flex items-center group">
+      <router-link to="/" class="order-2 flex items-center group justify-self-center md:order-none md:justify-self-auto">
         <span 
           :class="[
             'font-black italic tracking-tighter text-xl transition-colors',
@@ -42,7 +42,7 @@
 
       <button
         type="button"
-        class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-gold text-primary-light"
+        class="md:hidden order-1 w-10 h-10 flex items-center justify-center justify-self-start rounded-xl border border-gold text-primary-light"
         :aria-expanded="menuOpen"
         aria-label="Buka atau tutup menu"
         @click="menuOpen = !menuOpen"
@@ -55,7 +55,7 @@
       <router-link
         :to="{ name: 'login' }"
         :class="[
-          'px-6 py-2 text-sm font-bold rounded-full transition-all duration-300 shadow-md active:scale-95',
+          'order-3 justify-self-end md:order-none px-5 md:px-6 py-2 text-sm font-bold rounded-full transition-all duration-300 shadow-md active:scale-95',
           isScrolled 
             ? 'bg-gold text-white hover:bg-white hover:text-primary-light' 
             : 'bg-primary-light text-white hover:bg-gold'

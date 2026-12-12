@@ -2,7 +2,7 @@
   <div class="flex flex-col h-full px-4 md:px-6 py-6">
     <!-- Welcome Section -->
     <div class="mb-8">
-      <h2 class="text-4xl font-black text-primary tracking-tight">Selamat Datang, {{ adminFirstName }}</h2>
+      <h2 class="text-balance text-3xl font-black text-primary tracking-tight lg:text-4xl">Selamat Datang, {{ adminFirstName }}</h2>
       <p class="text-sage font-medium mt-2 text-lg">Pusat kendali operasi penyaluran bantuan sosial SABANA Center.</p>
     </div>
 
@@ -151,18 +151,18 @@
           <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
           <div class="relative z-10">
             <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
-            <h3 class="text-5xl font-black tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
+            <h3 class="text-4xl font-black tabular-nums lg:text-5xl tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
             <p class="text-white/60 text-xs mt-2 font-medium">Menunggu diproses</p>
           </div>
         </div>
         <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
-          <h3 class="text-5xl font-black text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
+          <h3 class="text-4xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Program berjalan</p>
         </div>
         <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
-          <h3 class="text-5xl font-black text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
+          <h3 class="text-4xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Semua pengajuan</p>
         </div>
       </div>

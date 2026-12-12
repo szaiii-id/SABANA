@@ -44,7 +44,7 @@ const formatCurrency = (amount: number | null) => {
     
     <div class="mb-10 text-center">
       <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em] mb-2">Program Bantuan Aktif</p>
-      <h3 class="text-4xl font-black text-primary tracking-tight leading-none mb-2">Pilih Bantuan</h3>
+      <h3 class="text-3xl font-black text-primary tracking-tight leading-none mb-2 lg:text-4xl">Pilih Bantuan</h3>
       <p class="text-brown/50 text-xs font-medium max-w-md mx-auto leading-relaxed">
         Temukan program yang sesuai dengan kondisi Anda. Data dijamin aman.
       </p>

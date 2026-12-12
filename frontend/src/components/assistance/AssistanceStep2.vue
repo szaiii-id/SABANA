@@ -132,10 +132,6 @@ const tabs = [
   <div class="animate-fade-in">
     
     <div class="mb-8 text-center">
-      <div class="inline-flex items-center gap-2 px-4 py-2 bg-[#FDF8F1] rounded-full mb-4">
-        <span class="w-2 h-2 bg-primary-light rounded-full animate-pulse"></span>
-        <span class="text-xs font-black text-primary-light uppercase tracking-[0.3em]">Langkah 2 dari 3</span>
-      </div>
       <h3 class="text-2xl font-black text-primary tracking-tight">Lengkapi Data</h3>
       <p class="text-brown/50 text-xs font-medium mt-1">Pastikan semua informasi terisi dengan benar.</p>
     </div>

@@ -6,7 +6,7 @@ import type { AssistanceProgramSchema, AssistanceSubmissionPayload } from '../..
 import AssistanceStep1 from '../../components/assistance/AssistanceStep1.vue';
 import AssistanceStep2 from '../../components/assistance/AssistanceStep2.vue';
 import AssistanceStep3 from '../../components/assistance/AssistanceStep3.vue';
-import { CheckBadgeIcon, RocketLaunchIcon, ArrowPathIcon } from '@heroicons/vue/24/solid';
+import { CheckBadgeIcon, RocketLaunchIcon } from '@heroicons/vue/24/solid';
 
 const { 
   submitAssistance, fetchPrograms, fetchRegencies, fetchDistricts, fetchVillages,
@@ -128,23 +128,23 @@ const displayHeaderTitle = computed(() => {
   <div class="min-h-screen bg-[#F8FAFC] p-4 md:p-8 font-sans antialiased text-slate-900">
     
     <div v-if="isSuccess" class="max-w-4xl mx-auto mt-6">
-      <div class="bg-white rounded-[3rem] overflow-hidden shadow-2xl shadow-slate-200 border border-white">
-        <div class="bg-primary-light p-12 text-center text-white relative">
+      <div class="overflow-hidden rounded-3xl border border-white bg-white shadow-2xl shadow-slate-200 lg:rounded-[3rem]">
+        <div class="relative bg-primary-light p-6 text-center text-white sm:p-12">
           <div class="relative z-10">
-            <CheckBadgeIcon class="w-20 h-20 text-emerald-400 mx-auto mb-4 drop-shadow-lg" />
-            <h2 class="text-4xl font-black mb-2 italic">BERHASIL TERKIRIM!</h2>
-            <p class="text-emerald-100/80 font-medium">Data Anda sedang masuk dalam sistem antrian verifikasi</p>
+            <CheckBadgeIcon class="mx-auto mb-3 h-14 w-14 text-emerald-400 drop-shadow-lg sm:h-20 sm:w-20 sm:mb-4" aria-hidden="true" />
+            <h2 class="text-balance text-2xl font-black sm:text-4xl">Berhasil terkirim</h2>
+            <p class="mt-1 font-medium text-emerald-100/80">Data Anda sedang masuk dalam antrean verifikasi.</p>
           </div>
           <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 -mr-20 -mt-20 rounded-full blur-3xl"></div>
         </div>
 
-        <div class="p-8 md:p-12">
-          <div class="flex flex-col items-center mb-12 text-center">
-             <span class="text-xs font-black text-slate-400 uppercase tracking-[0.3em] mb-4">Kode Lacak Registrasi</span>
-             <div class="bg-slate-50 border-2 border-dashed border-slate-200 px-12 py-6 rounded-3xl group transition-all hover:border-primary-light">
-                <span class="text-4xl md:text-6xl font-black text-slate-800 tracking-widest font-mono">{{ registrationNumber }}</span>
+        <div class="p-5 sm:p-8 md:p-12">
+          <div class="mb-8 flex flex-col items-center text-center sm:mb-12">
+             <span class="mb-3 text-xs font-black uppercase tracking-[0.2em] text-slate-500">Kode lacak registrasi</span>
+             <div class="w-full max-w-md rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 transition-colors hover:border-primary-light sm:py-6">
+                <span class="font-mono text-[clamp(1.3rem,6.5vw,2rem)] font-black tracking-[0.12em] text-slate-800 md:text-5xl">{{ registrationNumber }}</span>
              </div>
-             <p class="mt-4 text-xs text-slate-400">Silakan tangkap layar (screenshot) halaman ini sebagai bukti.</p>
+             <p class="mt-3 text-xs text-slate-500">Simpan atau tangkap layar halaman ini sebagai bukti.</p>
           </div>
 
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
@@ -156,7 +156,7 @@ const displayHeaderTitle = computed(() => {
             </div>
           </div>
 
-          <button @click="$router.push({ name: 'history' })" class="w-full py-5 bg-slate-900 text-white rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-primary-light transition-all shadow-xl shadow-slate-200">
+          <button @click="$router.push({ name: 'history' })" class="min-h-11 w-full rounded-[1.5rem] bg-slate-900 px-4 py-4 text-center text-sm font-black tracking-wide text-white shadow-xl shadow-slate-200 transition-colors hover:bg-primary-light sm:py-5">
             Lihat Riwayat Sekarang
           </button>
         </div>
@@ -230,10 +230,6 @@ const displayHeaderTitle = computed(() => {
               <span class="font-black text-slate-800 text-sm tracking-tight">SABANA</span>
               <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
               <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Sarana Bantuan Anak Banua</span>
-           </div>
-           <div class="flex items-center gap-1 text-xs font-bold text-slate-400">
-              <ArrowPathIcon class="w-3 h-3" />
-              Sistem Terenkripsi End-to-End
            </div>
         </div>
       </div>

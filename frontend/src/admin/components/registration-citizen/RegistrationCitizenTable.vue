@@ -22,7 +22,55 @@
       <p class="text-sm text-sage mt-1">Klik "Daftarkan Warga" untuk menambahkan.</p>
     </div>
 
-    <div v-else class="overflow-x-auto">
+    <!-- Mobile: card list (table is desktop-only) -->
+    <template v-else>
+    <div class="divide-y divide-sand/40 md:hidden">
+      <article v-for="citizen in citizens" :key="`m-${citizen.id}`" class="space-y-3 p-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-light text-base font-black text-white shadow-md">
+            {{ citizen.full_name?.charAt(0).toUpperCase() || 'W' }}
+          </div>
+          <div class="min-w-0">
+            <router-link
+              :to="{ name: 'admin.citizen-registration.detail', params: { id: citizen.id } }"
+              class="block truncate text-sm font-bold text-[#1F2937]"
+            >
+              {{ citizen.full_name }}
+            </router-link>
+            <p class="mt-0.5 text-xs font-medium text-sage tabular-nums">{{ citizen.nik }}</p>
+          </div>
+        </div>
+        <dl class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-cream px-3 py-2">
+            <dt class="font-black uppercase tracking-wide text-sage">No. KK</dt>
+            <dd class="mt-0.5 font-bold text-[#4A3728] tabular-nums">{{ citizen.family_card_number }}</dd>
+          </div>
+          <div class="rounded-xl bg-cream px-3 py-2">
+            <dt class="font-black uppercase tracking-wide text-sage">WhatsApp</dt>
+            <dd class="mt-0.5 font-bold tabular-nums" :class="citizen.whatsapp_number ? 'text-primary' : 'text-sage/70'">{{ citizen.whatsapp_number || '—' }}</dd>
+          </div>
+        </dl>
+        <div class="flex gap-2">
+          <button type="button" @click="$emit('edit', citizen)" class="min-h-11 flex-1 rounded-xl bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-700 transition-colors hover:bg-amber-500 hover:text-white">Edit</button>
+          <router-link
+            :to="{ name: 'admin.citizen-registration.detail', params: { id: citizen.id } }"
+            class="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-cream px-4 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white"
+          >
+            Detail
+          </router-link>
+          <button
+            v-if="citizen.whatsapp_number"
+            type="button"
+            @click="requestResendPin(citizen)"
+            class="min-h-11 flex-1 rounded-xl bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-500 hover:text-white"
+          >
+            Kirim PIN
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-cream text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
@@ -85,8 +133,9 @@
         </tbody>
       </table>
     </div>
+    </template>
 
-    <div v-if="!loading && citizens.length > 0" class="px-8 py-4 border-t border-sand bg-cream/50 flex items-center justify-between">
+    <div v-if="!loading && citizens.length > 0" class="px-4 sm:px-8 py-4 border-t border-sand bg-cream/50 flex items-center justify-between">
       <span class="text-xs font-medium text-sage">
         Total <span class="font-bold text-primary">{{ total }}</span> warga
       </span>
@@ -94,14 +143,14 @@
         <button 
           :disabled="currentPage <= 1" 
           @click="$emit('pageChange', currentPage - 1)" 
-          class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
+          class="min-h-11 px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
           :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
         >Prev</button>
         <span class="text-xs font-bold text-primary">{{ currentPage }} / {{ totalPages || 1 }}</span>
         <button 
           :disabled="currentPage >= totalPages" 
           @click="$emit('pageChange', currentPage + 1)" 
-          class="px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
+          class="min-h-11 px-4 py-2 text-xs font-bold rounded-xl transition-colors" 
           :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'"
         >Next</button>
       </div>

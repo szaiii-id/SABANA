@@ -1,8 +1,9 @@
 <!-- src/admin/components/spk/SpkDecisionMatrix.vue -->
 <template>
   <div>
+    <p class="px-4 pt-3 text-xs font-bold text-sage md:hidden">Geser tabel untuk melihat semua kolom.</p>
     <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse">
+      <table class="w-full min-w-[640px] text-left border-collapse">
         <thead>
           <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-4 py-3">No</th>

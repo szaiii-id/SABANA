@@ -25,7 +25,7 @@ defineProps<{
     >
       {{ title }}
     </p>
-    <h3 class="text-5xl font-black tracking-tight">{{ value }}</h3>
+    <h3 class="text-4xl font-black tracking-tight tabular-nums lg:text-5xl">{{ value }}</h3>
     <p
       :class="[
         'text-xs mt-2 font-medium',

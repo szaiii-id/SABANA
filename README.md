@@ -29,6 +29,60 @@
 
 Tampilan mobile memakai navigasi bawah dan drawer untuk tugas harian warga dan petugas. Rinciannya ada di [docs/ANALISIS-REDESIGN-MOBILE.md](docs/ANALISIS-REDESIGN-MOBILE.md).
 
+### Fitur dalam gambar
+
+**Warga** — dashboard dengan status pengajuan terbaru, memilih program bantuan, dan riwayat dengan bukti penyaluran. Versi mobile memakai bottom navigation untuk tugas yang paling sering dibuka.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-dashboard-warga.jpg" alt="Dashboard warga di desktop" width="100%"><br>
+      <sub>Dashboard warga — desktop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-mobile-dashboard.jpg" alt="Dashboard warga di mobile" width="100%"><br>
+      <sub>Dashboard warga — mobile</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-pilih-program.jpg" alt="Memilih program bantuan" width="100%"><br>
+      <sub>Memilih program bantuan — desktop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-mobile-riwayat.jpg" alt="Riwayat pengajuan di mobile" width="100%"><br>
+      <sub>Riwayat &amp; bukti penyaluran — mobile</sub>
+    </td>
+  </tr>
+</table>
+
+**Admin dan petugas** — antrean verifikasi dengan skor SMART dan pencarian wilayah, lalu penyaluran tunai/transfer. Di mobile antrean tampil sebagai kartu, bukan tabel yang harus digeser.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-admin-verifikasi.jpg" alt="Antrean verifikasi admin di desktop" width="100%"><br>
+      <sub>Antrean verifikasi — desktop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-mobile-verifikasi.jpg" alt="Antrean verifikasi di mobile" width="100%"><br>
+      <sub>Antrean verifikasi — mobile</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-admin-penyaluran.jpg" alt="Penyaluran bantuan di desktop" width="100%"><br>
+      <sub>Penyaluran bantuan — desktop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/fitur-mobile-penyaluran.jpg" alt="Penyaluran bantuan di mobile" width="100%"><br>
+      <sub>Penyaluran bantuan — mobile</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>Seluruh screenshot memakai data demo dari seeder pengembangan (`E2eSeeder`), bukan data warga asli.</sub>
+
 ## Mulai cepat
 
 Butuh Docker. Tidak perlu PHP, Node, atau Python di mesin host untuk menjalankan stack penuh.
