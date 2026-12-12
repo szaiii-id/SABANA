@@ -29,6 +29,7 @@ final class HealthCheckCommand extends Command
             'database' => $this->checkDatabase(...),
             'outbox' => $this->checkOutbox(...),
             'failed_jobs' => $this->checkFailedJobs(...),
+            'sentry' => $this->checkSentry(...),
         ];
 
         if (! $this->option('skip-external')) {
@@ -50,6 +51,24 @@ final class HealthCheckCommand extends Command
         }
 
         return $healthy ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Production must have error reporting wired up: a missing Sentry DSN
+     * means production errors are only visible in server logs (A09). The
+     * check is informational outside production so local/CI stay green.
+     */
+    private function checkSentry(): ?string
+    {
+        if (config('app.env') !== 'production') {
+            return 'not required outside production';
+        }
+
+        if (! config('sentry.dsn')) {
+            throw new \RuntimeException('SENTRY_LARAVEL_DSN is not set; production errors will not be reported');
+        }
+
+        return 'configured';
     }
 
     private function checkDatabase(): ?string

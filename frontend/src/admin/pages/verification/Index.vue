@@ -3,13 +3,13 @@
     
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
       <div>
-        <p class="text-[#2D6A4F] font-black text-[8px] uppercase tracking-[0.3em] mb-1">Sistem Verifikasi</p>
+        <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.3em] mb-1">Sistem Verifikasi</p>
         <h2 class="text-2xl font-black text-[#1B4332] tracking-tight leading-none">Antrean Verifikasi</h2>
         <p class="text-[#6B705C] font-medium mt-0.5 text-xs">Tinjau dan proses pengajuan bantuan warga berdasarkan prioritas.</p>
       </div>
       <div class="flex items-center gap-3 bg-[#FAF6F0] px-4 py-2.5 rounded-2xl border border-[#E8D5C4]">
         <div class="text-right">
-          <p class="text-[7px] font-black text-[#8B5E3C] uppercase tracking-widest">{{ summaryLabel }}</p>
+          <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">{{ summaryLabel }}</p>
           <p class="text-lg font-black text-[#1B4332] leading-none">{{ total }}</p>
         </div>
         <div class="w-8 h-8 rounded-lg flex items-center justify-center" :class="summaryBadgeColor">

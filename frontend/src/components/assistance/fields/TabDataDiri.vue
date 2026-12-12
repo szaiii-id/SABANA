@@ -12,12 +12,12 @@
         
         <!-- Label + Badge Revisi -->
         <div class="flex items-center gap-2 px-1">
-          <label :for="'input-' + input.key" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em]">
+          <label :for="'input-' + input.key" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em]">
             {{ input.label }}
           </label>
           <span 
             v-if="revisionItems?.includes(input.key)" 
-            class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-[9px] font-bold animate-pulse"
+            class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-bold animate-pulse"
           >
             ⚠ Perlu Diperbaiki
           </span>
@@ -111,7 +111,7 @@
         />
 
         <!-- Error -->
-        <p v-if="errors[input.key]" class="text-[9px] font-bold text-red-500 px-1" role="alert">{{ errors[input.key] }}</p>
+        <p v-if="errors[input.key]" class="text-xs font-bold text-red-500 px-1" role="alert">{{ errors[input.key] }}</p>
       </div>
     </div>
   </div>

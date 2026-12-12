@@ -16,7 +16,7 @@
 
     <div v-else-if="!accounts.length" class="py-16 text-center">
       <div class="w-20 h-20 bg-[#FAF6F0] rounded-3xl flex items-center justify-center mx-auto mb-4">
-        <svg class="w-10 h-10 text-[#D4A373]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-10 h-10 text-gold-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
       </div>
@@ -46,7 +46,7 @@
                 <div class="min-w-0">
                   <p class="font-bold text-[#1F2937] text-sm truncate">
                     {{ account.name }}
-                    <span v-if="account.id === currentUserId" class="inline-block text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full ml-1.5 font-medium align-middle">Anda</span>
+                    <span v-if="account.id === currentUserId" class="inline-block text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full ml-1.5 font-medium align-middle">Anda</span>
                   </p>
                   <p class="text-xs text-[#6B705C] font-medium mt-0.5">{{ account.nip }}</p>
                 </div>
@@ -54,7 +54,7 @@
             </td>
 
             <td class="px-6 py-4">
-              <span :class="roleBadge(account.role)" class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide border whitespace-nowrap">
+              <span :class="roleBadge(account.role)" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wide border whitespace-nowrap">
                 {{ formatRole(account.role) }}
               </span>
             </td>

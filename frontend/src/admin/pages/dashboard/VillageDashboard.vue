@@ -77,9 +77,9 @@ watch(() => [props.villageId, props.districtId], fetchData)
           <table v-else class="w-full text-sm">
             <thead>
               <tr class="border-b border-[#E8D5C4]">
-                <th class="text-left py-2 text-[10px] uppercase text-[#6B705C] font-bold">NIK</th>
-                <th class="text-left py-2 text-[10px] uppercase text-[#6B705C] font-bold">Nama</th>
-                <th class="text-right py-2 text-[10px] uppercase text-[#6B705C] font-bold">Tanggal</th>
+                <th class="text-left py-2 text-xs uppercase text-[#6B705C] font-bold">NIK</th>
+                <th class="text-left py-2 text-xs uppercase text-[#6B705C] font-bold">Nama</th>
+                <th class="text-right py-2 text-xs uppercase text-[#6B705C] font-bold">Tanggal</th>
               </tr>
             </thead>
             <tbody>

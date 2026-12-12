@@ -23,7 +23,7 @@
       <aside v-if="isEditMode" class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="edit-alert-heading">
         <span class="text-amber-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">✎</span>
         <div>
-          <h3 id="edit-alert-heading" class="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
+          <h3 id="edit-alert-heading" class="text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
           <p class="text-xs font-bold text-amber-700 leading-relaxed">
             Masukkan kembali Nama Lengkap dan Nomor KK untuk memverifikasi identitas. Hanya nomor WhatsApp dan PIN yang akan diperbarui.
             <span v-if="oldWhatsappMasked" class="block mt-1">Nomor terdaftar saat ini: <strong>{{ oldWhatsappMasked }}</strong></span>
@@ -56,7 +56,7 @@
       <aside v-if="safeAuthError" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="error-alert-heading">
         <span class="text-red-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">⚠</span>
         <div>
-          <h3 id="error-alert-heading" class="text-[10px] font-black text-red-800 uppercase tracking-widest mb-1">Gagal Registrasi</h3>
+          <h3 id="error-alert-heading" class="text-xs font-black text-red-800 uppercase tracking-widest mb-1">Gagal Registrasi</h3>
           <p class="text-xs font-bold text-red-600 leading-relaxed">{{ safeAuthError }}</p>
         </div>
       </aside>
@@ -118,7 +118,7 @@
           type="password"
           :maxlength="6"
           input-class="text-center tracking-[0.5em] text-xl"
-          label-color="text-[#D4A373]"
+          label-color="text-gold-text"
           focus-color="focus:border-[#D4A373]"
           :error="errors.pin.isError"
           :error-message="errors.pin.message"
@@ -131,7 +131,7 @@
           type="password"
           :maxlength="6"
           input-class="text-center tracking-[0.5em] text-xl"
-          label-color="text-[#D4A373]"
+          label-color="text-gold-text"
           focus-color="focus:border-[#D4A373]"
           :error="errors.pin_confirmation.isError"
           :error-message="errors.pin_confirmation.message"
@@ -167,13 +167,13 @@
         <div class="flex-1">
           <label 
             for="agree-terms"
-            class="text-[10px] sm:text-[11px] font-medium text-gray-500 leading-relaxed cursor-pointer select-none block active:scale-[0.99] transition-transform duration-200" 
+            class="text-xs sm:text-xs font-medium text-gray-500 leading-relaxed cursor-pointer select-none block active:scale-[0.99] transition-transform duration-200" 
           >
             Saya menyatakan bahwa data kependudukan (NIK & No. KK) yang saya masukkan adalah <strong class="text-gray-700">benar dan milik saya pribadi</strong>. Saya mengizinkan SABANA untuk memprosesnya sesuai dengan 
             <a href="#" class="text-[#2D6A4F] hover:underline font-black whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-1 rounded" @click.stop>Kebijakan Privasi</a>.
           </label>
           <Transition enter-active-class="transition-all duration-200 ease-out" enter-from-class="transform -translate-y-1 opacity-0" enter-to-class="transform translate-y-0 opacity-100">
-            <p v-if="v$.agree_terms.$error" id="agree-terms-error" class="text-[10px] font-bold text-red-500 mt-2" role="alert">
+            <p v-if="v$.agree_terms.$error" id="agree-terms-error" class="text-xs font-bold text-red-500 mt-2" role="alert">
               Anda harus menyetujui syarat & ketentuan untuk melanjutkan.
             </p>
           </Transition>
@@ -192,7 +192,7 @@
       <button 
         type="button"
         @click="goBackToVerify"
-        class="text-xs font-bold text-gray-400 hover:text-[#D4A373] transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-[#D4A373] focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-400 hover:text-gold-text transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Verifikasi
       </button>
@@ -204,7 +204,7 @@
         Sudah terdaftar di SABANA? 
         <router-link 
           :to="{ name: 'login' }" 
-          class="text-[#D4A373] hover:text-[#2D6A4F] transition-colors ml-1 uppercase tracking-wider font-black focus-visible:ring-2 focus-visible:ring-[#D4A373] focus-visible:ring-offset-1 rounded"
+          class="text-gold-text hover:text-[#2D6A4F] transition-colors ml-1 uppercase tracking-wider font-black focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-1 rounded"
         >
           Masuk di sini
         </router-link>

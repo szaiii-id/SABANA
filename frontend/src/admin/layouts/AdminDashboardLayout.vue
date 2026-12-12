@@ -15,7 +15,7 @@
         <router-link :to="{ name: 'admin.dashboard' }" class="flex items-center justify-center">
           <div class="text-center leading-none">
             <h1 class="text-3xl font-black italic tracking-tight text-[#1B4332]">SABANA</h1>
-            <span class="block text-[10px] font-bold not-italic tracking-[0.2em] text-[#D4A373] mt-1 uppercase">Center</span>
+            <span class="block text-xs font-bold not-italic tracking-[0.2em] text-gold-text mt-1 uppercase">Center</span>
             <div class="mt-2 w-10 h-1 bg-gradient-to-r from-[#1B4332] to-[#D4A373] rounded-full mx-auto"></div>
           </div>
         </router-link>

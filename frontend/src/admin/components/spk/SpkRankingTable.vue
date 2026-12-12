@@ -25,25 +25,25 @@
             </td>
             <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">{{ row.name }}</td>
             <td class="px-4 py-3 text-center">
-              <span class="text-[10px] text-[#6B705C]">{{ getFormulaText(row) }}</span>
+              <span class="text-xs text-[#6B705C]">{{ getFormulaText(row) }}</span>
               <br>
               <span class="text-sm font-black" :class="scoreColor(row.total)">
                 {{ row.total ? (row.total * 100).toFixed(2) : '-' }}
               </span>
             </td>
             <td class="px-4 py-3 text-center">
-              <span :class="recommendationBadge(row.recommendation.color)" class="px-2 py-1 rounded-full text-[9px] font-bold uppercase">
+              <span :class="recommendationBadge(row.recommendation.color)" class="px-2 py-1 rounded-full text-xs font-bold uppercase">
                 {{ row.recommendation.label }}
               </span>
             </td>
             <td class="px-4 py-3 text-center">
-              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-[9px] font-bold uppercase">
+              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-xs font-bold uppercase">
                 {{ statusLabel(row.status) }}
               </span>
             </td>
             <td v-if="quota" class="px-4 py-3 text-center">
-              <span v-if="row.rank <= quota" class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-[9px] font-bold uppercase">Masuk</span>
-              <span v-else class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-[9px] font-bold uppercase">Tidak</span>
+              <span v-if="row.rank <= quota" class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">Masuk</span>
+              <span v-else class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold uppercase">Tidak</span>
             </td>
           </tr>
         </tbody>

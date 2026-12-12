@@ -51,13 +51,13 @@
         </svg>
         <div class="flex-grow">
           <h3
-            class="text-[10px] font-black uppercase tracking-widest mb-1"
+            class="text-xs font-black uppercase tracking-widest mb-1"
             :class="isSuccessMessage ? 'text-green-800' : 'text-amber-800'"
           >
             {{ isSuccessMessage ? 'Informasi' : 'Keamanan Sesi' }}
           </h3>
           <p
-            class="text-[11px] font-bold leading-relaxed"
+            class="text-xs font-bold leading-relaxed"
             :class="isSuccessMessage ? 'text-green-700' : 'text-amber-700'"
           >
             {{ sessionAlert }}
@@ -97,7 +97,7 @@
       <h1 class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-1">
         Selamat Datang
       </h1>
-      <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] leading-relaxed italic">
+      <p class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] leading-relaxed italic">
         Sarana Bantuan Anak Banua
       </p>
     </header>
@@ -115,7 +115,7 @@
       >
         <div
           v-if="safeAuthError"
-          class="p-4 rounded-2xl bg-red-50 text-red-700 text-[10px] font-black border border-red-100 uppercase tracking-wider text-center shadow-sm"
+          class="p-4 rounded-2xl bg-red-50 text-red-700 text-xs font-black border border-red-100 uppercase tracking-wider text-center shadow-sm"
           role="alert"
           aria-live="assertive"
         >
@@ -145,10 +145,10 @@
         <label
           for="nik-input"
           :class="[
-            'absolute left-5 top-4 text-[10px] font-black uppercase tracking-widest transition-all pointer-events-none',
+            'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all pointer-events-none',
             'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400',
-            'peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:bg-white peer-focus:px-2',
-            'peer-valid:-top-2.5 peer-valid:text-[10px] peer-valid:bg-white peer-valid:px-2',
+            'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-2',
+            'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-2',
             v$.nik.$error ? 'text-red-500' : 'text-[#2D6A4F]',
           ]"
         >
@@ -157,7 +157,7 @@
         <p
           v-if="v$.nik.$error"
           id="nik-error"
-          class="text-[10px] font-bold text-red-500 mt-2 ml-4 text-left"
+          class="text-xs font-bold text-red-500 mt-2 ml-4 text-left"
           role="alert"
         >
           {{ v$.nik.$errors[0].$message }}
@@ -187,11 +187,11 @@
         <label
           for="pin-input"
           :class="[
-            'absolute left-5 top-4 text-[10px] font-black uppercase tracking-widest transition-all pointer-events-none',
+            'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all pointer-events-none',
             'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400',
-            'peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:bg-white peer-focus:px-2',
-            'peer-valid:-top-2.5 peer-valid:text-[10px] peer-valid:bg-white peer-valid:px-2',
-            v$.pin.$error ? 'text-red-500' : 'text-[#D4A373]',
+            'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-2',
+            'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-2',
+            v$.pin.$error ? 'text-red-500' : 'text-gold-text',
           ]"
         >
           PIN Keamanan
@@ -199,7 +199,7 @@
         <p
           v-if="v$.pin.$error"
           id="pin-error"
-          class="text-[10px] font-bold text-red-500 mt-2 ml-4 text-left"
+          class="text-xs font-bold text-red-500 mt-2 ml-4 text-left"
           role="alert"
         >
           {{ v$.pin.$errors[0].$message }}
@@ -226,7 +226,7 @@
           </svg>
           <label
             for="remember-nik"
-            class="ml-3 text-[10px] font-black text-gray-400 uppercase tracking-widest cursor-pointer hover:text-[#2D6A4F] transition-colors"
+            class="ml-3 text-xs font-black text-gray-400 uppercase tracking-widest cursor-pointer hover:text-[#2D6A4F] transition-colors"
           >
             Ingat NIK Saya
           </label>
@@ -234,7 +234,7 @@
 
         <router-link
           :to="{ name: 'forgot-pin' }"
-          class="text-[10px] font-black text-gray-400 hover:text-[#D4A373] uppercase tracking-widest transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4A373] rounded-md px-2 py-1"
+          class="text-xs font-black text-gray-400 hover:text-gold-text uppercase tracking-widest transition-colors focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-2 py-1"
         >
           Lupa PIN?
         </router-link>
@@ -279,11 +279,11 @@
     </form>
 
     <footer class="mt-10 text-center pt-8 border-t border-gray-100">
-      <p class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em]">
+      <p class="text-xs font-bold text-gray-400 uppercase tracking-[0.15em]">
         Belum memiliki akun warga?
         <router-link
           :to="{ name: 'register' }"
-          class="text-[#D4A373] hover:text-[#2D6A4F] transition-colors ml-1 font-black focus:outline-none focus:ring-2 focus:ring-[#D4A373] rounded-md px-1"
+          class="text-gold-text hover:text-[#2D6A4F] transition-colors ml-1 font-black focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-1"
         >
           Daftar Sekarang
         </router-link>

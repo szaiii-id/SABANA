@@ -19,7 +19,7 @@
         <h2 class="text-3xl font-black text-[#081c15] tracking-tight mb-2">Verifikasi OTP</h2>
         <p class="text-gray-500 text-sm leading-relaxed font-medium">
           Masukkan 6 digit kode yang dikirim ke WhatsApp<br>
-          <span class="font-black text-[#D4A373] text-lg mt-1 block tracking-widest">{{ maskedWaNumber }}</span>
+          <span class="font-black text-gold-text text-lg mt-1 block tracking-widest">{{ maskedWaNumber }}</span>
         </p>
       </div>
 
@@ -78,7 +78,7 @@
           <button 
             type="button"
             @click="changePhoneNumber"
-            class="text-xs font-bold text-gray-400 hover:text-[#D4A373] transition-colors flex items-center gap-1"
+            class="text-xs font-bold text-gray-400 hover:text-gold-text transition-colors flex items-center gap-1"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -93,7 +93,7 @@
           @click="resendOtp"
           :disabled="timer > 0 || isResending"
           class="text-sm font-black transition-all duration-300 focus:outline-none tracking-wide"
-          :class="timer > 0 || isResending ? 'text-gray-400 cursor-not-allowed' : 'text-[#D4A373] hover:text-[#b88c60] hover:underline'"
+          :class="timer > 0 || isResending ? 'text-gray-400 cursor-not-allowed' : 'text-gold-text hover:text-[#b88c60] hover:underline'"
         >
           <span v-if="isResending" class="flex items-center">
             <svg class="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>

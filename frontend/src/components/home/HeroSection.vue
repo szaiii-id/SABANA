@@ -13,7 +13,7 @@
 
           <h1 class="text-[4rem] md:text-[6rem] lg:text-[7rem] font-[1000] text-[#2D6A4F] uppercase tracking-tighter leading-[0.85] mb-6 drop-shadow-sm">
             Keadilan <br/>
-            <span class="text-[#D4A373] italic">Untuk Banua.</span>
+            <span class="text-gold-text italic">Untuk Banua.</span>
           </h1>
 
           <div class="border-l-4 border-[#D4A373] pl-6 mb-10">
@@ -52,7 +52,7 @@
             <div class="flex items-center gap-4 mb-3">
               <div class="w-12 h-12 bg-[#2D6A4F] rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🛡️</div>
               <div>
-                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Enkripsi Sistem</p>
+                <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Enkripsi Sistem</p>
                 <p class="text-sm font-black text-[#2D6A4F] uppercase">Privasi NIK Aman</p>
               </div>
             </div>
@@ -77,8 +77,8 @@
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 bg-[#D4A373] rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🎯</div>
               <div>
-                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Akurasi Data</p>
-                <p class="text-sm font-black text-[#D4A373] uppercase">Tepat Sasaran</p>
+                <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Akurasi Data</p>
+                <p class="text-sm font-black text-gold-text uppercase">Tepat Sasaran</p>
               </div>
             </div>
           </div>

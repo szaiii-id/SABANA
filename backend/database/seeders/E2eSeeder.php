@@ -30,6 +30,21 @@ final class E2eSeeder extends Seeder
 
     public const ADMIN_PASSWORD = 'E2EPass123!';
 
+    /** Dev-only TOTP seed (base32 of the RFC 4226 test secret); helpers.ts mirrors it. */
+    public const ADMIN_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    /**
+     * WhatsApp number for seeded E2E citizens. Defaults to the project
+     * owner's number (082158935167) so no OTP can ever be delivered to a
+     * stranger; override locally with E2E_CITIZEN_WA_NUMBER. Combined with
+     * the FonnteService non-production guard and a paused queue during
+     * E2E runs, this keeps test traffic off real inboxes entirely.
+     */
+    public static function citizenWaNumber(): string
+    {
+        return (string) env('E2E_CITIZEN_WA_NUMBER', '6282158935167');
+    }
+
     public const CITIZEN_NIK = '6301010101010001';
 
     public const CITIZEN_PIN = '123456';
@@ -52,6 +67,15 @@ final class E2eSeeder extends Seeder
             ],
         );
 
+        // E2E admin is MFA-enrolled with the deterministic dev secret so the
+        // Playwright helper can complete the login challenge.
+        $admin->forceFill([
+            'totp_secret' => env('E2E_ADMIN_TOTP_SECRET', self::ADMIN_TOTP_SECRET),
+            'totp_confirmed_at' => now(),
+            'mfa_recovery_codes' => [],
+            'totp_last_counter' => null,
+        ])->save();
+
         $citizens = [];
 
         foreach (range(1, 8) as $index) {
@@ -62,7 +86,7 @@ final class E2eSeeder extends Seeder
                 [
                     'family_card_number' => sprintf('630101010101%04d', 1000 + $index),
                     'full_name' => 'E2E Warga '.$index,
-                    'whatsapp_number' => '62812345678'.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                    'whatsapp_number' => self::citizenWaNumber(),
                     'pin' => Hash::make(self::CITIZEN_PIN),
                     'is_verified' => true,
                     'temporary_pin' => null,
@@ -132,7 +156,7 @@ final class E2eSeeder extends Seeder
             [
                 'family_card_number' => '6301010101011009',
                 'full_name' => 'E2E Warga OTP',
-                'whatsapp_number' => '6281234567809',
+                'whatsapp_number' => self::citizenWaNumber(),
                 'pin' => Hash::make(self::CITIZEN_PIN),
                 'is_verified' => false,
                 'temporary_pin' => Hash::make('123456'),
@@ -146,7 +170,7 @@ final class E2eSeeder extends Seeder
             [
                 'family_card_number' => '6301010101011010',
                 'full_name' => 'E2E Warga Selesai',
-                'whatsapp_number' => '6281234567810',
+                'whatsapp_number' => self::citizenWaNumber(),
                 'pin' => Hash::make(self::CITIZEN_PIN),
                 'is_verified' => true,
                 'temporary_pin' => null,

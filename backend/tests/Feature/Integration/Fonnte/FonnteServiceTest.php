@@ -20,6 +20,13 @@ final class FonnteServiceTest extends TestCase
         parent::setUp();
         $this->service = new FonnteService;
         Http::preventStrayRequests(); // Cegah request beneran
+
+        // Outside production, sends only reach the allowlisted test target;
+        // these legacy cases exercise the real send path via that allowlist.
+        config([
+            'app.env' => 'testing',
+            'services.fonnte.test_target' => $this->testTarget,
+        ]);
     }
 
     protected function tearDown(): void
@@ -128,5 +135,45 @@ final class FonnteServiceTest extends TestCase
         Http::assertSent(function ($request) {
             return $request->hasHeader('Authorization');
         });
+    }
+
+    // ===== LOCAL/TEST GUARD (no real WA to strangers, no spam) =====
+
+    public function test_non_production_suppresses_send_to_non_allowlisted_target(): void
+    {
+        config(['services.fonnte.test_target' => '6282158935167']);
+        Http::fake([
+            'api.fonnte.com/*' => Http::response(['status' => true], 200),
+        ]);
+
+        $result = $this->service->sendMessage('6289999999999', 'OTP 123456');
+
+        $this->assertTrue($result);
+        Http::assertNothingSent();
+    }
+
+    public function test_non_production_suppresses_all_sends_without_allowlist(): void
+    {
+        config(['services.fonnte.test_target' => null]);
+        Http::fake([
+            'api.fonnte.com/*' => Http::response(['status' => true], 200),
+        ]);
+
+        $this->assertTrue($this->service->sendMessage($this->testTarget, 'OTP 123456'));
+        Http::assertNothingSent();
+    }
+
+    public function test_production_sends_regardless_of_allowlist(): void
+    {
+        config([
+            'app.env' => 'production',
+            'services.fonnte.test_target' => null,
+        ]);
+        Http::fake([
+            'api.fonnte.com/*' => Http::response(['status' => true], 200),
+        ]);
+
+        $this->assertTrue($this->service->sendMessage($this->testTarget, 'OTP 123456'));
+        Http::assertSentCount(1);
     }
 }

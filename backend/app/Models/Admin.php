@@ -26,6 +26,7 @@ class Admin extends Authenticatable
 
     protected $hidden = [
         'password', 'remember_token',
+        'totp_secret', 'mfa_recovery_codes', 'totp_last_counter',
     ];
 
     protected function casts(): array
@@ -34,7 +35,16 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'totp_secret' => 'encrypted',
+            'totp_confirmed_at' => 'datetime',
+            'mfa_recovery_codes' => 'array',
         ];
+    }
+
+    /** True once the admin has confirmed TOTP enrollment. */
+    public function hasMfaEnrolled(): bool
+    {
+        return $this->totp_confirmed_at !== null;
     }
 
     /*

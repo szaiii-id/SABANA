@@ -12,8 +12,8 @@
           <h3 class="text-xl font-black mb-2 tracking-tight">Batalkan Berkas?</h3>
           <p class="text-[#8B5E3C] text-xs mb-8 leading-relaxed font-medium">Data pendaftaran akan dihapus permanen dari sistem <span class="font-black text-[#2D6A4F]">SABANA</span>.</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="showDeleteModal = false" class="py-3 px-4 bg-stone-100 text-[#8B5E3C] font-black uppercase tracking-widest text-[9px] rounded-xl hover:bg-stone-200 transition-colors">Batal</button>
-            <button @click="executeDelete" :disabled="isDeleting" class="py-3 px-4 bg-red-500 text-white font-black uppercase tracking-widest text-[9px] rounded-xl shadow-lg shadow-red-200 hover:bg-red-600 transition-all flex items-center justify-center gap-2">
+            <button @click="showDeleteModal = false" class="py-3 px-4 bg-stone-100 text-[#8B5E3C] font-black uppercase tracking-widest text-xs rounded-xl hover:bg-stone-200 transition-colors">Batal</button>
+            <button @click="executeDelete" :disabled="isDeleting" class="py-3 px-4 bg-red-500 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-red-200 hover:bg-red-600 transition-all flex items-center justify-center gap-2">
               <ArrowPathIcon v-if="isDeleting" class="w-3 h-3 animate-spin" />
               {{ isDeleting ? 'Menghapus' : 'Ya, Hapus' }}
             </button>
@@ -33,12 +33,12 @@
     <div class="max-w-4xl mx-auto">
       <header class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
         <div class="space-y-1">
-          <p class="text-[#2D6A4F] font-black text-[9px] uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
+          <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
           <h1 class="text-3xl font-black tracking-tighter leading-none">Riwayat Pendaftaran</h1>
         </div>
         <div class="bg-white px-5 py-3 rounded-2xl border border-[#F3E5D8] flex items-center gap-4 shadow-sm">
           <div class="text-right">
-            <p class="text-[8px] font-black text-[#8B5E3C] uppercase tracking-widest">Total Program</p>
+            <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">Total Program</p>
             <p class="text-lg font-black text-[#2D6A4F] leading-none">{{ submissions.length }}</p>
           </div>
           <div class="w-10 h-10 bg-[#2D6A4F] rounded-xl flex items-center justify-center text-white">
@@ -52,7 +52,7 @@
          <div class="w-20 h-20 bg-stone-50 rounded-[2rem] flex items-center justify-center mx-auto mb-6 text-stone-200 border border-stone-100">
            <FingerPrintIcon class="w-10 h-10" />
          </div>
-         <p class="text-[#8B5E3C] font-black uppercase tracking-[0.2em] text-[10px]">Belum ada pendaftaran yang terekam</p>
+         <p class="text-[#8B5E3C] font-black uppercase tracking-[0.2em] text-xs">Belum ada pendaftaran yang terekam</p>
       </div>
 
       <!-- Skeleton Loader -->
@@ -75,24 +75,24 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2 mb-1">
                   <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]/40 group-hover:bg-emerald-500 transition-colors"></span>
-                  <p class="text-[8px] font-black text-[#8B5E3C] uppercase tracking-[0.3em] truncate">Resmi Sabana</p>
+                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.3em] truncate">Resmi Sabana</p>
                   <span v-if="item.current_status === 'evaluation_pending'" 
-                    class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-[8px] font-black uppercase tracking-wider animate-pulse">
+                    class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-black uppercase tracking-wider animate-pulse">
                     Evaluasi
                   </span>
                   <span v-if="item.current_status === 'needs_revision'" 
-                    class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[8px] font-black uppercase tracking-wider">
+                    class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-black uppercase tracking-wider">
                     Revisi
                   </span>
                   <span v-if="item.current_status === 'completed'" 
-                    class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[8px] font-black uppercase tracking-wider">
+                    class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-black uppercase tracking-wider">
                     Disalurkan
                   </span>
                 </div>
                 <h3 class="text-lg font-black tracking-tight group-hover:text-[#2D6A4F] transition-colors truncate">
                   {{ item.program_name || 'Program Bantuan' }}
                 </h3>
-                <p class="font-mono text-[9px] font-bold text-[#8B5E3C]/60 tracking-widest uppercase">
+                <p class="font-mono text-xs font-bold text-[#8B5E3C]/60 tracking-widest uppercase">
                   {{ item.registration_number }}
                 </p>
               </div>
@@ -100,8 +100,8 @@
 
             <div class="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-stone-50">
               <div class="text-left md:text-right shrink-0">
-                <p class="text-[8px] font-black text-[#8B5E3C]/50 uppercase tracking-widest mb-1">Status</p>
-                <div :class="getStatusConfig(item.current_status).color" class="px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider border transition-all">
+                <p class="text-xs font-black text-[#8B5E3C]/50 uppercase tracking-widest mb-1">Status</p>
+                <div :class="getStatusConfig(item.current_status).color" class="px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all">
                   {{ item.current_status_label }}
                 </div>
               </div>
@@ -120,7 +120,7 @@
                   <button 
                     v-if="item.current_status === 'completed' && item.latest_submission_id"
                     @click.stop="openReceipt(item.latest_submission_id)"
-                    class="px-4 py-2.5 bg-[#1B4332] text-white font-black uppercase tracking-widest text-[9px] rounded-xl hover:bg-[#2D6A4F] transition-all flex items-center gap-2 shadow-md">
+                    class="px-4 py-2.5 bg-[#1B4332] text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-[#2D6A4F] transition-all flex items-center gap-2 shadow-md">
                     <CheckBadgeIcon class="w-4 h-4" />
                     Bukti
                   </button>
@@ -167,7 +167,7 @@
                 ></div>
               </template>
             </div>
-            <div class="flex justify-between text-[8px] font-bold text-[#8B5E3C]/50 uppercase tracking-wider mt-1">
+            <div class="flex justify-between text-xs font-bold text-[#8B5E3C]/50 uppercase tracking-wider mt-1">
               <span>{{ item.timeline?.[0]?.label || '' }}</span>
               <span>{{ item.timeline?.length ? item.timeline[item.timeline.length - 1]?.label : '' }}</span>
             </div>
@@ -178,21 +178,21 @@
             <div class="flex items-start gap-3">
               <ExclamationTriangleIcon class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
               <div class="min-w-0 flex-1">
-                <p class="text-[8px] font-black text-blue-500 uppercase tracking-widest mb-2">Perlu Perbaikan</p>
+                <p class="text-xs font-black text-blue-500 uppercase tracking-widest mb-2">Perlu Perbaikan</p>
                 
                 <!-- Revision Items -->
                 <div v-if="item.revision_items?.length" class="flex flex-wrap gap-1.5 mb-2">
-                  <span v-for="ri in item.revision_items" :key="ri" class="px-2.5 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-bold">
+                  <span v-for="ri in item.revision_items" :key="ri" class="px-2.5 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold">
                     {{ formatRevisionItem(ri) }}
                   </span>
                 </div>
                 
                 <!-- Admin Note -->
-                <p v-if="item.admin_note" class="text-[11px] text-blue-800 font-medium italic leading-relaxed">
+                <p v-if="item.admin_note" class="text-xs text-blue-800 font-medium italic leading-relaxed">
                   "{{ item.admin_note }}"
                 </p>
                 
-                <p v-else class="text-[11px] text-blue-800 font-medium">
+                <p v-else class="text-xs text-blue-800 font-medium">
                   Pengajuan Anda perlu diperbaiki. Silakan klik untuk melihat detail dan mengunggah ulang dokumen.
                 </p>
               </div>
@@ -204,8 +204,8 @@
             <div class="flex items-start gap-3">
               <ExclamationTriangleIcon class="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
               <div class="min-w-0 flex-1">
-                <p class="text-[8px] font-black text-orange-600 uppercase tracking-widest mb-1">Evaluasi 6 Bulan</p>
-                <p class="text-[11px] text-orange-800 font-medium">
+                <p class="text-xs font-black text-orange-600 uppercase tracking-widest mb-1">Evaluasi 6 Bulan</p>
+                <p class="text-xs text-orange-800 font-medium">
                   Program Anda telah memasuki masa evaluasi. Silakan perbarui data Anda untuk melanjutkan bantuan.
                 </p>
               </div>
@@ -217,8 +217,8 @@
             <div class="flex items-start gap-3">
               <CheckBadgeIcon class="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
               <div class="min-w-0 flex-1">
-                <p class="text-[8px] font-black text-green-600 uppercase tracking-widest mb-1">Bantuan Disalurkan</p>
-                <p class="text-[11px] text-green-800 font-medium">
+                <p class="text-xs font-black text-green-600 uppercase tracking-widest mb-1">Bantuan Disalurkan</p>
+                <p class="text-xs text-green-800 font-medium">
                   Dana bantuan telah disalurkan. 
                   <span v-if="item.disbursement?.reference_number" class="font-bold">No. Ref: {{ item.disbursement.reference_number }}</span>
                 </p>

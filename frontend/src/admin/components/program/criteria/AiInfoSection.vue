@@ -6,7 +6,7 @@
   >
     <h4 id="ai-guide-heading" class="text-xs font-black text-[#1B4332] uppercase tracking-wider mb-3">Panduan AI</h4>
     
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[10px]">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
       <div class="bg-white rounded-xl p-3 border border-[#E8D5C4]">
         <p class="font-bold text-[#1B4332] mb-1">OCR - Pembaca Teks</p>
         <p class="text-[#6B705C] leading-relaxed">Membaca teks dari gambar dokumen: KTP, KK, slip gaji, struk listrik, rapor, SKTM, surat keterangan.</p>

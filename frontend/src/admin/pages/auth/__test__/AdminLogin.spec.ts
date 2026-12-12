@@ -21,6 +21,10 @@ Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 // =============================================
 const mockSubmitLogin = vi.fn();
 const mockHandleLogout = vi.fn();
+const mockVerifyMfaCode = vi.fn();
+const mockStartMfaEnrollment = vi.fn();
+const mockConfirmMfaEnrollment = vi.fn();
+const mockCancelMfaChallenge = vi.fn();
 
 vi.mock('../../../composables/useAuth', () => ({
   useAuth: vi.fn(),
@@ -41,6 +45,13 @@ interface LoginComponentInstance {
   onSubmit: () => Promise<void>;
   showPassword: boolean;
   sessionAlert: string;
+  step: string;
+  mfaCode: string;
+  enrollmentSecret: string;
+  recoveryCodes: string[];
+  submitMfa: () => Promise<void>;
+  confirmEnrollment: () => Promise<void>;
+  finishRecovery: () => void;
 }
 
 function defaultMockReturn(overrides: Record<string, unknown> = {}) {
@@ -50,6 +61,10 @@ function defaultMockReturn(overrides: Record<string, unknown> = {}) {
     isRateLimited: ref(false),
     retryAfter: ref(0),
     submitLogin: mockSubmitLogin,
+    verifyMfaCode: mockVerifyMfaCode,
+    startMfaEnrollment: mockStartMfaEnrollment,
+    confirmMfaEnrollment: mockConfirmMfaEnrollment,
+    cancelMfaChallenge: mockCancelMfaChallenge,
     handleLogout: mockHandleLogout,
     ...overrides,
   };
@@ -123,6 +138,69 @@ describe('AdminLogin.vue', () => {
     await flushPromises();
 
     expect(localStorageMock.setItem).toHaveBeenCalledWith('remembered_nip', '199001012020011001');
+  });
+
+  // ===== MFA STEP =====
+
+  it('test_login_mfa_meminta_kode_tanpa_redirect', async () => {
+    mockSubmitLogin.mockResolvedValue({ success: true, next: 'mfa' });
+    const { wrapper, router } = await setupComponent();
+    const vm = wrapper.vm as unknown as LoginComponentInstance;
+
+    vm.formData.nip = '199001012020011001';
+    vm.formData.password = 'password123';
+    await vm.onSubmit();
+    await flushPromises();
+
+    expect(vm.step).toBe('mfa');
+    expect(router.currentRoute.value.name).toBe('admin.login');
+    expect(wrapper.text()).toContain('Kode Autentikator');
+  });
+
+  it('test_mfa_kode_valid_menuju_dashboard', async () => {
+    mockSubmitLogin.mockResolvedValue({ success: true, next: 'mfa' });
+    mockVerifyMfaCode.mockResolvedValue({ success: true });
+    const { wrapper, router } = await setupComponent();
+    const vm = wrapper.vm as unknown as LoginComponentInstance;
+
+    vm.formData.nip = '199001012020011001';
+    vm.formData.password = 'password123';
+    await vm.onSubmit();
+    await flushPromises();
+
+    vm.mfaCode = '123456';
+    await vm.submitMfa();
+    await flushPromises();
+
+    expect(mockVerifyMfaCode).toHaveBeenCalledWith('123456');
+    expect(router.currentRoute.value.name).toBe('admin.dashboard');
+  });
+
+  it('test_login_tanpa_mfa_masuk_alur_pendaftaran_lalu_kode_pemulihan', async () => {
+    mockSubmitLogin.mockResolvedValue({ success: true, next: 'enroll' });
+    mockStartMfaEnrollment.mockResolvedValue({ success: true, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' });
+    mockConfirmMfaEnrollment.mockResolvedValue({ success: true, recoveryCodes: ['aaaa-bbbb-cccc'] });
+    const { wrapper, router } = await setupComponent();
+    const vm = wrapper.vm as unknown as LoginComponentInstance;
+
+    vm.formData.nip = '199001012020011001';
+    vm.formData.password = 'password123';
+    await vm.onSubmit();
+    await flushPromises();
+
+    expect(vm.step).toBe('enroll');
+    expect(wrapper.text()).toContain('JBSWY3DPEHPK3PXP');
+
+    vm.mfaCode = '654321';
+    await vm.confirmEnrollment();
+    await flushPromises();
+
+    expect(vm.step).toBe('recovery');
+    expect(wrapper.text()).toContain('aaaa-bbbb-cccc');
+
+    vm.finishRecovery();
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('admin.dashboard');
   });
 
   // ===== SAD PATH =====

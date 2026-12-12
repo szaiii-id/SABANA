@@ -54,7 +54,7 @@ onMounted(async () => {
               <div class="flex items-center justify-between mb-16">
                 <div class="flex items-center space-x-4">
                   <span class="w-12 h-[2px] bg-[#2D6A4F]"></span>
-                  <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">Status Pengajuan</div>
+                  <div class="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Status Pengajuan</div>
                 </div>
                 <!-- PERBAIKAN: Gunakan !isLoading.value untuk unwrap ref -->
                 <div v-if="!isLoading" :class="[hasSubmissions ? 'bg-green-500' : 'bg-amber-400']" class="h-3 w-3 rounded-full animate-pulse shadow-lg"></div>
@@ -120,7 +120,7 @@ onMounted(async () => {
               <UserIcon class="w-7 h-7" />
             </div>
             <h4 class="font-[1000] text-gray-900 tracking-tight text-xl leading-none">Data Saya</h4>
-            <p class="text-[10px] text-gray-400 font-bold mt-3 uppercase tracking-widest">Identitas & Berkas</p>
+            <p class="text-xs text-gray-400 font-bold mt-3 uppercase tracking-widest">Identitas & Berkas</p>
           </div>
 
           <!-- PERBAIKAN: Gunakan router.push, bukan $router.push -->
@@ -131,7 +131,7 @@ onMounted(async () => {
               <ExclamationTriangleIcon class="w-7 h-7" />
             </div>
             <h4 class="font-[1000] tracking-tight text-xl leading-none">Lapor Warga</h4>
-            <p class="text-[10px] text-white/60 font-bold mt-3 uppercase tracking-widest">Aspirasi & Keluhan</p>
+            <p class="text-xs text-white/60 font-bold mt-3 uppercase tracking-widest">Aspirasi & Keluhan</p>
           </div>
 
         </div>

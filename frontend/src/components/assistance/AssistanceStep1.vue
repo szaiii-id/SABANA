@@ -43,16 +43,16 @@ const formatCurrency = (amount: number | null) => {
   <div class="animate-fade-in">
     
     <div class="mb-10 text-center">
-      <p class="text-[#2D6A4F] font-black text-[9px] uppercase tracking-[0.4em] mb-2">Program Bantuan Aktif</p>
+      <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.4em] mb-2">Program Bantuan Aktif</p>
       <h3 class="text-4xl font-black text-[#1B4332] tracking-tight leading-none mb-2">Pilih Bantuan</h3>
-      <p class="text-[#8B5E3C]/50 text-[11px] font-medium max-w-md mx-auto leading-relaxed">
+      <p class="text-[#8B5E3C]/50 text-xs font-medium max-w-md mx-auto leading-relaxed">
         Temukan program yang sesuai dengan kondisi Anda. Data dijamin aman.
       </p>
     </div>
 
     <div v-if="programs.length === 0" class="flex flex-col items-center py-20 px-8 text-center">
       <div class="w-20 h-20 bg-[#FDF8F1] rounded-full flex items-center justify-center mb-6">
-        <svg class="w-10 h-10 text-[#D4A373]/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-10 h-10 text-gold-text/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
       </div>
@@ -87,7 +87,7 @@ const formatCurrency = (amount: number | null) => {
             :alt="item.title"
             class="w-full h-full object-cover" 
           />
-          <div v-else class="w-full h-full flex items-center justify-center text-[#D4A373]/30">
+          <div v-else class="w-full h-full flex items-center justify-center text-gold-text/30">
             <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
@@ -95,7 +95,7 @@ const formatCurrency = (amount: number | null) => {
           
           <div class="absolute top-2.5 left-2.5">
             <span :class="[
-              'px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider shadow-sm',
+              'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-sm',
               item.has_submitted 
                 ? 'bg-amber-100/90 backdrop-blur-sm text-amber-700' 
                 : 'bg-white/90 backdrop-blur-sm text-[#2D6A4F]'
@@ -121,7 +121,7 @@ const formatCurrency = (amount: number | null) => {
             <button 
               v-if="item.description && item.description.length > 100"
               @click.stop="toggleDescription(item.id)"
-              class="text-[10px] font-bold text-[#D4A373] hover:text-[#2D6A4F] transition-colors mt-0.5"
+              class="text-xs font-bold text-gold-text hover:text-[#2D6A4F] transition-colors mt-0.5"
             >
               {{ showFull[item.id] ? '▲ Sembunyikan' : '▼ Selengkapnya' }}
             </button>
@@ -138,8 +138,8 @@ const formatCurrency = (amount: number | null) => {
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-[7px] font-black text-[#8B5E3C] uppercase tracking-wider">Periode</p>
-                  <p class="text-[10px] font-bold text-[#4A3728] truncate">{{ formatDate(item.start_date) }} - {{ formatDate(item.end_date) }}</p>
+                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Periode</p>
+                  <p class="text-xs font-bold text-[#4A3728] truncate">{{ formatDate(item.start_date) }} - {{ formatDate(item.end_date) }}</p>
                 </div>
               </div>
 
@@ -150,8 +150,8 @@ const formatCurrency = (amount: number | null) => {
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-[7px] font-black text-[#8B5E3C] uppercase tracking-wider">Kuota</p>
-                  <p class="text-[10px] font-bold text-[#4A3728] truncate">{{ formatCurrency(item.quota_total) }}</p>
+                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Kuota</p>
+                  <p class="text-xs font-bold text-[#4A3728] truncate">{{ formatCurrency(item.quota_total) }}</p>
                 </div>
               </div>
 
@@ -162,18 +162,18 @@ const formatCurrency = (amount: number | null) => {
                   </svg>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-[7px] font-black text-[#8B5E3C] uppercase tracking-wider">Bantuan</p>
-                  <p class="text-[10px] font-bold text-[#D4A373] truncate">Rp {{ formatCurrency(item.benefit_amount) }}</p>
+                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider">Bantuan</p>
+                  <p class="text-xs font-bold text-gold-text truncate">Rp {{ formatCurrency(item.benefit_amount) }}</p>
                 </div>
               </div>
 
             </div>
 
             <div class="flex justify-end mt-3 pt-2 border-t border-[#F3E5D8]">
-              <span v-if="item.has_submitted" class="text-amber-600 font-bold text-[11px]">
+              <span v-if="item.has_submitted" class="text-amber-600 font-bold text-xs">
                 Lihat di Riwayat
               </span>
-              <span v-else class="text-[#2D6A4F] font-bold text-[11px] group-hover:tracking-wider transition-all">
+              <span v-else class="text-[#2D6A4F] font-bold text-xs group-hover:tracking-wider transition-all">
                 Daftar Sekarang
               </span>
             </div>

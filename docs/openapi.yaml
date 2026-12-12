@@ -207,6 +207,105 @@ paths:
           description: Tersalurkan
         '403':
           $ref: '#/components/responses/Forbidden'
+  /{portal}/gate/mfa/verify:
+    post:
+      summary: Langkah kedua login admin — verifikasi kode TOTP/kode pemulihan dengan token tantangan
+      operationId: verifyAdminMfa
+      description: Memakai Bearer token tantangan (`mfa-challenge`, 10 menit) dari respons login. Berhasil → token admin penuh. Kode timetep yang sudah dipakai ditolak (anti-replay).
+      parameters:
+        - name: portal
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: Kode TOTP 6 digit atau kode pemulihan
+      responses:
+        '200':
+          description: Token admin penuh diterbitkan
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /{portal}/gate/mfa/enroll/start:
+    post:
+      summary: Mulai pendaftaran MFA admin (rahasia baru, belum aktif)
+      operationId: startAdminMfaEnrollment
+      description: Memakai token tantangan (login pertama) atau token admin penuh (profil). Respons berisi `secret` base32 dan `uri` otpauth:// untuk aplikasi autentikator.
+      parameters:
+        - name: portal
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rahasia tertunda diterbitkan
+  /{portal}/gate/mfa/enroll/confirm:
+    post:
+      summary: Konfirmasi pendaftaran MFA dengan kode TOTP valid
+      operationId: confirmAdminMfaEnrollment
+      description: Berhasil → MFA aktif dan 8 kode pemulihan dikembalikan sekali ini saja. Dari token tantangan, respons juga berisi token admin penuh.
+      parameters:
+        - name: portal
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+      responses:
+        '200':
+          description: MFA aktif; simpan kode pemulihan
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /{portal}/profile/mfa/disable:
+    post:
+      summary: Nonaktifkan MFA admin (butuh token admin penuh, kata sandi, dan kode valid)
+      operationId: disableAdminMfa
+      security:
+        - adminBearer: []
+      parameters:
+        - name: portal
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, code]
+              properties:
+                password:
+                  type: string
+                  format: password
+                code:
+                  type: string
+      responses:
+        '200':
+          description: MFA dinonaktifkan
+        '422':
+          $ref: '#/components/responses/ValidationError'
 components:
   securitySchemes:
     citizenBearer:

@@ -16,6 +16,31 @@ const AuthService = {
     const response = await adminAuthEndpoint.ping();
     return response.data;
   },
+
+  async verifyMfa(challengeToken: string, code: string) {
+    const response = await adminAuthEndpoint.verifyMfa(challengeToken, code);
+    return response.data;
+  },
+
+  async startMfaEnrollment(challengeToken?: string | null) {
+    const response = await adminAuthEndpoint.startMfaEnrollment(challengeToken);
+    return response.data;
+  },
+
+  async confirmMfaEnrollment(challengeToken: string | null, code: string) {
+    const response = await adminAuthEndpoint.confirmMfaEnrollment(challengeToken, code);
+    return response.data;
+  },
+
+  async mfaStatus() {
+    const response = await adminAuthEndpoint.mfaStatus();
+    return response.data;
+  },
+
+  async disableMfa(password: string, code: string) {
+    const response = await adminAuthEndpoint.disableMfa(password, code);
+    return response.data;
+  },
 };
 
 export default AuthService;

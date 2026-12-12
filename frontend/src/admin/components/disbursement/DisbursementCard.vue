@@ -31,11 +31,11 @@
         <h3 class="font-bold text-slate-800 text-[15px] truncate">{{ submission.citizen.full_name }}</h3>
         <p class="text-[13px] text-slate-500">{{ submission.citizen.nik }}</p>
         <div class="flex items-center gap-2 mt-1">
-          <span class="text-[11px] text-slate-400">{{ submission.program.name }}</span>
+          <span class="text-xs text-slate-400">{{ submission.program.name }}</span>
           <span class="text-slate-300">·</span>
-          <span class="text-[11px] font-bold text-[#1B4332]">Rp {{ formatCurrency(submission.program.benefit_amount) }}</span>
+          <span class="text-xs font-bold text-[#1B4332]">Rp {{ formatCurrency(submission.program.benefit_amount) }}</span>
           <span class="text-slate-300">·</span>
-          <span class="text-[11px] text-slate-400">{{ formatMethod(submission.disbursement_method) }}</span>
+          <span class="text-xs text-slate-400">{{ formatMethod(submission.disbursement_method) }}</span>
         </div>
       </div>
 

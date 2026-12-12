@@ -2,7 +2,7 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="$emit('close')"></div>
-      <div class="relative bg-white rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-[#E8D5C4]">
         
         <!-- Icon -->
         <div class="w-16 h-16 bg-[#FDF8F1] rounded-2xl flex items-center justify-center mx-auto mb-5">
@@ -16,19 +16,19 @@
         <!-- Info Card -->
         <div class="bg-[#FAF6F0] rounded-2xl p-5 mb-6 space-y-3">
           <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider">Nama</span>
+            <span class="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider">Nama</span>
             <span class="text-[13px] font-bold text-[#4A3728] text-right truncate max-w-[60%]">{{ submission?.citizen.full_name }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider">Program</span>
+            <span class="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider">Program</span>
             <span class="text-[13px] font-bold text-[#4A3728] text-right truncate max-w-[60%]">{{ submission?.program.name }}</span>
           </div>
           <div class="border-t border-[#E8D5C4] pt-3 flex justify-between items-center">
-            <span class="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider">Jumlah</span>
+            <span class="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider">Jumlah</span>
             <span class="text-[15px] font-black text-[#1B4332]">Rp {{ formatCurrency(submission?.program.benefit_amount) }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold text-[#8B5E3C] uppercase tracking-wider">Metode</span>
+            <span class="text-xs font-bold text-[#8B5E3C] uppercase tracking-wider">Metode</span>
             <span class="text-[12px] font-bold text-[#4A3728] bg-white px-3 py-1 rounded-xl">{{ formatMethod(submission?.disbursement_method) }}</span>
           </div>
         </div>
@@ -53,15 +53,17 @@
 </template>
 
 <script setup lang="ts">
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { ref } from 'vue';
 import type { DisbursementSubmission } from '../../types/disbursement';
 
-defineProps<{
+const props = defineProps<{
   open: boolean;
   submission: DisbursementSubmission | null;
   isSubmitting: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   close: [];
   confirm: [];
 }>();
@@ -74,6 +76,9 @@ const formatCurrency = (num: number | null | undefined): string => {
 const formatMethod = (method?: string): string => {
   return method === 'village_cash' ? 'Tunai' : 'Transfer BPD';
 };
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.open, () => emit('close'));
 </script>
 
 <style scoped>

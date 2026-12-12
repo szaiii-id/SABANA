@@ -11,6 +11,25 @@ class FonnteService
 {
     public function sendMessage(string $target, string $message): bool
     {
+        if (trim($target) === '') {
+            Log::warning('Fonnte: empty target rejected');
+
+            return false;
+        }
+
+        // Anti-spam guard: outside production nothing is really sent unless
+        // the target is the single allowlisted test number. Local/test runs
+        // (seeders, factories, OTP unit flows) must never deliver WhatsApp
+        // messages to strangers' numbers or repeat-send to anyone.
+        if (config('app.env') !== 'production' && $target !== config('services.fonnte.test_target')) {
+            Log::info('Fonnte WA suppressed outside production', [
+                'target' => $target,
+                'allowlisted' => config('services.fonnte.test_target') ?: null,
+            ]);
+
+            return true;
+        }
+
         $token = config('services.fonnte.token');
 
         try {

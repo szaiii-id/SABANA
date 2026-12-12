@@ -16,6 +16,7 @@ use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -62,6 +63,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Boot once per worker (Octane-safe): surface a missing production
+        // Sentry DSN in the logs instead of failing silently. The scheduled
+        // health check enforces it as a hard failure.
+        if (config('app.env') === 'production' && ! config('sentry.dsn')) {
+            Log::warning('SENTRY_LARAVEL_DSN is not set in production; error reporting is disabled.');
+        }
+
         RateLimiter::for('submissions', function (Request $request) {
             return Limit::perHour(3)->by($request->user()?->id ?: $request->ip());
         });

@@ -2,7 +2,7 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="$emit('close')"></div>
-      <div class="relative bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl border border-slate-200">
         
         <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,7 +39,7 @@
           placeholder="Tulis alasan penghentian (min. 10 karakter)..."
           class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/10 outline-none resize-none mb-2"
         ></textarea>
-        <p class="text-[10px] text-slate-400 mb-5">{{ notes.length }}/500 (min. 10)</p>
+        <p class="text-xs text-slate-400 mb-5">{{ notes.length }}/500 (min. 10)</p>
         
         <div class="grid grid-cols-2 gap-3">
           <button @click="$emit('close')" class="py-3 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-all text-sm">Batal</button>
@@ -52,7 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
   open: boolean;
@@ -64,7 +65,7 @@ const props = defineProps<{
   recommendation?: { label: string; color: string } | null;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   close: [];
   confirm: [];
   'update:notes': [value: string];
@@ -91,6 +92,9 @@ const recommendationLabel = computed(() => {
 });
 
 const recommendationColor = computed(() => smartScoreColor.value);
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.open, () => emit('close'));
 </script>
 
 <style scoped>

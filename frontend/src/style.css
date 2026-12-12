@@ -3,4 +3,11 @@
 @theme {
   --color-primary: #1e40af;
   --color-accent: #aa3bff;
+
+  /* Gold scale (Section 9): light gold #D4A373 is decoration-only
+     (2.26:1 on white). Text on light surfaces must use gold-text
+     (#8C5A24: 5.8:1 on white, 4.7:1 on #F3E5D8). On dark green
+     surfaces use gold (4.9:1 on #1B4332). */
+  --color-gold: #D4A373;
+  --color-gold-text: #8C5A24;
 }

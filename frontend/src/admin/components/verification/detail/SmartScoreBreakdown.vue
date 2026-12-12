@@ -3,7 +3,7 @@
   <Transition name="fade">
     <div v-if="modelValue" class="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="$emit('update:modelValue', false)"></div>
-      <div class="relative bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Rincian Skor SMART" class="relative bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-[#E8D5C4]">
         
         <!-- Header -->
         <div class="sticky top-0 bg-white rounded-t-[3rem] p-8 border-b-2 border-[#E8D5C4] flex items-center justify-between z-10">
@@ -13,7 +13,7 @@
             </div>
             <div>
               <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em]">Rincian Skor SMART</h3>
-              <p class="text-[11px] text-[#6B705C] flex items-center gap-1 mt-1">
+              <p class="text-xs text-[#6B705C] flex items-center gap-1 mt-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 Skor berdasarkan standar nilai ideal
               </p>
@@ -29,10 +29,10 @@
           
           <!-- Skor Akhir -->
           <div class="text-center py-6 bg-[#FAF6F0] rounded-[2rem]">
-            <p class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-wider mb-2">Skor Akhir</p>
+            <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider mb-2">Skor Akhir</p>
             <p class="text-5xl font-black" :class="scoreColor">{{ displayScore }}</p>
             <div class="flex items-center justify-center gap-3 mt-3">
-              <span :class="recommendationBadgeClass" class="px-4 py-1.5 rounded-full text-[10px] font-bold uppercase">{{ recommendationText }}</span>
+              <span :class="recommendationBadgeClass" class="px-4 py-1.5 rounded-full text-xs font-bold uppercase">{{ recommendationText }}</span>
             </div>
           </div>
 
@@ -54,13 +54,13 @@
                 <tr v-for="item in breakdown" :key="item.key" class="border-b border-[#E8D5C4]/30 hover:bg-[#FAF6F0]/50">
                   <td class="py-3.5 font-bold text-[#1B4332]">{{ item.label }}</td>
                   <td class="py-3.5 text-center">
-                    <span :class="item.sifat === 'benefit' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'" class="px-3 py-1 rounded-full font-bold text-[10px] uppercase">
+                    <span :class="item.sifat === 'benefit' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'" class="px-3 py-1 rounded-full font-bold text-xs uppercase">
                       {{ item.sifat === 'benefit' ? 'Benefit ↑' : 'Cost ↓' }}
                     </span>
                   </td>
                   <td class="py-3.5 text-right font-mono text-[#1B4332] font-bold">
                     {{ item.displayValue }}
-                    <span v-if="item.type === 'select'" class="text-[9px] text-[#6B705C] block">Score: {{ item.value }}</span>
+                    <span v-if="item.type === 'select'" class="text-xs text-[#6B705C] block">Score: {{ item.value }}</span>
                   </td>
                   <td class="py-3.5 text-right font-mono text-[#1B4332] font-bold">{{ formatNumber(item.ideal) }}</td>
                   <td class="py-3.5 text-right font-mono font-bold">{{ formatDecimal(item.normalized) }}</td>
@@ -70,7 +70,7 @@
               </tbody>
               <tfoot>
                 <tr class="bg-[#FAF6F0] font-black">
-                  <td colspan="6" class="py-4 text-right text-[#1B4332] uppercase text-[10px]">TOTAL SKOR</td>
+                  <td colspan="6" class="py-4 text-right text-[#1B4332] uppercase text-xs">TOTAL SKOR</td>
                   <td class="py-4 text-right font-mono text-[#1B4332] text-lg">{{ displayScore }}</td>
                 </tr>
               </tfoot>
@@ -90,7 +90,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useFocusTrap } from '../../../../composables/useFocusTrap';
 
 // ===== INTERFACES =====
 interface SmartCriteria {
@@ -125,7 +126,10 @@ const props = defineProps<{
   recommendation?: string;
 }>();
 
-defineEmits<{ 'update:modelValue': [value: boolean] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.modelValue, () => emit('update:modelValue', false));
 
 // ===== COMPUTED =====
 const breakdown = computed<SmartItem[]>(() => {

@@ -13,9 +13,20 @@ use Laravel\Sanctum\PersonalAccessToken;
 final class AdminAuthService
 {
     public function __construct(
-        private readonly AdminRepositoryInterface $adminRepository
+        private readonly AdminRepositoryInterface $adminRepository,
+        private readonly AdminMfaService $mfaService
     ) {}
 
+    /**
+     * Password step of admin login.
+     *
+     * With MFA required, credentials never produce a full admin token
+     * directly: the response carries a short-lived `mfa-challenge` token
+     * (10 minutes, no admin ability) plus one of `mfa_required` (enrolled —
+     * verify a code) or `mfa_enrollment_required` (not enrolled — enroll
+     * first). With the kill-switch off, the legacy full token is issued and
+     * `mfa_enrolled` reports the enrollment state.
+     */
     public function login(array $credentials): array
     {
         $admin = $this->adminRepository->findByNip($credentials['nip']);
@@ -30,9 +41,31 @@ final class AdminAuthService
 
         $this->adminRepository->updateLastLogin($admin->id);
 
-        $token = $admin->createToken('AdminToken', ['admin'], now()->addHours(12))->plainTextToken;
+        $enrolled = $this->mfaService->hasEnrolled($admin);
 
-        return ['admin' => $admin, 'token' => $token];
+        if (! config('sabana.admin_mfa_required', true)) {
+            return [
+                'admin' => $admin,
+                'token' => $this->issueAdminToken($admin),
+                'mfa_enrolled' => $enrolled,
+            ];
+        }
+
+        $challenge = $admin->createToken('AdminMfaChallenge', ['mfa-challenge'], now()->addMinutes(10));
+
+        return [
+            'admin' => $admin,
+            'token' => null,
+            'challenge_token' => $challenge->plainTextToken,
+            'mfa_required' => $enrolled,
+            'mfa_enrollment_required' => ! $enrolled,
+        ];
+    }
+
+    /** Exchange a verified MFA challenge for a full admin token. */
+    public function issueAdminToken(Admin $admin): string
+    {
+        return $admin->createToken('AdminToken', ['admin'], now()->addHours(12))->plainTextToken;
     }
 
     public function logout(Admin $admin): void

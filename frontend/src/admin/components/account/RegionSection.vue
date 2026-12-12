@@ -4,7 +4,7 @@
     
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div>
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Kabupaten/Kota</label>
+        <label class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Kabupaten/Kota</label>
         <select 
           :value="regencyId"
           @change="$emit('update:regencyId', ($event.target as HTMLSelectElement).value)" 
@@ -16,7 +16,7 @@
       </div>
 
       <div v-if="showDistrict">
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Kecamatan</label>
+        <label class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Kecamatan</label>
         <select 
           :value="districtId"
           @change="$emit('update:districtId', ($event.target as HTMLSelectElement).value)" 
@@ -29,7 +29,7 @@
       </div>
 
       <div v-if="showVillage">
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Desa/Kelurahan</label>
+        <label class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-2 block mb-2">Desa/Kelurahan</label>
         <select 
           :value="villageId"
           @change="$emit('update:villageId', ($event.target as HTMLSelectElement).value)" 

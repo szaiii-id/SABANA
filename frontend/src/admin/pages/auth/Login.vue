@@ -17,7 +17,7 @@
           </svg>
         </div>
         <div class="flex-grow">
-          <h3 class="text-[10px] font-black text-[#E65100] uppercase tracking-widest mb-1">Peringatan Keamanan</h3>
+          <h3 class="text-xs font-black text-[#E65100] uppercase tracking-widest mb-1">Peringatan Keamanan</h3>
           <p class="text-xs font-semibold text-[#BF360C] leading-relaxed">{{ sessionAlert }}</p>
         </div>
         <button @click="sessionAlert = ''" class="text-[#FF8F00] hover:text-[#E65100] transition-colors p-1 rounded-full hover:bg-[#FF8F00]/10">
@@ -36,7 +36,7 @@
         </h1>
         <div class="flex items-center justify-center gap-3 mt-1">
           <div class="h-px w-8 bg-gradient-to-r from-transparent to-[#D4A373]"></div>
-          <span class="text-xs font-bold tracking-[0.3em] text-[#D4A373] uppercase">Center</span>
+          <span class="text-xs font-bold tracking-[0.3em] text-gold-text uppercase">Center</span>
           <div class="h-px w-8 bg-gradient-to-l from-transparent to-[#D4A373]"></div>
         </div>
       </div>
@@ -44,7 +44,7 @@
     </div>
 
     <!-- Login Form -->
-    <form @submit.prevent="onSubmit" class="space-y-5">
+    <form v-if="step === 'credentials'" @submit.prevent="onSubmit" class="space-y-5">
       
       <!-- Server Error -->
       <transition 
@@ -83,8 +83,9 @@
             ref="nipInput"
             v-model="formData.nip" 
             @input="formatNumeric('nip', 18)"
-            type="text" 
-            inputmode="numeric" 
+            type="text"
+            autocomplete="username"
+            inputmode="numeric"
             placeholder="Masukkan 18 digit NIP Anda"
             :disabled="isRateLimited"
             :class="[
@@ -95,8 +96,8 @@
             ]"
           />
         </div>
-        <p v-if="validationErrors.nip" class="text-[10px] font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.nip }}</p>
-        <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1 ml-1">Gunakan NIP resmi dari kepegawaian</p>
+        <p v-if="validationErrors.nip" class="text-xs font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.nip }}</p>
+        <p v-else class="text-xs font-medium text-[#6B705C] mt-1 ml-1">Gunakan NIP resmi dari kepegawaian</p>
       </div>
 
       <!-- Password Input -->
@@ -108,7 +109,7 @@
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg 
               class="h-5 w-5 transition-colors duration-300" 
-              :class="validationErrors.password ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#D4A373]'" 
+              :class="validationErrors.password ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-gold-text'" 
               fill="none" viewBox="0 0 24 24" stroke="currentColor"
             >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -116,7 +117,8 @@
           </div>
           <input 
             ref="passwordInput"
-            v-model="formData.password" 
+            v-model="formData.password"
+            autocomplete="current-password"
             :type="showPassword ? 'text' : 'password'"
             placeholder="Masukkan kata sandi"
             :disabled="isRateLimited"
@@ -124,7 +126,7 @@
               'w-full pl-12 pr-12 py-4 border-2 rounded-2xl outline-none transition-all duration-300 font-bold text-lg tracking-wider placeholder:font-medium placeholder:tracking-normal shadow-sm disabled:bg-gray-100 disabled:cursor-not-allowed',
               validationErrors.password 
                 ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' 
-                : 'border-[#E8D5C4] bg-white focus:border-[#D4A373] focus:ring-4 focus:ring-[#D4A373]/10 hover:border-[#D4A373]'
+                : 'border-[#E8D5C4] bg-white focus:border-[#D4A373] focus:ring-4 focus:ring-gold-text/10 hover:border-[#D4A373]'
             ]"
           />
           <button 
@@ -142,8 +144,8 @@
             </svg>
           </button>
         </div>
-        <p v-if="validationErrors.password" class="text-[10px] font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.password }}</p>
-        <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1 ml-1">Gunakan kata sandi yang telah diberikan</p>
+        <p v-if="validationErrors.password" class="text-xs font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.password }}</p>
+        <p v-else class="text-xs font-medium text-[#6B705C] mt-1 ml-1">Gunakan kata sandi yang telah diberikan</p>
       </div>
 
       <!-- Remember Me -->
@@ -196,6 +198,113 @@
         <div class="absolute inset-0 h-full w-full bg-gradient-to-r from-white/0 via-white/10 to-white/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-0"></div>
       </button>
     </form>
+
+    <!-- MFA Verification Step -->
+    <form v-else-if="step === 'mfa'" @submit.prevent="submitMfa" class="space-y-5">
+      <div class="text-center">
+        <h2 class="text-lg font-black text-[#1B4332]">Verifikasi Dua Faktor</h2>
+        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+          Masukkan kode 6 digit dari aplikasi autentikator Anda, atau salah satu kode pemulihan.
+        </p>
+      </div>
+      <div v-if="safeAuthError" class="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FCA5A5]">
+        <p class="text-sm font-bold text-[#991B1B]">{{ safeAuthError }}</p>
+      </div>
+      <div>
+        <label for="mfa-code" class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+          Kode Autentikator
+        </label>
+        <input
+          id="mfa-code"
+          ref="mfaInput"
+          v-model="mfaCode"
+          type="text"
+          inputmode="text"
+          autocomplete="one-time-code"
+          placeholder="Masukkan kode 6 digit"
+          class="w-full px-5 py-4 border-2 border-[#E8D5C4] bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10"
+        />
+      </div>
+      <button
+        type="submit"
+        :disabled="isSubmitting || !mfaCode.trim()"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isSubmitting ? 'Memverifikasi...' : 'Verifikasi dan Masuk' }}
+      </button>
+      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-[#6B705C] hover:text-[#1B4332] transition-colors">
+        Kembali ke awal
+      </button>
+    </form>
+
+    <!-- MFA Enrollment Step -->
+    <form v-else-if="step === 'enroll'" @submit.prevent="confirmEnrollment" class="space-y-5">
+      <div class="text-center">
+        <h2 class="text-lg font-black text-[#1B4332]">Aktifkan Autentikasi Dua Faktor</h2>
+        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+          Akun admin wajib memakai aplikasi autentikator. Tambahkan kunci berikut secara manual
+          atau pindai tautannya dengan aplikasi autentikator Anda, lalu masukkan kode 6 digitnya.
+        </p>
+      </div>
+      <div v-if="safeAuthError" class="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FCA5A5]">
+        <p class="text-sm font-bold text-[#991B1B]">{{ safeAuthError }}</p>
+      </div>
+      <div>
+        <span class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">Kunci Rahasia</span>
+        <p class="px-4 py-3 rounded-xl bg-[#FAF6F0] border border-[#E8D5C4] font-mono text-sm font-bold text-[#1B4332] break-all select-all">{{ enrollmentSecret }}</p>
+        <p class="mt-2 text-xs font-mono text-[#6B705C] break-all">{{ enrollmentUri }}</p>
+      </div>
+      <div>
+        <label for="enroll-code" class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+          Kode Autentikator
+        </label>
+        <input
+          id="enroll-code"
+          ref="mfaInput"
+          v-model="mfaCode"
+          type="text"
+          autocomplete="one-time-code"
+          placeholder="Masukkan kode 6 digit"
+          class="w-full px-5 py-4 border-2 border-[#E8D5C4] bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10"
+        />
+      </div>
+      <button
+        type="submit"
+        :disabled="isSubmitting || !mfaCode.trim()"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isSubmitting ? 'Mendaftarkan...' : 'Aktifkan dan Masuk' }}
+      </button>
+      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-[#6B705C] hover:text-[#1B4332] transition-colors">
+        Kembali ke awal
+      </button>
+    </form>
+
+    <!-- Recovery Codes Step -->
+    <div v-else-if="step === 'recovery'" class="space-y-5">
+      <div class="text-center">
+        <h2 class="text-lg font-black text-[#1B4332]">Simpan Kode Pemulihan</h2>
+        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+          Setiap kode hanya bisa dipakai satu kali. Simpan di tempat aman — kode ini tidak akan ditampilkan lagi.
+        </p>
+      </div>
+      <ul class="grid grid-cols-2 gap-2" aria-label="Kode pemulihan">
+        <li
+          v-for="code in recoveryCodes"
+          :key="code"
+          class="px-3 py-3 rounded-xl bg-[#FAF6F0] border border-[#E8D5C4] font-mono text-sm font-bold text-[#1B4332] text-center select-all"
+        >
+          {{ code }}
+        </li>
+      </ul>
+      <button
+        type="button"
+        @click="finishRecovery"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all"
+      >
+        Saya Sudah Menyimpan Kode
+      </button>
+    </div>
   </AdminAuthLayout>
 </template>
 
@@ -208,7 +317,66 @@ import { getSafeErrorMessage } from '../../utils/errorHandler';
 import AdminAuthLayout from '../../layouts/AdminAuthLayout.vue';
 
 const router = useRouter();
-const { isSubmitting, authError, isRateLimited, submitLogin } = useAuth();
+const {
+  isSubmitting,
+  authError,
+  isRateLimited,
+  submitLogin,
+  verifyMfaCode,
+  startMfaEnrollment,
+  confirmMfaEnrollment,
+  cancelMfaChallenge,
+} = useAuth();
+
+type LoginStep = 'credentials' | 'mfa' | 'enroll' | 'recovery';
+
+const step = ref<LoginStep>('credentials');
+const mfaCode = ref('');
+const mfaInput = ref<HTMLInputElement | null>(null);
+const enrollmentSecret = ref('');
+const enrollmentUri = ref('');
+const recoveryCodes = ref<string[]>([]);
+
+const dashboardPath = () => {
+  const adminPrefix = import.meta.env.VITE_ADMIN_PORTAL_PREFIX || 'sabana-center-63';
+  return `/${adminPrefix}/dashboard`;
+};
+
+const focusMfaInput = () => nextTick(() => mfaInput.value?.focus());
+
+const backToCredentials = () => {
+  cancelMfaChallenge();
+  step.value = 'credentials';
+  mfaCode.value = '';
+  enrollmentSecret.value = '';
+  enrollmentUri.value = '';
+  focusMfaInput();
+};
+
+const submitMfa = async () => {
+  if (!mfaCode.value.trim()) return;
+
+  const result = await verifyMfaCode(mfaCode.value.trim());
+
+  if (result.success) {
+    router.push(dashboardPath());
+  }
+};
+
+const confirmEnrollment = async () => {
+  if (!mfaCode.value.trim()) return;
+
+  const result = await confirmMfaEnrollment(mfaCode.value.trim());
+
+  if (result.success) {
+    recoveryCodes.value = result.recoveryCodes;
+    step.value = 'recovery';
+  }
+};
+
+const finishRecovery = () => {
+  router.push(dashboardPath());
+};
 
 const safeAuthError = computed(() => getSafeErrorMessage(authError.value));
 
@@ -303,9 +471,29 @@ const onSubmit = async () => {
     password: formData.value.password
   });
 
-  if (result.success) {
-    const adminPrefix = import.meta.env.VITE_ADMIN_PORTAL_PREFIX || 'sabana-center-63';
-    router.push(`/${adminPrefix}/dashboard`);
+  if (!result.success) return;
+
+  if (result.next === 'mfa') {
+    step.value = 'mfa';
+    focusMfaInput();
+    return;
   }
+
+  if (result.next === 'enroll') {
+    const enrollment = await startMfaEnrollment();
+
+    if (!enrollment.success) {
+      backToCredentials();
+      return;
+    }
+
+    enrollmentSecret.value = enrollment.secret;
+    enrollmentUri.value = enrollment.uri;
+    step.value = 'enroll';
+    focusMfaInput();
+    return;
+  }
+
+  router.push(dashboardPath());
 };
 </script>

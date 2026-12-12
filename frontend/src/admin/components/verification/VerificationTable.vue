@@ -10,11 +10,11 @@
         </span>
         <div class="flex items-center gap-3">
           <button @click="$emit('clearSelection')" 
-            class="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/70 hover:text-white transition-colors">
+            class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white/70 hover:text-white transition-colors">
             Batal
           </button>
           <button @click="$emit('bulkComplete')" 
-            class="px-5 py-2 text-[10px] font-black uppercase tracking-wider bg-white text-[#1B4332] rounded-xl hover:bg-emerald-100 transition-all shadow-sm">
+            class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-white text-[#1B4332] rounded-xl hover:bg-emerald-100 transition-all shadow-sm">
             Tandai Selesai
           </button>
         </div>
@@ -104,7 +104,7 @@
                   {{ item.smart_score ? (item.smart_score * 100).toFixed(1) : '-' }}
                 </span>
                 <span :class="recommendationBadge(item.recommendation?.color)" 
-                  class="mt-1 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide">
+                  class="mt-1 px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wide">
                   {{ item.recommendation?.label || '-' }}
                 </span>
               </div>
@@ -113,7 +113,7 @@
               <p class="text-xs text-[#6B705C]">{{ item.wilayah?.village || item.wilayah?.district || '-' }}</p>
             </td>
             <td class="px-6 py-4 text-center cursor-pointer" @click="$emit('select', item)">
-              <span :class="statusBadge(item.status)" class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide">
+              <span :class="statusBadge(item.status)" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wide">
                 {{ formatStatus(item.status) }}
               </span>
             </td>

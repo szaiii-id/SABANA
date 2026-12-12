@@ -12,7 +12,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
           {{ submitting ? 'Memproses...' : 'Setujui Pengajuan' }}
         </button>
-        <p v-if="disabled && !showRejectForm && !showRevisionForm" class="text-[11px] text-amber-600 font-semibold text-center mt-2 bg-amber-50 py-2 rounded-xl border border-amber-100">
+        <p v-if="disabled && !showRejectForm && !showRevisionForm" class="text-xs text-amber-600 font-semibold text-center mt-2 bg-amber-50 py-2 rounded-xl border border-amber-100">
           Periksa semua dokumen terlebih dahulu
         </p>
       </div>
@@ -69,13 +69,13 @@
         </div>
 
         <div v-if="revisionItems.length" class="bg-white rounded-xl border border-blue-200 p-3">
-          <p class="text-[10px] font-bold text-[#6B705C] uppercase tracking-wider mb-3">Item yang perlu diperbaiki:</p>
+          <p class="text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-3">Item yang perlu diperbaiki:</p>
           <div class="flex flex-wrap gap-2">
             <button 
               v-for="item in revisionItems" :key="item.key"
               @click="toggleRevisionItem(item.key)"
               :class="[
-                'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all',
+                'px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
                 isItemSelected(item.key)
                   ? 'bg-blue-500 text-white shadow-sm'
                   : 'bg-white text-[#6B705C] border border-gray-200 hover:border-blue-300 hover:text-blue-600'
@@ -84,7 +84,7 @@
               {{ item.label }}
             </button>
           </div>
-          <p class="text-[9px] text-[#6B705C] mt-2">{{ selectedItems.length }} item dipilih</p>
+          <p class="text-xs text-[#6B705C] mt-2">{{ selectedItems.length }} item dipilih</p>
         </div>
 
         <textarea 
@@ -95,7 +95,7 @@
         ></textarea>
         
         <div class="flex items-center justify-between pt-1">
-          <p class="text-[10px] text-[#6B705C]">{{ revisionNotes.length }}/500 karakter (min. 10)</p>
+          <p class="text-xs text-[#6B705C]">{{ revisionNotes.length }}/500 karakter (min. 10)</p>
           <button @click="cancelForm" class="px-4 py-2 text-xs font-bold text-gray-500 hover:text-gray-700 transition-colors">Batal</button>
         </div>
       </div>
@@ -115,7 +115,7 @@
           placeholder="Tulis alasan penolakan..."
         ></textarea>
         <div class="flex items-center justify-between pt-1">
-          <p class="text-[10px] text-[#6B705C]">{{ rejectNotes.length }}/500 karakter (min. 10)</p>
+          <p class="text-xs text-[#6B705C]">{{ rejectNotes.length }}/500 karakter (min. 10)</p>
           <button @click="cancelForm" class="px-4 py-2 text-xs font-bold text-gray-500 hover:text-gray-700 transition-colors">Batal</button>
         </div>
       </div>

@@ -4,13 +4,13 @@
     <div class="flex items-baseline flex-wrap gap-x-2 gap-y-1 pr-4">
       <span class="text-sm font-bold text-gray-500 tracking-wide">{{ timeGreeting }},</span>
       <h2 class="text-base font-[1000] text-gray-900 tracking-tight uppercase">{{ firstName }}!</h2>
-      <span class="text-sm font-medium text-[#D4A373] tracking-wide ml-1">{{ interactiveMessage }}</span>
+      <span class="text-sm font-medium text-gold-text tracking-wide ml-1">{{ interactiveMessage }}</span>
     </div>
     
     <button 
       :disabled="loading"
       @click="$emit('logout')"
-      class="shrink-0 whitespace-nowrap px-8 py-3.5 bg-gradient-to-b from-white to-gray-50 text-gray-600 rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all duration-300 border border-gray-200/80 shadow-[0_4px_15px_rgba(0,0,0,0.03)] hover:from-red-50 hover:to-red-100 hover:text-red-600 hover:border-red-200 hover:shadow-[0_8px_20px_rgba(220,38,38,0.12)] disabled:opacity-50"
+      class="shrink-0 whitespace-nowrap px-8 py-3.5 bg-gradient-to-b from-white to-gray-50 text-gray-600 rounded-2xl font-black text-xs uppercase tracking-widest transition-all duration-300 border border-gray-200/80 shadow-[0_4px_15px_rgba(0,0,0,0.03)] hover:from-red-50 hover:to-red-100 hover:text-red-600 hover:border-red-200 hover:shadow-[0_8px_20px_rgba(220,38,38,0.12)] disabled:opacity-50"
     >
       {{ loading ? 'MEMPROSES...' : 'KELUAR' }}
     </button>

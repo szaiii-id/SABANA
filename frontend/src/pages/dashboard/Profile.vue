@@ -4,7 +4,7 @@
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       
       <div class="lg:col-span-5 lg:sticky lg:top-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-[#D4A373] mb-6 border border-[#D4A373]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-gold-text mb-6 border border-[#D4A373]/20">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
@@ -12,7 +12,7 @@
         
         <h2 class="text-3xl lg:text-4xl font-[1000] text-gray-900 tracking-tight leading-tight mb-4">
           Data Diri <br/>
-          <span class="text-[#D4A373]">Penduduk.</span>
+          <span class="text-gold-text">Penduduk.</span>
         </h2>
         
         <p class="text-gray-500 leading-relaxed font-medium mb-8">
@@ -25,7 +25,7 @@
           </svg>
           <div class="flex flex-col">
             <span class="text-xs font-bold tracking-wide text-gray-800">Kenapa NIK dikunci?</span>
-            <span class="text-[11px] font-medium mt-1">Nomor Induk Kependudukan (NIK) dan Kartu Keluarga (KK) bersifat permanen dan mengikat pada identitas akun dasar Anda.</span>
+            <span class="text-xs font-medium mt-1">Nomor Induk Kependudukan (NIK) dan Kartu Keluarga (KK) bersifat permanen dan mengikat pada identitas akun dasar Anda.</span>
           </div>
         </div>
       </div>
@@ -34,7 +34,7 @@
         <div class="bg-white rounded-[2rem] p-8 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative min-h-[400px]">
           
           <div v-if="isLoadingData" class="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-[2rem] z-10 flex items-center justify-center">
-             <svg class="animate-spin h-8 w-8 text-[#D4A373]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+             <svg class="animate-spin h-8 w-8 text-gold-text" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -99,7 +99,7 @@
                 @input="clearError('full_name')"
                 type="text" 
                 placeholder="Masukkan nama lengkap"
-                :class="errors.full_name ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-[#D4A373]/10 focus:border-[#D4A373] hover:border-gray-300'"
+                :class="errors.full_name ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-[#D4A373] hover:border-gray-300'"
                 class="w-full px-5 py-4 bg-gray-50/50 rounded-xl text-base font-bold border-2 outline-none transition-all uppercase"
               />
               <span v-if="errors.full_name" class="text-xs font-bold text-red-500">{{ errors.full_name }}</span>
@@ -114,7 +114,7 @@
                 type="text" 
                 inputmode="numeric"
                 placeholder="Contoh: 081234567890"
-                :class="errors.whatsapp_number ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-[#D4A373]/10 focus:border-[#D4A373] hover:border-gray-300'"
+                :class="errors.whatsapp_number ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-[#D4A373] hover:border-gray-300'"
                 class="w-full px-5 py-4 bg-gray-50/50 rounded-xl text-base font-bold border-2 outline-none transition-all tracking-wide"
               />
               <span v-if="errors.whatsapp_number" class="text-xs font-bold text-red-500">{{ errors.whatsapp_number }}</span>
@@ -155,7 +155,7 @@
           leave-from-class="opacity-100 translate-y-0 scale-100"
           leave-to-class="opacity-0 translate-y-8 scale-95"
         >
-          <div v-if="showConfirmModal" class="bg-white rounded-[2rem] w-full max-w-sm p-8 shadow-2xl relative">
+          <div v-if="showConfirmModal" ref="confirmPanelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Konfirmasi simpan" class="bg-white rounded-[2rem] w-full max-w-sm p-8 shadow-2xl relative">
             
             <div class="w-16 h-16 bg-orange-50 rounded-[1.5rem] flex items-center justify-center mb-6 border border-orange-100">
               <svg class="w-8 h-8 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -192,6 +192,7 @@
 
 <script setup lang="ts">
 import { reactive, ref, onMounted, inject } from 'vue';
+import { useFocusTrap } from '../../composables/useFocusTrap';
 import { profileApi } from '../../api/profileApi';
 
 // ===== TYPES =====
@@ -235,6 +236,8 @@ const notification = reactive({
 const isLoadingData = ref(true);
 const isSubmitting = ref(false);
 const showConfirmModal = ref(false);
+const confirmPanelRef = ref<HTMLElement | null>(null);
+useFocusTrap(confirmPanelRef, () => showConfirmModal.value, () => { showConfirmModal.value = false; });
 const originalData = ref<ProfileData | null>(null);
 
 // ===== INJECT: Update nama di header =====

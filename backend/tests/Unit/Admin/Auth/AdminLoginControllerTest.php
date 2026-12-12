@@ -44,6 +44,9 @@ final class AdminLoginControllerTest extends TestCase
         parent::setUp();
         // Reset rate limiter sebelum setiap test
         RateLimiter::clear('123456789012345678|127.0.0.1');
+
+        // Legacy password-only contract: MFA gate covered by AdminMfaTest.
+        config(['sabana.admin_mfa_required' => false]);
     }
 
     // ===== HAPPY PATH (4 test) =====

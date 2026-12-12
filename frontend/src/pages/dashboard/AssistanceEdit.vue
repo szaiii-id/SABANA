@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-slate-50 p-4 md:p-8 font-sans relative">
     
     <div v-if="showConfirmModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-      <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-fade-in text-center">
+      <div ref="confirmPanelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Konfirmasi perubahan pengajuan" class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-fade-in text-center">
         <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
         </div>
@@ -90,6 +90,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue';
+import { useFocusTrap } from '../../composables/useFocusTrap';
 import { useRouter } from 'vue-router';
 import { useAssistance } from '../../composables/useAssistance';
 import type { AssistanceSubmissionPayload, AssistanceProgramSchema } from '../../types/assistance';
@@ -116,6 +117,8 @@ const registrationNumber = ref('');
 const isDataReady = ref(false);
 const isEvaluationMode = ref(false);
 const showConfirmModal = ref(false);
+const confirmPanelRef = ref<HTMLElement | null>(null);
+useFocusTrap(confirmPanelRef, () => showConfirmModal.value, () => { showConfirmModal.value = false; });
 const isProcessingLong = ref(false);
 const isSuccess = ref(false);
 const existingEvidences = ref<Record<string, string>>({});

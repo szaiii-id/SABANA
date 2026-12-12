@@ -2,7 +2,7 @@
   <Transition name="fade">
     <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" @click="$emit('close')"></div>
-      <div class="relative bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden border border-[#E8D5C4] p-8 text-center">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden border border-[#E8D5C4] p-8 text-center">
         
         <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -23,6 +23,11 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ show: boolean; message: string }>();
-defineEmits<{ close: [] }>();
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { ref } from 'vue';
+const props = defineProps<{ show: boolean; message: string }>();
+const emit = defineEmits<{ close: [] }>();
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.show, () => emit('close'));
 </script>

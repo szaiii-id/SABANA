@@ -7,7 +7,7 @@
         <span class="text-3xl font-[1000] italic tracking-tighter text-[#2D6A4F]">SABANA</span>
       </router-link>
       <h1 id="forgot-pin-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">Lupa PIN</h1>
-      <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-widest leading-relaxed">
+      <p class="text-xs font-semibold text-gray-500 uppercase tracking-widest leading-relaxed">
         Kami akan mengirimkan PIN sementara ke WhatsApp Anda
       </p>
     </header>
@@ -20,7 +20,7 @@
         enter-from-class="transform -translate-y-2 opacity-0" 
         enter-to-class="transform translate-y-0 opacity-100"
       >
-        <aside v-if="safeError" class="p-4 rounded-2xl bg-red-50 text-red-700 text-[10px] font-black border border-red-100 uppercase tracking-wider leading-relaxed text-center" role="alert">
+        <aside v-if="safeError" class="p-4 rounded-2xl bg-red-50 text-red-700 text-xs font-black border border-red-100 uppercase tracking-wider leading-relaxed text-center" role="alert">
           {{ safeError }}
         </aside>
       </Transition>
@@ -80,7 +80,7 @@
     <footer class="mt-8 text-center pt-6 border-t border-gray-100">
       <router-link 
         :to="{ name: 'login' }" 
-        class="text-[10px] font-bold text-gray-400 hover:text-[#D4A373] uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-[#D4A373] focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-400 hover:text-gold-text uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Login
       </router-link>

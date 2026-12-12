@@ -21,7 +21,7 @@
               {{ getDisplay(row, c.key) }}
             </td>
             <td class="px-4 py-3 text-center">
-              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-[9px] font-bold uppercase">
+              <span :class="statusBadge(row.status)" class="px-2 py-1 rounded-full text-xs font-bold uppercase">
                 {{ statusLabel(row.status) }}
               </span>
             </td>

@@ -19,8 +19,8 @@
             <td class="px-5 py-3 text-sm font-bold text-[#1B4332]">C{{ index + 1 }}</td>
             <td class="px-5 py-3 text-sm font-bold text-[#1B4332]">{{ c.label }}</td>
             <td class="px-5 py-3 text-center">
-              <span v-if="c.sifat === 'benefit'" class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase">Benefit</span>
-              <span v-else class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-[10px] font-bold uppercase">Cost</span>
+              <span v-if="c.sifat === 'benefit'" class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">Benefit</span>
+              <span v-else class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold uppercase">Cost</span>
             </td>
             <td class="px-5 py-3 text-center text-sm font-bold text-[#1B4332]">{{ c.weight }}%</td>
             <td class="px-5 py-3 text-center text-sm font-bold text-[#1B4332]">{{ formatIdeal(c) }}</td>

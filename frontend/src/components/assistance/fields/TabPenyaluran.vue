@@ -15,7 +15,7 @@
         />
         <div>
           <span class="font-bold text-[#4A3728]">Tunai</span>
-          <p class="text-[10px] text-[#8B5E3C]/60">Ambil di Balai Desa</p>
+          <p class="text-xs text-[#8B5E3C]/60">Ambil di Balai Desa</p>
         </div>
       </label>
 
@@ -33,14 +33,14 @@
         />
         <div>
           <span class="font-bold text-[#4A3728]">Transfer</span>
-          <p class="text-[10px] text-[#8B5E3C]/60">Via Bank BPD</p>
+          <p class="text-xs text-[#8B5E3C]/60">Via Bank BPD</p>
         </div>
       </label>
     </div>
 
     <!-- Rekening -->
     <div v-if="modelValue === 'bpd_transfer'" class="space-y-2">
-      <label for="bank-account" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">
+      <label for="bank-account" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">
         Nomor Rekening
       </label>
       <input 
@@ -53,7 +53,7 @@
         @input="$emit('update:bankAccountNumber', ($event.target as HTMLInputElement).value); $emit('clearError', 'bank_account_number')"
         class="w-full p-4 rounded-2xl border-2 border-transparent bg-white shadow-sm outline-none transition-all focus:border-[#2D6A4F] text-[#4A3728] font-bold font-mono tracking-wider"
       />
-      <p v-if="bankAccountError" id="bank-error" role="alert" class="text-[9px] font-bold text-red-500 px-1">{{ bankAccountError }}</p>
+      <p v-if="bankAccountError" id="bank-error" role="alert" class="text-xs font-bold text-red-500 px-1">{{ bankAccountError }}</p>
     </div>
   </div>
 </template>

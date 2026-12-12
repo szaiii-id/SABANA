@@ -2,12 +2,12 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" @click="submitting ? null : $emit('close')"></div>
-      <div class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-[#E8D5C4]">
         
         <div class="px-10 py-6 border-b border-[#E8D5C4] flex justify-between items-center bg-[#FAF6F0]">
           <div>
             <h3 class="text-xl font-black text-[#1B4332]">Edit Data Warga</h3>
-            <p class="text-[10px] text-[#6B705C] font-medium mt-0.5">Perbarui informasi warga yang sudah terdaftar</p>
+            <p class="text-xs text-[#6B705C] font-medium mt-0.5">Perbarui informasi warga yang sudah terdaftar</p>
           </div>
           <button @click="$emit('close')" :disabled="submitting" class="text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -34,8 +34,8 @@
                   @input="validateNik"
                 >
               </div>
-              <p v-if="errors.nik" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.nik }}</p>
-              <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1.5 ml-1">NIK dapat diubah jika terjadi kesalahan input</p>
+              <p v-if="errors.nik" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.nik }}</p>
+              <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">NIK dapat diubah jika terjadi kesalahan input</p>
             </div>
 
             <div>
@@ -54,7 +54,7 @@
                   @input="validateName"
                 >
               </div>
-              <p v-if="errors.full_name" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.full_name }}</p>
+              <p v-if="errors.full_name" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.full_name }}</p>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
@@ -69,7 +69,7 @@
                   :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm bg-white', errors.family_card_number ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
                   @input="validateKK"
                 >
-                <p v-if="errors.family_card_number" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.family_card_number }}</p>
+                <p v-if="errors.family_card_number" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.family_card_number }}</p>
               </div>
               <div>
                 <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">No. WhatsApp</label>
@@ -81,8 +81,8 @@
                   :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm bg-white', errors.whatsapp_number ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
                   @input="validateWA"
                 >
-                <p v-if="errors.whatsapp_number" class="text-[10px] font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.whatsapp_number }}</p>
-                <p v-else class="text-[10px] font-medium text-[#6B705C] mt-1.5 ml-1">Opsional, untuk kirim PIN akses</p>
+                <p v-if="errors.whatsapp_number" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.whatsapp_number }}</p>
+                <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">Opsional, untuk kirim PIN akses</p>
               </div>
             </div>
           </div>
@@ -104,7 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { useFocusTrap } from '../../../composables/useFocusTrap';
+import { reactive, watch, ref } from 'vue';
 import type { RegisteredCitizen } from '../../types/registration-citizen';
 
 const props = defineProps<{
@@ -188,4 +189,7 @@ const handleSubmit = (): void => {
     whatsapp_number: form.whatsapp_number,
   });
 };
+
+const panelRef = ref<HTMLElement | null>(null);
+useFocusTrap(panelRef, () => props.open, () => { if (!props.submitting) emit('close'); });
 </script>

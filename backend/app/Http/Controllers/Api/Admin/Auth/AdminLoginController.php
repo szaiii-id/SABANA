@@ -29,23 +29,40 @@ final class AdminLoginController extends Controller
 
             RateLimiter::clear($request->throttleKey());
 
-            ActivityLog::log(
-                'admin',
-                $result['admin']->id,
-                $result['admin']->name,
-                $result['admin']->role,
-                'auth',
-                'login',
-                'Login',
-            );
+            $data = ['admin' => new AdminResource($result['admin'])];
+
+            if ($result['token']) {
+                ActivityLog::log(
+                    'admin',
+                    $result['admin']->id,
+                    $result['admin']->name,
+                    $result['admin']->role,
+                    'auth',
+                    'login',
+                    'Login',
+                );
+
+                $data['token'] = $result['token'];
+                $data['mfa_enrolled'] = $result['mfa_enrolled'] ?? $result['admin']->hasMfaEnrolled();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Login berhasil. Selamat bertugas.',
+                    'data' => $data,
+                ], 200);
+            }
+
+            // MFA gate: credentials accepted, second factor still pending.
+            $data['challenge_token'] = $result['challenge_token'];
+            $data['mfa_required'] = $result['mfa_required'];
+            $data['mfa_enrollment_required'] = $result['mfa_enrollment_required'];
 
             return response()->json([
                 'success' => true,
-                'message' => 'Login berhasil. Selamat bertugas.',
-                'data' => [
-                    'admin' => new AdminResource($result['admin']),
-                    'token' => $result['token'],
-                ],
+                'message' => $result['mfa_enrollment_required']
+                    ? 'Kredensial diterima. Aktifkan autentikasi dua faktor untuk melanjutkan.'
+                    : 'Kredensial diterima. Masukkan kode autentikator untuk melanjutkan.',
+                'data' => $data,
             ], 200);
 
         } catch (ValidationException $e) {

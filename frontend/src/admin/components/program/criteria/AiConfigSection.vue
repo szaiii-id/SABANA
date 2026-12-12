@@ -15,7 +15,7 @@
         <div v-for="doc in activeDocuments" :key="doc.key" class="flex items-center justify-between p-3 bg-[#FAF6F0] rounded-xl border border-[#E8D5C4]">
           <span class="text-xs font-bold text-[#1B4332]">{{ doc.label }}</span>
           <div class="flex items-center gap-3">
-            <label :for="`ocr-${doc.key}`" class="flex items-center gap-1 text-[10px] cursor-pointer">
+            <label :for="`ocr-${doc.key}`" class="flex items-center gap-1 text-xs cursor-pointer">
               <input 
                 :id="`ocr-${doc.key}`"
                 type="checkbox" 
@@ -26,7 +26,7 @@
               />
               OCR
             </label>
-            <label :for="`nlp-${doc.key}`" class="flex items-center gap-1 text-[10px] cursor-pointer">
+            <label :for="`nlp-${doc.key}`" class="flex items-center gap-1 text-xs cursor-pointer">
               <input 
                 :id="`nlp-${doc.key}`"
                 type="checkbox" 

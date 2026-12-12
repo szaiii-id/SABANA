@@ -6,7 +6,7 @@
       </div>
       <div>
         <h3 class="text-2xl font-black text-[#4A3728] tracking-tight leading-none uppercase">Verifikasi Berkas</h3>
-        <p class="text-[#2D6A4F] text-[10px] font-black uppercase tracking-[0.2em] mt-1 italic">Langkah 3: Unggah Bukti Digital</p>
+        <p class="text-[#2D6A4F] text-xs font-black uppercase tracking-[0.2em] mt-1 italic">Langkah 3: Unggah Bukti Digital</p>
       </div>
     </div>
 
@@ -16,17 +16,17 @@
           
           <div class="flex justify-between items-center px-4">
             <div class="flex items-center gap-2">
-              <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-widest">
+              <label class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">
                 {{ getDocLabel(doc) }}
               </label>
               <span 
                 v-if="revisionItems?.includes(getDocKey(doc))" 
-                class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-[9px] font-bold animate-pulse"
+                class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-bold animate-pulse"
               >
                 ⚠ Wajib Upload Ulang
               </span>
             </div>
-            <span v-if="!getDocRequired(doc)" class="text-[8px] font-black text-[#DEB887] uppercase tracking-widest bg-[#Fdf8f1] px-2 py-0.5 rounded border border-[#F3E5D8]">
+            <span v-if="!getDocRequired(doc)" class="text-xs font-black text-[#DEB887] uppercase tracking-widest bg-[#Fdf8f1] px-2 py-0.5 rounded border border-[#F3E5D8]">
               Boleh Kosong
             </span>
           </div>
@@ -40,7 +40,7 @@
                 <img :src="previewUrls[getDocKey(doc)]" loading="lazy" :alt="`Preview ${getDocLabel(doc)}`" class="w-full h-full object-cover rounded-[2.5rem]" />
                 <div class="absolute inset-0 bg-[#2D6A4F]/80 backdrop-blur-sm opacity-0 hover:opacity-100 flex flex-col items-center justify-center transition-all duration-500 rounded-[2.5rem]">
                     <CheckCircleIcon class="w-10 h-10 text-white mb-1" />
-                    <p class="text-white font-black text-[10px] uppercase tracking-widest">Ganti Berkas</p>
+                    <p class="text-white font-black text-xs uppercase tracking-widest">Ganti Berkas</p>
                 </div>
             </div>
             
@@ -48,21 +48,21 @@
               <div class="w-20 h-20 bg-white rounded-[1.8rem] flex items-center justify-center mx-auto mb-4 shadow-sm text-[#F3E5D8]">
                 <CloudArrowUpIcon class="w-10 h-10" />
               </div>
-              <p class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-widest">Pilih Gambar</p>
-              <p class="text-[8px] text-[#DEB887] font-bold mt-2 tracking-widest uppercase">Maks. 2MB</p>
+              <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">Pilih Gambar</p>
+              <p class="text-xs text-[#DEB887] font-bold mt-2 tracking-widest uppercase">Maks. 2MB</p>
             </div>
           </div>
           
-          <p v-if="fieldErrors[getDocKey(doc)]" class="text-[10px] font-black text-red-500 text-center mt-3 tracking-widest uppercase italic animate-pulse" role="alert">
+          <p v-if="fieldErrors[getDocKey(doc)]" class="text-xs font-black text-red-500 text-center mt-3 tracking-widest uppercase italic animate-pulse" role="alert">
             ⚠ {{ fieldErrors[getDocKey(doc)] }}
           </p>
         </div>
       </div>
 
       <div class="flex items-center justify-between pt-12 border-t-2 border-[#F3E5D8]">
-        <button type="button" @click="emit('prev')" :disabled="isLoading" class="text-[#8B5E3C] font-black text-[10px] tracking-widest uppercase hover:text-[#2D6A4F]">Kembali</button>
+        <button type="button" @click="emit('prev')" :disabled="isLoading" class="text-[#8B5E3C] font-black text-xs tracking-widest uppercase hover:text-[#2D6A4F]">Kembali</button>
         <button type="submit" :disabled="isLoading" 
-          class="px-16 py-6 bg-[#2D6A4F] text-white font-black text-[11px] uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 flex items-center gap-4">
+          class="px-16 py-6 bg-[#2D6A4F] text-white font-black text-xs uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 flex items-center gap-4">
           <div v-if="isLoading" class="w-4 h-4 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
           {{ isLoading ? 'MENGIRIM...' : 'KIRIM PENGAJUAN' }}
         </button>

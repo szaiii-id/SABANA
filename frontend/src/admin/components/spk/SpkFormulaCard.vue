@@ -9,7 +9,7 @@
         <p><strong>Benefit:</strong> r = X / Ideal</p>
         <p><strong>Cost:</strong> r = (Ideal - X) / Ideal</p>
         <p><strong>Skor:</strong> V = (W1 x r1) + (W2 x r2) + (W3 x r3)</p>
-        <p class="text-[10px] mt-2">Nilai akhir ditampilkan dalam persentase (0-100) dan desimal (0.0000).</p>
+        <p class="text-xs mt-2">Nilai akhir ditampilkan dalam persentase (0-100) dan desimal (0.0000).</p>
       </div>
     </div>
   </div>

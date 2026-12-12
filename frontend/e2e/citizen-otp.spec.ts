@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { citizenWaNumber } from './helpers'
 
 test.describe('Citizen OTP verification', () => {
   test('OTP salah menampilkan pesan kesalahan', async ({ page }) => {
-    await page.goto('/verify-otp?nik=6301010101010009&wa=6281234567809')
+    await page.goto(`/verify-otp?nik=6301010101010009&wa=${citizenWaNumber}`)
 
     const inputs = page.locator('input[maxlength="1"]')
     for (const [index, digit] of ['9', '9', '9', '9', '9', '9'].entries()) {
@@ -15,7 +16,7 @@ test.describe('Citizen OTP verification', () => {
   })
 
   test('warga memverifikasi OTP lalu diarahkan ke login', async ({ page }) => {
-    await page.goto('/verify-otp?nik=6301010101010009&wa=6281234567809')
+    await page.goto(`/verify-otp?nik=6301010101010009&wa=${citizenWaNumber}`)
 
     await expect(page.getByRole('heading', { name: /verifikasi otp/i })).toBeVisible()
 

@@ -4,7 +4,7 @@
       
       <!-- Kabupaten -->
       <div class="space-y-2">
-        <label for="assistance-regency" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
+        <label for="assistance-regency" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
         <select id="assistance-regency"
           :value="regencyId"
           @change="$emit('update:regencyId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'regency_id')"
@@ -16,12 +16,12 @@
           <option value="">Pilih Kabupaten</option>
           <option v-for="opt in regencies" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</option>
         </select>
-        <p v-if="regencyError" class="text-[9px] font-bold text-red-500 px-1">{{ regencyError }}</p>
+        <p v-if="regencyError" class="text-xs font-bold text-red-500 px-1">{{ regencyError }}</p>
       </div>
 
       <!-- Kecamatan -->
       <div class="space-y-2">
-        <label for="assistance-district" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kecamatan</label>
+        <label for="assistance-district" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kecamatan</label>
         <select id="assistance-district"
           :value="districtId"
           @change="$emit('update:districtId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'district_id')"
@@ -33,12 +33,12 @@
           <option value="">Pilih Kecamatan</option>
           <option v-for="opt in districts" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</option>
         </select>
-        <p v-if="districtError" class="text-[9px] font-bold text-red-500 px-1">{{ districtError }}</p>
+        <p v-if="districtError" class="text-xs font-bold text-red-500 px-1">{{ districtError }}</p>
       </div>
 
       <!-- Desa -->
       <div class="space-y-2">
-        <label for="assistance-village" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
+        <label for="assistance-village" class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
         <select id="assistance-village"
           :value="villageId"
           @change="$emit('update:villageId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'village_id')"
@@ -50,7 +50,7 @@
           <option value="">Pilih Desa</option>
           <option v-for="opt in villages" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</option>
         </select>
-        <p v-if="villageError" class="text-[9px] font-bold text-red-500 px-1">{{ villageError }}</p>
+        <p v-if="villageError" class="text-xs font-bold text-red-500 px-1">{{ villageError }}</p>
       </div>
 
     </div>
