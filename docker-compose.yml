@@ -24,6 +24,10 @@ services:
     environment:
       - TZ=UTC
       - APP_TIMEZONE=UTC
+      # Shared session store: Octane runs multiple workers, so the image's
+      # default array driver would lose cookie sessions between workers
+      # (CSRF prime and login landing on different processes).
+      - SESSION_DRIVER=database
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_USERNAME=${DB_USER}
       - DB_DATABASE=${DB_NAME}
