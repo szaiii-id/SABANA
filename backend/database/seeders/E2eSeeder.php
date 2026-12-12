@@ -125,6 +125,12 @@ final class E2eSeeder extends Seeder
             RateLimiter::clear('login:'.$citizen->nik);
             RateLimiter::clear('update-assistance:'.$citizen->id);
 
+            // Named-limiter keys are hashed (md5(name.sha1(key))), so
+            // per-key clears cannot reach the 'submissions' limiter.
+            // Flushing the cache resets every limiter for the next project
+            // run (shared Redis in CI; see ci.yml E2E job).
+            Cache::flush();
+
             $citizens[$index] = $citizen;
         }
 
