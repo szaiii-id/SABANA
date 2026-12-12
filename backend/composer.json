@@ -10,7 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "azishapidin/indoregion": "^3.0",
+        "azishapidin/indoregion": "^4.0",
         "barryvdh/laravel-dompdf": "^3.1",
         "cloudinary/cloudinary_php": "^3.1",
         "elasticsearch/elasticsearch": "^8.0",
