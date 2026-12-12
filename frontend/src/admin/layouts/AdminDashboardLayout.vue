@@ -7,11 +7,11 @@
       <div class="absolute top-[40%] left-[30%] w-[40%] h-[40%] bg-primary-light/4 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
     </div>
 
-    <div class="relative z-10 min-h-screen p-2 md:p-3 flex flex-col gap-3">
-      
+    <div class="relative z-10 min-h-screen p-2 pb-24 md:p-3 md:pb-24 lg:pb-3 flex flex-col gap-3">
+
       <!-- Top Row: Logo + Navbar -->
-      <div class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-3 flex-shrink-0">
-        <div class="flex items-center justify-between md:justify-center">
+      <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-3 flex-shrink-0">
+        <div class="flex items-center justify-between lg:justify-center">
         <router-link :to="{ name: 'admin.dashboard' }" class="flex items-center justify-center">
           <div class="text-center leading-none">
             <h1 class="text-3xl font-black italic tracking-tight text-primary">SABANA</h1>
@@ -21,7 +21,7 @@
         </router-link>
         <button
           type="button"
-          class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary"
+          class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary"
           :aria-expanded="sidebarOpen"
           aria-label="Buka atau tutup menu navigasi"
           @click="toggleSidebar"
@@ -36,11 +36,35 @@
 
       <!-- Bottom Row: Sidebar + Content -->
       <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-3 flex-1 min-h-0">
-        <div :class="['flex-shrink-0', 'lg:block', sidebarOpen ? 'block' : 'hidden']">
+        <button
+          v-if="sidebarOpen"
+          type="button"
+          aria-label="Tutup menu navigasi"
+          class="fixed inset-0 z-40 bg-primary/40 backdrop-blur-sm lg:hidden"
+          @click="toggleSidebar"
+        />
+
+        <div
+          :class="[
+            'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto overscroll-contain bg-cream p-3 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none lg:transition-none',
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible lg:translate-x-0',
+          ]"
+        >
+          <div class="flex items-center justify-between pb-2 lg:hidden">
+            <span class="text-xs font-black uppercase tracking-widest text-primary">Menu</span>
+            <button
+              type="button"
+              aria-label="Tutup menu navigasi"
+              class="flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-gold text-primary"
+              @click="toggleSidebar"
+            >
+              <XMarkIcon class="h-6 w-6" aria-hidden="true" />
+            </button>
+          </div>
           <AdminSidebar />
         </div>
-        <main class="flex flex-col gap-3 min-h-0">
-          <div class="flex-1 bg-white/95 backdrop-blur-xl border border-sand rounded-[2rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-2 overflow-y-auto">
+        <main class="flex min-w-0 flex-col gap-3 min-h-0">
+          <div class="flex-1 bg-white/95 backdrop-blur-xl border border-sand rounded-3xl lg:rounded-[2rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-2 sm:p-3 overflow-y-auto">
             <router-view />
           </div>
           <AdminFooter class="flex-shrink-0" />
@@ -48,6 +72,8 @@
       </div>
 
     </div>
+
+    <AdminMobileBottomNav />
 
     <IdleWarningToast :isWarning="isWarning" :remainingSeconds="remainingSeconds" />
     <LogoutModal :show="isLogoutModalOpen" @close="isLogoutModalOpen = false" @confirm="onConfirmLogout" />
@@ -57,8 +83,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { XMarkIcon } from '@heroicons/vue/24/outline';
 import AdminNavbar from '../components/layout/AdminNavbar.vue';
 import AdminSidebar from '../components/layout/AdminSidebar.vue';
+import AdminMobileBottomNav from '../components/layout/AdminMobileBottomNav.vue';
 import AdminFooter from '../components/layout/AdminFooter.vue';
 import LogoutModal from '../components/layout/LogoutModal.vue';
 import IdleWarningToast from '../components/layout/IdleWarningToast.vue';

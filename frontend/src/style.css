@@ -18,3 +18,11 @@
   --color-sand-soft: #F3E5D8;
   --color-cream: #FAF6F0;
 }
+
+/* Decorative blob loops are pure ornament: stop them entirely for
+   reduced-motion users instead of animating a full-screen blur. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob {
+    animation: none !important;
+  }
+}

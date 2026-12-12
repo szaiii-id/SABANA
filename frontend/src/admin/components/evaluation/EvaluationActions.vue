@@ -2,7 +2,7 @@
   <div class="flex items-center gap-2 flex-shrink-0">
     <template v-if="currentRole === 'regency_admin' || currentRole === 'super_admin'">
       
-      <!-- ✅ Validated → Lanjutkan -->
+      <!-- Validated → Lanjutkan -->
       <button 
         v-if="evaluation.new_submission?.status === 'validated'"
         @click="$emit('approve')"
@@ -16,7 +16,7 @@
         Lanjutkan
       </button>
 
-      <!-- ✅ Pending → Hentikan -->
+      <!-- Pending → Hentikan -->
       <button 
         v-if="evaluation.new_submission?.status === 'pending'"
         @click="$emit('revoke')"

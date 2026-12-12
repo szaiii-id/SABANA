@@ -93,7 +93,7 @@ describe('TabDataDiri.vue', () => {
 
   it('test_menampilkan_revision_badge', () => {
     const wrapper = mountComponent({ revisionItems: ['pekerjaan'] });
-    expect(wrapper.text()).toContain('⚠');
+    expect(wrapper.text()).toContain('Perlu Diperbaiki');
   });
 
   // ===== ACCESSIBILITY =====

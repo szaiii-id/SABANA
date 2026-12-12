@@ -32,7 +32,7 @@ describe('ForgotPin.vue - Professional QA Test Suite', () => {
     vi.clearAllMocks();
     sendOtpMock = vi.fn();
     (useForgotPin as any).mockReturnValue({
-      isSubmitting: ref(false),  // ✅ Pakai ref() asli!
+      isSubmitting: ref(false),  // Pakai ref() asli!
       errorMessage: ref(''),
       sendOtp: sendOtpMock,
     });

@@ -120,7 +120,7 @@ const initialErrors = () => ({
 const form = reactive<RegisterCitizenPayload>(initialForm());
 const errors = reactive(initialErrors());
 
-// ✅ Reset form setiap kali modal dibuka
+// Reset form setiap kali modal dibuka
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     Object.assign(form, initialForm());
@@ -172,7 +172,7 @@ const submitForm = (withPin: boolean) => {
   if (!validateForm(withPin)) return;
   emit('submit', { ...form, with_pin: withPin });
   
-  // ✅ Reset form setelah submit
+  // Reset form setelah submit
   Object.assign(form, initialForm());
   Object.assign(errors, initialErrors());
 };

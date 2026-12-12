@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 
-// ✅ Interface untuk type safety
+// Interface untuk type safety
 interface AiDocConfig {
   ocr?: boolean;
   nlp_match?: boolean;

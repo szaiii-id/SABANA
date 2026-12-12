@@ -37,10 +37,10 @@
               </div>
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" @click="startEdit(index)" class="text-gray-400 hover:text-blue-500 transition-colors opacity-0 group-hover:opacity-100 p-1" title="Edit">
+              <button type="button" @click="startEdit(index)" class="flex min-h-11 min-w-11 items-center justify-center text-gray-400 hover:text-blue-500 transition-colors opacity-100 p-2 focus-visible:opacity-100 lg:min-h-0 lg:min-w-0 lg:p-1 lg:opacity-0 lg:group-hover:opacity-100" title="Edit">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
               </button>
-              <button type="button" @click="removeInput(index)" class="text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 p-1" title="Hapus">
+              <button type="button" @click="removeInput(index)" class="flex min-h-11 min-w-11 items-center justify-center text-gray-400 hover:text-red-500 transition-colors opacity-100 p-2 focus-visible:opacity-100 lg:min-h-0 lg:min-w-0 lg:p-1 lg:opacity-0 lg:group-hover:opacity-100" title="Hapus">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
@@ -85,14 +85,14 @@
                     :class="editIdealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-sand focus:border-primary'"
                     class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
                   >
-                  <p v-if="editIdealError" class="text-xs text-red-500 font-bold mt-1">⚠ Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
+                  <p v-if="editIdealError" class="flex items-center gap-1 text-xs text-red-600 font-bold mt-1"><ExclamationTriangleIcon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
                 </div>
               </div>
               <div v-if="editForm.type === 'select'" class="space-y-2">
                 <p class="text-xs font-bold text-sage uppercase">Opsi Pilihan</p>
                 <div class="bg-blue-50 rounded-xl p-3 border border-blue-200">
                   <p class="text-xs text-blue-700 font-bold">
-                    💡 <strong>Urutkan dari yang paling diprioritaskan:</strong>
+                    <LightBulbIcon class="mr-1 inline h-4 w-4 align-[-2px]" aria-hidden="true" /><strong>Urutkan dari yang paling diprioritaskan:</strong>
                   </p>
                   <ul class="text-xs text-blue-600 mt-1 space-y-0.5 ml-4 list-disc">
                     <li>Opsi <strong>paling atas</strong> = skor tertinggi</li>
@@ -164,14 +164,14 @@
               :class="idealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-sand focus:border-primary'"
               class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
             >
-            <p v-if="idealError" class="text-xs text-red-500 font-bold mt-1">⚠ Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
+            <p v-if="idealError" class="flex items-center gap-1 text-xs text-red-600 font-bold mt-1"><ExclamationTriangleIcon class="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
           </div>
         </div>
         <div v-if="form.type === 'select'" class="mt-3 space-y-2">
           <p class="text-xs font-bold text-sage uppercase tracking-wider">Opsi Pilihan</p>
           <div class="bg-blue-50 rounded-xl p-3 border border-blue-200">
             <p class="text-xs text-blue-700 font-bold">
-              💡 <strong>Urutkan dari yang paling diprioritaskan:</strong>
+              <LightBulbIcon class="mr-1 inline h-4 w-4 align-[-2px]" aria-hidden="true" /><strong>Urutkan dari yang paling diprioritaskan:</strong>
             </p>
             <ul class="text-xs text-blue-600 mt-1 space-y-0.5 ml-4 list-disc">
               <li>Opsi <strong>paling atas</strong> = skor tertinggi</li>
@@ -195,6 +195,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { ExclamationTriangleIcon, LightBulbIcon } from '@heroicons/vue/24/outline';
 
 const emit = defineEmits<{ update: [inputs: any[]] }>();
 const props = defineProps<{ existing?: any[] }>();
@@ -226,7 +227,7 @@ const autoSifat = (type: string): string => {
   return 'none';
 };
 
-// ✅ Ganti watch dengan event handler — tidak ada infinite loop
+// Ganti watch dengan event handler — tidak ada infinite loop
 const onFormTypeChange = (): void => {
   form.value.sifat = autoSifat(form.value.type);
 };

@@ -24,7 +24,7 @@
       >
         <aside v-if="safeError" class="p-4 rounded-2xl bg-red-50 text-red-700 text-xs font-black border border-red-100 uppercase text-center backdrop-blur-sm" role="alert">
           <span class="inline-flex items-center gap-2">
-            <span aria-hidden="true">⚠️</span> {{ safeError }}
+            <ExclamationTriangleIcon class="h-4 w-4 shrink-0" aria-hidden="true" /> {{ safeError }}
           </span>
         </aside>
       </Transition>
@@ -131,6 +131,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 import { useRoute, useRouter } from 'vue-router';
 import { useForgotPin } from '../../composables/useForgotPin';
 import { getSafeErrorMessage } from '../../utils/errorHandler';

@@ -88,7 +88,7 @@ const selectedKeys = ref<string[]>([]);
 const customTargets = ref<Array<{key: string; label: string; description: string; active: boolean}>>([]);
 const form = ref({ label: '', description: '' });
 
-// ✅ Helper trim
+// Helper trim
 const trim = (v: string) => v.trim();
 
 const totalSelected = computed(() => 

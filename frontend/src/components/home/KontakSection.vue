@@ -60,8 +60,8 @@
         <div class="lg:col-span-5 space-y-6 flex flex-col">
           <a href="https://wa.me/6287749445356?text=Halo%20Admin%20SABANA" target="_blank" 
              class="group flex-1 flex items-center p-10 rounded-[3.5rem] bg-primary-light text-white shadow-2xl shadow-primary-light/20 hover:-translate-y-2 transition-all duration-500">
-            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl group-hover:rotate-12 transition-transform duration-500">
-              💬
+            <div class="w-16 h-16 shrink-0 bg-white/10 rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-transform duration-500">
+              <ChatBubbleLeftEllipsisIcon class="w-8 h-8" aria-hidden="true" />
             </div>
             <div class="ml-8">
               <p class="text-2xl font-[1000] italic leading-none">WhatsApp</p>
@@ -70,8 +70,8 @@
           </a>
 
           <div class="flex-1 p-10 rounded-[3.5rem] bg-white/40 backdrop-blur-xl border border-white/80 shadow-xl flex items-center">
-            <div class="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center text-3xl">
-              ✉️
+            <div class="w-16 h-16 shrink-0 bg-gold/10 text-gold-text rounded-2xl flex items-center justify-center">
+              <EnvelopeIcon class="w-8 h-8" aria-hidden="true" />
             </div>
             <div class="ml-8">
               <p class="text-xl font-black text-gray-800 break-all leading-none">sabana63.id@gmail.com</p>
@@ -178,6 +178,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { ChatBubbleLeftEllipsisIcon, EnvelopeIcon } from '@heroicons/vue/24/outline';
 import { useVuelidate } from '@vuelidate/core';
 // Import minLength di sini
 import { required, email, minLength, helpers } from '@vuelidate/validators'; 

@@ -8,9 +8,13 @@ async function openVerification(page: Page, citizenName: string): Promise<void> 
 
   await page.getByPlaceholder(/cari nik atau nama/i).fill(citizenName)
 
-  const row = page.locator('tr', { hasText: citizenName })
-  await expect(row).toBeVisible()
-  await row.getByRole('button', { name: 'Detail', exact: true }).click()
+  // Mobile (<md) renders the queue as cards; desktop keeps the table.
+  const row =
+    (page.viewportSize()?.width ?? 1280) < 768
+      ? page.locator('article', { hasText: citizenName })
+      : page.locator('tr', { hasText: citizenName })
+  await expect(row.first()).toBeVisible()
+  await row.first().getByRole('button', { name: 'Detail', exact: true }).click()
 }
 
 test.describe('Admin verification', () => {

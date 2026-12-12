@@ -21,7 +21,62 @@
       </div>
     </Transition>
 
-    <div class="overflow-x-auto">
+    <!-- Mobile: card list (table is desktop-only) -->
+    <div class="divide-y divide-sand/40 md:hidden">
+      <div v-if="loading" class="flex items-center justify-center gap-2 px-6 py-12 text-sage">
+        <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span class="text-sm font-bold">Memuat data…</span>
+      </div>
+      <div v-else-if="!verifications.length" class="px-6 py-12 text-center text-sage">
+        <p class="font-bold text-gray-400 text-lg">Tidak ada antrean verifikasi</p>
+      </div>
+      <article
+        v-for="item in verifications"
+        :key="`m-${item.id}`"
+        class="space-y-2 p-4"
+        :class="selectedIds.includes(item.id) ? 'bg-primary/5' : ''"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <button type="button" class="min-h-11 min-w-0 flex-1 text-left" @click="$emit('select', item)">
+            <span class="block truncate text-sm font-bold text-primary">{{ item.citizen?.full_name || 'Tidak diketahui' }}</span>
+            <span class="block text-xs text-sage tabular-nums">{{ item.citizen?.nik || '-' }}</span>
+          </button>
+          <span :class="statusBadge(item.status)" class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold uppercase tracking-wide">
+            {{ formatStatus(item.status) }}
+          </span>
+        </div>
+        <p class="truncate text-xs text-sage">{{ item.program?.name || '-' }}</p>
+        <div class="flex items-center justify-between gap-3">
+          <span class="flex min-w-0 items-center gap-2 text-xs">
+            <span class="font-black tabular-nums" :class="smartScoreClass(item.smart_score)">
+              {{ item.smart_score ? (item.smart_score * 100).toFixed(1) : '-' }}
+            </span>
+            <span :class="recommendationBadge(item.recommendation?.color)" class="rounded-md px-2 py-0.5 font-bold uppercase tracking-wide">
+              {{ item.recommendation?.label || '-' }}
+            </span>
+          </span>
+          <span class="flex shrink-0 items-center gap-1">
+            <label v-if="showCheckbox" class="flex min-h-11 min-w-11 cursor-pointer items-center justify-center" :aria-label="`Pilih ${item.citizen?.full_name || 'pengajuan'}`">
+              <div :class="[
+                'flex h-5 w-5 items-center justify-center rounded-md border-2 transition-colors',
+                selectedIds.includes(item.id) ? 'border-primary bg-primary' : 'border-gold bg-white',
+              ]">
+                <svg v-if="selectedIds.includes(item.id)" class="h-3 w-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+              </div>
+              <input type="checkbox" :checked="selectedIds.includes(item.id)" @change="toggleItem(item.id)" class="sr-only" />
+            </label>
+            <button type="button" @click.stop="$emit('select', item)" class="min-h-11 rounded-xl bg-cream px-4 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white">
+              Detail
+            </button>
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-cream text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
@@ -129,9 +184,9 @@
     <div v-if="!loading && verifications.length > 0" class="px-6 py-3 border-t border-sand bg-cream/50 flex items-center justify-between">
       <span class="text-xs font-medium text-sage">Menampilkan <span class="font-bold text-primary">{{ verifications.length }}</span> dari <span class="font-bold text-primary">{{ total }}</span> pengajuan</span>
       <div v-if="totalPages > 1" class="flex items-center gap-2">
-        <button :disabled="currentPage <= 1" @click="$emit('pageChange', currentPage - 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">← Prev</button>
-        <span class="text-xs font-bold text-primary">{{ currentPage }} / {{ totalPages }}</span>
-        <button :disabled="currentPage >= totalPages" @click="$emit('pageChange', currentPage + 1)" class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Next →</button>
+        <button :disabled="currentPage <= 1" @click="$emit('pageChange', currentPage - 1)" class="min-h-11 px-4 py-2 text-xs font-bold rounded-lg transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">← Prev</button>
+        <span class="text-xs font-bold text-primary tabular-nums">{{ currentPage }} / {{ totalPages }}</span>
+        <button :disabled="currentPage >= totalPages" @click="$emit('pageChange', currentPage + 1)" class="min-h-11 px-4 py-2 text-xs font-bold rounded-lg transition-colors" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Next →</button>
       </div>
     </div>
   </div>

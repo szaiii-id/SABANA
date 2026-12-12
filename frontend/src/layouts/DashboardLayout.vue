@@ -6,7 +6,7 @@
       <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-gold/10 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
     </div>
 
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-4 md:p-6 gap-x-6 gap-y-4">
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-4 pb-24 md:p-6 md:pb-24 lg:pb-6 gap-x-6 gap-y-4">
       
       <div class="flex items-center justify-between lg:justify-center py-2">
         <router-link to="/dashboard" class="text-3xl font-[1000] italic tracking-tighter text-primary-light text-center">
@@ -31,12 +31,36 @@
         @logout="isLogoutModalOpen = true" 
       />
 
-      <div :class="['lg:block', sidebarOpen ? 'block' : 'hidden']">
+      <button
+        v-if="sidebarOpen"
+        type="button"
+        aria-label="Tutup menu navigasi"
+        class="fixed inset-0 z-40 bg-primary/40 backdrop-blur-sm lg:hidden"
+        @click="toggleSidebar"
+      />
+
+      <div
+        :class="[
+          'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto overscroll-contain bg-[#fdfaf5] p-4 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none lg:transition-none',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible lg:translate-x-0',
+        ]"
+      >
+        <div class="flex items-center justify-between pb-2 lg:hidden">
+          <span class="text-xs font-black uppercase tracking-widest text-primary">Menu</span>
+          <button
+            type="button"
+            aria-label="Tutup menu navigasi"
+            class="flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-gold text-primary"
+            @click="toggleSidebar"
+          >
+            <XMarkIcon class="h-6 w-6" aria-hidden="true" />
+          </button>
+        </div>
         <DashboardSidebar />
       </div>
 
-      <main class="flex flex-col gap-4">
-        <div class="flex-grow bg-white/90 backdrop-blur-2xl border border-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] p-4 md:p-8 overflow-y-auto">
+      <main class="flex min-w-0 flex-col gap-4">
+        <div class="flex-grow bg-white/90 backdrop-blur-2xl border border-white rounded-3xl lg:rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] p-3 sm:p-4 md:p-8 overflow-y-auto">
           <router-view />
         </div>
         
@@ -44,6 +68,8 @@
       </main>
 
     </div>
+
+    <MobileBottomNav />
 
     <IdleWarningToast :isWarning="isWarning" :remainingSeconds="remainingSeconds" />
     
@@ -57,8 +83,10 @@
 
 <script setup lang="ts">
 import { ref, onMounted, provide } from 'vue';
+import { XMarkIcon } from '@heroicons/vue/24/outline';
 import DashboardNavbar from '../components/layout/DashboardNavbar.vue';
 import DashboardSidebar from '../components/layout/DashboardSidebar.vue';
+import MobileBottomNav from '../components/layout/MobileBottomNav.vue';
 import DashboardFooter from '../components/layout/DashboardFooter.vue';
 import LogoutModal from '../components/layout/LogoutModal.vue';
 import IdleWarningToast from '../components/layout/IdleWarningToast.vue';

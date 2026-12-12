@@ -45,7 +45,7 @@ export function useProgramSave() {
 
       uploadProgress.value = 10;
 
-      // ✅ Step 1: Create/Update program (tanpa banner)
+      // Step 1: Create/Update program (tanpa banner)
       let result: { data?: { id?: string } } | undefined;
       if (mode === 'add') {
         result = await ProgramService.createProgram(data);
@@ -56,7 +56,7 @@ export function useProgramSave() {
       uploadProgress.value = 60;
       const programId = result?.data?.id || editId;
 
-      // ✅ Step 2: Upload banner (async, tidak blocking)
+      // Step 2: Upload banner (async, tidak blocking)
       if (hasBanner && programId) {
         uploadStep.value = 'banner';
 
@@ -81,7 +81,7 @@ export function useProgramSave() {
         }
       }
 
-      // ✅ Step 3: Selesai
+      // Step 3: Selesai
       uploadProgress.value = 100;
       uploadStep.value = 'done';
       await new Promise(r => setTimeout(r, 500));

@@ -331,7 +331,7 @@ const executeSubmit = async (): Promise<void> => {
     notification.type = 'success';
     notification.message = response.message || 'Data diri berhasil diperbarui.';
 
-    // ✅ Update nama di header navbar
+    // Update nama di header navbar
     if (payload.full_name && updateFirstName) {
       updateFirstName(formData.full_name);
     }

@@ -145,14 +145,14 @@ const tabs = [
         v-for="tab in tabs" :key="tab.key"
         @click="handleTabClick(tab.key)"
         :class="[
-          'flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold transition-all duration-300',
+          'flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 min-h-11 px-1 py-3 rounded-xl text-xs font-bold transition-all duration-300',
           activeTab === tab.key 
             ? 'bg-white text-primary-light shadow-sm' 
             : 'text-brown/60 hover:text-[#4A3728]'
         ]"
       >
-        <component :is="tab.icon" class="w-4 h-4" />
-        {{ tab.label }}
+        <component :is="tab.icon" class="hidden w-4 h-4 shrink-0 min-[420px]:block" aria-hidden="true" />
+        <span class="truncate">{{ tab.label }}</span>
       </button>
     </div>
 
@@ -195,17 +195,17 @@ const tabs = [
         @clearError="clearError"
       />
 
-      <div class="flex items-center justify-between pt-8">
-        <button type="button" @click="handleBack" class="text-brown font-black text-xs tracking-[0.2em] uppercase hover:text-primary-light transition-all">← Kembali</button>
-        
-        <div class="flex gap-2">
+      <div class="flex flex-col-reverse gap-2 pt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <button type="button" @click="handleBack" class="min-h-11 px-4 text-brown font-black text-xs tracking-[0.2em] uppercase hover:text-primary-light transition-colors">← Kembali</button>
+
+        <div class="flex w-full gap-2 sm:w-auto">
           <button 
             v-if="activeTab !== 'dana'"
             type="button"
             :disabled="!canProceed"
             @click="handleNextTab"
             :class="[
-              'px-8 py-4 font-black text-xs uppercase tracking-[0.3em] rounded-2xl transition-all',
+              'min-h-11 flex-1 whitespace-nowrap px-6 py-4 sm:flex-none sm:px-8 font-black text-xs uppercase tracking-[0.15em] sm:tracking-[0.3em] rounded-2xl transition-all',
               canProceed 
                 ? 'bg-primary-light text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -218,7 +218,7 @@ const tabs = [
             type="submit"
             :disabled="!canProceed"
             :class="[
-              'px-8 py-4 font-black text-xs uppercase tracking-[0.3em] rounded-2xl transition-all',
+              'min-h-11 flex-1 whitespace-nowrap px-6 py-4 sm:flex-none sm:px-8 font-black text-xs uppercase tracking-[0.15em] sm:tracking-[0.3em] rounded-2xl transition-all',
               canProceed 
                 ? 'bg-primary-light text-white shadow-lg shadow-green-900/20 hover:scale-105 active:scale-95' 
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'

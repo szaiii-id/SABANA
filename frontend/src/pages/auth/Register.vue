@@ -21,7 +21,7 @@
       enter-to-class="transform translate-y-0 opacity-100"
     >
       <aside v-if="isEditMode" class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="edit-alert-heading">
-        <span class="text-amber-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">✎</span>
+        <PencilSquareIcon class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
         <div>
           <h3 id="edit-alert-heading" class="text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Perbaiki Nomor WhatsApp</h3>
           <p class="text-xs font-bold text-amber-700 leading-relaxed">
@@ -54,7 +54,7 @@
       enter-to-class="transform translate-y-0 opacity-100"
     >
       <aside v-if="safeAuthError" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3" role="alert" aria-labelledby="error-alert-heading">
-        <span class="text-red-500 font-black text-lg leading-none mt-0.5" aria-hidden="true">⚠</span>
+        <ExclamationTriangleIcon class="mt-0.5 h-5 w-5 shrink-0 text-red-500" aria-hidden="true" />
         <div>
           <h3 id="error-alert-heading" class="text-xs font-black text-red-800 uppercase tracking-widest mb-1">Gagal Registrasi</h3>
           <p class="text-xs font-bold text-red-600 leading-relaxed">{{ safeAuthError }}</p>
@@ -216,6 +216,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ExclamationTriangleIcon, PencilSquareIcon } from '@heroicons/vue/24/outline';
 import { useRoute, useRouter } from 'vue-router';
 import { useVuelidate } from '@vuelidate/core';
 import { required, sameAs, helpers } from '@vuelidate/validators';

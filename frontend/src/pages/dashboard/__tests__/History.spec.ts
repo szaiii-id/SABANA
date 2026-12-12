@@ -22,7 +22,7 @@ vi.mock('../../../composables/useAssistance', () => ({
   useAssistance: () => ({
     fetchMySubmissions: fetchMySubmissionsMock,
     deleteAssistance: deleteAssistanceMock,
-    isLoading: ref(false), // ✅ PAKAI ref() ASLI
+    isLoading: ref(false), // PAKAI ref() ASLI
   })
 }));
 

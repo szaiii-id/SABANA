@@ -41,7 +41,8 @@
             class="text-xs px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
             :title="isRequired(doc.key) ? 'Klik untuk jadi Opsional' : 'Klik untuk jadi Wajib'"
           >
-            {{ isRequired(doc.key) ? '🔴 Wajib' : '🟢 Opsional' }}
+            <span v-if="isRequired(doc.key)" class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true"></span>Wajib</span>
+            <span v-else class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-green-500" aria-hidden="true"></span>Opsional</span>
           </button>
         </div>
         
@@ -65,7 +66,8 @@
             :class="doc.required ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'"
             class="text-xs px-2 py-1 rounded-full font-bold transition-colors flex-shrink-0"
           >
-            {{ doc.required ? '🔴 Wajib' : '🟢 Opsional' }}
+            <span v-if="doc.required" class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true"></span>Wajib</span>
+            <span v-else class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-green-500" aria-hidden="true"></span>Opsional</span>
           </button>
           <span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-bold flex-shrink-0">Custom</span>
           <button type="button" @click="removeCustomDocument(index)" class="text-gray-400 hover:text-red-500 transition-colors p-1 flex-shrink-0" title="Hapus permanen">
@@ -83,8 +85,8 @@
           <input v-model="form.label" type="text" placeholder="Label dokumen" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all">
           <input v-model="form.description" type="text" placeholder="Deskripsi singkat" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all">
           <select v-model="form.required" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none appearance-none bg-white">
-            <option :value="true">🔴 Wajib</option>
-            <option :value="false">🟢 Opsional</option>
+            <option :value="true">Wajib</option>
+            <option :value="false">Opsional</option>
           </select>
           <button type="button" @click="addCustomDocument" :disabled="!form.label.trim()" class="px-3 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed">+ Tambah</button>
         </div>
@@ -209,7 +211,7 @@ const removeCustomDocument = (index: number) => {
 
 const emitUpdate = () => {
   const allDocs = [
-    // ✅ Preset — simpan sebagai object jika required = false, sebagai string jika required = true
+    // Preset — simpan sebagai object jika required = false, sebagai string jika required = true
     ...selectedDocs.value
       .filter(d => d.active)
       .map(d => d.required ? d.key : { 
@@ -220,7 +222,7 @@ const emitUpdate = () => {
         required: false, 
         custom: false 
       }),
-    // ✅ Custom tetap sebagai object
+    // Custom tetap sebagai object
     ...customDocuments.value
       .filter(d => d.active)
       .map(d => ({ 
