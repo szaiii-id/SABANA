@@ -9,6 +9,8 @@ use App\Models\Citizen;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -84,6 +86,29 @@ final class CookieSessionAuthTest extends TestCase
             ->getJson("/api/v1/{$prefix}/profile")
             ->assertOk()
             ->assertJsonPath('data.nip', '123456789012345678');
+    }
+
+    public function test_sessions_table_accepts_uuid_user_ids(): void
+    {
+        // Regression: sessions.user_id was bigint while citizens/admins use
+        // UUIDs, so PostgreSQL rejected every database-backed session write
+        // (SQLSTATE 22P02) and cookie logins returned 500.
+        $sessionId = (string) Str::uuid();
+        $userId = (string) Str::uuid();
+
+        DB::table('sessions')->insert([
+            'id' => $sessionId,
+            'user_id' => $userId,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'pest',
+            'payload' => base64_encode(serialize([])),
+            'last_activity' => now()->getTimestamp(),
+        ]);
+
+        $this->assertDatabaseHas('sessions', [
+            'id' => $sessionId,
+            'user_id' => $userId,
+        ]);
     }
 
     public function test_citizen_login_establishes_session_cookie(): void

@@ -29,7 +29,10 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
+            // Citizens and admins use UUID primary keys, so the session
+            // guard writes a UUID here. foreignId() (bigint) made Postgres
+            // reject every cookie-session login with SQLSTATE 22P02.
+            $table->uuid('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');
