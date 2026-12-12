@@ -18,6 +18,15 @@ function queueRow(page: Page, text: string) {
     : page.locator('tr', { hasText: text })
 }
 
+// ES-backed search can lag behind the debounced input on shared CI runners;
+// poll for the row instead of relying on the default assertion timeout.
+async function expectQueueRowVisible(page: Page, text: string): Promise<void> {
+  await expect
+    .poll(async () => queueRow(page, text).count(), { timeout: 30_000, intervals: [500, 1000, 2000] })
+    .toBeGreaterThan(0)
+  await expect(queueRow(page, text).first()).toBeVisible()
+}
+
 // Search by NIK, not name: the ES name match is tokenized/fuzzy, so a
 // name query matches every "E2E Warga ..." document. NIK is unique.
 const TANAH_LAUT_NIK = '6301010101010002'
@@ -30,7 +39,7 @@ test.describe('Admin regional scope (E2E)', () => {
     await loginAsRegionalAdmin(page)
     await searchVerification(page, TANAH_LAUT_NIK)
 
-    await expect(queueRow(page, 'E2E Warga 2').first()).toBeVisible()
+    await expectQueueRowVisible(page, 'E2E Warga 2')
 
     await page.getByPlaceholder(/cari nik atau nama/i).fill(KOTABARU_NIK)
     // Empty state exists in both the mobile card list and the desktop table
@@ -43,6 +52,6 @@ test.describe('Admin regional scope (E2E)', () => {
     await loginAsAdmin(page)
     await searchVerification(page, KOTABARU_NIK)
 
-    await expect(queueRow(page, 'E2E Warga Kotabaru').first()).toBeVisible()
+    await expectQueueRowVisible(page, 'E2E Warga Kotabaru')
   })
 })
