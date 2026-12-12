@@ -4,7 +4,7 @@
     <!-- Header -->
     <header class="text-center mb-10">
       <router-link to="/" class="inline-block mb-4" aria-label="Kembali ke halaman utama">
-        <span class="text-3xl font-black italic tracking-tighter text-[#2D6A4F]">SABANA</span>
+        <span class="text-3xl font-black italic tracking-tighter text-primary-light">SABANA</span>
       </router-link>
       <h1 id="form-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">
         {{ isEditMode ? 'Perbaiki Nomor WhatsApp' : 'Registrasi Warga' }}
@@ -39,7 +39,7 @@
       enter-to-class="transform translate-y-0 opacity-100"
     >
       <aside v-if="isLoadingPrefill" class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center gap-3" role="status" aria-label="Memuat data pendaftaran">
-        <svg class="animate-spin h-5 w-5 text-[#2D6A4F]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="animate-spin h-5 w-5 text-primary-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
@@ -119,7 +119,7 @@
           :maxlength="6"
           input-class="text-center tracking-[0.5em] text-xl"
           label-color="text-gold-text"
-          focus-color="focus:border-[#D4A373]"
+          focus-color="focus:border-gold"
           :error="errors.pin.isError"
           :error-message="errors.pin.message"
           @update:model-value="(val: string) => formatNumeric('pin', 6, val)"
@@ -132,7 +132,7 @@
           :maxlength="6"
           input-class="text-center tracking-[0.5em] text-xl"
           label-color="text-gold-text"
-          focus-color="focus:border-[#D4A373]"
+          focus-color="focus:border-gold"
           :error="errors.pin_confirmation.isError"
           :error-message="errors.pin_confirmation.message"
           @update:model-value="(val: string) => formatNumeric('pin_confirmation', 6, val)"
@@ -157,7 +157,7 @@
             type="checkbox" 
             v-model="formData.agree_terms" 
             @change="v$.agree_terms.$touch()"
-            class="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-lg checked:bg-[#2D6A4F] checked:border-[#2D6A4F] transition-all duration-200 cursor-pointer hover:border-[#2D6A4F]/50 focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus:outline-none"
+            class="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-lg checked:bg-primary-light checked:border-primary-light transition-all duration-200 cursor-pointer hover:border-primary-light/50 focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus:outline-none"
             aria-describedby="agree-terms-error"
           />
           <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4" aria-hidden="true">
@@ -170,7 +170,7 @@
             class="text-xs sm:text-xs font-medium text-gray-500 leading-relaxed cursor-pointer select-none block active:scale-[0.99] transition-transform duration-200" 
           >
             Saya menyatakan bahwa data kependudukan (NIK & No. KK) yang saya masukkan adalah <strong class="text-gray-700">benar dan milik saya pribadi</strong>. Saya mengizinkan SABANA untuk memprosesnya sesuai dengan 
-            <a href="#" class="text-[#2D6A4F] hover:underline font-black whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-1 rounded" @click.stop>Kebijakan Privasi</a>.
+            <a href="#" class="text-primary-light hover:underline font-black whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-1 rounded" @click.stop>Kebijakan Privasi</a>.
           </label>
           <Transition enter-active-class="transition-all duration-200 ease-out" enter-from-class="transform -translate-y-1 opacity-0" enter-to-class="transform translate-y-0 opacity-100">
             <p v-if="v$.agree_terms.$error" id="agree-terms-error" class="text-xs font-bold text-red-500 mt-2" role="alert">
@@ -204,7 +204,7 @@
         Sudah terdaftar di SABANA? 
         <router-link 
           :to="{ name: 'login' }" 
-          class="text-gold-text hover:text-[#2D6A4F] transition-colors ml-1 uppercase tracking-wider font-black focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-1 rounded"
+          class="text-gold-text hover:text-primary-light transition-colors ml-1 uppercase tracking-wider font-black focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-1 rounded"
         >
           Masuk di sini
         </router-link>

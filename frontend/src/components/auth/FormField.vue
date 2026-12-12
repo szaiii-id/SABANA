@@ -22,7 +22,7 @@
         !disabled && error 
           ? 'border-red-500 bg-red-50 animate-shake' 
           : !disabled 
-            ? `border-gray-200 ${focusColor || 'focus:border-[#2D6A4F]'} focus:bg-white focus:shadow-md focus:scale-[1.01]` 
+            ? `border-gray-200 ${focusColor || 'focus:border-primary-light'} focus:bg-white focus:shadow-md focus:scale-[1.01]` 
             : ''
       ]"
     />
@@ -34,7 +34,7 @@
         'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-1 peer-focus:scale-90',
         'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-1 peer-valid:scale-90',
         'peer-disabled:-top-2.5 peer-disabled:text-xs peer-disabled:bg-gray-200/60 peer-disabled:px-1 peer-disabled:scale-90 peer-disabled:text-gray-400',
-        error ? 'text-red-500' : labelColor || 'text-[#2D6A4F]'
+        error ? 'text-red-500' : labelColor || 'text-primary-light'
       ]"
     >
       {{ label }}

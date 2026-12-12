@@ -13,8 +13,8 @@ defineProps<{
     :class="[
       'rounded-3xl p-7 shadow-sm hover:scale-[1.02] transition-all duration-300 group',
       variant === 'primary'
-        ? 'bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] text-white shadow-xl shadow-[#1B4332]/15'
-        : 'bg-white border-2 border-[#E8D5C4]'
+        ? 'bg-gradient-to-br from-primary to-primary-light text-white shadow-xl shadow-primary/15'
+        : 'bg-white border-2 border-sand'
     ]"
   >
     <p
@@ -29,7 +29,7 @@ defineProps<{
     <p
       :class="[
         'text-xs mt-2 font-medium',
-        variant === 'primary' ? 'text-white/60' : 'text-[#6B705C]'
+        variant === 'primary' ? 'text-white/60' : 'text-sage'
       ]"
     >
       {{ subtitle }}

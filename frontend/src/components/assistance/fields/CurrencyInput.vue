@@ -10,7 +10,7 @@
       inputmode="numeric"
       :class="[
         'w-full p-4 rounded-2xl border-2 outline-none transition-all font-bold text-[#4A3728]',
-        error ? 'border-red-300 bg-red-50' : 'border-transparent bg-white shadow-sm focus:border-[#2D6A4F]'
+        error ? 'border-red-300 bg-red-50' : 'border-transparent bg-white shadow-sm focus:border-primary-light'
       ]"
     />
     <p v-if="errorMessage" class="text-xs font-bold text-red-500 mt-1 px-1" role="alert">{{ errorMessage }}</p>

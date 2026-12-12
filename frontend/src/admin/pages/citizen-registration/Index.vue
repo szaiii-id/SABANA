@@ -4,14 +4,14 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h2 class="text-3xl font-black text-[#1B4332] tracking-tight">Pendaftaran Warga</h2>
-        <p class="text-[#6B705C] font-medium mt-1 text-sm">
+        <h2 class="text-3xl font-black text-primary tracking-tight">Pendaftaran Warga</h2>
+        <p class="text-sage font-medium mt-1 text-sm">
           Daftarkan warga ke sistem SABANA untuk mendapatkan akses atau langsung diajukan bantuan.
         </p>
       </div>
       <button 
         @click="openRegisterModal" 
-        class="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white font-bold rounded-2xl shadow-lg shadow-[#1B4332]/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
+        class="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-light text-white font-bold rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />

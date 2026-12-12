@@ -2,7 +2,7 @@
   <Transition name="slide-down">
     <div 
       v-if="isWarning" 
-      class="fixed top-6 right-6 z-50 max-w-md bg-white rounded-2xl shadow-2xl border-2 border-[#D4A373] p-6"
+      class="fixed top-6 right-6 z-50 max-w-md bg-white rounded-2xl shadow-2xl border-2 border-gold p-6"
     >
       <div class="flex items-start gap-5">
         <div class="w-14 h-14 bg-[#FEF3E4] rounded-full flex items-center justify-center flex-shrink-0">

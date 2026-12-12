@@ -33,6 +33,13 @@ final class E2eSeeder extends Seeder
     /** Dev-only TOTP seed (base32 of the RFC 4226 test secret); helpers.ts mirrors it. */
     public const ADMIN_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
+    public const REGIONAL_ADMIN_NIP = '198001012026000099';
+
+    public const REGIONAL_ADMIN_PASSWORD = 'E2ERegional123!';
+
+    /** Tanah Laut — the regency every default seeded submission belongs to. */
+    public const REGIONAL_ADMIN_REGENCY = '6301';
+
     /**
      * WhatsApp number for seeded E2E citizens. Defaults to the project
      * owner's number (082158935167) so no OTP can ever be delivered to a
@@ -76,6 +83,26 @@ final class E2eSeeder extends Seeder
             'totp_last_counter' => null,
         ])->save();
 
+        // Regional (regency) admin scoped to Tanah Laut, for region-scope E2E.
+        $regionalAdmin = Admin::updateOrCreate(
+            ['nip' => self::REGIONAL_ADMIN_NIP],
+            [
+                'name' => 'E2E Admin Tanah Laut',
+                'password' => self::REGIONAL_ADMIN_PASSWORD,
+                'role' => 'regency_admin',
+                'regency_id' => self::REGIONAL_ADMIN_REGENCY,
+                'district_id' => null,
+                'village_id' => null,
+                'is_active' => true,
+            ],
+        );
+        $regionalAdmin->forceFill([
+            'totp_secret' => env('E2E_ADMIN_TOTP_SECRET', self::ADMIN_TOTP_SECRET),
+            'totp_confirmed_at' => now(),
+            'mfa_recovery_codes' => [],
+            'totp_last_counter' => null,
+        ])->save();
+
         $citizens = [];
 
         foreach (range(1, 8) as $index) {
@@ -97,6 +124,12 @@ final class E2eSeeder extends Seeder
             RateLimiter::clear('submit-assistance:'.$citizen->id);
             RateLimiter::clear('login:'.$citizen->nik);
             RateLimiter::clear('update-assistance:'.$citizen->id);
+
+            // Named-limiter keys are hashed (md5(name.sha1(key))), so
+            // per-key clears cannot reach the 'submissions' limiter.
+            // Flushing the cache resets every limiter for the next project
+            // run (shared Redis in CI; see ci.yml E2E job).
+            Cache::flush();
 
             $citizens[$index] = $citizen;
         }
@@ -191,6 +224,40 @@ final class E2eSeeder extends Seeder
             ],
         );
 
+        // Citizen 11: verified, holding a known reset-PIN OTP (123456) for
+        // the full forgot/reset PIN browser flow. Reseeding restores it.
+        Citizen::updateOrCreate(
+            ['nik' => '6301010101010011'],
+            [
+                'family_card_number' => '6301010101011011',
+                'full_name' => 'E2E Warga Reset',
+                'whatsapp_number' => self::citizenWaNumber(),
+                'pin' => Hash::make(self::CITIZEN_PIN),
+                'is_verified' => true,
+                'temporary_pin' => Hash::make('123456'),
+                'temporary_pin_expired_at' => now()->addMinutes(60),
+            ],
+        );
+
+        // Citizen 12: submission in Kotabaru (6302) — outside the regional
+        // admin's Tanah Laut scope, used by the region-scope E2E spec.
+        $citizen12 = Citizen::updateOrCreate(
+            ['nik' => '6301010101010012'],
+            [
+                'family_card_number' => '6301010101011012',
+                'full_name' => 'E2E Warga Kotabaru',
+                'whatsapp_number' => self::citizenWaNumber(),
+                'pin' => Hash::make(self::CITIZEN_PIN),
+                'is_verified' => true,
+                'temporary_pin' => null,
+                'temporary_pin_expired_at' => null,
+            ],
+        );
+        $this->submission(
+            $citizen12, $programA, 'pending', 'SBN-E2E-KOTABARU',
+            '6302', '6302010', '6302010001',
+        );
+
         // Citizen 4 also has an evaluation whose new submission is pending,
         // so the admin "Hentikan" (revoke) action is available.
         $evaluationSubmission = $this->submission($citizens[4], $programA, 'pending', 'SBN-E2E-EVAL');
@@ -276,15 +343,18 @@ final class E2eSeeder extends Seeder
         AssistanceProgram $program,
         string $status,
         string $registrationNumber,
+        string $regencyId = '6301',
+        string $districtId = '6301010',
+        string $villageId = '6301010001',
     ): AssistanceSubmission {
         return AssistanceSubmission::updateOrCreate(
             ['registration_number' => $registrationNumber],
             [
                 'citizen_id' => $citizen->id,
                 'program_id' => $program->id,
-                'regency_id' => '6301',
-                'district_id' => '6301010',
-                'village_id' => '6301010001',
+                'regency_id' => $regencyId,
+                'district_id' => $districtId,
+                'village_id' => $villageId,
                 'status' => $status,
                 'submission_data' => ['usia' => 35],
                 'disbursement_method' => 'village_cash',

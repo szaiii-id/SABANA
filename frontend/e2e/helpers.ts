@@ -11,6 +11,11 @@ export const admin = {
   password: process.env.E2E_ADMIN_PASSWORD ?? 'E2EPass123!',
 }
 
+export const regionalAdmin = {
+  nip: process.env.E2E_REGIONAL_ADMIN_NIP ?? '198001012026000099',
+  password: process.env.E2E_REGIONAL_ADMIN_PASSWORD ?? 'E2ERegional123!',
+}
+
 export const adminPrefix =
   process.env.E2E_ADMIN_PREFIX ??
   process.env.VITE_ADMIN_PORTAL_PREFIX ??
@@ -69,10 +74,13 @@ export const adminTotpSecret =
 export const citizenWaNumber =
   process.env.E2E_CITIZEN_WA_NUMBER ?? '6282158935167'
 
-export async function loginAsAdmin(page: Page): Promise<void> {
+export async function loginAsAdmin(
+  page: Page,
+  credentials: { nip: string; password: string } = admin,
+): Promise<void> {
   await page.goto(`${adminBase}/login`)
-  await page.getByPlaceholder(/18 digit NIP/i).fill(admin.nip)
-  await page.getByPlaceholder(/kata sandi/i).fill(admin.password)
+  await page.getByPlaceholder(/18 digit NIP/i).fill(credentials.nip)
+  await page.getByPlaceholder(/kata sandi/i).fill(credentials.password)
   await page.getByRole('button', { name: /masuk ke sistem/i }).click()
 
   // MFA challenge: complete it with the seeded deterministic TOTP secret.
@@ -100,4 +108,8 @@ export async function loginAsAdmin(page: Page): Promise<void> {
 
   await expect(page).toHaveURL(new RegExp(`${adminPrefix}/dashboard$`))
   await expect(page.getByRole('heading', { name: /selamat datang/i })).toBeVisible()
+}
+
+export async function loginAsRegionalAdmin(page: Page): Promise<void> {
+  await loginAsAdmin(page, regionalAdmin)
 }

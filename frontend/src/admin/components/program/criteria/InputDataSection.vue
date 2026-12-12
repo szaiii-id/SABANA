@@ -1,18 +1,18 @@
 <template>
-  <div class="bg-white rounded-2xl border border-[#E8D5C4] overflow-hidden shadow-sm">
-    <div class="px-6 py-4 bg-gradient-to-r from-[#1B4332]/5 to-transparent border-b border-[#E8D5C4] flex items-center justify-between">
+  <div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-sm">
+    <div class="px-6 py-4 bg-gradient-to-r from-primary/5 to-transparent border-b border-sand flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-[#1B4332] flex items-center justify-center shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
         </div>
         <div>
-          <h4 class="text-sm font-black text-[#1B4332] uppercase tracking-wider">Form Input Data Warga</h4>
-          <p class="text-xs text-[#6B705C]">Data yang harus diisi warga saat mendaftar</p>
+          <h4 class="text-sm font-black text-primary uppercase tracking-wider">Form Input Data Warga</h4>
+          <p class="text-xs text-sage">Data yang harus diisi warga saat mendaftar</p>
         </div>
       </div>
-      <span v-if="customInputs.length" class="text-xs font-bold text-white bg-[#1B4332] px-3 py-1 rounded-full">{{ customInputs.length }} field</span>
+      <span v-if="customInputs.length" class="text-xs font-bold text-white bg-primary px-3 py-1 rounded-full">{{ customInputs.length }} field</span>
     </div>
 
     <div class="p-5 space-y-4">
@@ -20,20 +20,20 @@
       <div v-if="customInputs.length" class="space-y-2">
         <div v-for="(input, index) in customInputs" :key="index" 
           class="flex items-center gap-3 p-3 rounded-xl border transition-all"
-          :class="editingIndex === index ? 'bg-white border-[#1B4332] shadow-md' : 'bg-[#FAF6F0] border-[#E8D5C4] group hover:border-[#D4A373] hover:shadow-sm'"
+          :class="editingIndex === index ? 'bg-white border-primary shadow-md' : 'bg-cream border-sand group hover:border-gold hover:shadow-sm'"
         >
           <template v-if="editingIndex !== index">
-            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-xs font-black text-[#6B705C] shadow-sm">{{ index + 1 }}</div>
+            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-xs font-black text-sage shadow-sm">{{ index + 1 }}</div>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-bold text-[#1B4332] truncate">{{ input.label }}</p>
+              <p class="text-sm font-bold text-primary truncate">{{ input.label }}</p>
               <div class="flex items-center gap-2 mt-0.5">
-                <span class="text-xs px-2 py-0.5 bg-white rounded-md font-bold text-[#6B705C] uppercase">{{ input.type }}</span>
+                <span class="text-xs px-2 py-0.5 bg-white rounded-md font-bold text-sage uppercase">{{ input.type }}</span>
                 <span v-if="input.sifat === 'benefit'" class="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-md font-bold">Benefit</span>
                 <span v-else-if="input.sifat === 'cost'" class="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded-md font-bold">Cost</span>
-                <span class="text-xs font-bold" :class="input.required ? 'text-red-500' : 'text-[#6B705C]'">· {{ input.required ? 'Wajib' : 'Opsional' }}</span>
-                <span v-if="input.ideal_value" class="text-xs font-bold text-[#1B4332]">· Ideal: {{ formatNumber(input.ideal_value) }}</span>
+                <span class="text-xs font-bold" :class="input.required ? 'text-red-500' : 'text-sage'">· {{ input.required ? 'Wajib' : 'Opsional' }}</span>
+                <span v-if="input.ideal_value" class="text-xs font-bold text-primary">· Ideal: {{ formatNumber(input.ideal_value) }}</span>
                 <span v-else-if="input.sifat !== 'none' && ['number','decimal','currency'].includes(input.type)" class="text-xs font-bold text-red-500">· Ideal: belum diisi!</span>
-                <span v-if="input.options" class="text-xs text-[#6B705C]">· {{ input.options.length }} opsi</span>
+                <span v-if="input.options" class="text-xs text-sage">· {{ input.options.length }} opsi</span>
               </div>
             </div>
             <div class="flex items-center gap-1">
@@ -49,8 +49,8 @@
           <template v-else>
             <div class="flex-1 space-y-3">
               <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
-                <input v-model="editForm.label" type="text" placeholder="Label" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] outline-none">
-                <select v-model="editForm.type" @change="onEditTypeChange" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] outline-none appearance-none bg-white">
+                <input v-model="editForm.label" type="text" placeholder="Label" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none">
+                <select v-model="editForm.type" @change="onEditTypeChange" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none appearance-none bg-white">
                   <option value="text">Text</option>
                   <option value="number">Number</option>
                   <option value="decimal">Decimal</option>
@@ -59,13 +59,13 @@
                   <option value="date">Date</option>
                   <option value="textarea">Text Area</option>
                 </select>
-                <select v-if="showEditSifat" v-model="editForm.sifat" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] outline-none appearance-none bg-white">
+                <select v-if="showEditSifat" v-model="editForm.sifat" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none appearance-none bg-white">
                   <option value="benefit">Benefit ↑</option>
                   <option value="cost">Cost ↓</option>
                   <option value="none">Tidak Masuk SMART</option>
                 </select>
-                <label class="flex items-center gap-2 px-3 py-2 text-xs text-[#6B705C]">
-                  <input type="checkbox" v-model="editForm.required" class="w-4 h-4 rounded border-[#D4A373] text-[#1B4332]"> Wajib
+                <label class="flex items-center gap-2 px-3 py-2 text-xs text-sage">
+                  <input type="checkbox" v-model="editForm.required" class="w-4 h-4 rounded border-gold text-primary"> Wajib
                 </label>
                 <div class="flex items-center gap-1">
                   <button type="button" @click="saveEdit" class="px-3 py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition-colors">Simpan</button>
@@ -75,21 +75,21 @@
               <!-- Edit: Ideal Value -->
               <div v-if="showEditSifat && editForm.sifat !== 'none' && editForm.type !== 'select'" class="grid grid-cols-1 gap-2">
                 <div>
-                  <label class="text-xs font-bold text-[#6B705C] uppercase mb-1 block">
+                  <label class="text-xs font-bold text-sage uppercase mb-1 block">
                     Nilai Ideal <span class="text-red-500">*</span>
                   </label>
                   <input 
                     v-model.number="editForm.ideal_value" 
                     type="number" 
                     placeholder="Masukkan nilai ideal" 
-                    :class="editIdealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-[#E8D5C4] focus:border-[#1B4332]'"
+                    :class="editIdealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-sand focus:border-primary'"
                     class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
                   >
                   <p v-if="editIdealError" class="text-xs text-red-500 font-bold mt-1">⚠ Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
                 </div>
               </div>
               <div v-if="editForm.type === 'select'" class="space-y-2">
-                <p class="text-xs font-bold text-[#6B705C] uppercase">Opsi Pilihan</p>
+                <p class="text-xs font-bold text-sage uppercase">Opsi Pilihan</p>
                 <div class="bg-blue-50 rounded-xl p-3 border border-blue-200">
                   <p class="text-xs text-blue-700 font-bold">
                     💡 <strong>Urutkan dari yang paling diprioritaskan:</strong>
@@ -101,21 +101,21 @@
                   </ul>
                 </div>
                 <div class="space-y-1.5">
-                  <div v-for="(_opt, oidx) in editSelectOptions" :key="oidx" class="flex items-center gap-2 p-2 bg-[#FAF6F0] rounded-lg">
-                    <span class="text-xs font-bold text-[#6B705C] w-6">{{ oidx + 1 }}.</span>
-                    <input v-model="editSelectOptions[oidx]" type="text" class="flex-1 px-2 py-1 text-xs border border-[#E8D5C4] rounded outline-none" :placeholder="'Opsi ' + (oidx + 1)">
+                  <div v-for="(_opt, oidx) in editSelectOptions" :key="oidx" class="flex items-center gap-2 p-2 bg-cream rounded-lg">
+                    <span class="text-xs font-bold text-sage w-6">{{ oidx + 1 }}.</span>
+                    <input v-model="editSelectOptions[oidx]" type="text" class="flex-1 px-2 py-1 text-xs border border-sand rounded outline-none" :placeholder="'Opsi ' + (oidx + 1)">
                     <button type="button" @click="removeEditOption(oidx)" class="text-gray-400 hover:text-red-500" :disabled="editSelectOptions.length <= 2">✕</button>
                   </div>
                 </div>
-                <button type="button" @click="editSelectOptions.push('')" class="text-xs text-[#1B4332] font-bold hover:underline">+ Tambah Opsi</button>
+                <button type="button" @click="editSelectOptions.push('')" class="text-xs text-primary font-bold hover:underline">+ Tambah Opsi</button>
               </div>
             </div>
           </template>
         </div>
       </div>
 
-      <div v-else class="text-center py-8 text-[#6B705C]">
-        <svg class="w-10 h-10 mx-auto mb-2 text-[#E8D5C4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div v-else class="text-center py-8 text-sage">
+        <svg class="w-10 h-10 mx-auto mb-2 text-sand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
         <p class="text-xs font-medium">Belum ada field input</p>
@@ -123,14 +123,14 @@
       </div>
       
       <!-- Add Form -->
-      <div v-if="editingIndex === null" class="pt-3 border-t border-dashed border-[#E8D5C4]">
-        <div class="flex items-center gap-2 text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-3">
+      <div v-if="editingIndex === null" class="pt-3 border-t border-dashed border-sand">
+        <div class="flex items-center gap-2 text-xs font-bold text-sage uppercase tracking-wider mb-3">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
           Tambah Field
         </div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <input v-model="form.label" type="text" placeholder="Label field" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] focus:ring-1 focus:ring-[#1B4332]/20 outline-none">
-          <select v-model="form.type" @change="onFormTypeChange" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] outline-none appearance-none bg-white">
+          <input v-model="form.label" type="text" placeholder="Label field" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none">
+          <select v-model="form.type" @change="onFormTypeChange" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none appearance-none bg-white">
             <option value="text">Text</option>
             <option value="number">Number</option>
             <option value="decimal">Decimal</option>
@@ -139,36 +139,36 @@
             <option value="date">Date</option>
             <option value="textarea">Text Area</option>
           </select>
-          <select v-if="showSifat" v-model="form.sifat" class="px-3 py-2 rounded-lg border border-[#E8D5C4] text-xs focus:border-[#1B4332] outline-none appearance-none bg-white">
+          <select v-if="showSifat" v-model="form.sifat" class="px-3 py-2 rounded-lg border border-sand text-xs focus:border-primary outline-none appearance-none bg-white">
             <option value="benefit">Benefit ↑</option>
             <option value="cost">Cost ↓</option>
             <option value="none">Tidak Masuk SMART</option>
           </select>
-          <label class="flex items-center gap-2 px-3 py-2 text-xs text-[#6B705C]">
-            <input type="checkbox" v-model="form.required" class="w-4 h-4 rounded border-[#D4A373] text-[#1B4332]"> Wajib
+          <label class="flex items-center gap-2 px-3 py-2 text-xs text-sage">
+            <input type="checkbox" v-model="form.required" class="w-4 h-4 rounded border-gold text-primary"> Wajib
           </label>
-          <button type="button" @click="addInput" :disabled="!form.label.trim()" class="px-3 py-2 bg-[#1B4332] text-white text-xs font-bold rounded-lg hover:bg-[#2D6A4F] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1">
+          <button type="button" @click="addInput" :disabled="!form.label.trim()" class="px-3 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg> Tambah
           </button>
         </div>
         <!-- Add: Ideal Value -->
         <div v-if="showSifat && form.sifat !== 'none' && form.type !== 'select'" class="grid grid-cols-1 gap-2 mt-2">
           <div>
-            <label class="text-xs font-bold text-[#6B705C] uppercase mb-1 block">
+            <label class="text-xs font-bold text-sage uppercase mb-1 block">
               Nilai Ideal <span class="text-red-500">*</span>
             </label>
             <input 
               v-model.number="form.ideal_value" 
               type="number" 
               placeholder="Masukkan nilai ideal" 
-              :class="idealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-[#E8D5C4] focus:border-[#1B4332]'"
+              :class="idealError ? 'border-red-400 focus:border-red-500 bg-red-50' : 'border-sand focus:border-primary'"
               class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
             >
             <p v-if="idealError" class="text-xs text-red-500 font-bold mt-1">⚠ Nilai Ideal wajib diisi lebih dari 0 untuk kriteria SMART.</p>
           </div>
         </div>
         <div v-if="form.type === 'select'" class="mt-3 space-y-2">
-          <p class="text-xs font-bold text-[#6B705C] uppercase tracking-wider">Opsi Pilihan</p>
+          <p class="text-xs font-bold text-sage uppercase tracking-wider">Opsi Pilihan</p>
           <div class="bg-blue-50 rounded-xl p-3 border border-blue-200">
             <p class="text-xs text-blue-700 font-bold">
               💡 <strong>Urutkan dari yang paling diprioritaskan:</strong>
@@ -180,13 +180,13 @@
             </ul>
           </div>
           <div class="space-y-1.5">
-            <div v-for="(_option, idx) in selectOptions" :key="idx" class="flex items-center gap-2 p-2 bg-white rounded-lg border border-[#E8D5C4]">
-              <span class="text-xs font-bold text-[#6B705C] w-6">{{ idx + 1 }}.</span>
+            <div v-for="(_option, idx) in selectOptions" :key="idx" class="flex items-center gap-2 p-2 bg-white rounded-lg border border-sand">
+              <span class="text-xs font-bold text-sage w-6">{{ idx + 1 }}.</span>
               <input v-model="selectOptions[idx]" type="text" class="flex-1 px-2 py-1 text-xs border-none outline-none" :placeholder="'Opsi ' + (idx + 1)">
               <button type="button" @click="removeSelectOption(idx)" class="text-gray-400 hover:text-red-500" :disabled="selectOptions.length <= 2">✕</button>
             </div>
           </div>
-          <button type="button" @click="addSelectOption" class="text-xs text-[#1B4332] font-bold hover:underline">+ Tambah Opsi</button>
+          <button type="button" @click="addSelectOption" class="text-xs text-primary font-bold hover:underline">+ Tambah Opsi</button>
         </div>
       </div>
     </div>

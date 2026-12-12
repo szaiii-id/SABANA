@@ -4,7 +4,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-[#FAF6F0]/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
+          <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-4 py-3">No</th>
             <th class="px-4 py-3">NIK</th>
             <th class="px-4 py-3">Nama Alternatif</th>
@@ -12,12 +12,12 @@
             <th class="px-4 py-3 text-center">Status</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E8D5C4]/30">
-          <tr v-for="(row, index) in data" :key="row.id" class="hover:bg-[#FAF6F0]/30">
-            <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">A{{ index + 1 }}</td>
-            <td class="px-4 py-3 text-xs text-[#6B705C] font-mono">{{ row.nik }}</td>
-            <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">{{ row.name }}</td>
-            <td v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center text-sm text-[#1B4332] font-bold">
+        <tbody class="divide-y divide-sand/30">
+          <tr v-for="(row, index) in data" :key="row.id" class="hover:bg-cream/30">
+            <td class="px-4 py-3 text-sm font-bold text-primary">A{{ index + 1 }}</td>
+            <td class="px-4 py-3 text-xs text-sage font-mono">{{ row.nik }}</td>
+            <td class="px-4 py-3 text-sm font-bold text-primary">{{ row.name }}</td>
+            <td v-for="c in criteria" :key="c.key" class="px-4 py-3 text-center text-sm text-primary font-bold">
               {{ getDisplay(row, c.key) }}
             </td>
             <td class="px-4 py-3 text-center">

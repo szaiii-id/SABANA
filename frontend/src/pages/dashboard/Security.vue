@@ -4,7 +4,7 @@
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       
       <div class="lg:col-span-5 lg:sticky lg:top-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#2D6A4F]/10 text-[#2D6A4F] mb-6 border border-[#2D6A4F]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-light/10 text-primary-light mb-6 border border-primary-light/20">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
@@ -12,7 +12,7 @@
         
         <h2 class="text-3xl lg:text-4xl font-[1000] text-gray-900 tracking-tight leading-tight mb-4">
           Keamanan <br/>
-          <span class="text-[#2D6A4F]">Akun.</span>
+          <span class="text-primary-light">Akun.</span>
         </h2>
         
         <p class="text-gray-500 leading-relaxed font-medium text-sm lg:text-base">
@@ -42,7 +42,7 @@
                 type="password" 
                 inputmode="numeric"
                 placeholder="Masukkan PIN Saat Ini"
-                :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm text-gray-800 focus:bg-white', currentPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
+                :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm text-gray-800 focus:bg-white', currentPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-primary-light']"
               />
               <p v-if="currentPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ currentPinError }}</p>
             </div>
@@ -59,7 +59,7 @@
                   type="password" 
                   inputmode="numeric"
                   placeholder="6 Digit PIN Baru"
-                  :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', newPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
+                  :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', newPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-primary-light']"
                 />
                 <p v-if="newPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ newPinError }}</p>
               </div>
@@ -73,7 +73,7 @@
                   type="password" 
                   inputmode="numeric"
                   placeholder="Ulangi PIN Baru"
-                  :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', confirmPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-[#2D6A4F]']"
+                  :class="['w-full bg-gray-50 border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1em] placeholder:tracking-normal placeholder:text-sm placeholder:font-bold placeholder:text-gray-300 text-xl text-gray-800 focus:bg-white', confirmPinError ? 'border-red-400 bg-red-50' : 'border-gray-100 focus:border-primary-light']"
                 />
                 <p v-if="confirmPinError" class="text-xs font-bold text-red-500 mt-2 ml-2 animate-pulse">{{ confirmPinError }}</p>
               </div>
@@ -82,7 +82,7 @@
             <button 
               type="submit" 
               :disabled="isSubmitting"
-              class="w-full mt-8 py-5 bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] text-white rounded-2xl font-black uppercase tracking-[0.2em] text-xs hover:shadow-xl hover:shadow-[#2D6A4F]/20 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
+              class="w-full mt-8 py-5 bg-gradient-to-r from-primary-light to-primary text-white rounded-2xl font-black uppercase tracking-[0.2em] text-xs hover:shadow-xl hover:shadow-primary-light/20 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
             >
               <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
               {{ isSubmitting ? 'MEMPROSES...' : 'PERBARUI PIN' }}

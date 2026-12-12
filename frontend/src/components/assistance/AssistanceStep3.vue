@@ -1,12 +1,12 @@
 <template>
   <div class="animate-fade-in">
     <div class="mb-10 text-center md:text-left flex items-center gap-4">
-      <div class="w-12 h-12 bg-[#F3E5D8] rounded-2xl flex items-center justify-center text-[#2D6A4F]">
+      <div class="w-12 h-12 bg-sand-soft rounded-2xl flex items-center justify-center text-primary-light">
         <PhotoIcon class="w-6 h-6" />
       </div>
       <div>
         <h3 class="text-2xl font-black text-[#4A3728] tracking-tight leading-none uppercase">Verifikasi Berkas</h3>
-        <p class="text-[#2D6A4F] text-xs font-black uppercase tracking-[0.2em] mt-1 italic">Langkah 3: Unggah Bukti Digital</p>
+        <p class="text-primary-light text-xs font-black uppercase tracking-[0.2em] mt-1 italic">Langkah 3: Unggah Bukti Digital</p>
       </div>
     </div>
 
@@ -16,7 +16,7 @@
           
           <div class="flex justify-between items-center px-4">
             <div class="flex items-center gap-2">
-              <label class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">
+              <label class="text-xs font-black text-brown uppercase tracking-widest">
                 {{ getDocLabel(doc) }}
               </label>
               <span 
@@ -26,29 +26,29 @@
                 ⚠ Wajib Upload Ulang
               </span>
             </div>
-            <span v-if="!getDocRequired(doc)" class="text-xs font-black text-[#DEB887] uppercase tracking-widest bg-[#Fdf8f1] px-2 py-0.5 rounded border border-[#F3E5D8]">
+            <span v-if="!getDocRequired(doc)" class="text-xs font-black text-[#DEB887] uppercase tracking-widest bg-[#Fdf8f1] px-2 py-0.5 rounded border border-sand-soft">
               Boleh Kosong
             </span>
           </div>
           
           <div :class="['relative h-72 border-4 border-dashed rounded-[3.5rem] flex flex-col items-center justify-center overflow-hidden transition-all duration-500', 
-            previewUrls[getDocKey(doc)] ? 'border-[#2D6A4F] bg-white shadow-xl shadow-green-900/5' : (fieldErrors[getDocKey(doc)] ? 'border-red-300 bg-red-50' : 'border-[#F3E5D8] bg-[#FEF9F3] hover:bg-white hover:border-[#2D6A4F]')]">
+            previewUrls[getDocKey(doc)] ? 'border-primary-light bg-white shadow-xl shadow-green-900/5' : (fieldErrors[getDocKey(doc)] ? 'border-red-300 bg-red-50' : 'border-sand-soft bg-[#FEF9F3] hover:bg-white hover:border-primary-light')]">
             
             <input type="file" accept="image/*" :aria-label="`Upload ${getDocLabel(doc)}`" @change="(e) => handleFileUpload(e, getDocKey(doc))" class="absolute inset-0 opacity-0 z-30 cursor-pointer" />
 
             <div v-if="previewUrls[getDocKey(doc)]" class="absolute inset-0 w-full h-full p-4">
                 <img :src="previewUrls[getDocKey(doc)]" loading="lazy" :alt="`Preview ${getDocLabel(doc)}`" class="w-full h-full object-cover rounded-[2.5rem]" />
-                <div class="absolute inset-0 bg-[#2D6A4F]/80 backdrop-blur-sm opacity-0 hover:opacity-100 flex flex-col items-center justify-center transition-all duration-500 rounded-[2.5rem]">
+                <div class="absolute inset-0 bg-primary-light/80 backdrop-blur-sm opacity-0 hover:opacity-100 flex flex-col items-center justify-center transition-all duration-500 rounded-[2.5rem]">
                     <CheckCircleIcon class="w-10 h-10 text-white mb-1" />
                     <p class="text-white font-black text-xs uppercase tracking-widest">Ganti Berkas</p>
                 </div>
             </div>
             
             <div v-else class="text-center">
-              <div class="w-20 h-20 bg-white rounded-[1.8rem] flex items-center justify-center mx-auto mb-4 shadow-sm text-[#F3E5D8]">
+              <div class="w-20 h-20 bg-white rounded-[1.8rem] flex items-center justify-center mx-auto mb-4 shadow-sm text-sand-soft">
                 <CloudArrowUpIcon class="w-10 h-10" />
               </div>
-              <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">Pilih Gambar</p>
+              <p class="text-xs font-black text-brown uppercase tracking-widest">Pilih Gambar</p>
               <p class="text-xs text-[#DEB887] font-bold mt-2 tracking-widest uppercase">Maks. 2MB</p>
             </div>
           </div>
@@ -59,10 +59,10 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-12 border-t-2 border-[#F3E5D8]">
-        <button type="button" @click="emit('prev')" :disabled="isLoading" class="text-[#8B5E3C] font-black text-xs tracking-widest uppercase hover:text-[#2D6A4F]">Kembali</button>
+      <div class="flex items-center justify-between pt-12 border-t-2 border-sand-soft">
+        <button type="button" @click="emit('prev')" :disabled="isLoading" class="text-brown font-black text-xs tracking-widest uppercase hover:text-primary-light">Kembali</button>
         <button type="submit" :disabled="isLoading" 
-          class="px-16 py-6 bg-[#2D6A4F] text-white font-black text-xs uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 flex items-center gap-4">
+          class="px-16 py-6 bg-primary-light text-white font-black text-xs uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 flex items-center gap-4">
           <div v-if="isLoading" class="w-4 h-4 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
           {{ isLoading ? 'MENGIRIM...' : 'KIRIM PENGAJUAN' }}
         </button>

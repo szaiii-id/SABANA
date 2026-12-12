@@ -3,8 +3,8 @@
     
     <!-- Header -->
     <header class="text-center mb-10">
-      <router-link :to="{ name: 'login' }" class="inline-block mb-4 transform hover:scale-105 transition-transform focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 rounded" aria-label="Kembali ke halaman utama">
-        <span class="text-3xl font-[1000] italic tracking-tighter text-[#2D6A4F]">SABANA</span>
+      <router-link :to="{ name: 'login' }" class="inline-block mb-4 transform hover:scale-105 transition-transform focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 rounded" aria-label="Kembali ke halaman utama">
+        <span class="text-3xl font-[1000] italic tracking-tighter text-primary-light">SABANA</span>
       </router-link>
       <h1 id="forgot-pin-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">Lupa PIN</h1>
       <p class="text-xs font-semibold text-gray-500 uppercase tracking-widest leading-relaxed">
@@ -54,10 +54,10 @@
         :disabled="isSubmitting" 
         type="submit" 
         :class="[
-          'w-full py-5 bg-[#2D6A4F] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-300 flex items-center justify-center',
-          'hover:bg-[#1b4332] hover:shadow-lg hover:shadow-[#2D6A4F]/20 hover:-translate-y-0.5',
+          'w-full py-5 bg-primary-light text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-300 flex items-center justify-center',
+          'hover:bg-[#1b4332] hover:shadow-lg hover:shadow-primary-light/20 hover:-translate-y-0.5',
           'active:scale-[0.98] active:shadow-md active:translate-y-0',
-          'focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 focus:outline-none',
+          'focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus:outline-none',
           isSubmitting ? 'opacity-70 cursor-not-allowed' : 'opacity-100 cursor-pointer'
         ]"
       >

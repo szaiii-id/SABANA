@@ -2,8 +2,8 @@
   <div class="flex flex-col h-full px-4 md:px-6 py-6">
     <!-- Welcome Section -->
     <div class="mb-8">
-      <h2 class="text-4xl font-black text-[#1B4332] tracking-tight">Selamat Datang, {{ adminFirstName }}</h2>
-      <p class="text-[#6B705C] font-medium mt-2 text-lg">Pusat kendali operasi penyaluran bantuan sosial SABANA Center.</p>
+      <h2 class="text-4xl font-black text-primary tracking-tight">Selamat Datang, {{ adminFirstName }}</h2>
+      <p class="text-sage font-medium mt-2 text-lg">Pusat kendali operasi penyaluran bantuan sosial SABANA Center.</p>
     </div>
 
     <!-- Tab Toggle -->
@@ -15,8 +15,8 @@
         :class="[
           'px-5 py-2.5 rounded-xl text-sm font-bold transition-all',
           activeTab === tab.id
-            ? 'bg-[#1B4332] text-white shadow-lg'
-            : 'bg-white border border-[#E8D5C4] text-[#6B705C] hover:bg-[#FAF6F0]'
+            ? 'bg-primary text-white shadow-lg'
+            : 'bg-white border border-sand text-sage hover:bg-cream'
         ]"
       >
         {{ tab.label }}
@@ -27,8 +27,8 @@
     <div v-if="isSuperAdmin && activeTab !== 'summary'" class="flex gap-3 mb-6 flex-wrap items-end">
       <!-- Kabupaten -->
       <div v-if="activeTab === 'regency' || activeTab === 'district' || activeTab === 'village'">
-        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Kabupaten</label>
-        <select v-model="selectedRegency" @change="onRegencyChange" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px]">
+        <label class="block text-xs font-bold text-sage uppercase mb-1">Kabupaten</label>
+        <select v-model="selectedRegency" @change="onRegencyChange" class="px-4 py-2.5 rounded-xl border border-sand text-sm font-bold text-primary bg-white outline-none focus:border-primary min-w-[200px]">
           <option value="">Pilih Kabupaten</option>
           <option v-for="r in regencies" :key="r.id" :value="r.id">{{ r.name }}</option>
         </select>
@@ -36,8 +36,8 @@
 
       <!-- Kecamatan -->
       <div v-if="activeTab === 'district' || activeTab === 'village'">
-        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Kecamatan</label>
-        <select v-model="selectedDistrict" @change="onDistrictChange" :disabled="!selectedRegency" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px] disabled:opacity-50">
+        <label class="block text-xs font-bold text-sage uppercase mb-1">Kecamatan</label>
+        <select v-model="selectedDistrict" @change="onDistrictChange" :disabled="!selectedRegency" class="px-4 py-2.5 rounded-xl border border-sand text-sm font-bold text-primary bg-white outline-none focus:border-primary min-w-[200px] disabled:opacity-50">
           <option value="">Pilih Kecamatan</option>
           <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
         </select>
@@ -45,8 +45,8 @@
 
       <!-- Desa -->
       <div v-if="activeTab === 'village'">
-        <label class="block text-xs font-bold text-[#6B705C] uppercase mb-1">Desa</label>
-        <select v-model="selectedVillage" :disabled="!selectedDistrict" class="px-4 py-2.5 rounded-xl border border-[#E8D5C4] text-sm font-bold text-[#1B4332] bg-white outline-none focus:border-[#1B4332] min-w-[200px] disabled:opacity-50">
+        <label class="block text-xs font-bold text-sage uppercase mb-1">Desa</label>
+        <select v-model="selectedVillage" :disabled="!selectedDistrict" class="px-4 py-2.5 rounded-xl border border-sand text-sm font-bold text-primary bg-white outline-none focus:border-primary min-w-[200px] disabled:opacity-50">
           <option value="">Pilih Desa</option>
           <option v-for="v in villages" :key="v.id" :value="v.id">{{ v.name }}</option>
         </select>
@@ -147,23 +147,23 @@
     <!-- TAB: Ringkasan -->
     <div v-if="activeTab === 'summary'">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <div class="bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-3xl p-7 text-white shadow-xl shadow-[#1B4332]/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-[#1B4332]/25 transition-all duration-300 hover:scale-[1.02]">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-[#D4A373]/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
+        <div class="bg-gradient-to-br from-primary to-primary-light rounded-3xl p-7 text-white shadow-xl shadow-primary/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-primary/25 transition-all duration-300 hover:scale-[1.02]">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
           <div class="relative z-10">
             <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
             <h3 class="text-5xl font-black tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
             <p class="text-white/60 text-xs mt-2 font-medium">Menunggu diproses</p>
           </div>
         </div>
-        <div class="bg-white border-2 border-[#E8D5C4] rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-[#D4A373] transition-all duration-300 group hover:scale-[1.02]">
+        <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
-          <h3 class="text-5xl font-black text-[#1B4332] tracking-tight">{{ summaryStats.activePrograms }}</h3>
-          <p class="text-[#6B705C] text-xs mt-2 font-medium">Program berjalan</p>
+          <h3 class="text-5xl font-black text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
+          <p class="text-sage text-xs mt-2 font-medium">Program berjalan</p>
         </div>
-        <div class="bg-white border-2 border-[#E8D5C4] rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-[#D4A373] transition-all duration-300 group hover:scale-[1.02]">
+        <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
-          <h3 class="text-5xl font-black text-[#1B4332] tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
-          <p class="text-[#6B705C] text-xs mt-2 font-medium">Semua pengajuan</p>
+          <h3 class="text-5xl font-black text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
+          <p class="text-sage text-xs mt-2 font-medium">Semua pengajuan</p>
         </div>
       </div>
     </div>
@@ -184,7 +184,7 @@
     </div>
 
     <!-- Security Info -->
-    <div class="bg-gradient-to-r from-[#1B4332]/5 to-[#D4A373]/5 border border-[#E8D5C4] rounded-3xl p-7 mt-auto">
+    <div class="bg-gradient-to-r from-primary/5 to-gold/5 border border-sand rounded-3xl p-7 mt-auto">
       <div class="flex items-start gap-5">
         <div class="bg-white p-3 rounded-2xl shadow-md">
           <svg class="w-7 h-7 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -192,8 +192,8 @@
           </svg>
         </div>
         <div>
-          <h4 class="font-bold text-[#1B4332] text-lg">Keamanan Sesi Aktif</h4>
-          <p class="text-sm text-[#6B705C] mt-1 leading-relaxed">
+          <h4 class="font-bold text-primary text-lg">Keamanan Sesi Aktif</h4>
+          <p class="text-sm text-sage mt-1 leading-relaxed">
             Sistem Auto-Lock SABANA sedang memantau aktivitas Anda. Sesi akan ditutup otomatis jika tidak ada aktivitas selama <span class="font-bold text-gold-text">30 menit</span>.
           </p>
         </div>

@@ -89,10 +89,10 @@
     <header class="text-center mb-10">
       <router-link
         to="/"
-        class="inline-block mb-4 transform hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] rounded-xl"
+        class="inline-block mb-4 transform hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-primary-light rounded-xl"
         aria-label="Kembali ke beranda SABANA"
       >
-        <span class="text-3xl font-[1000] italic tracking-tighter text-[#2D6A4F]">SABANA</span>
+        <span class="text-3xl font-[1000] italic tracking-tighter text-primary-light">SABANA</span>
       </router-link>
       <h1 class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-1">
         Selamat Datang
@@ -139,7 +139,7 @@
             'peer w-full border-2 rounded-2xl px-5 py-4 outline-none transition-all font-bold text-gray-800',
             v$.nik.$error
               ? 'border-red-500 bg-red-50'
-              : 'bg-gray-50 border-gray-100 focus:border-[#2D6A4F] focus:bg-white shadow-sm',
+              : 'bg-gray-50 border-gray-100 focus:border-primary-light focus:bg-white shadow-sm',
           ]"
         />
         <label
@@ -149,7 +149,7 @@
             'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400',
             'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-2',
             'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-2',
-            v$.nik.$error ? 'text-red-500' : 'text-[#2D6A4F]',
+            v$.nik.$error ? 'text-red-500' : 'text-primary-light',
           ]"
         >
           NIK (16 Digit)
@@ -181,7 +181,7 @@
             'peer w-full border-2 rounded-2xl px-5 py-4 outline-none transition-all font-black text-center tracking-[1.2em] text-xl text-gray-800',
             v$.pin.$error
               ? 'border-red-500 bg-red-50'
-              : 'bg-gray-50 border-gray-100 focus:border-[#D4A373] focus:bg-white shadow-sm',
+              : 'bg-gray-50 border-gray-100 focus:border-gold focus:bg-white shadow-sm',
           ]"
         />
         <label
@@ -212,7 +212,7 @@
             id="remember-nik"
             type="checkbox"
             v-model="formData.rememberNik"
-            class="peer appearance-none w-5 h-5 border-2 border-gray-200 rounded-lg checked:bg-[#2D6A4F] checked:border-[#2D6A4F] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
+            class="peer appearance-none w-5 h-5 border-2 border-gray-200 rounded-lg checked:bg-primary-light checked:border-primary-light transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-light focus:ring-offset-2"
           />
           <svg
             class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none ml-1"
@@ -226,7 +226,7 @@
           </svg>
           <label
             for="remember-nik"
-            class="ml-3 text-xs font-black text-gray-400 uppercase tracking-widest cursor-pointer hover:text-[#2D6A4F] transition-colors"
+            class="ml-3 text-xs font-black text-gray-400 uppercase tracking-widest cursor-pointer hover:text-primary-light transition-colors"
           >
             Ingat NIK Saya
           </label>
@@ -244,7 +244,7 @@
         :disabled="isSubmitting"
         type="submit"
         :aria-busy="isSubmitting"
-        class="group relative w-full flex justify-center items-center py-5 border border-transparent rounded-[1.5rem] text-xs font-black text-white bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] uppercase tracking-[0.3em] hover:shadow-xl hover:shadow-[#2D6A4F]/20 transition-all duration-300 overflow-hidden disabled:opacity-70 disabled:cursor-not-allowed mt-4 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
+        class="group relative w-full flex justify-center items-center py-5 border border-transparent rounded-[1.5rem] text-xs font-black text-white bg-gradient-to-r from-primary-light to-primary uppercase tracking-[0.3em] hover:shadow-xl hover:shadow-primary-light/20 transition-all duration-300 overflow-hidden disabled:opacity-70 disabled:cursor-not-allowed mt-4 focus:outline-none focus:ring-2 focus:ring-primary-light focus:ring-offset-2"
       >
         <svg
           v-if="isSubmitting"
@@ -283,7 +283,7 @@
         Belum memiliki akun warga?
         <router-link
           :to="{ name: 'register' }"
-          class="text-gold-text hover:text-[#2D6A4F] transition-colors ml-1 font-black focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-1"
+          class="text-gold-text hover:text-primary-light transition-colors ml-1 font-black focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-1"
         >
           Daftar Sekarang
         </router-link>

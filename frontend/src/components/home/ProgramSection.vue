@@ -4,9 +4,9 @@
       
       <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 mb-6">
+          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary-light/10 border border-primary-light/20 mb-6">
             <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span class="text-xs font-black text-[#2D6A4F] uppercase tracking-widest">Katalog Bantuan Tervalidasi</span>
+            <span class="text-xs font-black text-primary-light uppercase tracking-widest">Katalog Bantuan Tervalidasi</span>
           </div>
           <h2 class="text-5xl md:text-6xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9]">
             Program Bantuan <br/> <span class="text-gold-text italic">Tepat Sasaran.</span>
@@ -23,10 +23,10 @@
           :key="item.title"
           class="group relative bg-white rounded-[2rem] p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(45,106,79,0.08)] hover:-translate-y-1 transition-all duration-500 flex flex-col h-full overflow-hidden"
         >
-          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#D4A373]/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-gold/10 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
           <div class="flex justify-between items-start mb-8 relative z-10">
-            <div class="w-16 h-16 bg-[#2D6A4F] rounded-[1.25rem] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+            <div class="w-16 h-16 bg-primary-light rounded-[1.25rem] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
               <component :is="item.icon" class="w-8 h-8 text-white" aria-hidden="true" />
             </div>
             <div class="px-3 py-1 bg-gray-100 border border-gray-200 rounded-full">
@@ -34,11 +34,11 @@
             </div>
           </div>
 
-          <h3 class="text-2xl font-black text-gray-800 mb-4 tracking-tight group-hover:text-[#2D6A4F] transition-colors">{{ item.title }}</h3>
+          <h3 class="text-2xl font-black text-gray-800 mb-4 tracking-tight group-hover:text-primary-light transition-colors">{{ item.title }}</h3>
           
           <ul class="space-y-3 flex-grow mb-8 relative z-10">
             <li v-for="sub in item.subs" :key="sub" class="flex items-start gap-3">
-              <div class="mt-2 w-1.5 h-1.5 rounded-full bg-[#D4A373] shrink-0"></div>
+              <div class="mt-2 w-1.5 h-1.5 rounded-full bg-gold shrink-0"></div>
               <p class="text-sm font-bold text-gray-600 leading-relaxed">
                 {{ sub }}
               </p>
@@ -48,7 +48,7 @@
           <div class="pt-6 border-t border-gray-100 relative z-10 mt-auto">
             <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Parameter Validasi Sistem:</p>
             <div class="flex flex-wrap gap-2">
-              <span v-for="param in item.parameters" :key="param" class="px-2.5 py-1 bg-[#2D6A4F]/5 text-[#2D6A4F] text-xs font-bold rounded-md border border-[#2D6A4F]/10">
+              <span v-for="param in item.parameters" :key="param" class="px-2.5 py-1 bg-primary-light/5 text-primary-light text-xs font-bold rounded-md border border-primary-light/10">
                 {{ param }}
               </span>
             </div>

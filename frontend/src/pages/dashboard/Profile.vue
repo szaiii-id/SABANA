@@ -4,7 +4,7 @@
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
       
       <div class="lg:col-span-5 lg:sticky lg:top-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D4A373]/10 text-gold-text mb-6 border border-[#D4A373]/20">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold/10 text-gold-text mb-6 border border-gold/20">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
@@ -99,7 +99,7 @@
                 @input="clearError('full_name')"
                 type="text" 
                 placeholder="Masukkan nama lengkap"
-                :class="errors.full_name ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-[#D4A373] hover:border-gray-300'"
+                :class="errors.full_name ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-gold hover:border-gray-300'"
                 class="w-full px-5 py-4 bg-gray-50/50 rounded-xl text-base font-bold border-2 outline-none transition-all uppercase"
               />
               <span v-if="errors.full_name" class="text-xs font-bold text-red-500">{{ errors.full_name }}</span>
@@ -114,7 +114,7 @@
                 type="text" 
                 inputmode="numeric"
                 placeholder="Contoh: 081234567890"
-                :class="errors.whatsapp_number ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-[#D4A373] hover:border-gray-300'"
+                :class="errors.whatsapp_number ? 'border-red-300 focus:ring-red-100 focus:border-red-500' : 'border-gray-200 focus:ring-gold-text/10 focus:border-gold hover:border-gray-300'"
                 class="w-full px-5 py-4 bg-gray-50/50 rounded-xl text-base font-bold border-2 outline-none transition-all tracking-wide"
               />
               <span v-if="errors.whatsapp_number" class="text-xs font-bold text-red-500">{{ errors.whatsapp_number }}</span>
@@ -123,7 +123,7 @@
             <button 
               type="submit"
               :disabled="isSubmitting || isLoadingData"
-              class="mt-4 w-full py-4 bg-gradient-to-r from-[#D4A373] to-[#BC8A5F] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#D4A373]/25 hover:shadow-[#D4A373]/40 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:hover:-translate-y-0 disabled:hover:shadow-none flex items-center justify-center gap-2"
+              class="mt-4 w-full py-4 bg-gradient-to-r from-gold to-[#BC8A5F] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-gold/25 hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:hover:-translate-y-0 disabled:hover:shadow-none flex items-center justify-center gap-2"
             >
               <svg v-if="isSubmitting" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -171,7 +171,7 @@
             <div class="flex flex-col gap-3">
               <button 
                 @click="executeSubmit"
-                class="w-full py-3.5 bg-gradient-to-r from-[#D4A373] to-[#BC8A5F] text-white rounded-xl font-bold text-sm tracking-wide shadow-md shadow-[#D4A373]/20 hover:shadow-lg hover:shadow-[#D4A373]/40 hover:-translate-y-0.5 transition-all duration-300"
+                class="w-full py-3.5 bg-gradient-to-r from-gold to-[#BC8A5F] text-white rounded-xl font-bold text-sm tracking-wide shadow-md shadow-gold/20 hover:shadow-lg hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-300"
               >
                 Ya, Simpan Data
               </button>

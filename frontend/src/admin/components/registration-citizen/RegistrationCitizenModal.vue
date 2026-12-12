@@ -2,10 +2,10 @@
   <Transition name="fade">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" @click="submitting ? null : $emit('close')"></div>
-      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl overflow-hidden border border-[#E8D5C4]">
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl overflow-hidden border border-sand">
         
-        <div class="px-10 py-6 border-b border-[#E8D5C4] flex justify-between items-center bg-[#FAF6F0]">
-          <h3 class="text-xl font-black text-[#1B4332]">Daftarkan Warga Baru</h3>
+        <div class="px-10 py-6 border-b border-sand flex justify-between items-center bg-cream">
+          <h3 class="text-xl font-black text-primary">Daftarkan Warga Baru</h3>
           <button @click="$emit('close')" :disabled="submitting" class="text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
@@ -14,63 +14,63 @@
         <form @submit.prevent class="p-10 space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">NIK (16 Digit)</label>
+              <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">NIK (16 Digit)</label>
               <input 
                 v-model="form.nik" 
                 type="text" 
                 inputmode="numeric" 
                 maxlength="16" 
                 placeholder="6312345678901234"
-                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.nik ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
+                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.nik ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10']"
                 @input="validateNik"
               >
               <p v-if="errors.nik" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.nik }}</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">Nama Lengkap</label>
+              <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">Nama Lengkap</label>
               <input 
                 v-model="form.full_name" 
                 type="text" 
                 placeholder="Nama lengkap warga"
-                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.full_name ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
+                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.full_name ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10']"
                 @input="validateName"
               >
               <p v-if="errors.full_name" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.full_name }}</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">No. KK (16 Digit)</label>
+              <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">No. KK (16 Digit)</label>
               <input 
                 v-model="form.family_card_number" 
                 type="text" 
                 inputmode="numeric" 
                 maxlength="16" 
                 placeholder="6309876543212345"
-                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.family_card_number ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
+                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.family_card_number ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10']"
                 @input="validateKK"
               >
               <p v-if="errors.family_card_number" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.family_card_number }}</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">No. WhatsApp</label>
+              <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">No. WhatsApp</label>
               <input 
                 v-model="form.whatsapp_number" 
                 type="text" 
                 inputmode="numeric" 
                 placeholder="081234567890"
-                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.whatsapp_number ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10']"
+                :class="['w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm', errors.whatsapp_number ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10']"
                 @input="validateWA"
               >
               <p v-if="errors.whatsapp_number" class="text-xs font-bold text-[#DC2626] mt-1.5 ml-1">{{ errors.whatsapp_number }}</p>
-              <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">Wajib diisi untuk kirim PIN akses</p>
+              <p v-else class="text-xs font-medium text-sage mt-1.5 ml-1">Wajib diisi untuk kirim PIN akses</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 pt-4 border-t border-[#E8D5C4]">
+          <div class="grid grid-cols-2 gap-4 pt-4 border-t border-sand">
             <button 
               type="button"
               @click="submitForm(true)"
               :disabled="submitting"
-              class="p-5 rounded-2xl text-sm font-bold transition-all duration-300 flex flex-col items-center gap-2 text-center bg-[#1B4332] text-white hover:bg-[#2D6A4F] shadow-lg shadow-[#1B4332]/20"
+              class="p-5 rounded-2xl text-sm font-bold transition-all duration-300 flex flex-col items-center gap-2 text-center bg-primary text-white hover:bg-primary-light shadow-lg shadow-primary/20"
             >
               <span class="text-base">DAFTARKAN + KIRIM PIN AKSES</span>
               <span class="text-xs font-medium opacity-80">Warga bisa login sendiri dengan PIN via WhatsApp</span>
@@ -79,7 +79,7 @@
               type="button"
               @click="submitForm(false)"
               :disabled="submitting"
-              class="p-5 rounded-2xl text-sm font-bold transition-all duration-300 flex flex-col items-center gap-2 text-center bg-[#FAF6F0] text-[#1B4332] border-2 border-[#E8D5C4] hover:bg-gray-100"
+              class="p-5 rounded-2xl text-sm font-bold transition-all duration-300 flex flex-col items-center gap-2 text-center bg-cream text-primary border-2 border-sand hover:bg-gray-100"
             >
               <span class="text-base">DAFTARKAN</span>
               <span class="text-xs font-medium opacity-80">Tanpa kirim PIN, admin yang akan mengajukan bantuan</span>

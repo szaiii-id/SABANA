@@ -31,16 +31,16 @@
     <!-- Brand Header -->
     <div class="text-center mb-10">
       <div class="inline-block mb-4">
-        <h1 class="text-4xl font-black italic tracking-tight text-[#1B4332] leading-none">
+        <h1 class="text-4xl font-black italic tracking-tight text-primary leading-none">
           SABANA
         </h1>
         <div class="flex items-center justify-center gap-3 mt-1">
-          <div class="h-px w-8 bg-gradient-to-r from-transparent to-[#D4A373]"></div>
+          <div class="h-px w-8 bg-gradient-to-r from-transparent to-gold"></div>
           <span class="text-xs font-bold tracking-[0.3em] text-gold-text uppercase">Center</span>
-          <div class="h-px w-8 bg-gradient-to-l from-transparent to-[#D4A373]"></div>
+          <div class="h-px w-8 bg-gradient-to-l from-transparent to-gold"></div>
         </div>
       </div>
-      <p class="text-xs font-semibold text-[#6B705C] uppercase tracking-[0.2em]">Portal Administrasi</p>
+      <p class="text-xs font-semibold text-sage uppercase tracking-[0.2em]">Portal Administrasi</p>
     </div>
 
     <!-- Login Form -->
@@ -66,14 +66,14 @@
 
       <!-- NIP Input -->
       <div>
-        <label class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+        <label class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">
           NIP Pegawai
         </label>
         <div class="relative group">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg 
               class="h-5 w-5 transition-colors duration-300" 
-              :class="validationErrors.nip ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#1B4332]'" 
+              :class="validationErrors.nip ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-primary'" 
               fill="none" viewBox="0 0 24 24" stroke="currentColor"
             >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
@@ -92,17 +92,17 @@
               'w-full pl-12 pr-5 py-4 border-2 rounded-2xl outline-none transition-all duration-300 font-semibold placeholder:font-medium shadow-sm disabled:bg-gray-100 disabled:cursor-not-allowed',
               validationErrors.nip 
                 ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' 
-                : 'border-[#E8D5C4] bg-white focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10 hover:border-[#D4A373]'
+                : 'border-sand bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 hover:border-gold'
             ]"
           />
         </div>
         <p v-if="validationErrors.nip" class="text-xs font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.nip }}</p>
-        <p v-else class="text-xs font-medium text-[#6B705C] mt-1 ml-1">Gunakan NIP resmi dari kepegawaian</p>
+        <p v-else class="text-xs font-medium text-sage mt-1 ml-1">Gunakan NIP resmi dari kepegawaian</p>
       </div>
 
       <!-- Password Input -->
       <div>
-        <label class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+        <label class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">
           Kata Sandi
         </label>
         <div class="relative group">
@@ -126,14 +126,14 @@
               'w-full pl-12 pr-12 py-4 border-2 rounded-2xl outline-none transition-all duration-300 font-bold text-lg tracking-wider placeholder:font-medium placeholder:tracking-normal shadow-sm disabled:bg-gray-100 disabled:cursor-not-allowed',
               validationErrors.password 
                 ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' 
-                : 'border-[#E8D5C4] bg-white focus:border-[#D4A373] focus:ring-4 focus:ring-gold-text/10 hover:border-[#D4A373]'
+                : 'border-sand bg-white focus:border-gold focus:ring-4 focus:ring-gold-text/10 hover:border-gold'
             ]"
           />
           <button 
             type="button"
             @click="showPassword = !showPassword"
             :disabled="isRateLimited"
-            class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] hover:text-[#6B705C] transition-colors disabled:cursor-not-allowed"
+            class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] hover:text-sage transition-colors disabled:cursor-not-allowed"
           >
             <svg v-if="!showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -145,7 +145,7 @@
           </button>
         </div>
         <p v-if="validationErrors.password" class="text-xs font-bold text-[#DC2626] mt-1 ml-1">{{ validationErrors.password }}</p>
-        <p v-else class="text-xs font-medium text-[#6B705C] mt-1 ml-1">Gunakan kata sandi yang telah diberikan</p>
+        <p v-else class="text-xs font-medium text-sage mt-1 ml-1">Gunakan kata sandi yang telah diberikan</p>
       </div>
 
       <!-- Remember Me -->
@@ -156,13 +156,13 @@
               type="checkbox" 
               v-model="formData.rememberNip"
               :disabled="isRateLimited"
-              class="peer appearance-none w-5 h-5 border-2 border-[#D4A373] rounded-lg checked:bg-[#1B4332] checked:border-[#1B4332] transition-all cursor-pointer focus:ring-4 focus:ring-[#1B4332]/10 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="peer appearance-none w-5 h-5 border-2 border-gold rounded-lg checked:bg-primary checked:border-primary transition-all cursor-pointer focus:ring-4 focus:ring-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <svg class="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4">
               <path d="M5 13l4 4L19 7"></path>
             </svg>
           </div>
-          <span class="text-xs font-semibold text-[#6B705C] group-hover:text-[#1B4332] transition-colors select-none">
+          <span class="text-xs font-semibold text-sage group-hover:text-primary transition-colors select-none">
             Ingat NIP Saya
           </span>
         </label>
@@ -172,7 +172,7 @@
       <button 
         :disabled="isSubmitting || isRateLimited" 
         type="submit" 
-        class="group relative w-full flex justify-center items-center py-5 mt-4 border border-transparent rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.2em] hover:shadow-2xl hover:shadow-[#1B4332]/25 transition-all duration-500 overflow-hidden disabled:opacity-60 disabled:cursor-not-allowed"
+        class="group relative w-full flex justify-center items-center py-5 mt-4 border border-transparent rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary to-primary-light uppercase tracking-[0.2em] hover:shadow-2xl hover:shadow-primary/25 transition-all duration-500 overflow-hidden disabled:opacity-60 disabled:cursor-not-allowed"
       >
         <span class="relative z-10 flex items-center gap-2">
           <template v-if="isRateLimited">
@@ -202,8 +202,8 @@
     <!-- MFA Verification Step -->
     <form v-else-if="step === 'mfa'" @submit.prevent="submitMfa" class="space-y-5">
       <div class="text-center">
-        <h2 class="text-lg font-black text-[#1B4332]">Verifikasi Dua Faktor</h2>
-        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+        <h2 class="text-lg font-black text-primary">Verifikasi Dua Faktor</h2>
+        <p class="text-xs font-semibold text-sage mt-2 leading-relaxed">
           Masukkan kode 6 digit dari aplikasi autentikator Anda, atau salah satu kode pemulihan.
         </p>
       </div>
@@ -211,7 +211,7 @@
         <p class="text-sm font-bold text-[#991B1B]">{{ safeAuthError }}</p>
       </div>
       <div>
-        <label for="mfa-code" class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+        <label for="mfa-code" class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">
           Kode Autentikator
         </label>
         <input
@@ -222,17 +222,17 @@
           inputmode="text"
           autocomplete="one-time-code"
           placeholder="Masukkan kode 6 digit"
-          class="w-full px-5 py-4 border-2 border-[#E8D5C4] bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10"
+          class="w-full px-5 py-4 border-2 border-sand bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-primary focus:ring-4 focus:ring-primary/10"
         />
       </div>
       <button
         type="submit"
         :disabled="isSubmitting || !mfaCode.trim()"
-        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary to-primary-light uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {{ isSubmitting ? 'Memverifikasi...' : 'Verifikasi dan Masuk' }}
       </button>
-      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-[#6B705C] hover:text-[#1B4332] transition-colors">
+      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-sage hover:text-primary transition-colors">
         Kembali ke awal
       </button>
     </form>
@@ -240,8 +240,8 @@
     <!-- MFA Enrollment Step -->
     <form v-else-if="step === 'enroll'" @submit.prevent="confirmEnrollment" class="space-y-5">
       <div class="text-center">
-        <h2 class="text-lg font-black text-[#1B4332]">Aktifkan Autentikasi Dua Faktor</h2>
-        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+        <h2 class="text-lg font-black text-primary">Aktifkan Autentikasi Dua Faktor</h2>
+        <p class="text-xs font-semibold text-sage mt-2 leading-relaxed">
           Akun admin wajib memakai aplikasi autentikator. Tambahkan kunci berikut secara manual
           atau pindai tautannya dengan aplikasi autentikator Anda, lalu masukkan kode 6 digitnya.
         </p>
@@ -250,12 +250,12 @@
         <p class="text-sm font-bold text-[#991B1B]">{{ safeAuthError }}</p>
       </div>
       <div>
-        <span class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">Kunci Rahasia</span>
-        <p class="px-4 py-3 rounded-xl bg-[#FAF6F0] border border-[#E8D5C4] font-mono text-sm font-bold text-[#1B4332] break-all select-all">{{ enrollmentSecret }}</p>
-        <p class="mt-2 text-xs font-mono text-[#6B705C] break-all">{{ enrollmentUri }}</p>
+        <span class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">Kunci Rahasia</span>
+        <p class="px-4 py-3 rounded-xl bg-cream border border-sand font-mono text-sm font-bold text-primary break-all select-all">{{ enrollmentSecret }}</p>
+        <p class="mt-2 text-xs font-mono text-sage break-all">{{ enrollmentUri }}</p>
       </div>
       <div>
-        <label for="enroll-code" class="block text-xs font-black text-[#1B4332] uppercase tracking-widest mb-2 ml-1">
+        <label for="enroll-code" class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">
           Kode Autentikator
         </label>
         <input
@@ -265,17 +265,17 @@
           type="text"
           autocomplete="one-time-code"
           placeholder="Masukkan kode 6 digit"
-          class="w-full px-5 py-4 border-2 border-[#E8D5C4] bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10"
+          class="w-full px-5 py-4 border-2 border-sand bg-white rounded-2xl outline-none transition-all font-bold text-lg tracking-[0.2em] text-center focus:border-primary focus:ring-4 focus:ring-primary/10"
         />
       </div>
       <button
         type="submit"
         :disabled="isSubmitting || !mfaCode.trim()"
-        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary to-primary-light uppercase tracking-[0.15em] hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {{ isSubmitting ? 'Mendaftarkan...' : 'Aktifkan dan Masuk' }}
       </button>
-      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-[#6B705C] hover:text-[#1B4332] transition-colors">
+      <button type="button" @click="backToCredentials" class="w-full text-xs font-bold text-sage hover:text-primary transition-colors">
         Kembali ke awal
       </button>
     </form>
@@ -283,8 +283,8 @@
     <!-- Recovery Codes Step -->
     <div v-else-if="step === 'recovery'" class="space-y-5">
       <div class="text-center">
-        <h2 class="text-lg font-black text-[#1B4332]">Simpan Kode Pemulihan</h2>
-        <p class="text-xs font-semibold text-[#6B705C] mt-2 leading-relaxed">
+        <h2 class="text-lg font-black text-primary">Simpan Kode Pemulihan</h2>
+        <p class="text-xs font-semibold text-sage mt-2 leading-relaxed">
           Setiap kode hanya bisa dipakai satu kali. Simpan di tempat aman — kode ini tidak akan ditampilkan lagi.
         </p>
       </div>
@@ -292,7 +292,7 @@
         <li
           v-for="code in recoveryCodes"
           :key="code"
-          class="px-3 py-3 rounded-xl bg-[#FAF6F0] border border-[#E8D5C4] font-mono text-sm font-bold text-[#1B4332] text-center select-all"
+          class="px-3 py-3 rounded-xl bg-cream border border-sand font-mono text-sm font-bold text-primary text-center select-all"
         >
           {{ code }}
         </li>
@@ -300,7 +300,7 @@
       <button
         type="button"
         @click="finishRecovery"
-        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] uppercase tracking-[0.15em] hover:shadow-xl transition-all"
+        class="w-full flex justify-center items-center py-4 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary to-primary-light uppercase tracking-[0.15em] hover:shadow-xl transition-all"
       >
         Saya Sudah Menyimpan Kode
       </button>

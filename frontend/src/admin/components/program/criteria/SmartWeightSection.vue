@@ -1,16 +1,16 @@
 <template>
   <template v-if="smartInputs.length > 0">
-    <div class="bg-white rounded-2xl border border-[#E8D5C4] overflow-hidden shadow-sm">
-      <div class="px-6 py-4 bg-gradient-to-r from-[#1B4332]/5 to-transparent border-b border-[#E8D5C4] flex items-center justify-between">
+    <div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-sm">
+      <div class="px-6 py-4 bg-gradient-to-r from-primary/5 to-transparent border-b border-sand flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-[#1B4332] flex items-center justify-center shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-black text-[#1B4332] uppercase tracking-wider">Bobot Kriteria SMART</h4>
-            <p class="text-xs text-[#6B705C]">
+            <h4 class="text-sm font-black text-primary uppercase tracking-wider">Bobot Kriteria SMART</h4>
+            <p class="text-xs text-sage">
               Total harus 100% | Geser slider atau ketik langsung
             </p>
           </div>
@@ -19,10 +19,10 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <div v-for="input in smartInputs" :key="input.key" class="flex items-center gap-4 p-4 bg-[#FAF6F0] rounded-xl border border-[#E8D5C4] hover:border-[#D4A373] transition-all">
+        <div v-for="input in smartInputs" :key="input.key" class="flex items-center gap-4 p-4 bg-cream rounded-xl border border-sand hover:border-gold transition-all">
           
           <div class="w-32 flex-shrink-0">
-            <p class="text-[12px] font-bold text-[#1B4332] truncate">{{ input.label }}</p>
+            <p class="text-[12px] font-bold text-primary truncate">{{ input.label }}</p>
             <div class="flex items-center gap-1.5 mt-0.5">
               <span v-if="input.sifat === 'benefit'" class="text-xs px-1.5 py-0.5 bg-green-100 text-green-700 rounded font-bold">BENEFIT</span>
               <span v-else-if="input.sifat === 'cost'" class="text-xs px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-bold">COST</span>
@@ -46,7 +46,7 @@
           </div>
 
           <div class="w-20 flex-shrink-0">
-            <div class="flex items-center bg-white rounded-lg border border-[#E8D5C4] overflow-hidden shadow-sm">
+            <div class="flex items-center bg-white rounded-lg border border-sand overflow-hidden shadow-sm">
               <input 
                 type="number" 
                 min="0" 
@@ -54,9 +54,9 @@
                 :value="weights[input.key] || 0"
                 :aria-label="`Nilai bobot untuk ${input.label}`"
                 @input="handleInput(input.key, ($event.target as HTMLInputElement).value)"
-                class="w-full px-3 py-2 text-center text-sm font-black text-[#1B4332] bg-transparent border-0 outline-none"
+                class="w-full px-3 py-2 text-center text-sm font-black text-primary bg-transparent border-0 outline-none"
               />
-              <span class="pr-3 text-xs font-bold text-[#6B705C]" aria-hidden="true">%</span>
+              <span class="pr-3 text-xs font-bold text-sage" aria-hidden="true">%</span>
             </div>
           </div>
         </div>
@@ -71,12 +71,12 @@
         </div>
 
         <!-- Reset Button -->
-        <div class="pt-3 border-t border-dashed border-[#E8D5C4]">
+        <div class="pt-3 border-t border-dashed border-sand">
           <button 
             type="button"
             @click="resetAllWeights"
             aria-label="Reset semua bobot ke 0"
-            class="w-full px-4 py-2.5 text-xs font-bold text-[#6B705C] bg-white border border-[#E8D5C4] rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all flex items-center justify-center gap-2"
+            class="w-full px-4 py-2.5 text-xs font-bold text-sage bg-white border border-sand rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all flex items-center justify-center gap-2"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />

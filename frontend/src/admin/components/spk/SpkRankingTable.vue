@@ -4,7 +4,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-[#FAF6F0]/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-[#E8D5C4]">
+          <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-4 py-3 text-center">Rank</th>
             <th class="px-4 py-3">Nama Alternatif</th>
             <th class="px-4 py-3 text-center">Nilai Akhir (V)</th>
@@ -13,19 +13,19 @@
             <th v-if="quota" class="px-4 py-3 text-center">Kuota</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E8D5C4]/30">
+        <tbody class="divide-y divide-sand/30">
           <tr v-for="row in data" :key="row.id" 
             :class="[
-              'hover:bg-[#FAF6F0]/30 transition-colors',
+              'hover:bg-cream/30 transition-colors',
               quota && row.rank <= quota ? 'bg-green-50/30' : '',
               quota && row.rank > quota ? 'bg-red-50/20' : ''
             ]">
             <td class="px-4 py-3 text-center">
-              <span class="text-sm font-black text-[#1B4332]">{{ row.rank }}</span>
+              <span class="text-sm font-black text-primary">{{ row.rank }}</span>
             </td>
-            <td class="px-4 py-3 text-sm font-bold text-[#1B4332]">{{ row.name }}</td>
+            <td class="px-4 py-3 text-sm font-bold text-primary">{{ row.name }}</td>
             <td class="px-4 py-3 text-center">
-              <span class="text-xs text-[#6B705C]">{{ getFormulaText(row) }}</span>
+              <span class="text-xs text-sage">{{ getFormulaText(row) }}</span>
               <br>
               <span class="text-sm font-black" :class="scoreColor(row.total)">
                 {{ row.total ? (row.total * 100).toFixed(2) : '-' }}

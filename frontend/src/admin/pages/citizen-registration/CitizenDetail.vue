@@ -3,61 +3,61 @@
     
     <div v-if="loading" class="flex items-center justify-center py-32">
       <div class="text-center">
-        <svg class="animate-spin h-12 w-12 text-[#1B4332] mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+        <svg class="animate-spin h-12 w-12 text-primary mx-auto mb-4" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
         </svg>
-        <p class="text-[#6B705C] font-bold text-sm">Memuat data warga...</p>
+        <p class="text-sage font-bold text-sm">Memuat data warga...</p>
       </div>
     </div>
 
     <div v-else-if="!citizen" class="flex items-center justify-center py-32">
       <div class="text-center">
-        <p class="text-[#6B705C] font-bold text-lg">Data tidak ditemukan.</p>
-        <button @click="$router.push({ name: 'admin.citizen-registration' })" class="mt-4 text-sm font-bold text-[#1B4332] hover:underline">Kembali ke daftar</button>
+        <p class="text-sage font-bold text-lg">Data tidak ditemukan.</p>
+        <button @click="$router.push({ name: 'admin.citizen-registration' })" class="mt-4 text-sm font-bold text-primary hover:underline">Kembali ke daftar</button>
       </div>
     </div>
 
     <div v-else class="max-w-4xl mx-auto space-y-8 animate-fade-in">
       
       <div class="flex items-center justify-between">
-        <button @click="$router.push({ name: 'admin.citizen-registration' })" class="flex items-center gap-2 text-[#8B5E3C] hover:text-[#1B4332] font-black text-xs uppercase tracking-widest transition-all group">
+        <button @click="$router.push({ name: 'admin.citizen-registration' })" class="flex items-center gap-2 text-brown hover:text-primary font-black text-xs uppercase tracking-widest transition-all group">
           <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
           Kembali ke Daftar Warga
         </button>
       </div>
 
-      <div class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-[#E8D5C4] shadow-sm">
+      <div class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-sand shadow-sm">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 mb-8">
           <div>
             <div class="flex items-center gap-3 mb-2">
-              <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white font-black text-xl shadow-lg">
+              <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center text-white font-black text-xl shadow-lg">
                 {{ citizen.full_name?.charAt(0).toUpperCase() }}
               </div>
               <div>
-                <h1 class="text-2xl font-black text-[#1B4332] tracking-tight">{{ citizen.full_name }}</h1>
-                <p class="text-sm text-[#6B705C] font-mono">{{ citizen.nik }}</p>
+                <h1 class="text-2xl font-black text-primary tracking-tight">{{ citizen.full_name }}</h1>
+                <p class="text-sm text-sage font-mono">{{ citizen.nik }}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-[#E8D5C4]">
-          <div class="flex justify-between py-3 px-5 bg-[#FAF6F0] rounded-2xl">
-            <span class="text-xs font-bold text-[#6B705C] uppercase tracking-wider">No. KK</span>
-            <span class="text-sm font-bold text-[#1B4332]">{{ citizen.family_card_number }}</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-sand">
+          <div class="flex justify-between py-3 px-5 bg-cream rounded-2xl">
+            <span class="text-xs font-bold text-sage uppercase tracking-wider">No. KK</span>
+            <span class="text-sm font-bold text-primary">{{ citizen.family_card_number }}</span>
           </div>
-          <div class="flex justify-between py-3 px-5 bg-[#FAF6F0] rounded-2xl">
-            <span class="text-xs font-bold text-[#6B705C] uppercase tracking-wider">WhatsApp</span>
-            <span class="text-sm font-bold text-[#1B4332]">{{ citizen.whatsapp_number || '-' }}</span>
+          <div class="flex justify-between py-3 px-5 bg-cream rounded-2xl">
+            <span class="text-xs font-bold text-sage uppercase tracking-wider">WhatsApp</span>
+            <span class="text-sm font-bold text-primary">{{ citizen.whatsapp_number || '-' }}</span>
           </div>
-          <div class="flex justify-between py-3 px-5 bg-[#FAF6F0] rounded-2xl">
-            <span class="text-xs font-bold text-[#6B705C] uppercase tracking-wider">Login Terakhir</span>
-            <span class="text-sm font-bold text-[#1B4332]">{{ citizen.last_login_at || 'Belum pernah login' }}</span>
+          <div class="flex justify-between py-3 px-5 bg-cream rounded-2xl">
+            <span class="text-xs font-bold text-sage uppercase tracking-wider">Login Terakhir</span>
+            <span class="text-sm font-bold text-primary">{{ citizen.last_login_at || 'Belum pernah login' }}</span>
           </div>
-          <div class="flex justify-between py-3 px-5 bg-[#FAF6F0] rounded-2xl">
-            <span class="text-xs font-bold text-[#6B705C] uppercase tracking-wider">Terdaftar Sejak</span>
-            <span class="text-sm font-bold text-[#1B4332]">{{ citizen.created_at }}</span>
+          <div class="flex justify-between py-3 px-5 bg-cream rounded-2xl">
+            <span class="text-xs font-bold text-sage uppercase tracking-wider">Terdaftar Sejak</span>
+            <span class="text-sm font-bold text-primary">{{ citizen.created_at }}</span>
           </div>
         </div>
 
@@ -65,7 +65,7 @@
           <button 
             @click="handleResetAndPrint"
             :disabled="isResetting"
-            class="px-5 py-3 bg-[#1B4332] text-white font-bold rounded-xl hover:bg-[#2D6A4F] transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+            class="px-5 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-light transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
             {{ isResetting ? 'Memproses...' : 'Reset & Cetak PIN' }}
@@ -73,46 +73,46 @@
         </div>
       </div>
 
-      <div v-if="registrationLogs.length" class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-[#E8D5C4] shadow-sm">
-        <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-6 flex items-center gap-3">
-          <div class="w-8 h-8 bg-[#FAF6F0] rounded-xl flex items-center justify-center text-[#1B4332]">
+      <div v-if="registrationLogs.length" class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-sand shadow-sm">
+        <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-6 flex items-center gap-3">
+          <div class="w-8 h-8 bg-cream rounded-xl flex items-center justify-center text-primary">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </div>
           Riwayat Pendaftaran
         </h3>
         <div class="space-y-3">
-          <div v-for="log in registrationLogs" :key="log.id" class="flex items-start gap-4 p-4 bg-[#FAF6F0] rounded-2xl">
-            <div class="w-9 h-9 rounded-xl bg-[#1B4332]/10 flex items-center justify-center flex-shrink-0">
-              <svg class="w-4 h-4 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          <div v-for="log in registrationLogs" :key="log.id" class="flex items-start gap-4 p-4 bg-cream rounded-2xl">
+            <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
             </div>
             <div class="flex-1">
-              <p class="text-sm font-bold text-[#1B4332]">{{ log.admin_name || 'Admin' }}</p>
-              <p class="text-xs text-[#6B705C]">{{ actionLabel(log.action) }}</p>
+              <p class="text-sm font-bold text-primary">{{ log.admin_name || 'Admin' }}</p>
+              <p class="text-xs text-sage">{{ actionLabel(log.action) }}</p>
             </div>
-            <span class="text-xs text-[#6B705C]">{{ log.created_at }}</span>
+            <span class="text-xs text-sage">{{ log.created_at }}</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-[#E8D5C4] shadow-sm">
-        <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.2em] mb-6 flex items-center gap-3">
-          <div class="w-8 h-8 bg-[#FAF6F0] rounded-xl flex items-center justify-center text-[#1B4332]">
+      <div class="bg-white rounded-[3rem] p-8 md:p-10 border-2 border-sand shadow-sm">
+        <h3 class="text-brown font-black uppercase text-xs tracking-[0.2em] mb-6 flex items-center gap-3">
+          <div class="w-8 h-8 bg-cream rounded-xl flex items-center justify-center text-primary">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           </div>
           Riwayat Pengajuan
         </h3>
         <div v-if="submissions.length" class="space-y-3">
-          <div v-for="sub in submissions" :key="sub.id" class="flex items-center justify-between p-4 bg-[#FAF6F0] rounded-2xl">
+          <div v-for="sub in submissions" :key="sub.id" class="flex items-center justify-between p-4 bg-cream rounded-2xl">
             <div>
-              <p class="text-sm font-bold text-[#1B4332]">{{ sub.registration_number }}</p>
-              <p class="text-xs text-[#6B705C]">{{ sub.program?.name || 'Program' }}</p>
+              <p class="text-sm font-bold text-primary">{{ sub.registration_number }}</p>
+              <p class="text-xs text-sage">{{ sub.program?.name || 'Program' }}</p>
             </div>
             <span :class="submissionStatusBadge(sub.status)" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase">
               {{ sub.status }}
             </span>
           </div>
         </div>
-        <p v-else class="text-sm text-[#6B705C] text-center py-6">Belum ada pengajuan.</p>
+        <p v-else class="text-sm text-sage text-center py-6">Belum ada pengajuan.</p>
       </div>
 
     </div>

@@ -2,17 +2,17 @@
   <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 relative w-full">
     
     <div id="auth-bg" class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#fdfaf5]">
-      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A4F]/15 rounded-full blur-[120px] animate-blob"></div>
-      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-[#D4A373]/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
-      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-[#2D6A4F]/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
+      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-primary-light/15 rounded-full blur-[120px] animate-blob"></div>
+      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-gold/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
+      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-primary-light/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
     </div>
 
     <div class="relative w-full max-w-lg bg-white/70 backdrop-blur-2xl border border-white shadow-[0_20px_50px_rgba(45,106,79,0.08)] rounded-[2.5rem] p-8 sm:p-12 z-10">
       
       <div class="mb-10 text-center">
-        <div class="inline-flex w-16 h-16 bg-white rounded-2xl items-center justify-center shadow-lg shadow-[#2D6A4F]/10 mb-6 border border-gray-100 transform rotate-3">
-          <svg class="w-8 h-8 text-[#2D6A4F] transform -rotate-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="inline-flex w-16 h-16 bg-white rounded-2xl items-center justify-center shadow-lg shadow-primary-light/10 mb-6 border border-gray-100 transform rotate-3">
+          <svg class="w-8 h-8 text-primary-light transform -rotate-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
           </svg>
         </div>
@@ -33,8 +33,8 @@
       </transition>
 
       <transition enter-active-class="transition duration-300 ease-out" enter-from-class="transform -translate-y-4 opacity-0" enter-to-class="transform translate-y-0 opacity-100">
-        <div v-if="successMessage" class="flex items-center p-4 rounded-2xl bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 backdrop-blur-sm mb-4">
-          <svg class="w-5 h-5 text-[#2D6A4F] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div v-if="successMessage" class="flex items-center p-4 rounded-2xl bg-primary-light/10 border border-primary-light/20 backdrop-blur-sm mb-4">
+          <svg class="w-5 h-5 text-primary-light flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <p class="ml-3 text-sm font-bold text-[#1b4332] leading-snug">{{ successMessage }}</p>
@@ -53,7 +53,7 @@
               type="text"
               inputmode="numeric"
               maxlength="1"
-              class="w-12 h-14 sm:w-16 sm:h-20 text-center text-3xl font-black text-[#081c15] bg-white/60 border-2 border-gray-200/60 rounded-2xl focus:bg-white focus:border-[#2D6A4F] focus:ring-4 focus:ring-[#2D6A4F]/15 focus:outline-none transition-all duration-300 shadow-sm"
+              class="w-12 h-14 sm:w-16 sm:h-20 text-center text-3xl font-black text-[#081c15] bg-white/60 border-2 border-gray-200/60 rounded-2xl focus:bg-white focus:border-primary-light focus:ring-4 focus:ring-primary-light/15 focus:outline-none transition-all duration-300 shadow-sm"
               :class="{'border-red-300 focus:border-red-500 focus:ring-red-500/15 bg-red-50/50': safeError}"
               @input="handleOtpInput(index, $event)"
               @keydown="handleOtpKeydown(index, $event)"
@@ -65,7 +65,7 @@
         <button
           type="submit"
           :disabled="isLoading || !isOtpComplete"
-          class="group relative w-full flex justify-center items-center py-5 border border-transparent rounded-2xl text-sm font-black text-white bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] uppercase tracking-[0.2em] hover:shadow-lg hover:shadow-[#2D6A4F]/30 focus:outline-none focus:ring-4 focus:ring-[#2D6A4F]/40 transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+          class="group relative w-full flex justify-center items-center py-5 border border-transparent rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary-light to-primary uppercase tracking-[0.2em] hover:shadow-lg hover:shadow-primary-light/30 focus:outline-none focus:ring-4 focus:ring-primary-light/40 transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span v-if="!isLoading" class="relative z-10">AKTIFKAN AKUN</span>
           <span v-else class="relative z-10">VERIFIKASI...</span>

@@ -11,11 +11,11 @@
       </svg>
     </div>
     
-    <h3 class="text-lg font-black text-[#1B4332] mb-2">
+    <h3 class="text-lg font-black text-primary mb-2">
       {{ displayProgress >= 100 ? 'Berhasil' : step === 'banner' ? 'Mengunggah Berkas' : 'Menyimpan Program' }}
     </h3>
     
-    <p class="text-sm text-[#6B705C] mb-4">
+    <p class="text-sm text-sage mb-4">
       {{ displayProgress >= 100 ? 'Program berhasil disimpan.' : step === 'banner' ? 'Mengunggah berkas ke server.' : 'Menyimpan data program.' }}
     </p>
     
@@ -26,7 +26,7 @@
       ></div>
     </div>
     
-    <p class="text-xs text-[#6B705C]">{{ displayProgress }}%</p>
+    <p class="text-xs text-sage">{{ displayProgress }}%</p>
   </div>
 </template>
 

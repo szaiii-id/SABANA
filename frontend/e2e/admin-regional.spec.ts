@@ -1,0 +1,39 @@
+import { expect, test, type Page } from '@playwright/test'
+import { adminBase, loginAsAdmin, loginAsRegionalAdmin } from './helpers'
+
+// NOTE: the verification queue is Elasticsearch-backed. After seeding, flush
+// the paused queue once (php artisan queue:work --stop-when-empty) so the
+// regional submissions are indexed before these assertions run.
+
+async function searchVerification(page: Page, query: string): Promise<void> {
+  await page.goto(`${adminBase}/verifications`)
+  await expect(page.getByRole('heading', { name: /antrean verifikasi/i })).toBeVisible()
+  await page.getByPlaceholder(/cari nik atau nama/i).fill(query)
+}
+
+// Search by NIK, not name: the ES name match is tokenized/fuzzy, so a
+// name query matches every "E2E Warga ..." document. NIK is unique.
+const TANAH_LAUT_NIK = '6301010101010002'
+const KOTABARU_NIK = '6301010101010012'
+
+test.describe('Admin regional scope (E2E)', () => {
+  test.setTimeout(180_000)
+
+  test('admin kabupaten Tanah Laut hanya melihat pengajuan wilayahnya', async ({ page }) => {
+    await loginAsRegionalAdmin(page)
+    await searchVerification(page, TANAH_LAUT_NIK)
+
+    await expect(page.locator('tr', { hasText: 'E2E Warga 2' }).first()).toBeVisible()
+
+    await page.getByPlaceholder(/cari nik atau nama/i).fill(KOTABARU_NIK)
+    await expect(page.getByText(/tidak ada antrean verifikasi/i)).toBeVisible()
+    await expect(page.locator('tr', { hasText: 'E2E Warga Kotabaru' })).toHaveCount(0)
+  })
+
+  test('super admin melihat pengajuan Kotabaru', async ({ page }) => {
+    await loginAsAdmin(page)
+    await searchVerification(page, KOTABARU_NIK)
+
+    await expect(page.locator('tr', { hasText: 'E2E Warga Kotabaru' }).first()).toBeVisible()
+  })
+})

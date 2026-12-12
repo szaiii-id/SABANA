@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Area privat warga (memerlukan login)
+Disallow: /dashboard/
+Disallow: /profile
+Disallow: /security
+Disallow: /assistance
+Disallow: /history
+Disallow: /report
+
+Sitemap: https://sabana.id/sitemap.xml

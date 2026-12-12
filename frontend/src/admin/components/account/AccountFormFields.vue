@@ -2,7 +2,7 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
     <!-- NIP Field -->
     <div>
-      <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">
+      <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">
         NIP (18 Digit)
         <span v-if="mode === 'add'" class="text-red-400">*</span>
       </label>
@@ -10,7 +10,7 @@
         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
           <svg 
             class="h-5 w-5 transition-colors" 
-            :class="errors.nip ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#1B4332]'" 
+            :class="errors.nip ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-primary'" 
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
           >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4z" />
@@ -27,7 +27,7 @@
           :class="[
             'w-full pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm',
             mode === 'edit' ? 'bg-gray-50 cursor-not-allowed text-gray-500' : 'bg-white',
-            errors.nip ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10'
+            errors.nip ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10'
           ]"
           required
         >
@@ -44,12 +44,12 @@
         </svg>
         NIP tidak dapat diubah karena bersifat permanen.
       </p>
-      <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">18 digit NIP pegawai</p>
+      <p v-else class="text-xs font-medium text-sage mt-1.5 ml-1">18 digit NIP pegawai</p>
     </div>
 
     <!-- Name Field -->
     <div>
-      <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">
+      <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">
         Nama Lengkap
         <span class="text-red-400">*</span>
       </label>
@@ -57,7 +57,7 @@
         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
           <svg 
             class="h-5 w-5 transition-colors" 
-            :class="errors.name ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#1B4332]'" 
+            :class="errors.name ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-primary'" 
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
           >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -70,7 +70,7 @@
           placeholder="Nama lengkap pegawai"
           :class="[
             'w-full pl-12 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm bg-white',
-            errors.name ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10'
+            errors.name ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-sand focus:border-primary focus:ring-4 focus:ring-primary/10'
           ]"
           required
         >
@@ -85,7 +85,7 @@
 
     <!-- Role Field -->
     <div>
-      <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">
+      <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">
         Level Akses
         <span class="text-red-400">*</span>
       </label>
@@ -93,7 +93,7 @@
         v-model="form.role" 
         :disabled="mode === 'edit'" 
         @change="$emit('roleChange')"
-        class="w-full pl-4 pr-10 py-3.5 rounded-xl border-2 border-[#E8D5C4] focus:border-[#1B4332] focus:ring-4 focus:ring-[#1B4332]/10 outline-none transition-all font-medium text-sm appearance-none bg-white disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-500 bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%238B5E3C%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22 d=%22M19 9l-7 7-7-7%22/%3E%3C/svg%3E')] bg-[length:1.2rem] bg-[right_1rem_center] bg-no-repeat"
+        class="w-full pl-4 pr-10 py-3.5 rounded-xl border-2 border-sand focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all font-medium text-sm appearance-none bg-white disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-500 bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%238B5E3C%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22 d=%22M19 9l-7 7-7-7%22/%3E%3C/svg%3E')] bg-[length:1.2rem] bg-[right_1rem_center] bg-no-repeat"
         required
       >
         <option value="regency_admin">Admin Kabupaten</option>
@@ -113,7 +113,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
     <!-- Password Field -->
     <div>
-      <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">
+      <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">
         Kata Sandi
         <span v-if="mode === 'add'" class="text-red-400">*</span>
       </label>
@@ -134,14 +134,14 @@
           :placeholder="mode === 'edit' ? 'Kosongkan jika tidak ingin mengubah' : 'Minimal 8 karakter'"
           :class="[
             'w-full pl-12 pr-12 py-3.5 rounded-xl border-2 outline-none transition-all font-medium text-sm bg-white',
-            errors.password ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-[#E8D5C4] focus:border-[#D4A373] focus:ring-4 focus:ring-gold-text/10'
+            errors.password ? 'border-[#FCA5A5] bg-[#FEF2F2] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10' : 'border-sand focus:border-gold focus:ring-4 focus:ring-gold-text/10'
           ]"
           :required="mode === 'add'"
         >
         <button 
           type="button" 
           @click="showPassword = !showPassword" 
-          class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] hover:text-[#6B705C] transition-colors"
+          class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] hover:text-sage transition-colors"
           tabindex="-1"
           aria-label="Toggle password visibility"
         >
@@ -162,14 +162,14 @@
         </svg>
         {{ errors.password }}
       </p>
-      <p v-else class="text-xs font-medium text-[#6B705C] mt-1.5 ml-1">
+      <p v-else class="text-xs font-medium text-sage mt-1.5 ml-1">
         {{ mode === 'edit' ? 'Biarkan kosong jika tidak ingin mengubah' : 'Minimal 8 karakter' }}
       </p>
     </div>
 
     <!-- Status Akun (Readonly Badge, bukan Toggle) -->
     <div v-if="mode === 'edit'">
-      <label class="block text-xs font-bold text-[#6B705C] uppercase tracking-wider mb-2">Status Akun</label>
+      <label class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">Status Akun</label>
       <div class="flex items-center gap-3 h-[50px]">
         <!-- Badge Status -->
         <div 
@@ -180,7 +180,7 @@
           {{ form.is_active ? 'Akun Aktif' : 'Akun Nonaktif' }}
         </div>
         <!-- Helper Text -->
-        <p class="text-xs text-[#6B705C]">
+        <p class="text-xs text-sage">
           {{ form.is_active ? 'Gunakan tombol Nonaktifkan di tabel' : 'Gunakan tombol Aktifkan di tabel' }}
         </p>
       </div>

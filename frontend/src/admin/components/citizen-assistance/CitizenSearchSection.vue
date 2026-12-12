@@ -3,8 +3,8 @@
     
     <!-- Header -->
     <div class="flex items-center gap-3 mb-5">
-      <div class="w-10 h-10 bg-[#1B4332]/8 rounded-xl flex items-center justify-center">
-        <svg class="w-5 h-5 text-[#1B4332]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="w-10 h-10 bg-primary/8 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
@@ -22,7 +22,7 @@
         type="text" 
         placeholder="Ketik NIK atau nama (min. 3 karakter)..."
         autocomplete="off"
-        class="w-full pl-11 pr-12 py-3.5 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 focus:bg-white rounded-xl text-[14px] text-slate-700 placeholder:text-slate-400 transition-all outline-none"
+        class="w-full pl-11 pr-12 py-3.5 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:bg-white rounded-xl text-[14px] text-slate-700 placeholder:text-slate-400 transition-all outline-none"
       />
       <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
         <svg class="h-[18px] w-[18px] text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -30,7 +30,7 @@
         </svg>
       </div>
       <div v-if="isSearching" class="absolute inset-y-0 right-0 pr-3.5 flex items-center">
-        <div class="w-[18px] h-[18px] border-2 border-slate-200 border-t-[#1B4332] rounded-full animate-spin"></div>
+        <div class="w-[18px] h-[18px] border-2 border-slate-200 border-t-primary rounded-full animate-spin"></div>
       </div>
     </div>
 
@@ -41,7 +41,7 @@
         @click="$emit('select', citizen)"
         class="px-4 py-3.5 cursor-pointer hover:bg-slate-50 transition-colors flex items-center gap-3 border-b border-slate-50 last:border-0"
       >
-        <div class="w-9 h-9 bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-lg flex items-center justify-center text-white font-bold text-[13px] flex-shrink-0">
+        <div class="w-9 h-9 bg-gradient-to-br from-primary to-primary-light rounded-lg flex items-center justify-center text-white font-bold text-[13px] flex-shrink-0">
           {{ citizen.full_name?.charAt(0) }}
         </div>
         <div class="min-w-0">
@@ -55,12 +55,12 @@
         <button 
           v-if="!isLoadingMore"
           @click="$emit('loadMore')"
-          class="text-[12px] font-medium text-[#1B4332] hover:underline"
+          class="text-[12px] font-medium text-primary hover:underline"
         >
           Tampilkan lebih banyak
         </button>
         <div v-else class="flex items-center justify-center gap-2 text-[12px] text-slate-400">
-          <div class="w-3.5 h-3.5 border-2 border-slate-300 border-t-[#1B4332] rounded-full animate-spin"></div>
+          <div class="w-3.5 h-3.5 border-2 border-slate-300 border-t-primary rounded-full animate-spin"></div>
           Memuat...
         </div>
       </div>
@@ -83,10 +83,10 @@
 
     <!-- Warga Terpilih -->
     <transition name="slide-up">
-      <div v-if="selected" class="mt-4 p-4 bg-gradient-to-r from-[#1B4332]/4 to-[#2D6A4F]/4 rounded-xl border border-[#1B4332]/10">
+      <div v-if="selected" class="mt-4 p-4 bg-gradient-to-r from-primary/4 to-primary-light/4 rounded-xl border border-primary/10">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-11 h-11 bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] rounded-xl flex items-center justify-center text-white font-bold text-[15px] flex-shrink-0 shadow-sm">
+            <div class="w-11 h-11 bg-gradient-to-br from-primary to-primary-light rounded-xl flex items-center justify-center text-white font-bold text-[15px] flex-shrink-0 shadow-sm">
               {{ selected.full_name?.charAt(0) }}
             </div>
             <div class="min-w-0">

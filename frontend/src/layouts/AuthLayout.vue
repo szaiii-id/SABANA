@@ -4,16 +4,16 @@
     <!-- Skip to Content (Accessibility) -->
     <a 
       href="#main-content" 
-      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-[#2D6A4F] focus:text-white focus:px-6 focus:py-3 focus:rounded-2xl focus:font-black focus:uppercase focus:tracking-widest focus:text-sm focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2 transition-all"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary-light focus:text-white focus:px-6 focus:py-3 focus:rounded-2xl focus:font-black focus:uppercase focus:tracking-widest focus:text-sm focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-light focus:ring-offset-2 transition-all"
     >
       Lewati ke konten utama
     </a>
 
     <!-- Background Decorations -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-[#2D6A4F]/15 rounded-full blur-[120px] animate-blob"></div>
-      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-[#D4A373]/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
-      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-[#2D6A4F]/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
+      <div class="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-primary-light/15 rounded-full blur-[120px] animate-blob"></div>
+      <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-gold/15 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
+      <div class="absolute top-[30%] right-[5%] w-[50%] h-[50%] bg-primary-light/10 rounded-full blur-[110px] animate-blob animation-delay-4000"></div>
       <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
     </div>
 

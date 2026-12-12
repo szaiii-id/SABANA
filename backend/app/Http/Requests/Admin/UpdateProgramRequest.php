@@ -77,6 +77,7 @@ final class UpdateProgramRequest extends FormRequest
             'status' => 'sometimes|in:draft,active,closed,completed',
             'banner' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'criteria' => 'sometimes|array',
+            'criteria.inputs.*.key' => ['sometimes', 'required', 'string', 'regex:/^[a-z0-9_]+$/', 'max:64'],
             'ai_config' => 'sometimes|array',
         ];
     }

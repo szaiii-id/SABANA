@@ -1,6 +1,6 @@
 <template>
   <div class="sticky top-6 h-[calc(100vh-3rem)]">
-    <aside class="bg-white/95 backdrop-blur-xl border border-[#E8D5C4] rounded-[3rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-5 flex flex-col h-full overflow-hidden">
+    <aside class="bg-white/95 backdrop-blur-xl border border-sand rounded-[3rem] shadow-[0_20px_50px_rgba(27,67,50,0.05)] p-5 flex flex-col h-full overflow-hidden">
       
       <nav class="flex flex-col gap-1 flex-1 overflow-y-auto mt-2">
         
@@ -106,13 +106,13 @@
 
       </nav>
 
-      <div class="flex-shrink-0 pt-4 mt-2 border-t border-[#E8D5C4]">
+      <div class="flex-shrink-0 pt-4 mt-2 border-t border-sand">
         <div class="flex items-center gap-2 px-3 py-2">
           <span class="relative flex h-2.5 w-2.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
           </span>
-          <p class="text-xs font-medium text-[#6B705C]">Sistem berjalan normal</p>
+          <p class="text-xs font-medium text-sage">Sistem berjalan normal</p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@ const currentUser = computed(() => {
 const linkClass = (to: RouteLike) => [
   'flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-sm transition-all duration-300',
   isActive(to) 
-    ? 'bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white shadow-lg shadow-[#1B4332]/20' 
-    : 'text-[#6B705C] hover:bg-[#FAF6F0] hover:text-[#1B4332]'
+    ? 'bg-gradient-to-r from-primary to-primary-light text-white shadow-lg shadow-primary/20' 
+    : 'text-sage hover:bg-cream hover:text-primary'
 ];
 </script>

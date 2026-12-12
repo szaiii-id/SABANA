@@ -1,0 +1,106 @@
+name: DAST (OWASP ZAP baseline)
+
+on:
+  schedule:
+    - cron: '0 3 * * 1' # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    name: ZAP baseline scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: sabanadev
+          POSTGRES_PASSWORD: Sabana02!
+          POSTGRES_DB: sabana_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sabanadev -d sabana_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: http://127.0.0.1:8000
+      APP_KEY: base64:Bz64LekEuEzK/ucY6vpsvJvNdWlt/pESymn2+8qUJoU=
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: sabana_e2e
+      DB_USERNAME: sabanadev
+      DB_PASSWORD: Sabana02!
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      SCOUT_DRIVER: 'null'
+      CLOUDINARY_URL: cloudinary://skip:skip@skip
+      ELASTICSEARCH_HOST: http://127.0.0.1:9200
+      ELASTICSEARCH_PASSWORD: ci-only
+      PORTAL_INTERNAL_PREFIX: sabana-center-63
+      # Empty token + non-production guard: no real WhatsApp is ever sent.
+      FONNTE_TOKEN: ''
+      FONNTE_TEST_TARGET: ''
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pgsql, pdo_pgsql, redis, gd, pcntl, zip, intl, mbstring
+          coverage: none
+
+      - name: Prepare backend (migrate + deterministic E2E seed)
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          php artisan config:clear
+          php artisan migrate:fresh --seed --force
+          php artisan db:seed --class=E2eSeeder --force
+
+      - name: Start backend and frontend
+        run: |
+          cd backend && nohup php artisan serve --host=127.0.0.1 --port=8000 > /tmp/backend.log 2>&1 &
+          cd frontend && npm ci --no-audit --no-fund
+          nohup npm run dev -- --host 127.0.0.1 --port 5173 > /tmp/frontend.log 2>&1 &
+
+      - name: Wait for applications
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8000/up >/dev/null && curl -sf http://127.0.0.1:5173/ >/dev/null && exit 0
+            sleep 2
+          done
+          echo "Applications did not become ready" >&2
+          cat /tmp/backend.log /tmp/frontend.log >&2 || true
+          exit 1
+
+      - name: Run ZAP baseline
+        run: |
+          docker run --rm --network host \
+            -v "$PWD:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:5173 \
+            -r dast-report.html -I -m 10
+
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-report
+          path: |
+            dast-report.html
+            /tmp/backend.log
+            /tmp/frontend.log
+          if-no-files-found: ignore

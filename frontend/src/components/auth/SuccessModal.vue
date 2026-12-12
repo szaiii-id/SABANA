@@ -18,10 +18,10 @@
       >
         <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" class="w-full max-w-sm bg-white rounded-[2.5rem] p-8 text-center shadow-2xl border border-white relative overflow-hidden">
           
-          <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-[#2D6A4F]/10 to-transparent z-0"></div>
+          <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary-light/10 to-transparent z-0"></div>
           
           <div class="relative z-10">
-            <div class="mx-auto w-20 h-20 bg-gradient-to-tr from-[#2D6A4F] to-[#40916c] text-white rounded-full flex items-center justify-center shadow-xl shadow-[#2D6A4F]/30 mb-6 transform hover:scale-110 transition-transform duration-300">
+            <div class="mx-auto w-20 h-20 bg-gradient-to-tr from-primary-light to-[#40916c] text-white rounded-full flex items-center justify-center shadow-xl shadow-primary-light/30 mb-6 transform hover:scale-110 transition-transform duration-300">
               <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
               </svg>
@@ -32,12 +32,12 @@
             </h3>
             
             <p class="text-gray-500 text-sm font-medium mb-8 leading-relaxed px-2">
-              Identitas Anda telah tervalidasi. Akun <span class="text-[#2D6A4F] font-black italic">SABANA</span> Anda kini sudah aktif dan siap digunakan.
+              Identitas Anda telah tervalidasi. Akun <span class="text-primary-light font-black italic">SABANA</span> Anda kini sudah aktif dan siap digunakan.
             </p>
             
             <button 
               @click="$emit('confirm')" 
-              class="group relative w-full py-4 bg-gradient-to-r from-[#2D6A4F] to-[#1B4332] text-white rounded-2xl font-bold tracking-widest text-sm hover:shadow-lg hover:shadow-[#2D6A4F]/40 transition-all active:scale-95 overflow-hidden"
+              class="group relative w-full py-4 bg-gradient-to-r from-primary-light to-primary text-white rounded-2xl font-bold tracking-widest text-sm hover:shadow-lg hover:shadow-primary-light/40 transition-all active:scale-95 overflow-hidden"
             >
               <span class="relative z-10 uppercase">Lanjut ke Login</span>
               <div class="absolute inset-0 h-full w-full bg-white/20 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out z-0"></div>

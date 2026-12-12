@@ -5,14 +5,14 @@
     <transition name="modal">
       <div v-if="showDeleteModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-[#4A3728]/30 backdrop-blur-sm" @click="showDeleteModal = false"></div>
-        <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl relative z-10 border border-[#F3E5D8]">
+        <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl relative z-10 border border-sand-soft">
           <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-5">
             <ExclamationCircleIcon class="w-10 h-10" />
           </div>
           <h3 class="text-xl font-black mb-2 tracking-tight">Batalkan Berkas?</h3>
-          <p class="text-[#8B5E3C] text-xs mb-8 leading-relaxed font-medium">Data pendaftaran akan dihapus permanen dari sistem <span class="font-black text-[#2D6A4F]">SABANA</span>.</p>
+          <p class="text-brown text-xs mb-8 leading-relaxed font-medium">Data pendaftaran akan dihapus permanen dari sistem <span class="font-black text-primary-light">SABANA</span>.</p>
           <div class="grid grid-cols-2 gap-3">
-            <button @click="showDeleteModal = false" class="py-3 px-4 bg-stone-100 text-[#8B5E3C] font-black uppercase tracking-widest text-xs rounded-xl hover:bg-stone-200 transition-colors">Batal</button>
+            <button @click="showDeleteModal = false" class="py-3 px-4 bg-stone-100 text-brown font-black uppercase tracking-widest text-xs rounded-xl hover:bg-stone-200 transition-colors">Batal</button>
             <button @click="executeDelete" :disabled="isDeleting" class="py-3 px-4 bg-red-500 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-red-200 hover:bg-red-600 transition-all flex items-center justify-center gap-2">
               <ArrowPathIcon v-if="isDeleting" class="w-3 h-3 animate-spin" />
               {{ isDeleting ? 'Menghapus' : 'Ya, Hapus' }}
@@ -33,15 +33,15 @@
     <div class="max-w-4xl mx-auto">
       <header class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
         <div class="space-y-1">
-          <p class="text-[#2D6A4F] font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
+          <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
           <h1 class="text-3xl font-black tracking-tighter leading-none">Riwayat Pendaftaran</h1>
         </div>
-        <div class="bg-white px-5 py-3 rounded-2xl border border-[#F3E5D8] flex items-center gap-4 shadow-sm">
+        <div class="bg-white px-5 py-3 rounded-2xl border border-sand-soft flex items-center gap-4 shadow-sm">
           <div class="text-right">
-            <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-widest">Total Program</p>
-            <p class="text-lg font-black text-[#2D6A4F] leading-none">{{ submissions.length }}</p>
+            <p class="text-xs font-black text-brown uppercase tracking-widest">Total Program</p>
+            <p class="text-lg font-black text-primary-light leading-none">{{ submissions.length }}</p>
           </div>
-          <div class="w-10 h-10 bg-[#2D6A4F] rounded-xl flex items-center justify-center text-white">
+          <div class="w-10 h-10 bg-primary-light rounded-xl flex items-center justify-center text-white">
             <InboxStackIcon class="w-5 h-5" />
           </div>
         </div>
@@ -52,7 +52,7 @@
          <div class="w-20 h-20 bg-stone-50 rounded-[2rem] flex items-center justify-center mx-auto mb-6 text-stone-200 border border-stone-100">
            <FingerPrintIcon class="w-10 h-10" />
          </div>
-         <p class="text-[#8B5E3C] font-black uppercase tracking-[0.2em] text-xs">Belum ada pendaftaran yang terekam</p>
+         <p class="text-brown font-black uppercase tracking-[0.2em] text-xs">Belum ada pendaftaran yang terekam</p>
       </div>
 
       <!-- Skeleton Loader -->
@@ -61,12 +61,12 @@
 
         <!-- Card per Program -->
         <div v-for="item in submissions" :key="item.program_id" 
-          class="group bg-white border border-[#F3E5D8] rounded-[2rem] hover:shadow-xl hover:shadow-[#2D6A4F]/5 transition-all duration-500 overflow-hidden">
+          class="group bg-white border border-sand-soft rounded-[2rem] hover:shadow-xl hover:shadow-primary-light/5 transition-all duration-500 overflow-hidden">
           
           <!-- Header Card -->
           <div class="p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div @click="handleAction(item)" class="flex items-center gap-5 cursor-pointer flex-1 overflow-hidden">
-              <div class="w-16 h-16 bg-[#FDF8F5] text-[#2D6A4F] rounded-2xl flex items-center justify-center border border-[#F3E5D8] group-hover:bg-[#2D6A4F] group-hover:text-white transition-all duration-500 shrink-0">
+              <div class="w-16 h-16 bg-[#FDF8F5] text-primary-light rounded-2xl flex items-center justify-center border border-sand-soft group-hover:bg-primary-light group-hover:text-white transition-all duration-500 shrink-0">
                 <HomeModernIcon v-if="item.program_name?.toLowerCase().includes('rumah') || item.program_name?.toLowerCase().includes('masjid')" class="w-8 h-8" />
                 <AcademicCapIcon v-else-if="item.program_name?.toLowerCase().includes('pintar') || item.program_name?.toLowerCase().includes('beasiswa')" class="w-8 h-8" />
                 <InboxStackIcon v-else class="w-8 h-8" />
@@ -74,8 +74,8 @@
               
               <div class="min-w-0">
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]/40 group-hover:bg-emerald-500 transition-colors"></span>
-                  <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-[0.3em] truncate">Resmi Sabana</p>
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-light/40 group-hover:bg-emerald-500 transition-colors"></span>
+                  <p class="text-xs font-black text-brown uppercase tracking-[0.3em] truncate">Resmi Sabana</p>
                   <span v-if="item.current_status === 'evaluation_pending'" 
                     class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-black uppercase tracking-wider animate-pulse">
                     Evaluasi
@@ -89,10 +89,10 @@
                     Disalurkan
                   </span>
                 </div>
-                <h3 class="text-lg font-black tracking-tight group-hover:text-[#2D6A4F] transition-colors truncate">
+                <h3 class="text-lg font-black tracking-tight group-hover:text-primary-light transition-colors truncate">
                   {{ item.program_name || 'Program Bantuan' }}
                 </h3>
-                <p class="font-mono text-xs font-bold text-[#8B5E3C]/60 tracking-widest uppercase">
+                <p class="font-mono text-xs font-bold text-brown/60 tracking-widest uppercase">
                   {{ item.registration_number }}
                 </p>
               </div>
@@ -100,7 +100,7 @@
 
             <div class="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-stone-50">
               <div class="text-left md:text-right shrink-0">
-                <p class="text-xs font-black text-[#8B5E3C]/50 uppercase tracking-widest mb-1">Status</p>
+                <p class="text-xs font-black text-brown/50 uppercase tracking-widest mb-1">Status</p>
                 <div :class="getStatusConfig(item.current_status).color" class="px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all">
                   {{ item.current_status_label }}
                 </div>
@@ -120,7 +120,7 @@
                   <button 
                     v-if="item.current_status === 'completed' && item.latest_submission_id"
                     @click.stop="openReceipt(item.latest_submission_id)"
-                    class="px-4 py-2.5 bg-[#1B4332] text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-[#2D6A4F] transition-all flex items-center gap-2 shadow-md">
+                    class="px-4 py-2.5 bg-primary text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-primary-light transition-all flex items-center gap-2 shadow-md">
                     <CheckBadgeIcon class="w-4 h-4" />
                     Bukti
                   </button>
@@ -133,7 +133,7 @@
                         ? 'bg-orange-500 text-white hover:bg-orange-600' 
                         : item.current_status === 'needs_revision'
                           ? 'bg-blue-500 text-white hover:bg-blue-600'
-                          : 'bg-[#4A3728] text-white hover:bg-[#2D6A4F]'
+                          : 'bg-[#4A3728] text-white hover:bg-primary-light'
                     ]">
                     <svg v-if="item.current_status === 'evaluation_pending'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -167,7 +167,7 @@
                 ></div>
               </template>
             </div>
-            <div class="flex justify-between text-xs font-bold text-[#8B5E3C]/50 uppercase tracking-wider mt-1">
+            <div class="flex justify-between text-xs font-bold text-brown/50 uppercase tracking-wider mt-1">
               <span>{{ item.timeline?.[0]?.label || '' }}</span>
               <span>{{ item.timeline?.length ? item.timeline[item.timeline.length - 1]?.label : '' }}</span>
             </div>
@@ -352,9 +352,9 @@ const getStatusConfig = (status: string): { label: string; color: string } => {
     'pending': { label: 'Proses Verifikasi', color: 'text-amber-700 bg-amber-50 border-amber-200/50' },
     'needs_revision': { label: 'Perlu Revisi', color: 'text-blue-700 bg-blue-50 border-blue-200/50' },
     'evaluation_pending': { label: 'Perlu Diperbarui', color: 'text-orange-700 bg-orange-50 border-orange-200/50' },
-    'validated': { label: 'Tervalidasi', color: 'text-[#2D6A4F] bg-green-50 border-green-200/50' },
-    'approved': { label: 'Disetujui', color: 'text-[#2D6A4F] bg-green-50 border-green-200/50' },
-    'completed': { label: 'Disalurkan', color: 'text-[#2D6A4F] bg-green-50 border-green-200/50' },
+    'validated': { label: 'Tervalidasi', color: 'text-primary-light bg-green-50 border-green-200/50' },
+    'approved': { label: 'Disetujui', color: 'text-primary-light bg-green-50 border-green-200/50' },
+    'completed': { label: 'Disalurkan', color: 'text-primary-light bg-green-50 border-green-200/50' },
     'rejected': { label: 'Ditolak', color: 'text-stone-500 bg-stone-100 border-stone-200' },
     'revoked': { label: 'Dihentikan', color: 'text-red-700 bg-red-50 border-red-200/50' },
     'evaluation_approved': { label: 'Dilanjutkan', color: 'text-green-700 bg-green-50 border-green-200/50' },

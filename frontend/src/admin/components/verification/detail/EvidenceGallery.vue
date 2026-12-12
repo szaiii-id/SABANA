@@ -1,15 +1,15 @@
 <template>
-  <div v-if="evidences?.length" class="bg-white rounded-2xl p-4 border border-[#E8D5C4] shadow-sm">
-    <h3 class="text-[#8B5E3C] font-black uppercase text-xs tracking-[0.15em] mb-3 flex items-center gap-2">
-      <div class="w-7 h-7 bg-[#FAF6F0] rounded-lg flex items-center justify-center text-[#1B4332]">
+  <div v-if="evidences?.length" class="bg-white rounded-2xl p-4 border border-sand shadow-sm">
+    <h3 class="text-brown font-black uppercase text-xs tracking-[0.15em] mb-3 flex items-center gap-2">
+      <div class="w-7 h-7 bg-cream rounded-lg flex items-center justify-center text-primary">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
       </div>
       Dokumen Bukti
-      <span class="text-[#6B705C] font-medium text-xs ml-auto">Diverifikasi: {{ zoomedCount }}/{{ evidences.length }}</span>
+      <span class="text-sage font-medium text-xs ml-auto">Diverifikasi: {{ zoomedCount }}/{{ evidences.length }}</span>
     </h3>
 
     <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-      <div v-for="ev in evidences" :key="ev.id" class="bg-[#FAF6F0] rounded-2xl overflow-hidden border border-[#E8D5C4] shadow-sm hover:shadow-md transition-shadow">
+      <div v-for="ev in evidences" :key="ev.id" class="bg-cream rounded-2xl overflow-hidden border border-sand shadow-sm hover:shadow-md transition-shadow">
         
         <button
           type="button"
@@ -27,20 +27,20 @@
         </button>
 
         <div class="p-3">
-          <p class="text-xs font-black text-[#1B4332] uppercase mb-2">{{ formatKey(ev.image_type) }}</p>
+          <p class="text-xs font-black text-primary uppercase mb-2">{{ formatKey(ev.image_type) }}</p>
           
           <div v-if="ev.ai_result?.success && visibleMatches(ev).length" class="space-y-1">
-            <p class="text-xs font-black text-[#8B5E3C] uppercase tracking-wider mb-1">AI Validasi</p>
-            <div v-for="match in visibleMatches(ev)" :key="match.key" class="flex items-center justify-between py-0.5 border-b border-[#E8D5C4]/30 last:border-0">
+            <p class="text-xs font-black text-brown uppercase tracking-wider mb-1">AI Validasi</p>
+            <div v-for="match in visibleMatches(ev)" :key="match.key" class="flex items-center justify-between py-0.5 border-b border-sand/30 last:border-0">
               <div class="flex-1 min-w-0">
-                <span class="text-xs font-bold text-[#1B4332]">{{ match.label }}</span>
+                <span class="text-xs font-bold text-primary">{{ match.label }}</span>
                 <div class="flex items-center gap-1.5 mt-0.5" v-if="match.ocr_value && match.match_status !== 'tidak_ditemukan'">
-                  <span class="text-xs text-[#6B705C]">OCR:</span>
+                  <span class="text-xs text-sage">OCR:</span>
                   <span class="text-xs font-mono font-bold truncate" :class="match.match_status === 'cocok' ? 'text-green-700' : 'text-amber-600'">{{ match.ocr_value }}</span>
                 </div>
                 <div class="flex items-center gap-1.5 mt-0.5" v-if="match.input_value && match.match_status !== 'tidak_ditemukan'">
-                  <span class="text-xs text-[#6B705C]">Input:</span>
-                  <span class="text-xs font-mono font-bold text-[#1B4332] truncate">{{ match.input_value }}</span>
+                  <span class="text-xs text-sage">Input:</span>
+                  <span class="text-xs font-mono font-bold text-primary truncate">{{ match.input_value }}</span>
                 </div>
               </div>
               <span :class="matchStatusBadge(match.match_status)" class="px-1.5 py-0.5 rounded-full text-xs font-bold uppercase flex-shrink-0 ml-1.5">
@@ -49,7 +49,7 @@
             </div>
           </div>
           <div v-else-if="ev.ai_result && !ev.ai_result.success" class="text-xs text-red-500">⚠ AI gagal</div>
-          <div v-else class="text-xs text-[#6B705C]">Tidak mendeteksi kemiripan</div>
+          <div v-else class="text-xs text-sage">Tidak mendeteksi kemiripan</div>
         </div>
 
       </div>

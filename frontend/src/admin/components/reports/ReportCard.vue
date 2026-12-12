@@ -14,22 +14,22 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="group bg-white/80 backdrop-blur-md rounded-2xl border border-[#E8D5C4] p-6 hover:shadow-lg hover:border-[#2D6A4F]/30 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+    class="group bg-white/80 backdrop-blur-md rounded-2xl border border-sand p-6 hover:shadow-lg hover:border-primary-light/30 transition-all duration-300 flex flex-col justify-between cursor-pointer"
   >
     <!-- Icon & Title -->
     <div>
-      <div class="w-10 h-10 bg-[#F0F7F4] rounded-xl flex items-center justify-center mb-3 group-hover:bg-[#2D6A4F] transition-colors">
-        <DocumentArrowDownIcon class="w-5 h-5 text-[#2D6A4F] group-hover:text-white transition-colors" />
+      <div class="w-10 h-10 bg-[#F0F7F4] rounded-xl flex items-center justify-center mb-3 group-hover:bg-primary-light transition-colors">
+        <DocumentArrowDownIcon class="w-5 h-5 text-primary-light group-hover:text-white transition-colors" />
       </div>
-      <h3 class="font-semibold text-[#1B4332] text-sm leading-tight">{{ report.title }}</h3>
-      <p class="text-xs text-[#6B705C] mt-1.5 line-clamp-2">{{ report.description }}</p>
+      <h3 class="font-semibold text-primary text-sm leading-tight">{{ report.title }}</h3>
+      <p class="text-xs text-sage mt-1.5 line-clamp-2">{{ report.description }}</p>
     </div>
 
     <!-- Button -->
     <button
       @click="emit('download')"
       :disabled="isDownloading"
-      class="mt-5 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:from-[#16382A] hover:to-[#245A3F] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-[#1B4332]/10 hover:shadow-lg hover:shadow-[#1B4332]/20 active:scale-[0.98]"
+      class="mt-5 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-primary-light text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:from-[#16382A] hover:to-[#245A3F] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98]"
     >
       <!-- Spinner -->
       <svg

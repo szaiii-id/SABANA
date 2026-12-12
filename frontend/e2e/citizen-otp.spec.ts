@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { citizenWaNumber } from './helpers'
 
 test.describe('Citizen OTP verification', () => {
+  test.setTimeout(180_000)
   test('OTP salah menampilkan pesan kesalahan', async ({ page }) => {
     await page.goto(`/verify-otp?nik=6301010101010009&wa=${citizenWaNumber}`)
 

@@ -146,7 +146,7 @@ describe('AdminAuthLayout', () => {
   it('test_render_border_styling', () => {
     const wrapper = mount(AdminAuthLayout);
 
-    const card = wrapper.find('.border-\\[\\#E8D5C4\\]');
+    const card = wrapper.find('.border-sand');
     expect(card.exists()).toBe(true);
   });
 

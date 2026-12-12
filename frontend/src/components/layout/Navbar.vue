@@ -5,15 +5,15 @@
         'relative flex items-center justify-between shadow-xl border transition-all duration-500',
         'w-full max-w-[1100px] h-16 rounded-2xl md:rounded-full px-4 md:px-8',
         isScrolled 
-          ? 'bg-[#2D6A4F]/90 backdrop-blur-md border-white/20 shadow-[#2D6A4F]/20' 
-          : 'bg-white/90 backdrop-blur-md border-[#D4A373]/30'
+          ? 'bg-primary-light/90 backdrop-blur-md border-white/20 shadow-primary-light/20' 
+          : 'bg-white/90 backdrop-blur-md border-gold/30'
       ]"
     >
       <router-link to="/" class="flex items-center group">
         <span 
           :class="[
             'font-black italic tracking-tighter text-xl transition-colors',
-            isScrolled ? 'text-[#E9EDC9]' : 'text-[#2D6A4F]'
+            isScrolled ? 'text-[#E9EDC9]' : 'text-primary-light'
           ]"
         >
           SABANA
@@ -29,20 +29,20 @@
             'text-sm font-bold transition-all duration-300 cursor-pointer relative py-1',
             activeSection === item.id 
               ? 'text-gold-text scale-110' 
-              : (isScrolled ? 'text-white/70 hover:text-white' : 'text-gray-600 hover:text-[#2D6A4F]')
+              : (isScrolled ? 'text-white/70 hover:text-white' : 'text-gray-600 hover:text-primary-light')
           ]"
         >
           {{ item.name }}
           <span 
             v-if="activeSection === item.id"
-            class="absolute bottom-0 left-0 w-full h-0.5 bg-[#D4A373] rounded-full"
+            class="absolute bottom-0 left-0 w-full h-0.5 bg-gold rounded-full"
           ></span>
         </a>
       </div>
 
       <button
         type="button"
-        class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-[#D4A373] text-[#2D6A4F]"
+        class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-gold text-primary-light"
         :aria-expanded="menuOpen"
         aria-label="Buka atau tutup menu"
         @click="menuOpen = !menuOpen"
@@ -57,8 +57,8 @@
         :class="[
           'px-6 py-2 text-sm font-bold rounded-full transition-all duration-300 shadow-md active:scale-95',
           isScrolled 
-            ? 'bg-[#D4A373] text-white hover:bg-white hover:text-[#2D6A4F]' 
-            : 'bg-[#2D6A4F] text-white hover:bg-[#D4A373]'
+            ? 'bg-gold text-white hover:bg-white hover:text-primary-light' 
+            : 'bg-primary-light text-white hover:bg-gold'
         ]"
       >
         Masuk
@@ -66,7 +66,7 @@
 
       <div
         v-if="menuOpen"
-        class="absolute top-full left-0 right-0 mt-2 md:hidden bg-white border border-[#D4A373]/30 rounded-2xl shadow-xl p-2"
+        class="absolute top-full left-0 right-0 mt-2 md:hidden bg-white border border-gold/30 rounded-2xl shadow-xl p-2"
       >
         <button
           v-for="item in navItems"

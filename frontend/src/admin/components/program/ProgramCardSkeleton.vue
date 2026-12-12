@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border border-[#E8D5C4] rounded-3xl overflow-hidden shadow-sm animate-pulse">
+  <div class="bg-white border border-sand rounded-3xl overflow-hidden shadow-sm animate-pulse">
     <div class="h-40 bg-gray-200"></div>
     <div class="p-5 space-y-3">
       <div class="h-5 bg-gray-200 rounded-full w-20"></div>
