@@ -16,9 +16,23 @@ interface AssistanceRepositoryInterface
 
     public function findByRegistrationNumber(string $registrationNumber): AssistanceSubmission;
 
+    public function findByRegistrationNumberForCitizen(string $registrationNumber, string $citizenId): AssistanceSubmission;
+
     public function getHistoryByCitizenId(string $citizenId, int $perPage = 10): LengthAwarePaginator;
 
+    /**
+     * Paginate the distinct programs in a citizen's history, oldest first.
+     * Items expose `program_id` and `first_submitted_at`.
+     */
+    public function paginateHistoryPrograms(string $citizenId, int $perPage, int $page): LengthAwarePaginator;
+
+    public function getHistoryByCitizenIdAndPrograms(string $citizenId, array $programIds): Collection;
+
     public function findById(string $id): AssistanceSubmission;
+
+    public function findByIdForCitizen(string $id, string $citizenId): AssistanceSubmission;
+
+    public function findByIdForCitizenForUpdate(string $id, string $citizenId): AssistanceSubmission;
 
     public function deleteByRegistrationNumber(string $registrationNumber, string $citizenId): bool;
 

@@ -21,3 +21,27 @@ export function getSafeErrorMessage(errorMessage: string | null | undefined): st
   
   return errorMessage.trim();
 }
+
+interface ApiErrorLike {
+  response?: {
+    data?: {
+      message?: string;
+      errors?: Record<string, string[] | string>;
+    };
+  };
+}
+
+/**
+ * Surface a backend-provided message when available, sanitised so internal
+ * details never reach the UI. Network errors use the caller's fallback.
+ */
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  const apiError = error as ApiErrorLike | null;
+  const data = apiError?.response?.data;
+  const validationMessage = data?.errors
+    ? Object.values(data.errors).flat()[0]
+    : undefined;
+  const rawMessage = data?.message ?? validationMessage;
+
+  return rawMessage ? getSafeErrorMessage(rawMessage) || fallback : fallback;
+}

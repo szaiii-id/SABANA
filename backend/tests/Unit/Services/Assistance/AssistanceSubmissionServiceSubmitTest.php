@@ -6,11 +6,15 @@ namespace Tests\Unit\Services\Assistance;
 
 use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\SubmissionException;
+use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
+use App\Services\Assistance\SubmissionAiFieldBuilder;
+use App\Services\Assistance\SubmissionFileHandler;
+use App\Services\Assistance\SubmissionHistoryBuilder;
 use Illuminate\Support\Facades\RateLimiter;
 use Mockery;
 use PHPUnit\Framework\Attributes\Group;
@@ -32,7 +36,13 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
         $storageMock = Mockery::mock(FileStorageInterface::class);
         $smartMock = Mockery::mock(SmartCalculationService::class);
 
-        $this->service = new AssistanceSubmissionService($this->repositoryMock, $storageMock, $smartMock);
+        $this->service = new AssistanceSubmissionService(
+            $this->repositoryMock,
+            $smartMock,
+            new SubmissionHistoryBuilder,
+            new SubmissionFileHandler($storageMock),
+            new SubmissionAiFieldBuilder
+        );
     }
 
     protected function tearDown(): void
@@ -85,6 +95,43 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
 
     // ===== BOUNDARY =====
 
+    public function test_submit_does_not_leak_internal_exception_message(): void
+    {
+        $citizen = $this->makeCitizen('citizen-error');
+        RateLimiter::clear('submit-assistance:'.$citizen->id);
+
+        $program = AssistanceProgram::query()->create([
+            'name' => 'Program Error '.uniqid(),
+            'description' => 'Deskripsi',
+            'status' => 'active',
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDay(),
+            'quota_total' => null,
+        ]);
+
+        $this->repositoryMock
+            ->shouldReceive('countActiveByProgram')
+            ->andReturn(0);
+        $this->repositoryMock
+            ->shouldReceive('createSubmission')
+            ->once()
+            ->andThrow(new \RuntimeException('SQLSTATE secret detail'));
+
+        try {
+            $this->service->submit($citizen, [
+                'program_id' => $program->id,
+                'regency_id' => '6301',
+                'district_id' => '6301010',
+                'village_id' => '6301010001',
+                'disbursement_method' => 'village_cash',
+            ], []);
+            $this->fail('SubmissionException was not thrown.');
+        } catch (SubmissionException $e) {
+            $this->assertSame(500, $e->getCode());
+            $this->assertStringNotContainsString('secret detail', $e->getMessage());
+        }
+    }
+
     public function test_submit_rate_limited_after_3_attempts(): void
     {
         $citizen = $this->makeCitizen('citizen-rate-limited');
@@ -106,28 +153,17 @@ final class AssistanceSubmissionServiceSubmitTest extends TestCase
     public function test_update_rate_limited_after_5_attempts(): void
     {
         $citizen = $this->makeCitizen('citizen-update-limited');
-        RateLimiter::clear('update-assistance:'.$citizen->id);
+        $key = 'update-assistance:'.$citizen->id.':uuid-sub-123';
+        RateLimiter::clear($key);
 
-        $key = 'update-assistance:'.$citizen->id;
         for ($i = 0; $i < 5; $i++) {
             RateLimiter::hit($key, 1800);
         }
 
-        // Mock findById untuk update
-        $submission = new AssistanceSubmission;
-        $submission->id = 'uuid-sub-123';
-        $submission->citizen_id = 'citizen-update-limited';
-
-        $this->repositoryMock
-            ->shouldReceive('findById')
-            ->once()
-            ->with('uuid-sub-123')
-            ->andReturn($submission);
-
         $this->expectException(SubmissionException::class);
         $this->expectExceptionMessage('Terlalu banyak perubahan.');
 
-        $this->service->update('uuid-sub-123', ['regency_id' => '6301'], []);
+        $this->service->update('uuid-sub-123', $citizen->id, ['regency_id' => '6301'], []);
     }
 
     // ===== SECURITY =====

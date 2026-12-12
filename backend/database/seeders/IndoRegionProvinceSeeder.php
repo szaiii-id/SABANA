@@ -10,11 +10,13 @@
 namespace Database\Seeders;
 
 use AzisHapidin\IndoRegion\RawDataGetter;
+use Database\Seeders\Concerns\UpsertsRegionRows;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class IndoRegionProvinceSeeder extends Seeder
 {
+    use UpsertsRegionRows;
+
     /**
      * Run the database seeds.
      *
@@ -27,7 +29,6 @@ class IndoRegionProvinceSeeder extends Seeder
         // Get Data
         $provinces = RawDataGetter::getProvinces();
 
-        // Insert Data to Database
-        DB::table('provinces')->insert($provinces);
+        $this->upsertRegionRows('provinces', $provinces);
     }
 }

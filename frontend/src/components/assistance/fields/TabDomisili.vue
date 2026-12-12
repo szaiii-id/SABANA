@@ -4,8 +4,8 @@
       
       <!-- Kabupaten -->
       <div class="space-y-2">
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
-        <select 
+        <label for="assistance-regency" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kabupaten/Kota</label>
+        <select id="assistance-regency"
           :value="regencyId"
           @change="$emit('update:regencyId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'regency_id')"
           :class="[
@@ -21,8 +21,8 @@
 
       <!-- Kecamatan -->
       <div class="space-y-2">
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kecamatan</label>
-        <select 
+        <label for="assistance-district" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Kecamatan</label>
+        <select id="assistance-district"
           :value="districtId"
           @change="$emit('update:districtId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'district_id')"
           :class="[
@@ -38,8 +38,8 @@
 
       <!-- Desa -->
       <div class="space-y-2">
-        <label class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
-        <select 
+        <label for="assistance-village" class="text-[10px] font-black text-[#8B5E3C] uppercase tracking-[0.2em] px-1">Desa/Kelurahan</label>
+        <select id="assistance-village"
           :value="villageId"
           @change="$emit('update:villageId', ($event.target as HTMLSelectElement).value); $emit('clearError', 'village_id')"
           :class="[

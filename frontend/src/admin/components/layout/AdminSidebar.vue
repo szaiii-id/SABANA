@@ -121,6 +121,7 @@
 </template>
 
 <script setup lang="ts">
+import { session } from '../../../lib/session';
 import { computed } from 'vue';
 import { useRoute, type RouteRecordName } from 'vue-router';
 import { 
@@ -145,12 +146,7 @@ const route = useRoute();
 const isActive = (to: RouteLike) => route.name === to.name;
 
 const currentUser = computed(() => {
-  try {
-    const data = localStorage.getItem('admin_user');
-    return data ? JSON.parse(data) : null;
-  } catch {
-    return null;
-  }
+  return session.getAdminUser();
 });
 
 const linkClass = (to: RouteLike) => [

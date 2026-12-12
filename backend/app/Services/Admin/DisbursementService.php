@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
-use App\Jobs\SendWhatsAppJob;
-use App\Jobs\SubmissionIndexingJob;
+use App\Enums\SubmissionStatus;
+use App\Exceptions\DomainException;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\DisbursementRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\Log;
 final readonly class DisbursementService
 {
     public function __construct(
-        private DisbursementRepositoryInterface $repository
+        private DisbursementRepositoryInterface $repository,
+        private AdminRegionScope $regionScope,
     ) {}
 
     public function getList(Admin $admin, array $filters): LengthAwarePaginator
@@ -31,12 +33,16 @@ final readonly class DisbursementService
                 ->lockForUpdate()
                 ->findOrFail($submissionId);
 
+            $this->regionScope->assertPermits($officer, $submission);
+
             if ($submission->status !== 'validated') {
-                throw new \Exception('Hanya submission yang sudah disetujui yang bisa disalurkan.');
+                throw new DomainException('Hanya submission yang sudah disetujui yang bisa disalurkan.');
             }
 
+            $submission->assertCanTransitionTo(SubmissionStatus::Completed);
+
             if ($submission->disbursement()->exists()) {
-                throw new \Exception('Bantuan sudah disalurkan.');
+                throw new DomainException('Bantuan sudah disalurkan.');
             }
 
             $disbursement = $this->repository->create([
@@ -60,14 +66,14 @@ final readonly class DisbursementService
                 'officer_id' => $officer->id,
             ]);
 
-            // Kirim notifikasi after commit
-            SendWhatsAppJob::dispatch(
-                $submission->citizen->whatsapp_number,
-                $this->buildMessage($submission, $disbursement)
-            )->afterCommit();
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $submission->citizen->whatsapp_number,
+                'message' => $this->buildMessage($submission, $disbursement),
+            ], $submission);
 
-            // Indexing Elasticsearch
-            SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
         });
     }
 

@@ -19,6 +19,16 @@ final class AiAnalysisServiceTest extends TestCase
     }
 
     // ===== [1] HAPPY PATH =====
+    public function test_production_requires_non_default_internal_token(): void
+    {
+        $this->app->instance('env', 'production');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('INTERNAL_API_TOKEN wajib diisi');
+
+        new AiAnalysisService;
+    }
+
     public function test_extract_text_success(): void
     {
         Http::fake([

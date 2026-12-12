@@ -11,7 +11,7 @@
         </div>
         
         <h3 class="text-lg font-black text-[#1B4332] mb-2">Konfirmasi Nonaktifkan</h3>
-        <p class="text-sm text-[#6B705C] mb-6" v-html="message"></p>
+        <p class="text-sm text-[#6B705C] mb-6"><slot name="message">{{ message }}</slot></p>
         
         <div class="flex gap-3">
           <button @click="$emit('close')" class="flex-1 px-5 py-3 rounded-xl text-sm font-bold text-gray-600 bg-white border border-gray-300 hover:bg-gray-50 transition-colors">Batal</button>

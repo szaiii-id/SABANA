@@ -38,22 +38,30 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
     Route::post('/kontak', [AspirasiController::class, 'store']);
 
     Route::prefix('auth')->as('auth.')->group(function () {
-        Route::post('/register', RegisterController::class)->name('register');
+        Route::post('/register', RegisterController::class)
+            ->middleware('throttle:registration')
+            ->name('register');
         Route::post('/login', LoginController::class)->name('login');
-        Route::get('/prefill-registration', [RegisterController::class, 'prefill'])->name('prefill.registration');
+        Route::get('/prefill-registration', [RegisterController::class, 'prefill'])
+            ->middleware('throttle:registration')
+            ->name('prefill.registration');
 
         Route::post('/verify-registration', [AccountVerificationController::class, 'verify']);
         Route::post('/resend-registration-otp', [AccountVerificationController::class, 'resend']);
 
-        Route::post('/forgot-pin', [ForgotPinController::class, 'sendOtp'])->name('forgot-pin');
-        Route::post('/reset-pin', [ForgotPinController::class, 'resetPin'])->name('reset-pin');
+        Route::post('/forgot-pin', [ForgotPinController::class, 'sendOtp'])
+            ->middleware('throttle:5,1')
+            ->name('forgot-pin');
+        Route::post('/reset-pin', [ForgotPinController::class, 'resetPin'])
+            ->middleware('throttle:10,1')
+            ->name('reset-pin');
     });
 
     Route::middleware(['auth:api'])->prefix('citizen')->group(function () {
 
         Route::prefix('report')->group(function () {
-            Route::post('/whatsapp', [ReportController::class, 'whatsapp']);
-            Route::post('/email', [ReportController::class, 'email']);
+            Route::post('/whatsapp', [ReportController::class, 'whatsapp'])->middleware('throttle:10,1');
+            Route::post('/email', [ReportController::class, 'email'])->middleware('throttle:10,1');
         });
         Route::prefix('regions')->group(function () {
             Route::get('/regencies', [RegionController::class, 'regencies']);
@@ -167,7 +175,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                     ->name('duplicate');
             });
 
-            Route::prefix('verifications')->as('verifications.')->group(function () {
+            Route::prefix('verifications')->as('verifications.')->middleware('throttle:60,1')->group(function () {
                 Route::get('/', [VerificationController::class, 'index'])->name('index');
                 Route::get('/{id}', [VerificationController::class, 'show'])
                     ->where('id', UUID_PATTERN)->name('show');
@@ -196,11 +204,12 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                     ->where('id', UUID_PATTERN)->name('citizens.logs');
                 Route::get('/citizens/{id}/submissions', [CitizenRegistrationController::class, 'submissions'])
                     ->where('id', UUID_PATTERN)->name('citizens.submissions');
-                Route::post('/create', [CitizenRegistrationController::class, 'store'])->name('store');
+                Route::post('/create', [CitizenRegistrationController::class, 'store'])
+                    ->middleware('throttle:10,1')->name('store');
                 Route::post('/create/resend-pin/{id}', [CitizenRegistrationController::class, 'resendPin'])
                     ->where('id', UUID_PATTERN)->middleware('throttle:3,1')->name('resend_pin');
                 Route::post('/citizens/{id}/reset-pin-card', [CitizenRegistrationController::class, 'resetAndPreviewCard'])
-                    ->where('id', UUID_PATTERN)->name('citizens.reset_pin_card');
+                    ->where('id', UUID_PATTERN)->middleware('throttle:3,1')->name('citizens.reset_pin_card');
             });
 
             Route::prefix('citizen-assistance')->as('citizen_assistance.')->group(function () {
@@ -219,7 +228,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                     ->name('revoke');
             });
 
-            Route::prefix('disbursements')->as('disbursements.')->group(function () {
+            Route::prefix('disbursements')->as('disbursements.')->middleware('throttle:30,1')->group(function () {
                 Route::get('/', [DisbursementController::class, 'index'])->name('index');
                 Route::post('/', [DisbursementController::class, 'store'])->name('store');
                 Route::post('/bulk', [DisbursementController::class, 'bulkStore'])->name('bulk_store');
@@ -229,7 +238,7 @@ Route::prefix('v1')->as('api.v1.')->group(function () {
                 Route::get('/', [ActivityLogController::class, 'index'])->name('index');
             });
 
-            Route::prefix('reports')->as('reports.')->group(function () {
+            Route::prefix('reports')->as('reports.')->middleware('throttle:10,1')->group(function () {
                 Route::get('/budget-summary', [AdminReportController::class, 'budgetSummary'])->name('budget_summary');
                 Route::get('/program-recipients', [AdminReportController::class, 'programRecipients'])->name('program_recipients');
                 Route::get('/most-applied-programs', [AdminReportController::class, 'mostAppliedPrograms'])->name('most_applied_programs');

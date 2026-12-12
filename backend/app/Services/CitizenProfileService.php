@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -90,8 +90,10 @@ final class CitizenProfileService
         $name = $data['full_name'] ?? $citizen->full_name;
         $message = "*[SABANA KALSEL]*\n\nHalo {$name},\n\nKode verifikasi untuk nomor WhatsApp baru Anda adalah:\n\n*{$plainOtp}*\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun.";
 
-        SendWhatsAppJob::dispatch($data['whatsapp_number'], $message)
-            ->afterCommit();
+        OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+            'target' => $data['whatsapp_number'],
+            'message' => $message,
+        ], $citizen);
 
         throw ValidationException::withMessages([
             'whatsapp_number' => ['Nomor WhatsApp berhasil diubah. Silakan verifikasi nomor baru Anda melalui kode OTP yang telah dikirim.'],

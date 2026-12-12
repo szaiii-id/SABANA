@@ -17,10 +17,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class CitizenRegistrationServiceTest extends TestCase
 {
+    use DrainsOutbox;
     use RefreshDatabase;
 
     private CitizenRegistrationService $service;
@@ -63,20 +65,23 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_register_with_pin_berhasil(): void
     {
-        $result = $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->assertArrayHasKey('citizen', $result);
         $this->assertArrayHasKey('access_pin', $result);
         $this->assertEquals(6, strlen($result['access_pin']));
         $this->assertDatabaseHas('citizens', ['nik' => '6371012508900001', 'is_verified' => true]);
 
+        $this->drainOutbox();
+
         Queue::assertPushed(SendWhatsAppJob::class);
+        $this->drainOutbox();
         Queue::assertPushed(IndexCitizenJob::class);
     }
 
     public function test_register_without_pin_berhasil(): void
     {
-        $result = $this->service->registerWithoutPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithoutPin($this->validData(), $this->admin);
 
         $this->assertArrayHasKey('citizen', $result);
         $this->assertArrayHasKey('access_pin', $result);
@@ -89,12 +94,12 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_register_gagal_nik_sudah_terverifikasi(): void
     {
-        $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('NIK ini sudah terdaftar dan aktif.');
 
-        $this->service->registerWithPin($this->validData(['whatsapp_number' => '6289999999999']), $this->admin->id);
+        $this->service->registerWithPin($this->validData(['whatsapp_number' => '6289999999999']), $this->admin);
     }
 
     public function test_register_gagal_whatsapp_kosong(): void
@@ -102,7 +107,7 @@ final class CitizenRegistrationServiceTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Nomor WhatsApp wajib diisi');
 
-        $this->service->registerWithPin($this->validData(['whatsapp_number' => '']), $this->admin->id);
+        $this->service->registerWithPin($this->validData(['whatsapp_number' => '']), $this->admin);
     }
 
     // ============================================================
@@ -111,7 +116,7 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_access_pin_selalu_6_digit(): void
     {
-        $result = $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->assertEquals(6, strlen($result['access_pin']));
         $this->assertMatchesRegularExpression('/^[0-9]{6}$/', $result['access_pin']);
@@ -132,7 +137,7 @@ final class CitizenRegistrationServiceTest extends TestCase
             'is_verified' => false,
         ]);
 
-        $result = $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->assertTrue($result['citizen']->is_verified);
     }
@@ -145,7 +150,7 @@ final class CitizenRegistrationServiceTest extends TestCase
     {
         $result = $this->service->registerWithoutPin(
             $this->validData(['whatsapp_number' => '']),
-            $this->admin->id
+            $this->admin
         );
 
         $this->assertEmpty($result['citizen']->whatsapp_number);
@@ -157,7 +162,7 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_register_return_array_dengan_citizen(): void
     {
-        $result = $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->assertIsArray($result);
         $this->assertInstanceOf(Citizen::class, $result['citizen']);
@@ -170,8 +175,8 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_grup_register_pin_dan_tanpa_pin(): void
     {
-        $a = $this->service->registerWithPin($this->validData(['nik' => '6300000000000001']), $this->admin->id);
-        $b = $this->service->registerWithoutPin($this->validData(['nik' => '6300000000000002']), $this->admin->id);
+        $a = $this->service->registerWithPin($this->validData(['nik' => '6300000000000001']), $this->admin);
+        $b = $this->service->registerWithoutPin($this->validData(['nik' => '6300000000000002']), $this->admin);
 
         $this->assertArrayHasKey('access_pin', $a);
         $this->assertArrayHasKey('access_pin', $b);
@@ -183,9 +188,9 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_update_citizen_mengubah_nama(): void
     {
-        $citizen = $this->service->registerWithPin($this->validData(), $this->admin->id)['citizen'];
+        $citizen = $this->service->registerWithPin($this->validData(), $this->admin)['citizen'];
 
-        $updated = $this->service->updateCitizen($citizen->id, ['full_name' => 'Nama Baru'], $this->admin->id);
+        $updated = $this->service->updateCitizen($citizen->id, ['full_name' => 'Nama Baru'], $this->admin);
 
         $this->assertEquals('Nama Baru', $updated->full_name);
     }
@@ -196,10 +201,10 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_double_register_ditolak(): void
     {
-        $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $this->service->registerWithPin($this->validData(), $this->admin);
 
         $this->expectException(\Exception::class);
-        $this->service->registerWithPin($this->validData(['whatsapp_number' => '6289999999999']), $this->admin->id);
+        $this->service->registerWithPin($this->validData(['whatsapp_number' => '6289999999999']), $this->admin);
     }
 
     // ============================================================
@@ -208,7 +213,7 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_pin_disimpan_dalam_bentuk_hash(): void
     {
-        $result = $this->service->registerWithPin($this->validData(), $this->admin->id);
+        $result = $this->service->registerWithPin($this->validData(), $this->admin);
         $citizen = Citizen::find($result['citizen']->id);
 
         $this->assertNotEquals($result['access_pin'], $citizen->pin);
@@ -217,9 +222,9 @@ final class CitizenRegistrationServiceTest extends TestCase
 
     public function test_reset_pin_mengembalikan_pin_baru(): void
     {
-        $citizen = $this->service->registerWithPin($this->validData(), $this->admin->id)['citizen'];
+        $citizen = $this->service->registerWithPin($this->validData(), $this->admin)['citizen'];
 
-        $result = $this->service->resetPinAndGetCardData($citizen->id, $this->admin->id);
+        $result = $this->service->resetPinAndGetCardData($citizen->id, $this->admin);
 
         $this->assertArrayHasKey('access_pin', $result);
         $this->assertEquals(6, strlen($result['access_pin']));

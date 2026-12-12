@@ -67,8 +67,9 @@
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div class="flex flex-col gap-3">
-                <label class="text-sm font-bold text-gray-700">Nomor Induk Kependudukan</label>
-                <input 
+                <label for="profile-nik" class="text-sm font-bold text-gray-700">Nomor Induk Kependudukan</label>
+                <input
+                  id="profile-nik" 
                   v-model="formData.nik" 
                   type="text" 
                   disabled
@@ -77,8 +78,9 @@
               </div>
 
               <div class="flex flex-col gap-3">
-                <label class="text-sm font-bold text-gray-700">Nomor Kartu Keluarga</label>
-                <input 
+                <label for="profile-kk" class="text-sm font-bold text-gray-700">Nomor Kartu Keluarga</label>
+                <input
+                  id="profile-kk" 
                   v-model="formData.family_card_number" 
                   type="text" 
                   disabled
@@ -90,8 +92,9 @@
             <div class="h-px bg-gray-100 w-full my-1"></div>
 
             <div class="flex flex-col gap-3">
-              <label class="text-sm font-bold text-gray-700">Nama Lengkap (Sesuai KTP)</label>
-              <input 
+              <label for="profile-full-name" class="text-sm font-bold text-gray-700">Nama Lengkap (Sesuai KTP)</label>
+              <input
+                  id="profile-full-name" 
                 v-model="formData.full_name" 
                 @input="clearError('full_name')"
                 type="text" 
@@ -103,8 +106,9 @@
             </div>
 
             <div class="flex flex-col gap-3">
-              <label class="text-sm font-bold text-gray-700">Nomor WhatsApp Aktif</label>
-              <input 
+              <label for="profile-whatsapp" class="text-sm font-bold text-gray-700">Nomor WhatsApp Aktif</label>
+              <input
+                  id="profile-whatsapp" 
                 v-model="formData.whatsapp_number" 
                 @input="filterPhone"
                 type="text" 

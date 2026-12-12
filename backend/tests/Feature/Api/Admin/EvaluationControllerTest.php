@@ -13,11 +13,13 @@ use App\Models\EvaluationLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class EvaluationControllerTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private Admin $admin;
 
@@ -28,6 +30,7 @@ final class EvaluationControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedRegions();
         Bus::fake();
 
         $this->admin = Admin::query()->create([
@@ -115,7 +118,7 @@ final class EvaluationControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_approve_evaluation(): void

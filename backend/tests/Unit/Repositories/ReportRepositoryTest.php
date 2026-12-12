@@ -16,6 +16,7 @@ use App\Models\Regency;
 use App\Models\SubmissionVerification;
 use App\Models\Village;
 use App\Repositories\ReportRepository;
+use App\Services\Admin\AdminRegionScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -26,10 +27,13 @@ final class ReportRepositoryTest extends TestCase
 
     private readonly ReportRepository $repository;
 
+    private Admin $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new ReportRepository;
+        $this->admin = new Admin(['role' => 'super_admin']);
+        $this->repository = new ReportRepository(new AdminRegionScope);
     }
 
     // ===== HELPERS =====
@@ -104,7 +108,7 @@ final class ReportRepositoryTest extends TestCase
     public function test_budget_summary_returns_program_data(): void
     {
         $this->validRegencyData();
-        $result = $this->repository->budgetSummary([]);
+        $result = $this->repository->budgetSummary([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals('PKH', $result[0]['program']);
         $this->assertEquals(60000000, $result[0]['total_anggaran']);
@@ -118,7 +122,7 @@ final class ReportRepositoryTest extends TestCase
             'description' => 'BLT', 'status' => 'active', 'benefit_amount' => 300000, 'quota_total' => 50,
         ]);
 
-        $result = $this->repository->budgetSummary(['program_id' => $data['program']->id]);
+        $result = $this->repository->budgetSummary(['program_id' => $data['program']->id], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals('PKH', $result[0]['program']);
     }
@@ -126,7 +130,7 @@ final class ReportRepositoryTest extends TestCase
     public function test_program_recipients_returns_disbursed_data(): void
     {
         $this->validRegencyData();
-        $result = $this->repository->programRecipients([]);
+        $result = $this->repository->programRecipients([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals(600000, $result[0]['amount']);
     }
@@ -141,7 +145,7 @@ final class ReportRepositoryTest extends TestCase
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
 
-        $result = $this->repository->mostAppliedPrograms([]);
+        $result = $this->repository->mostAppliedPrograms([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals(1, $result[0]['total_pendaftar_unik']);
     }
@@ -158,7 +162,7 @@ final class ReportRepositoryTest extends TestCase
             'admin_name' => 'Budi', 'admin_role' => 'village_officer', 'action' => 'register_with_pin',
         ]);
 
-        $result = $this->repository->citizenRegisteredByAdmin([]);
+        $result = $this->repository->citizenRegisteredByAdmin([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals('Budi', $result[0]['admin_name']);
     }
@@ -173,7 +177,7 @@ final class ReportRepositoryTest extends TestCase
             'action_type' => 'approved',
         ]);
 
-        $result = $this->repository->readyForDisbursement([]);
+        $result = $this->repository->readyForDisbursement([], $this->admin);
         $this->assertCount(1, $result);
     }
 
@@ -186,7 +190,7 @@ final class ReportRepositoryTest extends TestCase
             'district_id' => '6301010', 'regency_id' => '6301', 'status' => 'triggered',
         ]);
 
-        $result = $this->repository->pendingEvaluation([]);
+        $result = $this->repository->pendingEvaluation([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertNotNull($result[0]['triggered_at']);
     }
@@ -194,7 +198,7 @@ final class ReportRepositoryTest extends TestCase
     public function test_disbursed_recipients_returns_data(): void
     {
         $this->validRegencyData();
-        $result = $this->repository->disbursedRecipients([]);
+        $result = $this->repository->disbursedRecipients([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertArrayHasKey('reference_number', $result[0]);
     }
@@ -213,7 +217,7 @@ final class ReportRepositoryTest extends TestCase
             'decided_by' => $decider->id,
         ]);
 
-        $result = $this->repository->approvedRecipients([]);
+        $result = $this->repository->approvedRecipients([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals('Pengambil Keputusan', $result[0]['pemutus']);
     }
@@ -224,14 +228,22 @@ final class ReportRepositoryTest extends TestCase
 
     public function test_budget_summary_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->budgetSummary([]);
+        // Filter by a non-existent program so the assertion holds regardless
+        // of rows other tests may have committed to the shared test database.
+        $result = $this->repository->budgetSummary(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
 
     public function test_program_recipients_with_no_disbursements_returns_empty(): void
     {
-        $result = $this->repository->programRecipients([]);
+        $result = $this->repository->programRecipients(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
@@ -241,7 +253,10 @@ final class ReportRepositoryTest extends TestCase
         $data = $this->validRegencyData();
         $data['submission']->update(['status' => 'pending']);
 
-        $result = $this->repository->readyForDisbursement([]);
+        $result = $this->repository->readyForDisbursement(
+            ['program_id' => '00000000-0000-0000-0000-000000000000'],
+            $this->admin
+        );
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
@@ -254,8 +269,8 @@ final class ReportRepositoryTest extends TestCase
     {
         $this->validRegencyData();
 
-        $inRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2026-01-01', 'tgl_akhir' => '2026-12-31']);
-        $outRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2025-01-01', 'tgl_akhir' => '2025-12-31']);
+        $inRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2026-01-01', 'tgl_akhir' => '2026-12-31'], $this->admin);
+        $outRange = $this->repository->disbursedRecipients(['tgl_mulai' => '2025-01-01', 'tgl_akhir' => '2025-12-31'], $this->admin);
 
         $this->assertCount(1, $inRange);
         $this->assertCount(0, $outRange);
@@ -268,7 +283,7 @@ final class ReportRepositoryTest extends TestCase
             'description' => 'Test', 'status' => 'active', 'benefit_amount' => 1000000, 'quota_total' => 99999,
         ]);
 
-        $result = $this->repository->budgetSummary([]);
+        $result = $this->repository->budgetSummary([], $this->admin);
         $this->assertEquals(99999000000, $result[0]['total_anggaran']);
     }
 
@@ -291,7 +306,7 @@ final class ReportRepositoryTest extends TestCase
         ]);
         $deletedProgram->delete();
 
-        $result = $this->repository->mostAppliedPrograms([]);
+        $result = $this->repository->mostAppliedPrograms([], $this->admin);
         $names = array_column($result, 'program');
         $this->assertNotContains('Deleted', $names);
     }
@@ -308,7 +323,7 @@ final class ReportRepositoryTest extends TestCase
             'action' => 'resend_pin',
         ]);
 
-        $result = $this->repository->citizenRegisteredByAdmin([]);
+        $result = $this->repository->citizenRegisteredByAdmin([], $this->admin);
         $this->assertEmpty($result);
     }
 
@@ -318,13 +333,19 @@ final class ReportRepositoryTest extends TestCase
 
     public function test_pending_evaluation_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->pendingEvaluation([]);
+        $result = $this->repository->pendingEvaluation(
+            ['tgl_mulai' => '1990-01-01', 'tgl_akhir' => '1990-01-02'],
+            $this->admin
+        );
         $this->assertEmpty($result);
     }
 
     public function test_revoked_recipients_with_no_data_returns_empty(): void
     {
-        $result = $this->repository->revokedRecipients([]);
+        $result = $this->repository->revokedRecipients(
+            ['tgl_mulai' => '1990-01-01', 'tgl_akhir' => '1990-01-02'],
+            $this->admin
+        );
         $this->assertEmpty($result);
     }
 
@@ -335,7 +356,7 @@ final class ReportRepositoryTest extends TestCase
     public function test_budget_summary_returns_correct_types(): void
     {
         $this->validRegencyData();
-        $result = $this->repository->budgetSummary([]);
+        $result = $this->repository->budgetSummary([], $this->admin);
 
         $this->assertIsString($result[0]['program']);
         $this->assertIsFloat($result[0]['benefit_amount']);
@@ -366,8 +387,8 @@ final class ReportRepositoryTest extends TestCase
             'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
         ]);
 
-        $allResult = $this->repository->programRecipients([]);
-        $filteredResult = $this->repository->programRecipients(['program_id' => $program2->id]);
+        $allResult = $this->repository->programRecipients([], $this->admin);
+        $filteredResult = $this->repository->programRecipients(['program_id' => $program2->id], $this->admin);
 
         $this->assertCount(2, $allResult);
         $this->assertCount(1, $filteredResult);
@@ -386,13 +407,13 @@ final class ReportRepositoryTest extends TestCase
             'district_id' => '6301010', 'regency_id' => '6301', 'status' => 'triggered',
         ]);
 
-        $pending = $this->repository->pendingEvaluation([]);
+        $pending = $this->repository->pendingEvaluation([], $this->admin);
         $this->assertCount(1, $pending);
 
         EvaluationLog::first()->update(['status' => 'revoked', 'decision_notes' => 'Tidak layak']);
 
-        $pendingAfter = $this->repository->pendingEvaluation([]);
-        $revoked = $this->repository->revokedRecipients([]);
+        $pendingAfter = $this->repository->pendingEvaluation([], $this->admin);
+        $revoked = $this->repository->revokedRecipients([], $this->admin);
 
         $this->assertCount(0, $pendingAfter);
         $this->assertCount(1, $revoked);
@@ -416,7 +437,7 @@ final class ReportRepositoryTest extends TestCase
             'status' => 'pending', 'submission_data' => json_encode([]), 'disbursement_method' => 'village_cash',
         ]);
 
-        $result = $this->repository->mostAppliedPrograms([]);
+        $result = $this->repository->mostAppliedPrograms([], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals(2, $result[0]['total_pendaftar_unik']);
     }
@@ -457,8 +478,62 @@ final class ReportRepositoryTest extends TestCase
             'reference_number' => 'SBN-DSB-'.fake()->unique()->randomNumber(8, true), 'disbursed_by' => $data['admin']->id,
         ]);
 
-        $result = $this->repository->programRecipients(['program_id' => $data['program']->id]);
+        $result = $this->repository->programRecipients(['program_id' => $data['program']->id], $this->admin);
         $this->assertCount(1, $result);
         $this->assertEquals(600000, $result[0]['amount']);
+    }
+
+    public function test_regency_admin_only_sees_own_regency_reports(): void
+    {
+        $data = $this->validRegencyData();
+
+        DB::table('regencies')->insert(['id' => '6302', 'province_id' => '63', 'name' => 'Kotabaru']);
+        DB::table('districts')->insert(['id' => '6302010', 'regency_id' => '6302', 'name' => 'Pulau Laut Utara']);
+        DB::table('villages')->insert(['id' => '6302010001', 'district_id' => '6302010', 'name' => 'Kotabaru']);
+
+        $otherCitizen = Citizen::create([
+            'nik' => '6302999999999999',
+            'family_card_number' => '6302999999999998',
+            'full_name' => 'Warga Kabupaten Lain',
+            'whatsapp_number' => '081299999999',
+            'pin' => bcrypt('123456'),
+        ]);
+
+        $otherProgram = AssistanceProgram::create([
+            'name' => 'Program Lain',
+            'slug' => 'program-lain-'.fake()->randomNumber(4, true),
+            'description' => 'Program Lain',
+            'status' => 'active',
+            'benefit_amount' => 100000,
+            'quota_total' => 10,
+        ]);
+
+        $otherSubmission = AssistanceSubmission::create([
+            'citizen_id' => $otherCitizen->id,
+            'program_id' => $otherProgram->id,
+            'registration_number' => 'REG-OTHER-'.fake()->unique()->randomNumber(6, true),
+            'regency_id' => '6302',
+            'district_id' => '6302010',
+            'village_id' => '6302010001',
+            'status' => 'validated',
+            'submission_data' => json_encode([]),
+            'disbursement_method' => 'village_cash',
+        ]);
+
+        Disbursement::create([
+            'submission_id' => $otherSubmission->id,
+            'program_id' => $otherProgram->id,
+            'citizen_id' => $otherCitizen->id,
+            'amount' => 100000,
+            'disbursed_at' => now(),
+            'method' => 'village_cash',
+            'reference_number' => 'SBN-OTHER-'.fake()->unique()->randomNumber(8, true),
+            'disbursed_by' => $data['admin']->id,
+        ]);
+
+        $result = $this->repository->disbursedRecipients([], $data['admin']);
+
+        $this->assertCount(1, $result);
+        $this->assertSame($data['citizen']->nik, $result[0]['nik']);
     }
 }

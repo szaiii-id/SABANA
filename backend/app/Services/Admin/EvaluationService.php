@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
-use App\Jobs\SendWhatsAppJob;
-use App\Jobs\SubmissionIndexingJob;
+use App\Enums\SubmissionStatus;
+use App\Exceptions\DomainException;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
 use App\Models\EvaluationLog;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\EvaluationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +19,8 @@ use Illuminate\Support\Facades\Log;
 final readonly class EvaluationService
 {
     public function __construct(
-        private EvaluationRepositoryInterface $repository
+        private EvaluationRepositoryInterface $repository,
+        private AdminRegionScope $regionScope,
     ) {}
 
     /*
@@ -58,11 +60,11 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $evaluationLog) {
-                throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
+                throw new DomainException('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
             if (! $evaluationLog->new_submission_id) {
-                throw new \Exception('Submission evaluasi belum tersedia.');
+                throw new DomainException('Submission evaluasi belum tersedia.');
             }
 
             $submission = AssistanceSubmission::where('id', $evaluationLog->new_submission_id)
@@ -70,10 +72,15 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $submission) {
-                throw new \Exception('Submission tidak ditemukan.');
+                throw new DomainException('Submission tidak ditemukan.');
             }
 
+            $this->regionScope->assertPermits($actor, $submission);
+
             // Validasi bisnis
+            if ($submission->status === 'pending') {
+                $submission->assertCanTransitionTo(SubmissionStatus::Validated);
+            }
             $this->validateProgramActive($submission);
 
             // Update submission
@@ -95,17 +102,17 @@ final readonly class EvaluationService
                 'admin_id' => $actor->id,
             ]);
 
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $submission->citizen->whatsapp_number,
+                'message' => $this->buildApprovedMessage($submission),
+            ], $submission);
+
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        // Kirim notifikasi (after commit)
-        SendWhatsAppJob::dispatch(
-            $submission->citizen->whatsapp_number,
-            $this->buildApprovedMessage($submission)
-        )->afterCommit();
-
-        // Indexing Elasticsearch (after commit)
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         // Clear cache
         $this->clearEvaluationCache();
@@ -131,15 +138,15 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $evaluationLog) {
-                throw new \Exception('Log evaluasi tidak ditemukan atau sudah diputuskan.');
+                throw new DomainException('Log evaluasi tidak ditemukan atau sudah diputuskan.');
             }
 
             if (! $evaluationLog->new_submission_id) {
-                throw new \Exception('Submission evaluasi belum tersedia.');
+                throw new DomainException('Submission evaluasi belum tersedia.');
             }
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan penolakan evaluasi wajib diisi.');
+                throw new DomainException('Alasan penolakan evaluasi wajib diisi.');
             }
 
             $submission = AssistanceSubmission::where('id', $evaluationLog->new_submission_id)
@@ -147,8 +154,12 @@ final readonly class EvaluationService
                 ->first();
 
             if (! $submission) {
-                throw new \Exception('Submission tidak ditemukan.');
+                throw new DomainException('Submission tidak ditemukan.');
             }
+
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $submission->assertCanTransitionTo(SubmissionStatus::Rejected);
 
             // Update submission baru → rejected
             $submission->update([
@@ -163,6 +174,7 @@ final readonly class EvaluationService
                     ->first();
 
                 if ($oldSubmission) {
+                    $oldSubmission->assertCanTransitionTo(SubmissionStatus::Revoked);
                     $oldSubmission->update(['status' => 'revoked']);
                 }
             }
@@ -181,17 +193,17 @@ final readonly class EvaluationService
                 'admin_id' => $actor->id,
             ]);
 
+            OutboxEvent::record(OutboxEvent::TYPE_WHATSAPP_SEND, [
+                'target' => $submission->citizen->whatsapp_number,
+                'message' => $this->buildRevokedMessage($submission, trim($notes)),
+            ], $submission);
+
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        // Kirim notifikasi (after commit)
-        SendWhatsAppJob::dispatch(
-            $submission->citizen->whatsapp_number,
-            $this->buildRevokedMessage($submission, trim($notes))
-        )->afterCommit();
-
-        // Indexing Elasticsearch (after commit)
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         // Clear cache
         $this->clearEvaluationCache();
@@ -210,17 +222,17 @@ final readonly class EvaluationService
         $program = $submission->program;
 
         if (! $program) {
-            throw new \Exception('Program tidak ditemukan.');
+            throw new DomainException('Program tidak ditemukan.');
         }
 
         $now = now();
 
         if ($program->start_date && $now->lt($program->start_date)) {
-            throw new \Exception("Program '{$program->name}' belum dimulai. Mulai tanggal: {$program->start_date->format('d M Y')}.");
+            throw new DomainException("Program '{$program->name}' belum dimulai. Mulai tanggal: {$program->start_date->format('d M Y')}.");
         }
 
         if ($program->end_date && $now->gt($program->end_date)) {
-            throw new \Exception("Program '{$program->name}' sudah berakhir pada: {$program->end_date->format('d M Y')}.");
+            throw new DomainException("Program '{$program->name}' sudah berakhir pada: {$program->end_date->format('d M Y')}.");
         }
     }
 

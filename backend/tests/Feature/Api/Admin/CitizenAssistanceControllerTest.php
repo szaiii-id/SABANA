@@ -84,7 +84,7 @@ final class CitizenAssistanceControllerTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonStructure([
-                'status',
+                'success',
                 'message',
                 'data' => ['id', 'registration_number', 'status'],
             ]);

@@ -139,7 +139,7 @@ final class AdminRepositoryTest extends TestCase
 
         $found = $this->repository->findByNip('333333333333333333');
 
-        // ⚠️ Konfirmasi bug: findByNip tidak pakai withTrashed()
+        // findByNip remains the strict lookup; auth uses the explicit variant.
         $this->assertNull($found);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
+use App\Exceptions\DomainException;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use Illuminate\Support\Collection;
@@ -41,14 +42,14 @@ final readonly class SpkService
             $program = AssistanceProgram::withTrashed()->find($programId);
 
             if (! $program) {
-                throw new \RuntimeException('Program tidak ditemukan.');
+                throw new DomainException('Program tidak ditemukan.');
             }
 
             $criteriaInputs = $program->criteria['inputs'] ?? [];
             $smartInputs = $this->filterSmartInputs($criteriaInputs);
 
             if (empty($smartInputs)) {
-                throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
+                throw new DomainException('Program tidak memiliki kriteria SMART.');
             }
 
             $baseQuery = AssistanceSubmission::query()
@@ -167,14 +168,14 @@ final readonly class SpkService
             $program = AssistanceProgram::withTrashed()->find($programId);
 
             if (! $program) {
-                throw new \RuntimeException('Program tidak ditemukan.');
+                throw new DomainException('Program tidak ditemukan.');
             }
 
             $criteriaInputs = $program->criteria['inputs'] ?? [];
             $smartInputs = $this->filterSmartInputs($criteriaInputs);
 
             if (empty($smartInputs)) {
-                throw new \RuntimeException('Program tidak memiliki kriteria SMART.');
+                throw new DomainException('Program tidak memiliki kriteria SMART.');
             }
 
             $criteriaMap = [];

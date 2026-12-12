@@ -84,7 +84,7 @@ final class DisbursementReceiptControllerTest extends TestCase
         $response = $this->getJson("/api/v1/citizen/assistance/submissions/{$this->submission->id}/receipt");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonPath('data.registration_number', $this->submission->registration_number);
         $response->assertJsonPath('data.amount', '500000.00');
     }

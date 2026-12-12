@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Verification;
 
+use App\Exceptions\DomainException;
 use App\Models\Admin;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
@@ -11,6 +12,7 @@ use App\Models\Citizen;
 use App\Services\Admin\VerificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class VerificationServiceIntegrationTest extends TestCase
@@ -49,7 +51,7 @@ final class VerificationServiceIntegrationTest extends TestCase
         ]);
     }
 
-    private function createSubmission(string $status = 'pending'): AssistanceSubmission
+    private function createSubmission(string $status = 'pending', ?string $programId = null): AssistanceSubmission
     {
         $citizen = Citizen::query()->create([
             'nik' => str_pad((string) mt_rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT),
@@ -61,7 +63,7 @@ final class VerificationServiceIntegrationTest extends TestCase
 
         return AssistanceSubmission::query()->create([
             'citizen_id' => $citizen->id,
-            'program_id' => $this->program->id,
+            'program_id' => $programId ?? $this->program->id,
             'registration_number' => 'SBN-'.strtoupper(substr(uniqid(), -8)),
             'regency_id' => '6301',
             'district_id' => '6301010',
@@ -206,5 +208,43 @@ final class VerificationServiceIntegrationTest extends TestCase
         $this->expectExceptionMessage('Pengajuan tidak ditemukan');
 
         $this->service->approve('00000000-0000-0000-0000-000000000000', $this->admin);
+    }
+
+    // ===== CONCURRENCY / QUOTA RACE =====
+
+    /** @test */
+    public function test_approval_locks_program_row_before_checking_quota(): void
+    {
+        $submission = $this->createSubmission('pending');
+
+        $queries = [];
+        DB::listen(static function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $this->service->approve($submission->id, $this->admin);
+
+        $lockedProgram = collect($queries)->first(
+            static fn (string $sql): bool => str_contains($sql, 'assistance_programs')
+                && str_contains(strtolower($sql), 'for update')
+        );
+
+        $this->assertNotNull($lockedProgram);
+    }
+
+    /** @test */
+    public function test_quota_blocks_second_approval_after_first_consumes_it(): void
+    {
+        $this->program->update(['quota_total' => 1]);
+        $first = $this->createSubmission('pending');
+
+        $this->service->approve($first->id, $this->admin);
+
+        $second = $this->createSubmission('pending');
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Kuota program');
+
+        $this->service->approve($second->id, $this->admin);
     }
 }

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use RuntimeException;
-
-final class ProgramHasActiveSubmissionsException extends RuntimeException
+final class ProgramHasActiveSubmissionsException extends DomainException
 {
     public function __construct(
         public readonly string $programId,

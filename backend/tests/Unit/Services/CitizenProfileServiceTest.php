@@ -10,14 +10,19 @@ use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenProfileService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class CitizenProfileServiceTest extends TestCase
 {
+    use DrainsOutbox;
+    use RefreshDatabase;
+
     private CitizenProfileService $service;
 
     private CitizenRepositoryInterface $repositoryMock;
@@ -110,6 +115,8 @@ final class CitizenProfileServiceTest extends TestCase
         $this->expectExceptionMessage('Nomor WhatsApp berhasil diubah.');
 
         $this->service->updateProfile($citizen, ['whatsapp_number' => '6289999999999']);
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class);
     }

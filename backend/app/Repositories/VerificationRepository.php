@@ -9,14 +9,17 @@ use App\Models\Admin;
 use App\Models\AssistanceSubmission;
 use App\Models\SubmissionVerification;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\SubmissionSearchService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 final class VerificationRepository implements VerificationRepositoryInterface
 {
     public function __construct(
-        private readonly SubmissionSearchService $searchService
+        private readonly SubmissionSearchService $searchService,
+        private readonly AdminRegionScope $regionScope,
     ) {}
 
     /*
@@ -38,12 +41,32 @@ final class VerificationRepository implements VerificationRepositoryInterface
         $cachedResult = Cache::tags(['verification-list'])->get($cacheKey);
 
         if ($cachedResult && isset($cachedResult['ids'], $cachedResult['total'])) {
-            $submissions = AssistanceSubmission::with([
+            $ids = collect($cachedResult['ids'])
+                ->filter(static fn ($id): bool => is_string($id) && Str::isUuid($id))
+                ->values()
+                ->all();
+
+            if ($ids === []) {
+                return new LengthAwarePaginator([], 0, $perPage, (int) request()->get('page', 1));
+            }
+
+            $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+
+            $query = AssistanceSubmission::with([
                 'citizen', 'program' => fn ($q) => $q->withTrashed(), 'evidences',
                 'village', 'district', 'regency', 'verifications', 'disbursement',
             ])
-                ->whereIn('id', $cachedResult['ids'])
-                ->orderByRaw('ARRAY_POSITION(ARRAY[\''.implode("','", $cachedResult['ids']).'\']::uuid[], id::uuid)')
+                ->whereIn('id', $ids);
+
+            // Cache entries are keyed by admin, but re-apply the region scope
+            // in case the admin's region changed while the cache was warm.
+            $this->regionScope->apply($query, $admin);
+
+            $submissions = $query
+                ->orderByRaw(
+                    "CASE WHEN id::uuid IN ({$placeholders}) THEN ARRAY_POSITION(ARRAY[{$placeholders}]::uuid[], id::uuid) ELSE 999999 END",
+                    [...$ids, ...$ids]
+                )
                 ->get();
 
             return new LengthAwarePaginator(

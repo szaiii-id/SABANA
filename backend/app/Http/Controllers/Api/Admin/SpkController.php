@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\SpkService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ final class SpkController extends Controller
         $programs = $this->spkService->getActivePrograms($search);
 
         return response()->json([
-            'status' => 'success',
+            'success' => true,
             'data' => $programs->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
@@ -42,12 +43,12 @@ final class SpkController extends Controller
             $data = $this->spkService->getSpkSummary($programId, $filters);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
         }
@@ -63,12 +64,12 @@ final class SpkController extends Controller
             $data = $this->spkService->getSpkRankingPage($programId, $page, $perPage, $filters);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
         }
@@ -84,12 +85,12 @@ final class SpkController extends Controller
             $data = $this->spkService->getSpkMatrixPage($programId, $step, $page, $perPage, $filters);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $data,
             ]);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
         }

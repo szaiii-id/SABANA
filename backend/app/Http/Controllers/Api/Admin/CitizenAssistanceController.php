@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SubmitCitizenAssistanceRequest;
 use App\Http\Resources\Admin\SubmittedAssistanceResource;
@@ -27,7 +28,7 @@ final class CitizenAssistanceController extends Controller
 
             if (! $citizen) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'Warga tidak ditemukan.',
                 ], 404);
             }
@@ -59,14 +60,14 @@ final class CitizenAssistanceController extends Controller
             ]);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Pengajuan bantuan berhasil dibuat.',
                 'data' => new SubmittedAssistanceResource($submission),
             ], 201);
 
-        } catch (\Exception $e) {
+        } catch (DomainException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
 
@@ -74,7 +75,7 @@ final class CitizenAssistanceController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\CitizenResource;
 use App\Services\CitizenService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -39,15 +39,15 @@ final class RegisterController extends Controller
             $citizen = $this->service->registerCitizen($request->validated());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Kode verifikasi telah dikirim melalui WhatsApp.',
                 'data' => new CitizenResource($citizen),
             ], 201);
         } catch (Throwable $e) {
-            if ($e instanceof Exception) {
+            if ($e instanceof DomainException) {
                 // Business errors → 422
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -56,7 +56,7 @@ final class RegisterController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -79,26 +79,15 @@ final class RegisterController extends Controller
         ]);
 
         try {
-            $data = $this->service->getRegistrationData($validated['nik']);
-
             return response()->json([
-                'status' => 'success',
-                'data' => $data,
+                'success' => true,
+                'data' => $this->service->getRegistrationData($validated['nik']),
             ]);
         } catch (Throwable $e) {
-            if ($e instanceof Exception) {
-                // Business errors → 422
-                return response()->json([
-                    'status' => 'error',
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
-
-            // System errors → 500
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

@@ -75,7 +75,7 @@ final class SecurityControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'PIN berhasil diperbarui. Silakan login ulang.',
         ]);
 
@@ -94,7 +94,7 @@ final class SecurityControllerTest extends TestCase
             ->putJson($this->updatePinUrl(), $this->validPinData(['current_pin' => '000000']));
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     public function test_update_pin_gagal_pin_baru_sama_dengan_lama(): void
@@ -193,7 +193,7 @@ final class SecurityControllerTest extends TestCase
         $response = $this->withHeaders($this->authHeader())
             ->putJson($this->updatePinUrl(), $this->validPinData());
 
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 

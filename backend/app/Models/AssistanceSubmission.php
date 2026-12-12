@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\SubmissionStatus;
+use App\Exceptions\DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,22 +19,25 @@ class AssistanceSubmission extends Model
     /*
     |--------------------------------------------------------------------------
     | KONSTANTA STATUS
+    |
+    | Kept for backwards compatibility; canonical definitions now live in
+    | App\Enums\SubmissionStatus.
     |--------------------------------------------------------------------------
     */
 
-    public const STATUS_PENDING = 'pending';
+    public const STATUS_PENDING = SubmissionStatus::Pending->value;
 
-    public const STATUS_VALIDATED = 'validated';
+    public const STATUS_VALIDATED = SubmissionStatus::Validated->value;
 
-    public const STATUS_REJECTED = 'rejected';
+    public const STATUS_REJECTED = SubmissionStatus::Rejected->value;
 
-    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_COMPLETED = SubmissionStatus::Completed->value;
 
-    public const STATUS_NEEDS_REVISION = 'needs_revision';
+    public const STATUS_NEEDS_REVISION = SubmissionStatus::NeedsRevision->value;
 
-    public const STATUS_EVALUATION_PENDING = 'evaluation_pending';
+    public const STATUS_EVALUATION_PENDING = SubmissionStatus::EvaluationPending->value;
 
-    public const STATUS_REVOKED = 'revoked';
+    public const STATUS_REVOKED = SubmissionStatus::Revoked->value;
 
     public const ACTIVE_STATUSES = [
         self::STATUS_PENDING,
@@ -45,6 +50,7 @@ class AssistanceSubmission extends Model
     /**
      * Status yang memakai kuota program (pendaftaran awal, bukan evaluasi).
      * Tidak termasuk 'evaluation_pending' & 'revoked' karena itu status submission lama.
+     * Must stay in sync with SubmissionStatus::quotaValues() (asserted by test).
      */
     public const QUOTA_STATUSES = [
         self::STATUS_PENDING,
@@ -93,6 +99,17 @@ class AssistanceSubmission extends Model
     | RELASI
     |--------------------------------------------------------------------------
     */
+
+    public function assertCanTransitionTo(SubmissionStatus $target): void
+    {
+        $from = SubmissionStatus::tryFrom((string) $this->status);
+
+        if (! $from || ! $from->canTransitionTo($target)) {
+            throw new DomainException(
+                "Transisi status pengajuan dari '{$this->status}' ke '{$target->value}' tidak diizinkan."
+            );
+        }
+    }
 
     public function citizen(): BelongsTo
     {

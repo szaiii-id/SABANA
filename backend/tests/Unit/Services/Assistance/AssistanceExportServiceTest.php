@@ -65,7 +65,7 @@ final class AssistanceExportServiceTest extends TestCase
     {
         $submission = $this->createSubmission('validated');
 
-        $pdf = $this->service->generateReceiptPdf($submission->id);
+        $pdf = $this->service->generateReceiptPdf($submission->id, $submission->citizen_id);
 
         $this->assertInstanceOf(PDF::class, $pdf);
     }
@@ -77,7 +77,7 @@ final class AssistanceExportServiceTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Data pengajuan tidak ditemukan.');
 
-        $this->service->generateReceiptPdf('550e8400-e29b-41d4-a716-446655449999');
+        $this->service->generateReceiptPdf('550e8400-e29b-41d4-a716-446655449999', '550e8400-e29b-41d4-a716-446655440001');
     }
 
     public function test_generate_receipt_pdf_throws_for_needs_revision(): void
@@ -87,7 +87,7 @@ final class AssistanceExportServiceTest extends TestCase
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Tidak dapat download PDF.');
 
-        $this->service->generateReceiptPdf($submission->id);
+        $this->service->generateReceiptPdf($submission->id, $submission->citizen_id);
     }
 
     // ===== BOUNDARY (1 test) =====
@@ -99,7 +99,7 @@ final class AssistanceExportServiceTest extends TestCase
         foreach ($allowed as $status) {
             $submission = $this->createSubmission($status);
 
-            $pdf = $this->service->generateReceiptPdf($submission->id);
+            $pdf = $this->service->generateReceiptPdf($submission->id, $submission->citizen_id);
 
             $this->assertInstanceOf(PDF::class, $pdf);
         }
@@ -111,7 +111,7 @@ final class AssistanceExportServiceTest extends TestCase
     {
         $submission = $this->createSubmission('validated');
 
-        $pdf = $this->service->generateReceiptPdf($submission->id);
+        $pdf = $this->service->generateReceiptPdf($submission->id, $submission->citizen_id);
 
         $this->assertNotNull($pdf);
     }
@@ -122,7 +122,7 @@ final class AssistanceExportServiceTest extends TestCase
     {
         $submission = $this->createSubmission('validated');
 
-        $result = $this->service->generateReceiptPdf($submission->id);
+        $result = $this->service->generateReceiptPdf($submission->id, $submission->citizen_id);
 
         $this->assertIsObject($result);
     }
@@ -133,6 +133,6 @@ final class AssistanceExportServiceTest extends TestCase
     {
         $this->expectException(\Exception::class);
 
-        $this->service->generateReceiptPdf('550e8400-e29b-41d4-a716-446655440000');
+        $this->service->generateReceiptPdf('550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001');
     }
 }

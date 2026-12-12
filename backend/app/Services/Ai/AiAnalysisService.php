@@ -12,6 +12,21 @@ class AiAnalysisService
         $this->ocrUrl = config('services.ocr.url');
         $this->nlpUrl = config('services.nlp.url');
 
+        if (app()->environment('production')) {
+            $tokens = [
+                config('services.ocr.internal_token'),
+                config('services.nlp.internal_token'),
+            ];
+
+            foreach ($tokens as $token) {
+                if (! $token || $token === 'sabana-local-token') {
+                    throw new \RuntimeException(
+                        'INTERNAL_API_TOKEN wajib diisi dengan nilai non-default di production.'
+                    );
+                }
+            }
+        }
+
         if (empty($this->ocrUrl)) {
             Log::warning('OCR Service URL is not configured. Check SERVICES_OCR_URL in .env');
         }
@@ -29,6 +44,9 @@ class AiAnalysisService
     {
         try {
             $response = Http::timeout(30)
+                ->withHeaders([
+                    'X-Internal-Token' => config('services.ocr.internal_token'),
+                ])
                 ->post("{$this->ocrUrl}/ocr/extract", [
                     'image_url' => $imageUrl,
                     'field_labels' => $fieldLabels,
@@ -55,6 +73,9 @@ class AiAnalysisService
     {
         try {
             $response = Http::timeout(15)
+                ->withHeaders([
+                    'X-Internal-Token' => config('services.nlp.internal_token'),
+                ])
                 ->post("{$this->nlpUrl}/nlp/match", [
                     'ocr_text' => $ocrText,
                     'fields' => $fields,

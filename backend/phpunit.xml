@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          colors="true"
 >
     <testsuites>
@@ -21,14 +21,28 @@
         <env name="APP_ENV" value="testing"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="SCOUT_DRIVER" value="null"/>
-        
-        <env name="DB_CONNECTION" value="pgsql"/>
-        <env name="DB_HOST" value="postgres"/> 
-        <env name="DB_PORT" value="5432"/>
-        <env name="DB_DATABASE" value="sabana_test"/>
-        <env name="DB_USERNAME" value="sabanadev"/>
-        <env name="DB_PASSWORD" value="Sabana02!"/> 
         <env name="SESSION_DRIVER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+
+        <!--
+            Container mengekspor backend/.env, dan Laravel membaca $_SERVER
+            lebih dulu daripada $_ENV. Tanpa force + server, nilai DB_* di atas
+            diabaikan dan RefreshDatabase menjalankan migrate:fresh pada
+            database development (sabana_db).
+        -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <!-- DB_HOST is intentionally not forced: tests/bootstrap.php takes
+             it from the process environment (postgres in Docker Compose,
+             127.0.0.1 in CI) so both runners reach the right server. -->
+        <env name="DB_PORT" value="5432" force="true"/>
+        <env name="DB_DATABASE" value="sabana_test" force="true"/>
+        <env name="DB_USERNAME" value="sabanadev" force="true"/>
+        <env name="DB_PASSWORD" value="Sabana02!" force="true"/>
+
+        <server name="DB_CONNECTION" value="pgsql"/>
+        <server name="DB_PORT" value="5432"/>
+        <server name="DB_DATABASE" value="sabana_test"/>
+        <server name="DB_USERNAME" value="sabanadev"/>
+        <server name="DB_PASSWORD" value="Sabana02!"/>
     </php>
 </phpunit>

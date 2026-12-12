@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Models\Admin;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRegistrationRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\CitizenSearchService;
 use Elastic\Elasticsearch\Client;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -31,10 +34,15 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
     private const ELASTICSEARCH_INDEX = 'citizens';
 
+    private AdminRegionScope $regionScope;
+
     public function __construct(
         private ?Client $elasticsearch = null,
         private readonly ?CitizenSearchService $searchService = null,
-    ) {}
+        ?AdminRegionScope $regionScope = null,
+    ) {
+        $this->regionScope = $regionScope ?? new AdminRegionScope;
+    }
 
     // ===== FIND (NO CACHE — single row lookup) =====
 
@@ -71,65 +79,80 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
     // ===== SEARCH WITH ELASTICSEARCH (FALLBACK MYSQL) =====
 
-    public function search(string $query): array
+    public function search(string $query, ?Admin $admin = null): array
     {
-        $cacheKey = self::CACHE_PREFIX_SEARCH.md5($query);
+        $cacheKey = self::CACHE_PREFIX_SEARCH.md5($query.':'.($admin?->id ?? 'guest').':'.$admin?->role);
 
-        return $this->rememberCache($cacheKey, function () use ($query) {
-            // Coba Elasticsearch dulu
-            $esResult = $this->searchUsingElasticsearch($query, 10, 0);
+        return $this->rememberCache($cacheKey, function () use ($query, $admin) {
+            // Regional scoping is impossible in the current Elasticsearch index,
+            // so non-super admins always use the scoped database query.
+            if ($admin === null || $admin->isSuperAdmin()) {
+                $esResult = $this->searchUsingElasticsearch($query, 10, 0);
 
-            if ($esResult !== null) {
-                return $esResult['hits'];
+                if ($esResult !== null) {
+                    return $esResult['hits'];
+                }
             }
 
-            // Fallback ke MySQL
-            Log::info('Elasticsearch unavailable, using MySQL search fallback', [
+            Log::info('Citizen search using scoped database fallback', [
                 'query' => $query,
+                'admin_id' => $admin?->id,
             ]);
 
-            return $this->searchUsingMysql($query);
+            return $this->searchUsingMysql($query, $admin);
         });
     }
 
     // ===== SEARCH PAGINATED WITH ELASTICSEARCH (FALLBACK MYSQL) =====
 
-    public function searchPaginated(string $query, int $page = 1, int $perPage = 10): array
+    public function searchPaginated(string $query, int $page = 1, int $perPage = 10, ?Admin $admin = null): array
     {
-        $cacheKey = self::CACHE_PREFIX_SEARCH.md5("{$query}:{$page}:{$perPage}");
+        $cacheKey = self::CACHE_PREFIX_SEARCH.md5("{$query}:{$page}:{$perPage}:".($admin?->id ?? 'guest').':'.$admin?->role);
 
-        return $this->rememberCache($cacheKey, function () use ($query, $page, $perPage) {
+        return $this->rememberCache($cacheKey, function () use ($query, $page, $perPage, $admin) {
             $from = ($page - 1) * $perPage;
 
-            // Coba Elasticsearch dulu
-            $esResult = $this->searchUsingElasticsearch($query, $perPage, $from);
+            // Regional scoping is impossible in the current Elasticsearch index,
+            // so non-super admins always use the scoped database query.
+            if ($admin === null || $admin->isSuperAdmin()) {
+                $esResult = $this->searchUsingElasticsearch($query, $perPage, $from);
 
-            if ($esResult !== null) {
-                $total = $esResult['total'] ?? 0;
+                if ($esResult !== null) {
+                    $total = $esResult['total'] ?? 0;
 
-                return [
-                    'data' => $esResult['hits'],
-                    'current_page' => $page,
-                    'per_page' => $perPage,
-                    'total' => $total,
-                    'has_more' => ($from + $perPage) < $total,
-                ];
+                    return [
+                        'data' => $esResult['hits'],
+                        'current_page' => $page,
+                        'per_page' => $perPage,
+                        'total' => $total,
+                        'has_more' => ($from + $perPage) < $total,
+                    ];
+                }
             }
 
-            // Fallback ke MySQL
-            Log::info('Elasticsearch unavailable, using MySQL paginated search fallback', [
+            Log::info('Citizen search using scoped database fallback', [
                 'query' => $query,
+                'admin_id' => $admin?->id,
             ]);
 
-            return $this->searchPaginatedUsingMysql($query, $page, $perPage);
+            return $this->searchPaginatedUsingMysql($query, $page, $perPage, $admin);
         });
     }
 
     // ===== GET LIST WITH CACHE =====
 
-    public function getList(array $filters, int $perPage = 15): LengthAwarePaginator
+    public function getList(array $filters, int $perPage = 15, ?Admin $admin = null): LengthAwarePaginator
     {
-        return $this->buildListQuery($filters, $perPage);
+        return $this->buildListQuery($filters, $perPage, $admin);
+    }
+
+    public function citizenAccessibleBy(Admin $admin, Citizen $citizen): bool
+    {
+        if ($admin->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->scopeCitizensForAdmin(Citizen::query()->whereKey($citizen->id), $admin)->exists();
     }
 
     // ===== ELASTICSEARCH SEARCH ENGINE =====
@@ -256,10 +279,16 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     /**
      * MySQL fallback search — digunakan jika Elasticsearch tidak tersedia.
      */
-    private function searchUsingMysql(string $query): array
+    private function searchUsingMysql(string $query, ?Admin $admin = null): array
     {
-        return Citizen::where('nik', 'like', "%{$query}%")
-            ->orWhere('full_name', 'like', "%{$query}%")
+        $builder = Citizen::query();
+        $this->scopeCitizensForAdmin($builder, $admin);
+
+        return $builder
+            ->where(function (Builder $q) use ($query): void {
+                $q->where('nik', 'ilike', "%{$query}%")
+                    ->orWhere('full_name', 'ilike', "%{$query}%");
+            })
             ->limit(10)
             ->get(self::SEARCHABLE_COLUMNS)
             ->toArray();
@@ -268,16 +297,21 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
     /**
      * MySQL fallback paginated search.
      */
-    private function searchPaginatedUsingMysql(string $query, int $page, int $perPage): array
+    private function searchPaginatedUsingMysql(string $query, int $page, int $perPage, ?Admin $admin = null): array
     {
         $offset = ($page - 1) * $perPage;
 
-        $queryBuilder = Citizen::where('nik', 'like', "%{$query}%")
-            ->orWhere('full_name', 'like', "%{$query}%")
+        $queryBuilder = Citizen::query();
+        $this->scopeCitizensForAdmin($queryBuilder, $admin);
+        $queryBuilder
+            ->where(function (Builder $q) use ($query): void {
+                $q->where('nik', 'ilike', "%{$query}%")
+                    ->orWhere('full_name', 'ilike', "%{$query}%");
+            })
             ->select(self::SEARCHABLE_COLUMNS)
             ->orderBy('full_name');
 
-        $total = $queryBuilder->count();
+        $total = (clone $queryBuilder)->count();
 
         $results = $queryBuilder
             ->offset($offset)
@@ -296,15 +330,16 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
 
     // ===== PRIVATE HELPERS =====
 
-    private function buildListQuery(array $filters, int $perPage): LengthAwarePaginator
+    private function buildListQuery(array $filters, int $perPage, ?Admin $admin = null): LengthAwarePaginator
     {
         $query = Citizen::query();
+        $this->scopeCitizensForAdmin($query, $admin);
 
         if (! empty($filters['search'])) {
             $searchTerm = $filters['search'];
             $query->where(function ($q) use ($searchTerm) {
-                $q->where('nik', 'like', "%{$searchTerm}%")
-                    ->orWhere('full_name', 'like', "%{$searchTerm}%");
+                $q->where('nik', 'ilike', "%{$searchTerm}%")
+                    ->orWhere('full_name', 'ilike', "%{$searchTerm}%");
             });
         }
 
@@ -312,6 +347,19 @@ final class CitizenRegistrationRepository implements CitizenRegistrationReposito
             ->select(self::SEARCHABLE_COLUMNS)
             ->latest()
             ->paginate($perPage);
+    }
+
+    private function scopeCitizensForAdmin(Builder $query, ?Admin $admin): Builder
+    {
+        if ($admin === null || $admin->isSuperAdmin()) {
+            return $query;
+        }
+
+        return $query->whereHas('registrationLogs', function (Builder $logs) use ($admin): void {
+            $logs->whereHas('admin', function (Builder $admins) use ($admin): void {
+                $this->regionScope->apply($admins, $admin);
+            });
+        });
     }
 
     /**

@@ -86,7 +86,7 @@ final class VerificationControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonStructure(['data', 'current_page', 'total']);
     }
 
@@ -97,7 +97,7 @@ final class VerificationControllerTest extends TestCase
         $response = $this->getJson("{$this->baseUrl()}/{$submission->id}");
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
     }
 
     public function test_approve_changes_status(): void

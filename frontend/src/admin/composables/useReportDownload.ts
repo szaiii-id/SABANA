@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import type { ReportFilter } from '../types/reportAdmin'
+import { getApiErrorMessage } from '../../utils/errorHandler'
 import { adminReportService } from '../services/adminReportService'
 
 type ReportType = Exclude<keyof typeof adminReportService, 'fetchActivePrograms'>
@@ -16,7 +17,7 @@ export function useReportDownload() {
       await adminReportService[reportType](filters)
     } catch (error) {
       console.error('Gagal mengunduh laporan:', error)
-      throw new Error('Gagal mengunduh laporan. Silakan coba lagi.')
+      throw new Error(getApiErrorMessage(error, 'Gagal mengunduh laporan. Silakan coba lagi.'))
     } finally {
       isDownloading.value = false
       currentReport.value = null

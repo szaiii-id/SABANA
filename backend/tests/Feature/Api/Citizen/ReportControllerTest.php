@@ -85,7 +85,7 @@ final class ReportControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Laporan berhasil diteruskan ke WhatsApp Admin.',
         ]);
     }
@@ -97,7 +97,7 @@ final class ReportControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Laporan berhasil dikirim ke Email Instansi.',
         ]);
     }
@@ -234,7 +234,7 @@ final class ReportControllerTest extends TestCase
         $response = $this->withHeaders($this->authHeader())
             ->postJson($this->whatsappUrl(), $this->validWhatsappData());
 
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 
@@ -243,7 +243,7 @@ final class ReportControllerTest extends TestCase
         $response = $this->withHeaders($this->authHeader())
             ->postJson($this->emailUrl(), $this->validEmailData());
 
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 

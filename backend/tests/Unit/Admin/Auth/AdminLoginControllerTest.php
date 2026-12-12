@@ -55,10 +55,10 @@ final class AdminLoginControllerTest extends TestCase
         $response = $this->postJson($this->loginPath(), $this->validData());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonPath('message', 'Login berhasil. Selamat bertugas.');
         $response->assertJsonStructure([
-            'status',
+            'success',
             'message',
             'data' => [
                 'admin' => ['id', 'nip', 'name', 'role', 'is_active'],

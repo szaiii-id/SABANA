@@ -8,9 +8,13 @@ use App\Contracts\Storage\FileStorageInterface;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
+use App\Repositories\AssistanceRepository;
 use App\Repositories\Contracts\AssistanceRepositoryInterface;
 use App\Services\Admin\SmartCalculationService;
 use App\Services\Assistance\AssistanceSubmissionService;
+use App\Services\Assistance\SubmissionAiFieldBuilder;
+use App\Services\Assistance\SubmissionFileHandler;
+use App\Services\Assistance\SubmissionHistoryBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Mockery;
@@ -38,11 +42,14 @@ final class GetCitizenHistoryTest extends TestCase
 
         $this->storage = Mockery::mock(FileStorageInterface::class);
         $this->smartService = Mockery::mock(SmartCalculationService::class);
-        $this->repository = $this->createMock(AssistanceRepositoryInterface::class);
-        $this->repository->method('getAllHistoryByCitizenId')->willReturnCallback(
-            fn (string $citizenId) => AssistanceSubmission::where('citizen_id', $citizenId)->get()
+        $this->repository = new AssistanceRepository;
+        $this->service = new AssistanceSubmissionService(
+            $this->repository,
+            $this->smartService,
+            new SubmissionHistoryBuilder,
+            new SubmissionFileHandler($this->storage),
+            new SubmissionAiFieldBuilder
         );
-        $this->service = new AssistanceSubmissionService($this->repository, $this->storage, $this->smartService);
 
         $this->citizen = new Citizen;
         $this->citizen->nik = str_pad((string) random_int(0, 9999999999999999), 16, '0', STR_PAD_LEFT);

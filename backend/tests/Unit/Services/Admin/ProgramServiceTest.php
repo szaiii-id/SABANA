@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Admin;
 
+use App\Contracts\ProgramStatusAutomationInterface;
 use App\Contracts\Storage\FileStorageInterface;
 use App\Models\AssistanceProgram;
 use App\Repositories\Contracts\ProgramRepositoryInterface;
+use App\Services\Admin\ProgramCache;
+use App\Services\Admin\ProgramDataBuilder;
 use App\Services\Admin\ProgramService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
@@ -24,6 +27,8 @@ final class ProgramServiceTest extends TestCase
 
     private ProgramService $service;
 
+    private ProgramStatusAutomationInterface $automation;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,7 +36,14 @@ final class ProgramServiceTest extends TestCase
 
         $this->programRepository = Mockery::mock(ProgramRepositoryInterface::class);
         $this->storage = Mockery::mock(FileStorageInterface::class);
-        $this->service = new ProgramService($this->programRepository, $this->storage);
+        $this->automation = Mockery::mock(ProgramStatusAutomationInterface::class);
+        $this->service = new ProgramService(
+            $this->programRepository,
+            $this->storage,
+            new ProgramDataBuilder,
+            new ProgramCache,
+            $this->automation
+        );
     }
 
     private function makeProgram(array $attributes = []): AssistanceProgram
@@ -378,6 +390,31 @@ final class ProgramServiceTest extends TestCase
         ]);
 
         $this->assertInstanceOf(AssistanceProgram::class, $result);
+    }
+
+    // ===== DELEGATION =====
+
+    public function test_auto_toggle_statuses_delegates_to_automation(): void
+    {
+        $this->automation
+            ->shouldReceive('autoToggleStatuses')
+            ->once()
+            ->andReturn(['Program X diaktifkan otomatis.']);
+
+        $this->assertSame(['Program X diaktifkan otomatis.'], $this->service->autoToggleStatuses());
+    }
+
+    public function test_notify_quota_threshold_delegates_to_automation(): void
+    {
+        $this->automation
+            ->shouldReceive('notifyQuotaThreshold')
+            ->once()
+            ->andReturn(['Peringatan kuota 80% untuk \'Program X\' dicatat.']);
+
+        $this->assertSame(
+            ['Peringatan kuota 80% untuk \'Program X\' dicatat.'],
+            $this->service->notifyQuotaThreshold()
+        );
     }
 
     // ===== GAP COVERAGE (1 test) =====

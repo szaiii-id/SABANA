@@ -15,7 +15,9 @@ docker compose exec backend vendor/bin/pint
 docker compose exec backend vendor/bin/pint --test
 ```
 
-- Never run `php artisan test` on the host. `backend/phpunit.xml` hardcodes `DB_HOST=postgres`, `DB_DATABASE=sabana_test`, and `RefreshDatabase`; there is no SQLite fallback, so host runs fail to resolve `postgres`.
+- Never run `php artisan test` on the host. `backend/phpunit.xml` pins `DB_HOST=postgres`, `DB_DATABASE=sabana_test`, and `RefreshDatabase`; there is no SQLite fallback, so host runs fail to resolve `postgres`.
+- The test env values are declared twice in `backend/phpunit.xml` (`<env force="true">` and `<server>`) because the container already exports `backend/.env`, and Laravel reads `$_SERVER` before `$_ENV`. Drop the `<server>` block and `RefreshDatabase` will run `migrate:fresh` against the dev database.
+- `Tests\TestCase::setUpTraits()` refuses to run when the resolved database does not end with `_test`, so a wrong `DB_DATABASE` fails fast instead of wiping `sabana_db`.
 - Postgres must be running: `docker compose up -d postgres`, or bring up the full stack.
 - `backend_init` runs `migrate --force` and `db:seed --force` on every compose start. Do not assume an empty database outside tests.
 - Tests reset the schema with `RefreshDatabase`. Never point tests at the dev database.

@@ -19,12 +19,14 @@
         "laravel/sanctum": "^4.0",
         "laravel/scout": "^11.1",
         "laravel/tinker": "^3.0",
+        "sentry/sentry-laravel": "^4.31",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "symfony/brevo-mailer": "*"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",
         "fakerphp/faker": "^1.23",
+        "infection/infection": "^0.35.15",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
@@ -100,7 +102,9 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "infection/infection": true,
+            "infection/extension-installer": true
         }
     },
     "minimum-stability": "stable",

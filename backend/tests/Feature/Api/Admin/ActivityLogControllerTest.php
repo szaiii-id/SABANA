@@ -56,7 +56,7 @@ final class ActivityLogControllerTest extends TestCase
         $response = $this->getJson($this->baseUrl());
 
         $response->assertStatus(200);
-        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('success', true);
         $response->assertJsonStructure(['data', 'meta']);
     }
 

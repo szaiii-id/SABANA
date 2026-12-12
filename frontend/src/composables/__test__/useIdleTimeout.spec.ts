@@ -118,10 +118,10 @@ describe('useIdleTimeout - Professional QA Test Suite', () => {
       expect(onLogoutMock).toHaveBeenCalledTimes(1);
     });
 
-    it('[TIMEOUT-02] Default timeout 3 menit', async () => {
+    it('[TIMEOUT-02] Default timeout 30 menit', async () => {
       withSetup(() => useIdleTimeout(onLogoutMock));
 
-      await vi.advanceTimersByTimeAsync(179000);
+      await vi.advanceTimersByTimeAsync(1799000);
       expect(onLogoutMock).not.toHaveBeenCalled();
 
       await vi.advanceTimersByTimeAsync(1000);

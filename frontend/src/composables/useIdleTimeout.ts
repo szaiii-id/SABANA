@@ -1,5 +1,6 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { session } from '../lib/session';
 
 // ===== TYPES =====
 interface IdleTimeoutOptions {
@@ -15,7 +16,7 @@ export function useIdleTimeout(
   options: IdleTimeoutOptions = {}
 ) {
   const {
-    timeoutMinutes = 3,
+    timeoutMinutes = 30,
     enableWarning = false,
     warningSeconds = 60,
     debug = false,
@@ -47,8 +48,8 @@ export function useIdleTimeout(
 
     if (debug) console.log('[IdleTimeout] Auto-logout triggered');
 
-    localStorage.setItem('session_expired', 'true');
-    localStorage.removeItem('sabana_token');
+    session.markCitizenSessionExpired();
+    session.clearCitizen();
 
     try {
       if (onLogout) {

@@ -34,6 +34,14 @@ class AssistanceRepository implements AssistanceRepositoryInterface
             ->firstOrFail();
     }
 
+    public function findByRegistrationNumberForCitizen(string $registrationNumber, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with(['program', 'evidences'])
+            ->where('registration_number', $registrationNumber)
+            ->where('citizen_id', $citizenId)
+            ->firstOrFail();
+    }
+
     public function getHistoryByCitizenId(string $citizenId, int $perPage = 10): LengthAwarePaginator
     {
         return AssistanceSubmission::with(['program', 'evidences'])
@@ -50,13 +58,62 @@ class AssistanceRepository implements AssistanceRepositoryInterface
             ->get();
     }
 
+    public function paginateHistoryPrograms(string $citizenId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return AssistanceSubmission::query()
+            ->select('program_id')
+            ->selectRaw('MIN(created_at) as first_submitted_at')
+            ->where('citizen_id', $citizenId)
+            ->groupBy('program_id')
+            ->orderBy('first_submitted_at', 'asc')
+            ->paginate($perPage, ['program_id'], 'page', $page);
+    }
+
+    public function getHistoryByCitizenIdAndPrograms(string $citizenId, array $programIds): Collection
+    {
+        if ($programIds === []) {
+            return collect();
+        }
+
+        return AssistanceSubmission::with(['program', 'evidences', 'evaluationLog', 'verifications'])
+            ->where('citizen_id', $citizenId)
+            ->whereIn('program_id', $programIds)
+            ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
     public function findById(string $id): AssistanceSubmission
     {
-        return AssistanceSubmission::with([
+        return AssistanceSubmission::with($this->detailRelations())->findOrFail($id);
+    }
+
+    public function findByIdForCitizen(string $id, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with($this->detailRelations())
+            ->whereKey($id)
+            ->where('citizen_id', $citizenId)
+            ->firstOrFail();
+    }
+
+    public function findByIdForCitizenForUpdate(string $id, string $citizenId): AssistanceSubmission
+    {
+        return AssistanceSubmission::with($this->detailRelations())
+            ->whereKey($id)
+            ->where('citizen_id', $citizenId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function detailRelations(): array
+    {
+        return [
             'citizen', 'program', 'evidences',
             'village', 'district', 'regency', 'regency.province', 'verifications',
             'evaluationLog', 'evaluationLogAsNew',
-        ])->findOrFail($id);
+        ];
     }
 
     public function deleteByRegistrationNumber(string $registrationNumber, string $citizenId): bool
@@ -90,7 +147,7 @@ class AssistanceRepository implements AssistanceRepositoryInterface
     public function countActiveByProgram(string $programId): int
     {
         return AssistanceSubmission::where('program_id', $programId)
-            ->whereIn('status', AssistanceSubmission::ACTIVE_STATUSES)
+            ->whereIn('status', AssistanceSubmission::QUOTA_STATUSES)
             ->count();
     }
 

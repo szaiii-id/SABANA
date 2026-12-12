@@ -84,7 +84,7 @@ final class AccountVerificationControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Akun berhasil diverifikasi. Silakan login menggunakan NIK dan PIN Anda.',
         ]);
 
@@ -118,7 +118,7 @@ final class AccountVerificationControllerTest extends TestCase
         $response = $this->postJson($this->verifyUrl(), $this->validVerifyData(['otp' => '000000']));
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     public function test_verify_otp_gagal_nik_tidak_ditemukan(): void
@@ -126,7 +126,7 @@ final class AccountVerificationControllerTest extends TestCase
         $response = $this->postJson($this->verifyUrl(), $this->validVerifyData());
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     public function test_verify_otp_gagal_otp_expired(): void
@@ -170,7 +170,7 @@ final class AccountVerificationControllerTest extends TestCase
         $response = $this->postJson($this->resendUrl(), $this->validResendData());
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
     }
 
     public function test_resend_otp_gagal_nik_kurang_16_digit(): void
@@ -286,7 +286,7 @@ final class AccountVerificationControllerTest extends TestCase
         $response = $this->postJson($this->verifyUrl(), $this->validVerifyData(['otp' => '654321']));
 
         $response->assertStatus(200);
-        $this->assertIsString($response->json('status'));
+        $this->assertIsBool($response->json('success'));
         $this->assertIsString($response->json('message'));
     }
 

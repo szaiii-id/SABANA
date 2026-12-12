@@ -7,10 +7,11 @@ Generic OCR for all document types.
 - Fixed temp file cleanup
 """
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, HttpUrl, field_validator
+from pydantic import BaseModel, conlist, constr, field_validator
 import easyocr
+from ocr_utils import match_field, resolve_image_url, validate_image_url
 import logging
 import urllib.request
 import ssl
@@ -29,61 +30,59 @@ app = FastAPI(
     version="1.1.0"
 )
 
+INTERNAL_API_TOKEN = os.getenv("INTERNAL_API_TOKEN")
+ENVIRONMENT = os.getenv("ENVIRONMENT", "local")
+
+if ENVIRONMENT == "production" and (
+    not INTERNAL_API_TOKEN or INTERNAL_API_TOKEN == "sabana-local-token"
+):
+    raise RuntimeError(
+        "INTERNAL_API_TOKEN wajib diisi dengan nilai non-default di production."
+    )
+
+INTERNAL_API_TOKEN = INTERNAL_API_TOKEN or "sabana-local-token"
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "").split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"]
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "X-Internal-Token"],
 )
 
-logger.info("Loading EasyOCR model...")
-reader = easyocr.Reader(['id', 'en'], gpu=False)
-logger.info("EasyOCR ready.")
+
+async def require_internal_token(
+    x_internal_token: str | None = Header(default=None),
+) -> None:
+    if x_internal_token != INTERNAL_API_TOKEN:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+_reader = None
+
+
+def get_reader():
+    """Lazy-load the EasyOCR model on first use (keeps import/tests light)."""
+    global _reader
+    if _reader is None:
+        logger.info("Loading EasyOCR model...")
+        _reader = easyocr.Reader(['id', 'en'], gpu=False)
+        logger.info("EasyOCR ready.")
+    return _reader
 
 # Konstanta
 MAX_IMAGE_SIZE_MB = 5
 REQUEST_TIMEOUT = 15
 OCR_TIMEOUT = 30  # Timeout untuk EasyOCR
 
-# Whitelist domain untuk mencegah SSRF
-ALLOWED_DOMAINS = [
-    'res.cloudinary.com',
-    'storage.googleapis.com',
-    's3.amazonaws.com',
-    'localhost',
-    '127.0.0.1',
-    'sabana_storage',
-    'minio',
-]
-
-
 class OcrRequest(BaseModel):
-    image_url: str
-    field_labels: list[str] = []
+    image_url: constr(max_length=2048)
+    field_labels: conlist(constr(max_length=100), max_length=50) = []
     
     @field_validator('image_url')
     @classmethod
     def validate_url(cls, v: str) -> str:
         """Validasi URL untuk mencegah SSRF."""
-        from urllib.parse import urlparse
-        
-        parsed = urlparse(v)
-        hostname = parsed.hostname
-        
-        if not hostname:
-            raise ValueError('URL tidak valid')
-        
-        # Whitelist domain
-        is_allowed = False
-        for domain in ALLOWED_DOMAINS:
-            if hostname == domain or hostname.endswith('.' + domain):
-                is_allowed = True
-                break
-        
-        if not is_allowed:
-            raise ValueError(f'Domain {hostname} tidak diizinkan')
-        
-        return v
+        return validate_image_url(v)
 
 
 class OcrResponse(BaseModel):
@@ -103,17 +102,24 @@ def health():
 
 
 @app.post("/ocr/extract", response_model=OcrResponse)
-async def extract(request: OcrRequest):
+async def extract(
+    request: OcrRequest,
+    _: None = Depends(require_internal_token),
+):
     tmp_path: Optional[str] = None
     
     try:
-        logger.info(f"Processing: {request.image_url}")
+        # Rebuild the URL from the allowlisted host before opening it. The
+        # pydantic validator already does this, but pinning the authority at
+        # the request site keeps SSRF protection independent of model wiring.
+        image_url = resolve_image_url(request.image_url)
+        logger.info(f"Processing: {image_url}")
 
         # ✅ SSL aman (tidak override CERT_NONE)
         ctx = ssl.create_default_context()
 
         req = urllib.request.Request(
-            request.image_url,
+            image_url,
             headers={'User-Agent': 'SABANA-OCR/1.1.0'}
         )
 
@@ -130,12 +136,21 @@ async def extract(request: OcrRequest):
 
             # Simpan ke temp file
             with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-                # Stream download (chunk-based)
+                # Stream download with an absolute byte cap (Content-Length
+                # may be absent for chunked responses).
                 chunk_size = 8192
+                downloaded = 0
+                max_bytes = MAX_IMAGE_SIZE_MB * 1024 * 1024
                 while True:
                     chunk = response.read(chunk_size)
                     if not chunk:
                         break
+                    downloaded += len(chunk)
+                    if downloaded > max_bytes:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=f"Ukuran gambar melebihi batas {MAX_IMAGE_SIZE_MB}MB.",
+                        )
                     tmp.write(chunk)
                 tmp_path = tmp.name
 
@@ -165,7 +180,7 @@ async def extract(request: OcrRequest):
         raise HTTPException(status_code=500, detail="Proses OCR melebihi batas waktu")
     except Exception as e:
         logger.error(f"OCR failed: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="OCR processing failed")
     finally:
         # ✅ Cleanup temp file (selalu dijalankan)
         if tmp_path and os.path.exists(tmp_path):
@@ -190,48 +205,6 @@ def run_ocr_with_timeout(image_path: str, timeout: int) -> str:
 
 def _read_text(image_path: str) -> list:
     """Wrapper untuk EasyOCR readtext."""
-    return reader.readtext(image_path)
+    return get_reader().readtext(image_path)
 
 
-def match_field(ocr_text: str, field_label: str) -> dict:
-    """Cari nilai di teks OCR berdasarkan label field."""
-    keywords = field_label.lower().split()
-
-    for keyword in keywords:
-        if len(keyword) >= 3 and keyword in ocr_text.lower():
-            value = extract_value(ocr_text, keyword)
-            return {
-                "label": field_label,
-                "keyword_found": keyword,
-                "value": value,
-                "match": True
-            }
-
-    return {
-        "label": field_label,
-        "keyword_found": None,
-        "value": None,
-        "match": False
-    }
-
-
-def extract_value(text: str, keyword: str) -> Optional[str]:
-    """Ambil teks/angka di sekitar keyword."""
-    idx = text.lower().find(keyword.lower())
-    if idx == -1:
-        return None
-
-    # Ambil 50 karakter setelah keyword
-    snippet = text[idx:idx + 50]
-
-    # Cari angka (untuk field numerik)
-    numbers = re.findall(r'[\d.,]+', snippet)
-    if numbers:
-        return numbers[0]
-
-    # Cari teks (untuk field nama, alamat)
-    words = snippet.split()
-    if len(words) > 1:
-        return " ".join(words[1:4])
-
-    return snippet.strip()

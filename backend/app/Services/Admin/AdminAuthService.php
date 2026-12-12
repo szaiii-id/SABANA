@@ -24,10 +24,6 @@ final class AdminAuthService
             throw ValidationException::withMessages(['nip' => ['Kredensial tidak cocok.']]);
         }
 
-        if ($admin->trashed()) {
-            throw ValidationException::withMessages(['nip' => ['Akun Anda telah dinonaktifkan.']]);
-        }
-
         if (! $admin->is_active) {
             throw ValidationException::withMessages(['nip' => ['Akun Anda dinonaktifkan.']]);
         }

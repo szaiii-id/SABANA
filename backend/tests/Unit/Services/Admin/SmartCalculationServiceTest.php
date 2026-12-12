@@ -146,6 +146,38 @@ final class SmartCalculationServiceTest extends TestCase
         $this->assertEquals(0.0, $score);
     }
 
+    public function test_calculate_renormalizes_when_total_weight_is_below_one(): void
+    {
+        $program = $this->createProgram([
+            'inputs' => [
+                [
+                    'key' => 'usia',
+                    'label' => 'Usia',
+                    'sifat' => 'benefit',
+                    'weight' => 25,
+                    'type' => 'number',
+                    'ideal_value' => 100,
+                ],
+                [
+                    'key' => 'nilai',
+                    'label' => 'Nilai',
+                    'sifat' => 'benefit',
+                    'weight' => 25,
+                    'type' => 'number',
+                    'ideal_value' => 100,
+                ],
+            ],
+        ]);
+        $submission = $this->createSubmission($program->id, [
+            'usia' => 100,
+            'nilai' => 100,
+        ]);
+
+        $score = $this->service->calculate($submission);
+
+        $this->assertEquals(1.0, $score);
+    }
+
     // ===== SAD PATH (3 test) =====
 
     public function test_calculate_returns_null_for_missing_program(): void
@@ -248,8 +280,7 @@ final class SmartCalculationServiceTest extends TestCase
 
         $score = $this->service->calculate($submission);
 
-        $this->assertNotNull($score);
-        $this->assertGreaterThan(0, $score);
+        $this->assertNull($score);
     }
 
     // ===== NULL/EMPTY (1 test) =====

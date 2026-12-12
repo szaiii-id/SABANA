@@ -28,14 +28,14 @@ final class ReportController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Laporan berhasil diteruskan ke WhatsApp Admin.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -54,14 +54,14 @@ final class ReportController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Laporan berhasil dikirim ke Email Instansi.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

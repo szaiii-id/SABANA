@@ -33,9 +33,10 @@ describe('DeleteConfirmModal.vue', () => {
     expect(wrapper.text()).toContain('Konfirmasi Nonaktifkan');
   });
 
-  it('test_render_message_html', () => {
+  it('test_render_message_escaped', () => {
     const wrapper = mountComponent({ message: '<strong>Admin Test</strong>' });
-    expect(wrapper.html()).toContain('<strong>Admin Test</strong>');
+    expect(wrapper.html()).not.toContain('<strong>Admin Test</strong>');
+    expect(wrapper.html()).toContain('&lt;strong&gt;Admin Test&lt;/strong&gt;');
   });
 
   it('test_emit_close_saat_klik_batal', async () => {

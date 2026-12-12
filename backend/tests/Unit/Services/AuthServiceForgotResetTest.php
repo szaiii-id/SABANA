@@ -7,16 +7,20 @@ namespace Tests\Unit\Services;
 use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
+use App\Services\AuthRateLimiter;
 use App\Services\AuthService;
+use App\Services\OtpManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class AuthServiceForgotResetTest extends TestCase
 {
+    use DrainsOutbox;
     use RefreshDatabase;
 
     private AuthService $service;
@@ -32,7 +36,7 @@ final class AuthServiceForgotResetTest extends TestCase
         RateLimiter::clear('otp-request:6309999999999999');
 
         $repository = app(CitizenRepositoryInterface::class);
-        $this->service = new AuthService($repository);
+        $this->service = new AuthService($repository, new AuthRateLimiter, new OtpManager($repository));
     }
 
     private function createCitizen(): Citizen
@@ -57,6 +61,8 @@ final class AuthServiceForgotResetTest extends TestCase
             'nik' => '6301234567890123',
             'whatsapp_number' => '6281234567890',
         ], $this->testIp); // ✅ Passing IP
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class);
     }

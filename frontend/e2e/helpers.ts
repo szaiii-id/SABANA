@@ -17,10 +17,14 @@ export const adminPrefix =
 
 export const adminBase = `/${adminPrefix}`
 
-export async function loginAsCitizen(page: Page): Promise<void> {
+export async function loginAsCitizen(
+  page: Page,
+  nik = citizen.nik,
+  pin = citizen.pin,
+): Promise<void> {
   await page.goto('/login')
-  await page.locator('#nik-input').fill(citizen.nik)
-  await page.locator('#pin-input').fill(citizen.pin)
+  await page.locator('#nik-input').fill(nik)
+  await page.locator('#pin-input').fill(pin)
   await page.getByRole('button', { name: /masuk ke layanan/i }).click()
 
   await expect(page).toHaveURL(/\/dashboard$/)

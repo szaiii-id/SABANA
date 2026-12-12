@@ -42,14 +42,14 @@ final class LogoutController extends Controller
             $this->authService->logout($user);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Anda telah keluar dari sistem.',
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

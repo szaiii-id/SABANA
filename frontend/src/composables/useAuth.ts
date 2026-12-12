@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AuthService from '../services/AuthService';
+import { session } from '../lib/session';
 import type { RegisterPayload, LoginPayload } from '../types/auth';
 
 // ===== TYPES =====
@@ -27,27 +28,6 @@ interface ApiError {
   };
   message?: string;
 }
-
-// ===== TOKEN SERVICE (Abstraction over localStorage) =====
-const TokenService = {
-  getToken(): string | null {
-    return localStorage.getItem('sabana_token');
-  },
-
-  setToken(token: string): void {
-    localStorage.setItem('sabana_token', token);
-  },
-
-  removeToken(): void {
-    localStorage.removeItem('sabana_token');
-  },
-
-  // Hapus SEMUA data sesi
-  clearSession(): void {
-    localStorage.removeItem('sabana_token');
-    // Tidak menyimpan citizen data!
-  },
-};
 
 // ===== CONSTANTS =====
 const GENERIC_ERROR_MESSAGE = 'Gagal terhubung ke server SABANA.';
@@ -123,10 +103,10 @@ export function useAuth() {
       }
 
       // Bersihkan sesi lama sebelum set baru
-      TokenService.clearSession();
+      session.clearCitizen();
 
       // HANYA simpan token. JANGAN simpan citizen data!
-      TokenService.setToken(token);
+      session.setCitizenToken(token);
 
       return {
         success: true,
@@ -176,7 +156,7 @@ export function useAuth() {
       logError('Logout API error (clearing local session)', error);
     } finally {
       // Hapus token — ini satu-satunya yang disimpan
-      TokenService.clearSession();
+      session.clearCitizen();
 
       isSubmitting.value = false;
 
@@ -187,12 +167,12 @@ export function useAuth() {
 
   // ===== CHECK AUTH STATUS =====
   const isAuthenticated = (): boolean => {
-    return TokenService.getToken() !== null;
+    return session.getCitizenToken() !== null;
   };
 
   // ===== GET STORED TOKEN =====
   const getStoredToken = (): string | null => {
-    return TokenService.getToken();
+    return session.getCitizenToken();
   };
 
   return {

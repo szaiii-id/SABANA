@@ -11,7 +11,7 @@
 ## Commands
 
 - Full stack: `docker compose up --build`. Requires a root `.env` (`DB_USER`, `DB_PASSWORD`, `DB_NAME`, `ES_PASSWORD`, `REDIS_PASSWORD`) and `backend/.env`.
-- `backend_init` runs `php artisan migrate --force` and `php artisan db:seed --force` on every compose startup. Do not assume an empty database after `docker compose up`.
+- `backend_init` runs `php artisan migrate --force` and then `php artisan db:seed --force` on every compose startup. Set `SEED_ON_BOOT=false` in the root `.env` to skip seeding. Both seeders are idempotent and short-circuit when the data is already present (~0.3 s on a seeded database), so do not assume an empty database after `docker compose up`.
 - Backend tests: `docker compose exec backend php artisan test`.
 - Single backend test: `docker compose exec backend php artisan test --filter=SomeTest` or pass a path such as `tests/Feature/Api/Admin/ProgramControllerTest.php`.
 - Backend formatting: `docker compose exec backend vendor/bin/pint`; check only with `vendor/bin/pint --test`.
@@ -42,11 +42,13 @@
 
 ## Testing and environment gotchas
 
-- `backend/phpunit.xml` hardcodes PostgreSQL (`DB_HOST=postgres`) and tests use `RefreshDatabase`. There is no SQLite fallback. Run backend tests inside the `backend` container with the Postgres service up; running `php artisan test` directly on the host will fail to resolve `postgres`.
+- `backend/phpunit.xml` pins PostgreSQL (`DB_HOST=postgres`, `DB_DATABASE=sabana_test`) and tests use `RefreshDatabase`. There is no SQLite fallback. Run backend tests inside the `backend` container with the Postgres service up; running `php artisan test` directly on the host will fail to resolve `postgres`.
+- The test overrides are declared both as `<env force="true">` and `<server>`: the container exports `backend/.env`, and Laravel reads `$_SERVER` before `$_ENV`, so an `<env>`-only block silently points `RefreshDatabase` at `sabana_db`. `Tests\TestCase` additionally refuses to run unless the database name ends with `_test`.
 - Test layout: `backend/tests/Unit`, `backend/tests/Feature`; frontend specs are colocated in `src/**/__test__/` and `src/**/__tests__/`.
 - `chart.js` and `vue-chartjs` are declared in `frontend/package.json` and used by the dashboard charts. `date-fns` is declared only in the root `package.json` and is not imported anywhere — remove it in a cleanup change if no consumer appears.
 - `DatabaseSeeder` seeds regions and admins only. The large `CitizenSeeder` and `AssistanceSubmissionSeeder` are not called by default.
 - `AdminSeeder` defines the development admin password; do not use it in production or commit real credentials.
+- `AdminSeeder` hashes the demo password once (bcrypt cost 12 is ~0.19 s per call) and derives stable NIPs/UUIDs from the region code, so re-running it updates the same rows instead of inserting duplicates. Keep it that way: hashing per row turned a boot-time seed into a 13-minute job.
 - Generated/ignored paths: `backend/_ide_helper*.php`, `backend/public/build`, `frontend/dist`, `backend/storage/*`, and all `.env` files. Do not edit or commit them.
 - Root `composer.json` is not the application manifest. Running `composer install` at the repository root does not install the Laravel app.
 - `opencode.json` only configures the GitHub MCP server; it is not application configuration.

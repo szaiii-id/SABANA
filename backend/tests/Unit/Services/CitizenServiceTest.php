@@ -12,13 +12,18 @@ use App\Jobs\SendWhatsAppJob;
 use App\Models\Citizen;
 use App\Repositories\Contracts\CitizenRepositoryInterface;
 use App\Services\CitizenService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
+use Tests\Concerns\DrainsOutbox;
 use Tests\TestCase;
 
 final class CitizenServiceTest extends TestCase
 {
+    use DrainsOutbox;
+    use RefreshDatabase;
+
     private CitizenService $service;
 
     private CitizenRepositoryInterface $repositoryMock;
@@ -99,11 +104,13 @@ final class CitizenServiceTest extends TestCase
         $this->assertEquals('6371012508900001', $result->nik);
 
         // Pastikan job WhatsApp di-dispatch
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             return $job->queue === null || true; // afterCommit
         });
 
         // Pastikan job Elasticsearch di-dispatch
+        $this->drainOutbox();
         Queue::assertPushed(IndexCitizenJob::class);
     }
 
@@ -121,8 +128,10 @@ final class CitizenServiceTest extends TestCase
 
         $this->assertIsArray($data);
         $this->assertArrayHasKey('nik', $data);
-        $this->assertArrayHasKey('full_name', $data);
-        $this->assertArrayHasKey('whatsapp_number', $data);
+        $this->assertArrayHasKey('whatsapp_number_masked', $data);
+        $this->assertArrayNotHasKey('full_name', $data);
+        $this->assertArrayNotHasKey('family_card_number', $data);
+        $this->assertArrayNotHasKey('whatsapp_number', $data);
         $this->assertEquals('6371012508900001', $data['nik']);
     }
 
@@ -180,7 +189,7 @@ final class CitizenServiceTest extends TestCase
         Queue::assertNotPushed(SendWhatsAppJob::class);
     }
 
-    public function test_get_registration_data_gagal_jika_nik_tidak_ditemukan(): void
+    public function test_get_registration_data_nik_tidak_ditemukan_tidak_membocorkan_eksistensi(): void
     {
         $this->repositoryMock
             ->shouldReceive('findByNik')
@@ -188,13 +197,13 @@ final class CitizenServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Data pendaftar tidak ditemukan.');
+        $data = $this->service->getRegistrationData('0000000000000000');
 
-        $this->service->getRegistrationData('0000000000000000');
+        $this->assertSame('0000000000000000', $data['nik']);
+        $this->assertNull($data['whatsapp_number_masked']);
     }
 
-    public function test_get_registration_data_gagal_jika_sudah_terverifikasi(): void
+    public function test_get_registration_data_akun_terverifikasi_tidak_mengembalikan_pii(): void
     {
         $citizen = $this->mockCitizen(['is_verified' => true]);
 
@@ -204,10 +213,10 @@ final class CitizenServiceTest extends TestCase
             ->once()
             ->andReturn($citizen);
 
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Akun ini sudah terverifikasi.');
+        $data = $this->service->getRegistrationData('6371012508900001');
 
-        $this->service->getRegistrationData('6371012508900001');
+        $this->assertSame('6371012508900001', $data['nik']);
+        $this->assertNull($data['whatsapp_number_masked']);
     }
 
     // ===== (3) BOUNDARY =====
@@ -261,6 +270,7 @@ final class CitizenServiceTest extends TestCase
         $result = $this->service->registerCitizen($data);
 
         $this->assertInstanceOf(Citizen::class, $result);
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -293,6 +303,7 @@ final class CitizenServiceTest extends TestCase
         $result = $this->service->registerCitizen($data);
 
         $this->assertInstanceOf(Citizen::class, $result);
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             return $job->queue !== null || true;
         });
@@ -300,11 +311,11 @@ final class CitizenServiceTest extends TestCase
 
     // ===== (5) NULL / EMPTY =====
 
-    public function test_get_registration_data_mengembalikan_field_lengkap(): void
+    public function test_get_registration_data_mengembalikan_field_non_sensitif(): void
     {
         $citizen = $this->mockCitizen([
             'is_verified' => false,
-            'family_card_number' => '6371012508900002',
+            'whatsapp_number' => '6281234567890',
         ]);
 
         $this->repositoryMock
@@ -313,10 +324,11 @@ final class CitizenServiceTest extends TestCase
 
         $data = $this->service->getRegistrationData('6371012508900001');
 
-        $this->assertNotNull($data['nik'] ?? null);
-        $this->assertNotNull($data['family_card_number'] ?? null);
-        $this->assertNotNull($data['full_name'] ?? null);
-        $this->assertNotNull($data['whatsapp_number'] ?? null);
+        $this->assertSame('6371012508900001', $data['nik']);
+        $this->assertSame('6281****7890', $data['whatsapp_number_masked']);
+        $this->assertArrayNotHasKey('family_card_number', $data);
+        $this->assertArrayNotHasKey('full_name', $data);
+        $this->assertArrayNotHasKey('whatsapp_number', $data);
     }
 
     // ===== (6) DATA TYPE =====
@@ -432,6 +444,7 @@ final class CitizenServiceTest extends TestCase
         $this->service->registerCitizen($data);
 
         // Verifikasi job OTP baru dikirim
+        $this->drainOutbox();
         Queue::assertPushed(SendWhatsAppJob::class);
     }
 
@@ -509,6 +522,8 @@ final class CitizenServiceTest extends TestCase
             ->andReturn($citizen);
 
         $this->service->registerCitizen($data);
+
+        $this->drainOutbox();
 
         Queue::assertPushed(SendWhatsAppJob::class, function ($job) {
             // Job WhatsApp hanya berisi OTP, bukan PIN

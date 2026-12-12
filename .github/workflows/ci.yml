@@ -30,11 +30,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit dependencies (fail on high/critical)
+        run: npm audit --audit-level=high
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Unit tests
-        run: npx vitest run
+        run: npx vitest run --coverage
 
       - name: Production build
         run: npm run build
@@ -61,6 +64,19 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+        env:
+          ELASTIC_PASSWORD: ci-only
+          discovery.type: single-node
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9200' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+
     env:
       APP_ENV: testing
       APP_DEBUG: 'true'
@@ -77,8 +93,13 @@ jobs:
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
+      FILE_STORAGE_DRIVER: local
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
+      # Tests hardcode the local portal prefix and the report flow reads the
+      # admin WA number from env; both must exist in CI as they do locally.
+      PORTAL_INTERNAL_PREFIX: sabana-center-63
+      ADMIN_WA_NUMBER: '6281234567890'
 
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +108,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pgsql, pdo_pgsql, redis, gd, pcntl, zip, intl, mbstring
-          coverage: none
+          coverage: pcov
 
       - name: Prepare environment
         run: cp .env.example .env
@@ -95,19 +116,44 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
+      - name: Audit dependencies (fail on advisories)
+        run: composer audit --locked --no-interaction
+
       - name: Clear config
         run: php artisan config:clear
 
       - name: Check formatting
         run: vendor/bin/pint --test
 
-      - name: Run tests
-        run: php artisan test --exclude-group=infrastructure
+      - name: Run tests with coverage gate (min 68%)
+        run: php artisan test --exclude-group=infrastructure --coverage --min=68
+
+  ml:
+    name: ML services (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: machine-learning/nlp/requirements.txt
+
+      - name: Install NLP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r machine-learning/nlp/requirements.txt pytest
+
+      - name: Run ML tests
+        run: python -m pytest machine-learning/ocr/tests machine-learning/nlp/tests -q
 
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     services:
       postgres:
@@ -123,6 +169,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+        env:
+          ELASTIC_PASSWORD: ci-only
+          discovery.type: single-node
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9200' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
 
     env:
       APP_ENV: local
@@ -140,6 +199,7 @@ jobs:
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
+      FILE_STORAGE_DRIVER: local
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
       PORTAL_INTERNAL_PREFIX: sabana-center-63
@@ -151,6 +211,11 @@ jobs:
       E2E_CITIZEN_PIN: '123456'
       E2E_ADMIN_NIP: '198001012026000001'
       E2E_ADMIN_PASSWORD: 'E2EPass123!'
+      # No ML services in CI: point OCR/NLP at a dead port so the fail-soft
+      # clients error instantly instead of burning the submit request's
+      # 30s axios timeout on DNS resolution of sabana_ocr/sabana_nlp.
+      OCR_SERVICE_URL: http://127.0.0.1:59999
+      NLP_SERVICE_URL: http://127.0.0.1:59999
 
     steps:
       - uses: actions/checkout@v4
@@ -175,13 +240,16 @@ jobs:
           php artisan config:clear
           php artisan migrate:fresh --seed --force
           php artisan db:seed --class=E2eSeeder --force
+          php artisan storage:link || true
 
       - name: Start backend
         working-directory: backend
         run: |
           php artisan serve --host=127.0.0.1 --port=8000 > /tmp/backend.log 2>&1 &
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Accept: application/json')
+            # || true: under bash -e a refused first connection (curl exit 7)
+            # would abort the step instead of waiting for artisan serve.
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Accept: application/json' || echo 000)
             [ "$code" != "000" ] && break
             sleep 1
           done
@@ -196,11 +264,15 @@ jobs:
 
       - name: Install Playwright browser
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run E2E tests
         working-directory: frontend
-        run: npx playwright test
+        run: |
+          for project in chromium webkit mobile-chrome mobile-safari; do
+            npx playwright test --project=$project
+            (cd ../backend && php artisan db:seed --class=E2eSeeder --force && php artisan cache:clear)
+          done
 
       - name: Upload Playwright report
         if: failure()

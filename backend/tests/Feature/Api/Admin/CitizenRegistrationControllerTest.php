@@ -88,7 +88,7 @@ final class CitizenRegistrationControllerTest extends TestCase
         $response = $this->postJson($this->storeUrl(), $this->validData());
 
         $response->assertStatus(201);
-        $response->assertJson(['status' => 'success']);
+        $response->assertJson(['success' => true]);
         $response->assertJsonPath('data.access_pin', fn ($v) => strlen($v) === 6);
     }
 
@@ -97,7 +97,7 @@ final class CitizenRegistrationControllerTest extends TestCase
         $response = $this->postJson($this->storeUrl(), $this->validData(['with_pin' => false]));
 
         $response->assertStatus(201);
-        $response->assertJson(['status' => 'success']);
+        $response->assertJson(['success' => true]);
     }
 
     public function test_show_detail_warga(): void

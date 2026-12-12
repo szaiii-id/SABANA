@@ -88,7 +88,7 @@ final class ProfileControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Data diri berhasil diperbarui.',
         ]);
         $response->assertJsonPath('data.full_name', 'Nama Baru');

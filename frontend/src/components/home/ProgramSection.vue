@@ -27,7 +27,7 @@
 
           <div class="flex justify-between items-start mb-8 relative z-10">
             <div class="w-16 h-16 bg-[#2D6A4F] rounded-[1.25rem] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
-              <span v-html="item.iconSvg" class="w-8 h-8 text-white"></span>
+              <component :is="item.icon" class="w-8 h-8 text-white" aria-hidden="true" />
             </div>
             <div class="px-3 py-1 bg-gray-100 border border-gray-200 rounded-full">
               <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest">{{ item.badge }}</span>
@@ -61,11 +61,12 @@
 </template>
 
 <script setup lang="ts">
+import { AcademicCapIcon, BriefcaseIcon, GlobeAltIcon, HeartIcon, UserGroupIcon, UsersIcon } from '@heroicons/vue/24/outline';
 const programs = [
   {
     title: 'Bantuan Keluarga',
     badge: 'Siklus 6 Bulan',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>',
+    icon: UsersIcon,
     subs: [
       'Bantuan Pangan Langsung (Sembako) rutin untuk keluarga prasejahtera.',
       'Dukungan ekonomi khusus masyarakat di bawah garis kemiskinan.'
@@ -75,7 +76,7 @@ const programs = [
   {
     title: 'Beasiswa Banua',
     badge: 'Validasi Rapor',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>',
+    icon: AcademicCapIcon,
     subs: [
       'Beasiswa Prestasi bagi pelajar dari keluarga kurang mampu.',
       'Bantuan perlengkapan dasar sekolah (Seragam & Alat Tulis).'
@@ -85,7 +86,7 @@ const programs = [
   {
     title: 'Banua Sehat',
     badge: 'Verifikasi Medis',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>',
+    icon: HeartIcon,
     subs: [
       'Subsidi iuran JKN/BPJS Kesehatan bagi warga prasejahtera.',
       'Program nutrisi tambahan balita untuk pencegahan stunting.'
@@ -95,7 +96,7 @@ const programs = [
   {
     title: 'Pemberdayaan UMKM',
     badge: 'Validasi Usaha',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/vue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>',
+    icon: BriefcaseIcon,
     subs: [
       'Bantuan modal usaha mikro dan alat kerja bagi kepala keluarga.',
       'Pelatihan keterampilan mandiri untuk penguatan ekonomi lokal.'
@@ -105,7 +106,7 @@ const programs = [
   {
     title: 'Lansia Berdaya',
     badge: 'Validasi NIK',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>',
+    icon: UserGroupIcon,
     subs: [
       'Paket sembako khusus bulanan bagi lansia non-produktif.',
       'Layanan kunjungan kesehatan rumah (Home Care) rutin.'
@@ -115,7 +116,7 @@ const programs = [
   {
     title: 'Banua Peduli',
     badge: 'Respons Cepat',
-    iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>',
+    icon: GlobeAltIcon,
     subs: [
       'Bantuan tanggap darurat musibah kebakaran pemukiman.',
       'Rehabilitasi sarana dasar pasca musibah banjir.'

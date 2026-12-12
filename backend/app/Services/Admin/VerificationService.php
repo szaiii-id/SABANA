@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Services\Admin;
 
-use App\Jobs\SendWhatsAppJob;
-use App\Jobs\SubmissionIndexingJob;
+use App\Enums\SubmissionStatus;
+use App\Exceptions\DomainException;
 use App\Models\Admin;
 use App\Models\AssistanceSubmission;
+use App\Models\OutboxEvent;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 final readonly class VerificationService
 {
     public function __construct(
         private VerificationRepositoryInterface $repository,
-        private SmartCalculationService $smartService
+        private SmartCalculationService $smartService,
+        private VerificationGuard $guards,
+        private VerificationQuotaManager $quota,
+        private VerificationNotifier $notifier,
+        private AdminRegionScope $regionScope,
     ) {}
 
     /*
@@ -31,9 +35,15 @@ final readonly class VerificationService
         return $this->repository->getByWilayah($admin, $filters);
     }
 
-    public function getDetail(string $id): ?AssistanceSubmission
+    public function getDetail(string $id, Admin $admin): ?AssistanceSubmission
     {
-        return $this->repository->findById($id);
+        $submission = $this->repository->findById($id);
+
+        if ($submission) {
+            $this->regionScope->assertPermits($admin, $submission);
+        }
+
+        return $submission;
     }
 
     /*
@@ -47,9 +57,12 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
 
-            $this->validateStatus($submission, 'pending', 'disetujui');
-            $this->validateProgramActive($submission);
-            $this->validateQuotaAvailable($submission);
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $this->guards->validateStatus($submission, 'pending', 'disetujui');
+            $submission->assertCanTransitionTo(SubmissionStatus::Validated);
+            $this->guards->validateProgramActive($submission);
+            $this->guards->validateQuotaAvailable($submission);
 
             $this->repository->updateStatus($submission, 'validated');
 
@@ -61,15 +74,17 @@ final readonly class VerificationService
             ]);
 
             // ✅ Jika kuota penuh setelah approve, tutup program
-            $this->closeProgramIfQuotaFull($submission);
+            $this->quota->closeIfQuotaFull($submission);
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DISETUJUI');
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->sendNotification($submission, 'DISETUJUI');
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -79,10 +94,13 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $notes, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
 
-            $this->validateStatus($submission, 'pending', 'ditolak');
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $this->guards->validateStatus($submission, 'pending', 'ditolak');
+            $submission->assertCanTransitionTo(SubmissionStatus::Rejected);
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan penolakan wajib diisi.');
+                throw new DomainException('Alasan penolakan wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'rejected');
@@ -97,11 +115,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DITOLAK', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->sendNotification($submission, 'DITOLAK', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -115,10 +135,13 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $notes, $actor, $revisionItems) {
             $submission = $this->repository->findByIdWithLock($id);
 
-            $this->validateStatus($submission, 'pending', 'diminta revisi');
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $this->guards->validateStatus($submission, 'pending', 'diminta revisi');
+            $submission->assertCanTransitionTo(SubmissionStatus::NeedsRevision);
 
             if (empty(trim($notes))) {
-                throw new \Exception('Catatan revisi wajib diisi.');
+                throw new DomainException('Catatan revisi wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'needs_revision');
@@ -134,11 +157,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DIMINTA PERBAIKAN', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->sendNotification($submission, 'DIMINTA PERBAIKAN', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -148,7 +173,10 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
 
-            $this->validateStatus($submission, 'validated', 'diselesaikan');
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $this->guards->validateStatus($submission, 'validated', 'diselesaikan');
+            $submission->assertCanTransitionTo(SubmissionStatus::Completed);
 
             $submission->update([
                 'status' => 'completed',
@@ -164,11 +192,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'SELESAI DISALURKAN');
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->sendNotification($submission, 'SELESAI DISALURKAN');
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -178,16 +208,19 @@ final readonly class VerificationService
         $submission = DB::transaction(function () use ($id, $notes, $actor) {
             $submission = $this->repository->findByIdWithLock($id);
 
-            $this->validateStatus($submission, 'validated', 'dibatalkan persetujuannya');
+            $this->regionScope->assertPermits($actor, $submission);
+
+            $this->guards->validateStatus($submission, 'validated', 'dibatalkan persetujuannya');
+            $submission->assertCanTransitionTo(SubmissionStatus::Pending);
 
             if (empty(trim($notes))) {
-                throw new \Exception('Alasan pembatalan wajib diisi.');
+                throw new DomainException('Alasan pembatalan wajib diisi.');
             }
 
             $this->repository->updateStatus($submission, 'pending');
 
             // ✅ Jika program tertutup karena kuota, cek apakah bisa dibuka kembali
-            $this->reopenProgramIfQuotaAvailable($submission);
+            $this->quota->reopenIfQuotaAvailable($submission);
 
             $this->repository->createVerificationRecord([
                 'submission_id' => $submission->id,
@@ -199,11 +232,13 @@ final readonly class VerificationService
 
             $this->repository->clearVerificationListCache();
 
+            $this->notifier->send($submission, 'DIBATALKAN PERSETUJUANNYA', $notes);
+            OutboxEvent::record(OutboxEvent::TYPE_SUBMISSION_INDEX, [
+                'submission_id' => $submission->id,
+            ], $submission);
+
             return $submission;
         });
-
-        $this->sendNotification($submission, 'DIBATALKAN PERSETUJUANNYA', $notes);
-        SubmissionIndexingJob::dispatch($submission->id, 'index')->afterCommit();
 
         return $submission->fresh();
     }
@@ -221,13 +256,13 @@ final readonly class VerificationService
             foreach ($ids as $id) {
                 $submission = $this->repository->findByIdWithLock($id);
 
+                $this->regionScope->assertPermits($actor, $submission);
+
                 if (! $submission) {
-                    throw new \Exception("Pengajuan dengan ID {$id} tidak ditemukan.");
+                    throw new DomainException("Pengajuan dengan ID {$id} tidak ditemukan.");
                 }
 
-                if ($submission->status !== 'validated') {
-                    throw new \Exception("Pengajuan {$submission->registration_number} tidak dalam status validated.");
-                }
+                $submission->assertCanTransitionTo(SubmissionStatus::Completed);
 
                 $submissions[] = $submission;
             }
@@ -250,149 +285,6 @@ final readonly class VerificationService
 
             return count($submissions);
         });
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | VALIDATION HELPERS
-    |--------------------------------------------------------------------------
-    */
-
-    private function validateStatus(?AssistanceSubmission $submission, string $expected, string $actionLabel): void
-    {
-        if (! $submission) {
-            throw new \Exception('Pengajuan tidak ditemukan.');
-        }
-
-        if ($submission->status !== $expected) {
-            throw new \Exception("Hanya pengajuan dengan status '{$expected}' yang bisa {$actionLabel}.");
-        }
-    }
-
-    private function validateProgramActive(AssistanceSubmission $submission): void
-    {
-        $program = $submission->program;
-
-        if (! $program) {
-            throw new \Exception('Program tidak ditemukan.');
-        }
-
-        $now = now();
-
-        if ($program->start_date && $now->lt($program->start_date)) {
-            throw new \Exception("Program '{$program->name}' belum dimulai. Mulai tanggal: {$program->start_date->format('d M Y')}.");
-        }
-
-        if ($program->end_date && $now->gt($program->end_date)) {
-            throw new \Exception("Program '{$program->name}' sudah berakhir pada: {$program->end_date->format('d M Y')}.");
-        }
-    }
-
-    private function validateQuotaAvailable(AssistanceSubmission $submission): void
-    {
-        $program = $submission->program;
-
-        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
-            return;
-        }
-
-        $approvedCount = AssistanceSubmission::where('program_id', $program->id)
-            ->excludeEvaluation()
-            ->where('id', '!=', $submission->id)
-            ->whereIn('status', AssistanceSubmission::QUOTA_STATUSES)
-            ->whereNull('deleted_at')
-            ->count();
-
-        if ($approvedCount >= $program->quota_total) {
-            throw new \Exception("Kuota program '{$program->name}' sudah terpenuhi ({$program->quota_total}/{$program->quota_total}).");
-        }
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | PROGRAM STATUS HELPERS
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Tutup program jika kuota validated + completed sudah penuh.
-     */
-    private function closeProgramIfQuotaFull(AssistanceSubmission $submission): void
-    {
-        $program = $submission->program;
-
-        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
-            return;
-        }
-
-        $count = AssistanceSubmission::where('program_id', $program->id)
-            ->excludeEvaluation()
-            ->whereIn('status', ['validated', 'completed'])
-            ->count();
-
-        if ($count >= $program->quota_total && $program->status === 'active') {
-            $program->update(['status' => 'closed']);
-
-            Log::info('Program closed after approve', [
-                'program_id' => $program->id,
-                'program_name' => $program->name,
-                'count' => $count,
-                'quota' => $program->quota_total,
-            ]);
-        }
-    }
-
-    /**
-     * Buka kembali program jika kuota validated + completed masih tersedia.
-     */
-    private function reopenProgramIfQuotaAvailable(AssistanceSubmission $submission): void
-    {
-        $program = $submission->program;
-
-        if (! $program || ! $program->quota_total || $program->quota_total <= 0) {
-            return;
-        }
-
-        if ($program->status !== 'closed') {
-            return;
-        }
-
-        $count = AssistanceSubmission::where('program_id', $program->id)
-            ->excludeEvaluation()
-            ->whereIn('status', ['validated', 'completed'])
-            ->count();
-
-        if ($count < $program->quota_total) {
-            $program->update(['status' => 'active']);
-
-            Log::info('Program reopened after unvalidate', [
-                'program_id' => $program->id,
-                'program_name' => $program->name,
-                'count' => $count,
-                'quota' => $program->quota_total,
-            ]);
-        }
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | NOTIFICATION
-    |--------------------------------------------------------------------------
-    */
-
-    private function sendNotification(AssistanceSubmission $submission, string $statusLabel, ?string $notes = null): void
-    {
-        $message = "*[SABANA KALSEL]*\n\n"
-                ."Halo {$submission->citizen->full_name},\n\n"
-                ."Pengajuan Anda dengan nomor *{$submission->registration_number}* telah *{$statusLabel}*.\n\n";
-
-        if ($notes) {
-            $message .= "Catatan: {$notes}\n\n";
-        }
-
-        $message .= 'Silakan cek aplikasi SABANA untuk informasi lebih lanjut.';
-
-        SendWhatsAppJob::dispatch($submission->citizen->whatsapp_number, $message);
     }
 
     /*

@@ -43,7 +43,6 @@ final class AdminReportController extends Controller
     private function streamPdf(string $view, array $data, string $filename): Response
     {
         $pdf = Pdf::loadView($view, $data);
-        $pdf->getDomPDF()->set_option('isPhpEnabled', true);
 
         return $pdf->stream($filename);
     }
@@ -53,7 +52,7 @@ final class AdminReportController extends Controller
     public function budgetSummary(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->budgetSummary($filters);
+        $data = $this->reportService->budgetSummary($filters, $request->user());
         $this->logActivity($request, 'Detail Anggaran Program');
 
         return $this->streamPdf('reports.admin.budget-summary', [
@@ -69,7 +68,7 @@ final class AdminReportController extends Controller
     public function programRecipients(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->programRecipients($filters);
+        $data = $this->reportService->programRecipients($filters, $request->user());
         $this->logActivity($request, 'Daftar Penerima per Program');
 
         return $this->streamPdf('reports.admin.program-recipients', [
@@ -85,7 +84,7 @@ final class AdminReportController extends Controller
     public function mostAppliedPrograms(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->mostAppliedPrograms($filters);
+        $data = $this->reportService->mostAppliedPrograms($filters, $request->user());
         $this->logActivity($request, 'Program Paling Banyak Diminati');
 
         return $this->streamPdf('reports.admin.most-applied-programs', [
@@ -101,7 +100,7 @@ final class AdminReportController extends Controller
     public function citizenRegisteredByAdmin(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->citizenRegisteredByAdmin($filters);
+        $data = $this->reportService->citizenRegisteredByAdmin($filters, $request->user());
         $this->logActivity($request, 'Pendaftaran Warga Dibantu Petugas');
 
         return $this->streamPdf('reports.admin.citizen-registered-by-admin', [
@@ -117,7 +116,7 @@ final class AdminReportController extends Controller
     public function readyForDisbursement(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->readyForDisbursement($filters);
+        $data = $this->reportService->readyForDisbursement($filters, $request->user());
         $this->logActivity($request, 'Data Warga Siap Disalurkan');
 
         return $this->streamPdf('reports.admin.ready-for-disbursement', [
@@ -133,7 +132,7 @@ final class AdminReportController extends Controller
     public function pendingEvaluation(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->pendingEvaluation($filters);
+        $data = $this->reportService->pendingEvaluation($filters, $request->user());
         $this->logActivity($request, 'Data Warga Akan Dievaluasi');
 
         return $this->streamPdf('reports.admin.pending-evaluation', [
@@ -149,7 +148,7 @@ final class AdminReportController extends Controller
     public function revokedRecipients(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->revokedRecipients($filters);
+        $data = $this->reportService->revokedRecipients($filters, $request->user());
         $this->logActivity($request, 'Data Warga Bantuan Dihentikan');
 
         return $this->streamPdf('reports.admin.revoked-recipients', [
@@ -165,7 +164,7 @@ final class AdminReportController extends Controller
     public function approvedRecipients(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->approvedRecipients($filters);
+        $data = $this->reportService->approvedRecipients($filters, $request->user());
         $this->logActivity($request, 'Data Warga Tetap Menerima Bantuan');
 
         return $this->streamPdf('reports.admin.approved-recipients', [
@@ -181,7 +180,7 @@ final class AdminReportController extends Controller
     public function disbursedRecipients(ReportFilterRequest $request): Response
     {
         $filters = $request->validated();
-        $data = $this->reportService->disbursedRecipients($filters);
+        $data = $this->reportService->disbursedRecipients($filters, $request->user());
         $this->logActivity($request, 'Data Warga Sudah Disalurkan');
 
         return $this->streamPdf('reports.admin.disbursed-recipients', [

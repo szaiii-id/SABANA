@@ -91,7 +91,16 @@
       <ProgramCriteriaSection :existing="formData.criteria" @update="handleCriteriaUpdate" />
     </ProgramModal>
 
-    <DeleteConfirmModal :open="isDeleteModalOpen" :message="deleteMessage" :submitting="isSubmitting" @close="isDeleteModalOpen = false" @confirm="executeAction" />
+    <DeleteConfirmModal :open="isDeleteModalOpen" :message="deleteMessage" :submitting="isSubmitting" @close="isDeleteModalOpen = false" @confirm="executeAction">
+      <template #message>
+        <template v-if="actionMode === 'delete'">
+          Anda akan menghapus program <strong>{{ actionTarget?.name }}</strong>. Data pendaftaran warga tetap aman.
+        </template>
+        <template v-else>
+          Anda akan menutup program <strong>{{ actionTarget?.name }}</strong>. Warga baru tidak dapat mendaftar, data yang sudah ada tetap aman.
+        </template>
+      </template>
+    </DeleteConfirmModal>
     <SuccessModal :show="showSuccess" :message="successMessage" @close="showSuccess = false" />
   </div>
 </template>
@@ -167,14 +176,14 @@ const onSave = async () => {
 const confirmDelete = (program: ProgramData) => {
   actionTarget.value = program;
   actionMode.value = 'delete';
-  deleteMessage.value = `Anda akan menghapus program <strong>${program.name}</strong>. Data pendaftaran warga tetap aman.`;
+  deleteMessage.value = `Anda akan menghapus program ${program.name}. Data pendaftaran warga tetap aman.`;
   isDeleteModalOpen.value = true;
 };
 
 const confirmClose = (program: ProgramData) => {
   actionTarget.value = program;
   actionMode.value = 'close';
-  deleteMessage.value = `Anda akan menutup program <strong>${program.name}</strong>. Warga baru tidak dapat mendaftar, data yang sudah ada tetap aman.`;
+  deleteMessage.value = `Anda akan menutup program ${program.name}. Warga baru tidak dapat mendaftar, data yang sudah ada tetap aman.`;
   isDeleteModalOpen.value = true;
 };
 

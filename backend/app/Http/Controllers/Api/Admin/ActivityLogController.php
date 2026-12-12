@@ -35,7 +35,7 @@ final class ActivityLogController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => $logs->items(),
                 'meta' => [
                     'current_page' => $logs->currentPage(),
@@ -46,7 +46,7 @@ final class ActivityLogController extends Controller
             ]);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Data filter tidak valid.',
                 'errors' => $e->errors(),
             ], 422);
@@ -54,7 +54,7 @@ final class ActivityLogController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

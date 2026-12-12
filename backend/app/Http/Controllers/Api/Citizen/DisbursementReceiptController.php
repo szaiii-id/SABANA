@@ -23,13 +23,13 @@ class DisbursementReceiptController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => new DisbursementReceiptResource($submission),
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
             ], 404);
         }

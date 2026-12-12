@@ -31,12 +31,12 @@ final class ForgotPinController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'PIN sementara telah dikirim ke nomor WhatsApp Anda.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -44,7 +44,7 @@ final class ForgotPinController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }
@@ -60,12 +60,12 @@ final class ForgotPinController extends Controller
             $this->authService->resetPin($request->validated());
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'PIN berhasil diubah. Silakan login menggunakan PIN baru Anda.',
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => $e->getMessage(),
                 'errors' => $e->errors(),
             ], 422);
@@ -73,7 +73,7 @@ final class ForgotPinController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem. Silakan coba beberapa saat lagi.',
             ], 500);
         }

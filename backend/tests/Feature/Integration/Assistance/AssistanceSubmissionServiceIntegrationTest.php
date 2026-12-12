@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Integration\Assistance;
 
+use App\Contracts\Storage\FileStorageInterface;
 use App\Exceptions\SubmissionException;
 use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 final class AssistanceSubmissionServiceIntegrationTest extends TestCase
@@ -30,6 +32,17 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
         parent::setUp();
         Bus::fake();
         Storage::fake('cloudinary');
+
+        // Hermetic uploads: never call the real Cloudinary API from tests.
+        $storage = Mockery::mock(FileStorageInterface::class);
+        $storage->shouldReceive('upload')->andReturnUsing(
+            static fn ($file, string $folder): array => [
+                'url' => 'https://example.test/'.$folder.'/'.$file->getClientOriginalName(),
+                'public_id' => $folder.'/test-'.uniqid(),
+            ]
+        );
+        $storage->shouldReceive('delete')->andReturn(true);
+        $this->app->instance(FileStorageInterface::class, $storage);
 
         $this->service = app(AssistanceSubmissionService::class);
 
@@ -143,6 +156,43 @@ final class AssistanceSubmissionServiceIntegrationTest extends TestCase
         $this->expectException(SubmissionException::class);
 
         $this->service->submit($this->citizen, $payload, []);
+    }
+
+    /** @test */
+    public function test_submit_allows_when_only_revoked_submissions_exist(): void
+    {
+        $program = AssistanceProgram::query()->create([
+            'name' => 'Revoked Quota Program '.uniqid(),
+            'description' => 'Deskripsi',
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDays(30),
+            'quota_total' => 1,
+            'benefit_amount' => 500000,
+            'status' => 'active',
+        ]);
+
+        AssistanceSubmission::query()->create([
+            'citizen_id' => $this->citizen->id,
+            'program_id' => $program->id,
+            'registration_number' => 'SBN-REV001',
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'status' => 'revoked',
+            'submission_data' => ['usia' => 30],
+            'disbursement_method' => 'bpd_transfer',
+        ]);
+
+        $submission = $this->service->submit($this->citizen, [
+            'program_id' => $program->id,
+            'regency_id' => '6301',
+            'district_id' => '6301010',
+            'village_id' => '6301010001',
+            'disbursement_method' => 'bpd_transfer',
+            'bank_account_number' => '1234567890',
+        ], []);
+
+        $this->assertSame('pending', $submission->status);
     }
 
     /** @test */

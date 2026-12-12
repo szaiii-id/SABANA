@@ -1,4 +1,5 @@
 import { ref, onMounted, onUnmounted, readonly } from 'vue';
+import { session } from '../../lib/session';
 
 interface IdleTimeoutOptions {
   timeoutMinutes?: number;
@@ -40,7 +41,7 @@ export function useIdleTimeout(
     if (isActionExecuting) return;
     
     isActionExecuting = true;
-    localStorage.setItem('admin_session_expired', 'true');
+    session.markAdminSessionExpired();
     
     try {
       await onIdleAction();

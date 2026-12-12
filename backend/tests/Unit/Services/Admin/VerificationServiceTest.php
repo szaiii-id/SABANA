@@ -9,7 +9,11 @@ use App\Models\AssistanceProgram;
 use App\Models\AssistanceSubmission;
 use App\Models\Citizen;
 use App\Repositories\Contracts\VerificationRepositoryInterface;
+use App\Services\Admin\AdminRegionScope;
 use App\Services\Admin\SmartCalculationService;
+use App\Services\Admin\VerificationGuard;
+use App\Services\Admin\VerificationNotifier;
+use App\Services\Admin\VerificationQuotaManager;
 use App\Services\Admin\VerificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -32,7 +36,14 @@ final class VerificationServiceTest extends TestCase
 
         $this->repository = Mockery::mock(VerificationRepositoryInterface::class);
         $smartService = app(SmartCalculationService::class);
-        $this->service = new VerificationService($this->repository, $smartService);
+        $this->service = new VerificationService(
+            $this->repository,
+            $smartService,
+            new VerificationGuard,
+            new VerificationQuotaManager,
+            new VerificationNotifier,
+            new AdminRegionScope
+        );
     }
 
     // ===== HELPER =====
@@ -109,7 +120,7 @@ final class VerificationServiceTest extends TestCase
             ->once()
             ->andReturn($submission);
 
-        $result = $this->service->getDetail($submission->id);
+        $result = $this->service->getDetail($submission->id, $this->createAdmin());
 
         $this->assertInstanceOf(AssistanceSubmission::class, $result);
     }
@@ -148,7 +159,7 @@ final class VerificationServiceTest extends TestCase
             ->once()
             ->andReturn(null);
 
-        $result = $this->service->getDetail('nonexistent');
+        $result = $this->service->getDetail('nonexistent', $this->createAdmin());
 
         $this->assertNull($result);
     }

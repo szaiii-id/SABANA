@@ -25,7 +25,7 @@ class AdminLogoutController extends Controller
 
             if (! $user) {
                 return response()->json([
-                    'status' => 'error',
+                    'success' => false,
                     'message' => 'Tidak ada sesi aktif.',
                 ], 401);
             }
@@ -43,7 +43,7 @@ class AdminLogoutController extends Controller
             $this->authService->logout($user);
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Sesi telah berakhir.',
             ], 200);
 
@@ -51,7 +51,7 @@ class AdminLogoutController extends Controller
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }

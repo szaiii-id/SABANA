@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { adminRoutes } from '../admin/router/routes';
+import { session } from '../lib/session';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -99,18 +100,29 @@ const router = createRouter({
 })
 
 // === GLOBAL MULTI-GUARD ===
+// Token presence is only a UX guard; the backend remains authoritative.
 router.beforeEach((to, _from, next) => {
-  const citizenToken = localStorage.getItem('sabana_token');
-  const adminToken = localStorage.getItem('admin_token');
+  const isCitizenAuthenticated = session.isCitizenAuthenticated();
+  const isAdminAuthenticated = session.isAdminAuthenticated();
 
-  if (to.meta.requiresAdmin && !adminToken) {
-    return next({ name: 'admin.login' });
+  if (to.meta.requiresAdmin) {
+    if (!isAdminAuthenticated) {
+      return next({ name: 'admin.login' });
+    }
+
+    const allowedRoles = to.meta.roles;
+    if (Array.isArray(allowedRoles) && allowedRoles.length > 0) {
+      const role = session.getAdminUser()?.role;
+      if (!role || !allowedRoles.includes(role)) {
+        return next({ name: 'admin.dashboard' });
+      }
+    }
   }
-  if (to.meta.isGuestAdmin && adminToken) {
+
+  if (to.meta.isGuestAdmin && isAdminAuthenticated) {
     return next({ name: 'admin.dashboard' });
   }
 
-  const isCitizenAuthenticated = !!citizenToken;
   if (to.meta.requiresAuth && !isCitizenAuthenticated) {
     next({ name: 'login' });
   } 

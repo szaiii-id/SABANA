@@ -79,7 +79,8 @@ class CitizenRegistrationTest extends TestCase
         // FIX 2: Lengkapi data existing agar Fonnte tidak menerima nomor WA null
         $existingCitizen = new Citizen([
             'nik' => '6301012345678901',
-            'full_name' => 'Jainudin Updated',
+            'family_card_number' => '6301012345678902',
+            'full_name' => 'Akhmad Jainudin',
             'whatsapp_number' => '08123456789', // Ini yang tadi kurang
             'is_verified' => false,
         ]);

@@ -77,7 +77,8 @@ class UpdateProfileRequestTest extends TestCase
 
     public function test_whatsapp_number_unique_ignores_current_user()
     {
-        $citizen = Citizen::factory()->create(['whatsapp_number' => '6281234567890']);
+        $whatsapp = '62812'.str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
+        $citizen = Citizen::factory()->create(['whatsapp_number' => $whatsapp]);
 
         /** @var Authenticatable $citizen */
         $this->actingAs($citizen);
@@ -86,7 +87,7 @@ class UpdateProfileRequestTest extends TestCase
         $request->setUserResolver(fn () => $citizen);
 
         $validator = Validator::make(
-            ['whatsapp_number' => '6281234567890'],
+            ['whatsapp_number' => $whatsapp],
             $request->rules(),
             $request->messages()
         );

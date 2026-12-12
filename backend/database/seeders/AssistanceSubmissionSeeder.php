@@ -595,6 +595,6 @@ class AssistanceSubmissionSeeder extends Seeder
             }
         }
 
-return $this->programCache[0];
+        return $this->programCache[0];
     }
 }

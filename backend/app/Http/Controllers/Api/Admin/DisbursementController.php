@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkStoreDisbursementRequest;
 use App\Http\Requests\Admin\StoreDisbursementRequest;
@@ -12,6 +13,7 @@ use App\Models\ActivityLog;
 use App\Services\Admin\DisbursementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 final class DisbursementController extends Controller
@@ -29,14 +31,14 @@ final class DisbursementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'data' => DisbursementResource::collection($submissions),
             ], 200);
         } catch (Throwable $e) {
             report($e);
 
             return response()->json([
-                'status' => 'error',
+                'success' => false,
                 'message' => 'Terjadi kesalahan pada sistem.',
             ], 500);
         }
@@ -58,15 +60,17 @@ final class DisbursementController extends Controller
             );
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => 'Bantuan berhasil disalurkan.',
             ], 201);
-        } catch (\Exception $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        } catch (AccessDeniedHttpException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
+        } catch (DomainException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 
@@ -87,13 +91,13 @@ final class DisbursementController extends Controller
                         'submission', $id, null,
                     );
 
-                } catch (\Exception $e) {
+                } catch (DomainException $e) {
                     $errors[] = ['submission_id' => $id, 'error' => $e->getMessage()];
                 }
             }
 
             return response()->json([
-                'status' => 'success',
+                'success' => true,
                 'message' => "{$count} bantuan berhasil disalurkan.",
                 'count' => $count,
                 'errors' => $errors,
@@ -101,7 +105,7 @@ final class DisbursementController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan pada sistem.'], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan pada sistem.'], 500);
         }
     }
 }

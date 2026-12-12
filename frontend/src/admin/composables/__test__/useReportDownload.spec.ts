@@ -41,6 +41,17 @@ describe('useReportDownload', () => {
     await expect(download('programRecipients', validFilters)).rejects.toThrow('Gagal mengunduh laporan')
   })
 
+  it('harus meneruskan pesan error dari server', async () => {
+    mockProgramRecipients.mockRejectedValue({
+      response: { data: { message: 'Tanggal akhir harus setelah tanggal mulai.' } },
+    })
+
+    const { download } = useReportDownload()
+
+    await expect(download('programRecipients', validFilters))
+      .rejects.toThrow('Tanggal akhir harus setelah tanggal mulai.')
+  })
+
   it('harus set isDownloading true selama proses download', async () => {
     mockDisbursedRecipients.mockImplementation(() =>
       new Promise(resolve => setTimeout(resolve, 100))

@@ -3,10 +3,9 @@ import axios, {
   type AxiosError,
   type AxiosResponse,
 } from 'axios';
+import { session } from '../lib/session';
 
 // ===== CONSTANTS =====
-const TOKEN_KEY = 'sabana_token';
-
 const GENERIC_ERROR_MESSAGES: Record<number, string> = {
   400: 'Permintaan tidak valid.',
   403: 'Anda tidak memiliki akses untuk melakukan tindakan ini.',
@@ -29,17 +28,6 @@ interface NetworkError extends Error {
   originalError: AxiosError;
 }
 
-// ===== TOKEN SERVICE =====
-const TokenService = {
-  getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
-  },
-
-  removeToken(): void {
-    localStorage.removeItem(TOKEN_KEY);
-  },
-};
-
 // ===== CREATE AXIOS INSTANCE =====
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1/',
@@ -53,7 +41,7 @@ const api = axios.create({
 // ===== REQUEST INTERCEPTOR =====
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-    const token = TokenService.getToken();
+    const token = session.getCitizenToken();
 
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -91,7 +79,7 @@ api.interceptors.response.use(
 
     // 401 Unauthorized → hapus token & redirect login
     if (status === 401) {
-      TokenService.removeToken();
+      session.clearCitizen();
 
       const currentPath = window.location.pathname;
       if (currentPath !== '/login') {

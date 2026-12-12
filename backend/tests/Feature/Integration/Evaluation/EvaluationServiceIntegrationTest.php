@@ -13,11 +13,13 @@ use App\Models\EvaluationLog;
 use App\Services\Admin\EvaluationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Tests\Concerns\SeedsRegions;
 use Tests\TestCase;
 
 final class EvaluationServiceIntegrationTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsRegions;
 
     private EvaluationService $service;
 
@@ -30,6 +32,7 @@ final class EvaluationServiceIntegrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedRegions();
         Bus::fake();
 
         $this->service = app(EvaluationService::class);

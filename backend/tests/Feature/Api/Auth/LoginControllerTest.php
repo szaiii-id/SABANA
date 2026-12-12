@@ -79,11 +79,11 @@ final class LoginControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'success',
+            'success' => true,
             'message' => 'Login berhasil.',
         ]);
         $response->assertJsonStructure([
-            'status',
+            'success',
             'message',
             'data' => [
                 'citizen' => [
@@ -127,7 +127,7 @@ final class LoginControllerTest extends TestCase
         ]));
 
         $response->assertStatus(422);
-        $response->assertJson(['status' => 'error']);
+        $response->assertJson(['success' => false]);
         $response->assertJsonFragment(['NIK atau PIN yang Anda masukkan salah.']);
     }
 

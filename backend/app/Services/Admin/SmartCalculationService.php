@@ -41,7 +41,7 @@ class SmartCalculationService
 
         $submissionData = $this->resolveSubmissionData($submission);
         $totalScore = 0.0;
-        $processedCount = 0;
+        $totalWeight = 0.0;
 
         foreach ($inputs as $input) {
             $sifat = $input['sifat'] ?? 'benefit';
@@ -60,13 +60,18 @@ class SmartCalculationService
             }
 
             $value = $this->getValue($submissionData, $input);
+
+            if ($value === null) {
+                continue;
+            }
+
             $normalized = $this->normalizeWithIdeal($value, $ideal, $sifat, $type);
 
             $totalScore += $normalized * $weight;
-            $processedCount++;
+            $totalWeight += $weight;
         }
 
-        if ($processedCount === 0) {
+        if ($totalWeight <= 0) {
             Log::warning('SMART: All inputs skipped due to invalid weight/ideal', [
                 'submission_id' => $submission->id,
             ]);
@@ -74,7 +79,9 @@ class SmartCalculationService
             return null;
         }
 
-        return round($totalScore, 4);
+        // Weights are a relative distribution, not an absolute scale. If some
+        // inputs are skipped, normalise by the weight actually processed.
+        return round($totalScore / $totalWeight, 4);
     }
 
     /*
@@ -173,7 +180,7 @@ class SmartCalculationService
     |--------------------------------------------------------------------------
     */
 
-    private function getValue(array $data, array $input): float
+    private function getValue(array $data, array $input): ?float
     {
         $key = $input['key'];
         $raw = $data[$key] ?? 0;
@@ -183,6 +190,8 @@ class SmartCalculationService
                 'key' => $key,
                 'label' => $input['label'] ?? $key,
             ]);
+
+            return null;
         }
 
         if (($input['type'] ?? '') === 'select' && ! empty($input['options'])) {
