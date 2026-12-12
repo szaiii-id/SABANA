@@ -1,91 +1,179 @@
-# SABANA (Sarana Bantuan Anak Banua)
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="SABANA — Sarana Bantuan Anak Banua" width="100%">
+</p>
 
-SABANA merupakan Aplikasi E-Government yang dikhususkan untuk wilayah Kalimantan Selatan (Banua). Aplikasi ini dibangun untuk mewujudkan transparansi dalam penyaluran bantuan sosial kepada masyarakat, baik melalui transfer langsung maupun melalui kantor pemerintah terdekat.
+# SABANA
 
-Aplikasi ini hadir sebagai solusi tanggap atas banyaknya kasus bantuan sosial yang salah sasaran. Dengan mengintegrasikan sistem cerdas dan metode evaluasi terstruktur, proses verifikasi di dalam SABANA menjadi lebih akurat, transparan, dan tepat sasaran. Hal ini sangat krusial guna menghindari kesalahan penerima bantuan sosial, baik yang disengaja maupun tidak disengaja.
+**Keadilan untuk Banua.** SABANA adalah sistem penyaluran bantuan sosial untuk Kalimantan Selatan: warga mendaftar dan mengajukan bantuan dari ponsel, berkas diverifikasi AI dan petugas, keputusan memakai skor SPK SMART, lalu bantuan disalurkan tunai atau transfer dengan bukti serah-terima. Setiap aksi admin tercatat di log untuk audit.
 
-## Arsitektur Sistem
+[![CI](https://img.shields.io/github/actions/workflow/status/szaiii-id/SABANA/ci.yml?branch=main)](https://github.com/szaiii-id/SABANA/actions/workflows/ci.yml)
+[![Security](https://img.shields.io/github/actions/workflow/status/szaiii-id/SABANA/security.yml?branch=main)](https://github.com/szaiii-id/SABANA/actions/workflows/security.yml)
+![Stack](https://img.shields.io/badge/Laravel%2013%20·%20Vue%203%20·%20PostgreSQL%20·%20FastAPI-1B4332)
 
-Sistem ini dirancang menggunakan pendekatan **RESTful API** dengan pemisahan portal secara tegas antara portal manajemen untuk Admin dan portal pelayanan untuk Warga. 
+**Isi:** [Tampilan](#tampilan) · [Mulai cepat](#mulai-cepat) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Pengembangan](#pengembangan) · [Pengujian](#pengujian) · [Keamanan](#keamanan) · [Kontribusi](#kontribusi)
 
-### Struktur Backend (PHP & Laravel)
-Backend mengadopsi pola desain berlapis untuk menjaga kode tetap bersih, dapat diuji, dan mudah dikembangkan:
-* **Migration & Model:** Representasi struktur basis data relasional dan operasi pemetaan objek.
-* **Repository Interface & Repository:** Lapisan abstraksi data untuk memisahkan logika kueri basis data dari logika bisnis utama.
-* **Service:** Menangani seluruh inti logika bisnis aplikasi, termasuk kalkulasi SPK SMART dan komunikasi ke *engine* AI.
-* **Request:** Lapisan khusus untuk memvalidasi dan mengamankan data yang masuk (*input validation*).
-* **Resource:** Mengonversi objek dan model data menjadi representasi JSON terstandarisasi untuk *response* API.
-* **Controller:** Menerima permintaan HTTP dari klien, mengarahkannya ke *Service*, dan mengembalikan *Resource* sebagai respon.
+## Tampilan
 
-### Struktur Frontend (Vue.js & TypeScript)
-Struktur frontend dibagi secara modular untuk memaksimalkan penggunaan ulang kode (*reusability*) dan kemudahan pemeliharaan:
-* **Types:** Definisi struktur data statis menggunakan TypeScript untuk memastikan integritas dan keamanan data.
-* **API & Service:** Konfigurasi *endpoint* dan modul pengelola komunikasi HTTP dengan Backend RESTful API.
-* **Pages:** Komponen tingkat tampilan (*view-level*) yang dipetakan ke dalam sistem *routing* aplikasi.
-* **Composable:** Kumpulan fungsi logika bisnis reaktif (Vue Composition API) yang dapat digunakan berulang kali lintas komponen.
-* **Component:** Potongan elemen antarmuka pengguna (UI) independen seperti tombol, tabel, atau formulir.
+<table>
+  <tr>
+    <td align="center" width="68%">
+      <img src="docs/images/beranda-desktop.jpg" alt="Beranda SABANA di desktop" width="100%"><br>
+      <sub>Beranda di desktop</sub>
+    </td>
+    <td align="center" width="32%">
+      <img src="docs/images/beranda-mobile.jpg" alt="Beranda SABANA di mobile" width="100%"><br>
+      <sub>Beranda di mobile</sub>
+    </td>
+  </tr>
+</table>
 
-## FITUR APLIKASI SABANA
+Tampilan mobile memakai navigasi bawah dan drawer untuk tugas harian warga dan petugas. Rinciannya ada di [docs/ANALISIS-REDESIGN-MOBILE.md](docs/ANALISIS-REDESIGN-MOBILE.md).
 
-### 1. Keamanan & Akses (General)
-* **Sistem Autentikasi Terpusat:** Mengamankan jalur masuk (login) ke dalam sistem.
-* **User Management & Role-Based Access Control (RBAC):** Pembagian hak akses yang ketat antara Super Admin, Admin, dan Warga.
-* **Sistem Keamanan Berbasis Token:** Menjaga sesi login dan pertukaran data antar endpoint tetap terlindungi.
+## Mulai cepat
 
-### 2. Modul Admin
-* **Manajemen Program Bantuan:** Membuat, mengedit, dan mengelola daftar program bansos yang sedang berjalan.
-* **Sistem Verifikasi Berjenjang:** Admin memiliki otoritas penuh untuk meninjau pengajuan dan memberikan status Setujui, Revisi, atau Tolak.
-* **Sistem Pendukung Keputusan (SPK) Metode SMART:** Terintegrasi dengan algoritma penghitungan skor SMART untuk memberikan rekomendasi kelayakan secara objektif kepada admin.
-* **Verifikasi Cerdas (AI / Deep Learning):** Memanfaatkan teknologi OCR (Optical Character Recognition) dan NLP (Natural Language Processing) untuk mengekstraksi dan memverifikasi data dokumen warga secara otomatis.
-* **Modul Penyaluran Bantuan:** Memproses eksekusi penyaluran bantuan kepada warga yang telah dinyatakan valid.
-* **Evaluasi Berkala (6 Bulan):** Sistem peninjauan kembali kondisi warga setelah 6 bulan menerima bantuan untuk memastikan efektivitas program.
-* **Sistem Logging (Catatan Aktivitas):** Seluruh aktivitas admin direkam dalam sistem log untuk kebutuhan transparansi dan audit pelacakan.
-* **Pendaftaran Warga via Admin:** Memfasilitasi pendaftaran akun dan pengajuan bantuan bagi warga yang tidak memiliki perangkat keras (dilakukan oleh Admin).
-* **Manajemen Akun Admin:** Pengelolaan data admin sistem. (Catatan: Akun Super Admin tidak dapat dibuat lewat UI, melainkan di-inject langsung melalui database tingkat server).
-* **Profil & Keamanan Admin:** Fitur pembaruan data profil dan reset password.
+Butuh Docker. Tidak perlu PHP, Node, atau Python di mesin host untuk menjalankan stack penuh.
 
-### 3. Modul Warga
-* **Katalog Program Aktif:** Menampilkan daftar program bantuan sosial yang saat ini sedang dibuka oleh pemerintah.
-* **Pengajuan Bantuan Mandiri:** Warga dapat mendaftar dan mengisi formulir pengajuan langsung dari akun masing-masing.
-* **Riwayat & Pelacakan (History):** Fitur untuk melacak sudah sampai tahap mana proses pengajuan yang dikirimkan.
-* **Cetak Dokumen Digital:** Fitur untuk mengunduh dan mencetak Surat Registrasi serta Bukti Penyaluran Bantuan secara resmi.
-* **Lapor & Aspirasi:** Kanal komunikasi dan pengaduan dua arah yang terintegrasi langsung dengan WhatsApp (WA) dan Email.
-* **Profil & Reset PIN:** Mengelola informasi pribadi warga dan pembaruan PIN keamanan.
+```bash
+git clone https://github.com/szaiii-id/SABANA.git
+cd SABANA
+cp .env.example .env        # bila ada; jika tidak, buat dari variabel di bawah
+cp backend/.env.example backend/.env
+docker compose up --build
+```
 
+Isi `.env` di root sebelum menjalankan Compose:
 
-## Stack Teknologi
+```dotenv
+DB_USER=sabana
+DB_PASSWORD=ganti-dengan-rahasia-kuat
+DB_NAME=sabana_db
+ES_PASSWORD=ganti-dengan-rahasia-kuat
+REDIS_PASSWORD=ganti-dengan-rahasia-kuat
+PORTAL_INTERNAL_PREFIX=sabana-center-63
+```
 
-Aplikasi SABANA dibangun menggunakan ekosistem teknologi modern yang terisolasi dan tangguh untuk memastikan performa tinggi, keamanan maksimal, dan skalabilitas jangka panjang. 
+Dua hal yang sering menjebak:
 
-### Backend & Server
-* **PHP & Laravel:** Framework utama backend untuk pengelolaan logika bisnis, sistem routing, dan API.
-* **FrankenPHP:** Web server modern berkinerja sangat tinggi (high-performance) khusus untuk aplikasi PHP.
+- `PORTAL_INTERNAL_PREFIX` harus sama dengan `VITE_ADMIN_PORTAL_PREFIX` di `frontend/.env`. Jika beda, login admin dan semua panggilan API admin akan gagal.
+- Seeder jalan otomatis saat stack menyala (`backend_init`). Set `SEED_ON_BOOT=false` di `.env` root untuk melewatinya. Seeder bawaan hanya membuat wilayah dan admin demo.
 
-### Frontend
-* **Vue.js & TypeScript (TS):** Framework antarmuka pengguna yang reaktif, dipadukan dengan TypeScript untuk keamanan pengetikan kode (static typing) dan meminimalisir bug.
-* **Nginx:** Web server tangguh yang dikonfigurasi khusus untuk menyajikan (serve) file statis frontend dengan cepat kepada pengguna.
+Setelah naik, alamat layanannya:
 
-### Artificial Intelligence (AI) & Engine
-* **Python:** Lingkungan utama untuk menjalankan model Deep Learning.
-* **OCR (Optical Character Recognition):** Teknologi ekstraksi teks cerdas untuk membaca dokumen warga (KTP, Kartu Keluarga, atau dokumen pendukung lainnya) secara otomatis.
-* **NLP (Natural Language Processing):** Pemrosesan bahasa alami yang bertugas memvalidasi, mengklasifikasi, dan mencocokkan kesesuaian data teks pada dokumen pengajuan.
+| Layanan | URL |
+|---|---|
+| Portal warga | http://localhost/ |
+| Portal admin | http://localhost/&lt;PORTAL_INTERNAL_PREFIX&gt;/ |
+| API | http://localhost:8000/api/v1 |
+| Health check | http://localhost:8000/up · http://localhost:5001/health · http://localhost:5002/health |
 
-### Database, Search & Caching
-* **PostgreSQL:** Sistem manajemen basis data relasional (RDBMS) utama yang sangat tangguh untuk integritas data.
-* **Elasticsearch:** Mesin analitik dan pencarian terdistribusi untuk mengeksekusi kueri pencarian data warga atau program bansos berskala besar dalam hitungan milidetik.
-* **Redis:** Sistem penyimpanan in-memory yang digunakan untuk caching data yang sering diakses dan manajemen antrean (job queue).
+## Fitur
 
-### Infrastruktur & Deployment
-* **Docker:** Teknologi containerization untuk membungkus seluruh layanan aplikasi (dari database hingga AI) dalam lingkungan yang terisolasi, memastikan sistem berjalan konsisten di lingkungan lokal (development) maupun server produksi (production).
+**Untuk warga:** melihat program bantuan yang sedang dibuka, mengajukan bantuan dalam tiga langkah (pilih program dan wilayah, lengkapi data, unggah berkas), memantau status sampai bukti penyaluran keluar, mengubah profil dan PIN, serta mengirim laporan atau aspirasi.
 
-### Integrasi Pihak Ketiga (Third-Party Services)
-* **Fonnte (WhatsApp Gateway):** Terintegrasi langsung untuk mengirimkan notifikasi status pengajuan dan menerima pesan pelaporan atau aspirasi warga melalui WhatsApp.
-* **Brevo (Email Gateway):** Layanan pengiriman email transaksional untuk mengirimkan tanda terima, pembaruan status resmi, dan tautan reset password.
+**Untuk admin dan petugas:** mengelola program dan kuota, memverifikasi pengajuan (setujui, tolak dengan alasan, atau minta revisi per dokumen), melihat breakdown skor SMART sebelum memutuskan, menyalurkan bantuan tunai/transfer, menjalankan evaluasi berkala penerima, mencetak laporan PDF, membaca log aktivitas, dan mendaftarkan warga yang tidak punya perangkat sendiri.
+
+**Di belakang layar:** login warga dan admin memakai guard Sanctum yang terpisah, admin wajib MFA TOTP, berkas KTP/KK dibaca OCR, teks isian dicocokkan NLP, antrean verifikasi dicari lewat Elasticsearch, dan notifikasi keluar lewat WhatsApp (Fonnte) dan email (Brevo). Aksi sensitif (setujui, tolak, salurkan) selalu lewat modal konfirmasi.
+
+## Arsitektur
+
+Satu `docker-compose.yml` menjalankan sepuluh service. Frontend Vue disajikan nginx di `:80` dan memanggil API Laravel di `:8000`; dua layanan Python menangani OCR dan NLP secara terpisah supaya kegagalan model tidak menjatuhkan API.
+
+```mermaid
+flowchart LR
+    Warga[Portal Warga<br/>Vue 3 SPA]
+    Admin[Portal Admin<br/>prefix rahasia]
+    Nginx[Nginx :80]
+    API[Laravel 13 API :8000<br/>Octane / FrankenPHP]
+    PG[(PostgreSQL)]
+    ES[(Elasticsearch)]
+    Redis[(Redis)]
+    OCR[OCR :5001<br/>FastAPI + EasyOCR]
+    NLP[NLP :5002<br/>FastAPI + RapidFuzz]
+    WA[Fonnte WhatsApp]
+    Mail[Brevo Email]
+
+    Warga --> Nginx
+    Admin --> Nginx
+    Nginx --> API
+    API --> PG
+    API --> ES
+    API --> Redis
+    API --> OCR
+    API --> NLP
+    API --> WA
+    API --> Mail
+```
+
+Backend memakai pola berlapis Controller → Service → Repository. Kontrak pencarian (`SearchEngineInterface`) dan penyimpanan berkas (`FileStorageInterface`) di-bind di `AppServiceProvider`, jadi logika domain tidak menumpuk di controller. Detail routing dan guard ada di [AGENTS.md](AGENTS.md).
+
+## Teknologi
+
+| Lapisan | Isi |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13, FrankenPHP/Octane, Sanctum |
+| Frontend | Vue 3, TypeScript, Vite, Tailwind CSS v4, Heroicons |
+| ML | Python, FastAPI, EasyOCR, RapidFuzz |
+| Data | PostgreSQL, Elasticsearch, Redis |
+| Infrastruktur | Docker Compose, Nginx |
+| Kualitas | PHPUnit, Vitest, Playwright, Pint, GitHub Actions, CodeQL, gitleaks |
+
+## Struktur repo
+
+```
+backend/        API Laravel. Ini aplikasi Composer yang sesungguhnya;
+                composer.json di root hanya untuk dev-test.
+frontend/       SPA Vue untuk warga dan admin, dengan dua klien API terpisah.
+machine-learning/ocr/   FastAPI + EasyOCR, port 5001
+machine-learning/nlp/   FastAPI + RapidFuzz, port 5002
+docs/           Analisis redesign mobile dan gambar README.
+```
+
+## Pengembangan
+
+Backend hanya dites dan diformat di dalam container, karena `phpunit.xml` sengaja mem-pin PostgreSQL (`sabana_test`) dan menolak database selain `*_test`:
+
+```bash
+docker compose exec backend php artisan test
+docker compose exec backend vendor/bin/pint --test
+```
+
+Frontend bisa dikembangkan langsung di host:
+
+```bash
+cd frontend
+npm install
+npm run dev            # Vite di :5173, API tetap ke :8000
+npm run typecheck      # build produksi tidak menjalankannya otomatis
+npx vitest run         # sekali jalan; npm run test:unit adalah mode watch
+```
+
+Variabel frontend yang wajib ada: `VITE_API_URL` (dipakai klien admin) dan `VITE_ADMIN_PORTAL_PREFIX` (harus sama dengan prefix portal di backend).
 
 ## Pengujian
 
-* **Backend (PHPUnit via Artisan):** `docker compose exec backend php artisan test`
-* **Format backend:** `docker compose exec backend vendor/bin/pint`
-* **Frontend (typecheck + unit):** `cd frontend && npm run typecheck && npx vitest run`
-* **E2E (Playwright):** seed akun uji dengan `php artisan db:seed --class=E2eSeeder --force`, nyalakan backend, lalu `cd frontend && npm run test:e2e`. Detail akun dan variabel lingkungan ada di `frontend/e2e/README.md`.
-* **CI:** `.github/workflows/ci.yml` menjalankan typecheck, unit test, build, backend test, dan E2E pada push ke `main` dan setiap pull request.
+| Kebutuhan | Perintah |
+|---|---|
+| Backend | `docker compose exec backend php artisan test` |
+| Format PHP | `docker compose exec backend vendor/bin/pint --test` |
+| Frontend | `cd frontend && npm run typecheck && npx vitest run` |
+| E2E | Seed `E2eSeeder`, nyalakan backend, lalu `cd frontend && npm run test:e2e` |
+| ML | Cek `GET /health` di `:5001` dan `:5002` |
+
+Akun E2E dan variabel lingkungannya tertulis di [frontend/e2e/README.md](frontend/e2e/README.md). CI menjalankan backend test, typecheck, unit test, build, dan E2E Chromium/WebKit/mobile di setiap pull request; workflow keamanan menjalankan CodeQL dan gitleaks.
+
+## Keamanan
+
+- File `.env` dan kredensial asli tidak pernah masuk git. Pakai `.env.example` sebagai templat.
+- Seeder demo (`AdminSeeder`, `E2eSeeder`) berisi akun dan kata sandi pengembangan. Jangan dipakai di produksi, dan jangan menambahkan kredensial asli ke repo.
+- Prefix portal admin sifatnya penyamaran alamat, bukan kontrol akses. Login admin tetap dilindungi kata sandi dan MFA TOTP.
+- Sesi memakai cookie HttpOnly. Token tidak pernah dibaca JavaScript di browser.
+
+## Kontribusi
+
+Jangan commit langsung ke `main`. Buat branch terfokus (`feat/…`, `fix/…`, `refactor/…`, `chore/…`, `docs/…`) dari `main` terbaru, jalankan pemeriksaan yang relevan (backend test dan Pint untuk perubahan backend; typecheck dan Vitest untuk frontend), lalu buka pull request. `main` hanya berubah lewat merge.
+
+Panduan lengkap, termasuk gotcha pengujian dan aturan routing, ada di [AGENTS.md](AGENTS.md). Catatan arsitektur ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Lisensi
+
+Belum ditentukan. Untuk pertanyaan penggunaan, hubungi pemilik repositori.

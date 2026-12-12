@@ -11,7 +11,7 @@
             <span class="text-xs font-black text-primary-light uppercase tracking-[0.2em]">Portal Resmi Terintegrasi</span>
           </div>
 
-          <h1 class="text-[4rem] md:text-[6rem] lg:text-[7rem] font-[1000] text-primary-light uppercase tracking-tighter leading-[0.85] mb-6 drop-shadow-sm">
+          <h1 class="text-balance text-[2.75rem] leading-[0.95] sm:text-6xl md:text-[6rem] lg:text-[7rem] font-[1000] text-primary-light uppercase tracking-tighter lg:leading-[0.85] mb-6 drop-shadow-sm">
             Keadilan <br/>
             <span class="text-gold-text italic">Untuk Banua.</span>
           </h1>
@@ -50,7 +50,7 @@
 
           <div class="absolute top-10 right-0 w-72 bg-white/60 backdrop-blur-2xl p-6 rounded-3xl border border-white/80 shadow-2xl z-20 hover:-translate-y-2 transition-transform duration-500">
             <div class="flex items-center gap-4 mb-3">
-              <div class="w-12 h-12 bg-primary-light rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🛡️</div>
+              <div class="w-12 h-12 bg-primary-light rounded-xl flex items-center justify-center text-white shadow-lg"><ShieldCheckIcon class="w-6 h-6" aria-hidden="true" /></div>
               <div>
                 <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Enkripsi Sistem</p>
                 <p class="text-sm font-black text-primary-light uppercase">Privasi NIK Aman</p>
@@ -75,7 +75,7 @@
 
           <div class="absolute bottom-10 right-10 w-64 bg-white/60 backdrop-blur-2xl p-6 rounded-3xl border border-white/80 shadow-2xl z-10 hover:translate-y-2 transition-transform duration-500">
             <div class="flex items-center gap-4">
-              <div class="w-12 h-12 bg-gold rounded-xl flex items-center justify-center text-white text-xl shadow-lg">🎯</div>
+              <div class="w-12 h-12 bg-gold rounded-xl flex items-center justify-center text-white shadow-lg"><FlagIcon class="w-6 h-6" aria-hidden="true" /></div>
               <div>
                 <p class="text-xs font-black text-gray-600 uppercase tracking-widest">Akurasi Data</p>
                 <p class="text-sm font-black text-gold-text uppercase">Tepat Sasaran</p>
@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { FlagIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline';
 // Fungsi untuk smooth scroll ke Panduan
 const scrollToSection = (id: string) => {
   const element = document.getElementById(id);

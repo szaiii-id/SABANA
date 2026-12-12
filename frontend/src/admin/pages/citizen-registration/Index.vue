@@ -104,7 +104,7 @@ const {
   totalPages, 
   total, 
   fetchCitizens,
-  searchCitizens,  // ✅ Import method baru
+  searchCitizens,  // Import method baru
   registerCitizen, 
   resendPin 
 } = useRegistrationCitizen();
@@ -159,7 +159,7 @@ const fetchData = async (): Promise<void> => {
   }
 };
 
-// ✅ Method baru untuk search via Elasticsearch
+// Method baru untuk search via Elasticsearch
 const searchData = async (): Promise<void> => {
   const requestId = ++currentRequestId;
   

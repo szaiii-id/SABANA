@@ -8,7 +8,7 @@
       <span class="text-xs font-bold text-red-500 bg-red-100 px-3 py-1 rounded-full ml-auto">{{ anomalies.length }} terdeteksi</span>
     </h3>
     
-    <!-- ✅ Scrollable list -->
+    <!-- Scrollable list -->
     <div class="max-h-80 overflow-y-auto space-y-3 pr-1">
       <div v-for="(anomaly, i) in anomalies" :key="i" class="flex items-start gap-3 p-4 bg-white rounded-2xl border border-red-100">
         <div :class="severityBadgeClass(anomaly.severity)" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider flex-shrink-0">

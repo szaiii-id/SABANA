@@ -7,12 +7,12 @@
           v-if="!showRejectForm && !showRevisionForm"
           @click="$emit('approve')"
           :disabled="disabled || submitting"
-          class="w-full px-6 py-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:shadow-emerald-300/50 active:scale-[0.98]"
+          class="w-full min-h-11 px-6 py-4 rounded-2xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-emerald-200/50 active:scale-[0.98]"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
           {{ submitting ? 'Memproses...' : 'Setujui Pengajuan' }}
         </button>
-        <p v-if="disabled && !showRejectForm && !showRevisionForm" class="text-xs text-amber-600 font-semibold text-center mt-2 bg-amber-50 py-2 rounded-xl border border-amber-100">
+        <p v-if="disabled && !showRejectForm && !showRevisionForm" class="text-xs text-amber-800 font-semibold text-center mt-2 bg-amber-50 py-2 rounded-xl border border-amber-200">
           Periksa semua dokumen terlebih dahulu
         </p>
       </div>
@@ -43,7 +43,7 @@
         v-if="showRejectForm"
         @click="submitReject"
         :disabled="submitting || !rejectNotes.trim()"
-        class="w-full px-6 py-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-700 hover:to-rose-600 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-rose-200/50 active:scale-[0.98]"
+        class="w-full min-h-11 px-6 py-4 rounded-2xl text-sm font-bold text-white bg-rose-700 hover:bg-rose-800 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-rose-200/50 active:scale-[0.98]"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
         {{ submitting ? 'Memproses...' : 'Konfirmasi Tolak' }}
@@ -53,7 +53,7 @@
         v-if="showRevisionForm"
         @click="submitRevision"
         :disabled="submitting || !revisionNotes.trim()"
-        class="w-full px-6 py-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-blue-200/50 active:scale-[0.98]"
+        class="w-full min-h-11 px-6 py-4 rounded-2xl text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-blue-200/50 active:scale-[0.98]"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
         {{ submitting ? 'Memproses...' : 'Kirim Perbaikan' }}
@@ -147,7 +147,7 @@ const selectedItems = ref<string[]>([]);
 
 const revisionItems = computed(() => [
   ...(props.documents || []).map(d => ({ key: d.key, label: `${d.label}` })),
-  ...(props.inputs || []).map(i => ({ key: i.key, label: `✏️ ${i.label}` })),
+  ...(props.inputs || []).map(i => ({ key: i.key, label: `${i.label}` })),
 ]);
 
 const openReject = () => {

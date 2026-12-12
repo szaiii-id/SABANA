@@ -1,20 +1,46 @@
-# --- OS & IDE ---
+# --- Environment & secrets (contoh .env.example tetap boleh di-commit) ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+.envrc
+auth.json
+
+# --- OS & editor ---
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
 .fleet/
 .zed/
 *.swp
-Thumbs.db
+*.swo
+*~
 
-# --- Database & Docker Data ---
+# --- Local AI/tooling state (tidak pernah di-commit) ---
+.serena/
+.opencode/
+
+# --- Logs, temp & caches ---
+*.log
+*.tmp
+*.bak
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+
+# --- Database & Docker data ---
 elasticsearch_data/
 docker/postgres/data/
 docker/redis/data/
 *.rdb
-*.log
 
-# --- Backend (Laravel) ---
+# --- Laravel (backend) ---
 backend/.env
 backend/vendor/
 backend/node_modules/
@@ -27,26 +53,35 @@ backend/storage/*.key
 backend/public/storage
 backend/public/build
 backend/public/hot
-
-# --- Frontend (Vue) ---
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-frontend/playwright-report/
-frontend/test-results/
-frontend/blob-report/
-frontend/.env.e2e
-
-# --- Root Garbage ---
-/vendor/
-/node_modules/
-auth.json
+backend/frankenphp
+_ide_helper*.php
+.phpunit.result.cache
 Homestead.json
 Homestead.yaml
-_ide_helper.php
-.phpunit.result.cache
-.env
-.serena/
 
-coverage/backend/frankenphp
-backend/frankenphp
+# --- Frontend (Vue/Vite/Playwright) ---
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/.auth/
+*.tsbuildinfo
+
+# --- Root garbage ---
+/vendor/
+/node_modules/
+
+# --- Python (machine-learning services) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# --- Dokumentasi: screenshot mentah lokal tidak masuk repo ---
+# Versi kurasi yang di-commit ada di docs/images/.
+docs/screenshots/

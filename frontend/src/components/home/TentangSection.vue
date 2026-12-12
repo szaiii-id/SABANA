@@ -73,7 +73,7 @@
 
             <div class="md:col-span-2 p-10 bg-gold text-primary rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
               <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10 group-hover:scale-110 transition-transform duration-700">
-                <span class="text-9xl">⚖️</span>
+                <ScaleIcon class="h-36 w-36" aria-hidden="true" />
               </div>
               <h4 class="text-primary text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4 relative z-10">
                 <span class="text-3xl">03.</span> Transparansi Alasan
@@ -90,3 +90,7 @@
     
   </section>
 </template>
+
+<script setup lang="ts">
+import { ScaleIcon } from '@heroicons/vue/24/outline';
+</script>

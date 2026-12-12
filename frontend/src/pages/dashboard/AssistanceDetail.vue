@@ -90,16 +90,16 @@
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-1">
-                <label class="block text-xs font-black text-[#DEB887] uppercase tracking-widest">Nama Lengkap</label>
+                <label class="block text-xs font-black text-gold-text uppercase tracking-widest">Nama Lengkap</label>
                 <p class="font-bold text-lg leading-tight">{{ submission.citizen?.full_name ?? '---' }}</p>
               </div>
               <div class="space-y-1">
-                <label class="block text-xs font-black text-[#DEB887] uppercase tracking-widest">NIK Warga</label>
+                <label class="block text-xs font-black text-gold-text uppercase tracking-widest">NIK Warga</label>
                 <p class="font-bold text-lg leading-tight tracking-wider">{{ submission.citizen?.nik ?? '---' }}</p>
               </div>
               <template v-for="(value, key) in submission.submission_data" :key="key">
                 <div v-if="isDisplayable(String(key))" class="space-y-1">
-                  <label class="block text-xs font-black text-[#DEB887] uppercase tracking-widest">
+                  <label class="block text-xs font-black text-gold-text uppercase tracking-widest">
                     {{ formatKey(String(key)) }}
                   </label>
                   <p class="font-bold text-lg leading-tight">{{ formatValue(String(key), value) }}</p>

@@ -12,7 +12,7 @@
           <span>Dashboard</span>
         </router-link>
 
-        <!-- ✅ SPK -->
+        <!-- SPK -->
         <router-link 
           :to="{ name: 'admin.spk' }"
           :class="linkClass({ name: 'admin.spk' })"

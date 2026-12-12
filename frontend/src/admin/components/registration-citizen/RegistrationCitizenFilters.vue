@@ -67,7 +67,7 @@
 
 defineProps<{ 
   modelValue: { search: string };
-  isSearching?: boolean; // ✅ Tambahan: loading state dari parent
+  isSearching?: boolean; // Tambahan: loading state dari parent
 }>();
 
 const emit = defineEmits<{ 

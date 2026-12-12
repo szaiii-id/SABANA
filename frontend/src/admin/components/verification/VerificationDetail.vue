@@ -15,10 +15,10 @@
       </div>
     </div>
 
-    <div v-else class="max-w-5xl mx-auto space-y-4 animate-fade-in">
+    <div v-else class="mx-auto flex max-w-5xl animate-fade-in flex-col gap-4">
       
       <div class="flex items-center justify-between">
-        <button @click="$router.push({ name: 'admin.verifications' })" class="flex items-center gap-1.5 text-brown hover:text-primary font-black text-xs uppercase tracking-widest">
+        <button @click="$router.push({ name: 'admin.verifications' })" class="flex min-h-11 items-center gap-1.5 text-brown hover:text-primary font-black text-xs uppercase tracking-widest">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
           Antrean Verifikasi
         </button>
@@ -26,7 +26,7 @@
       </div>
       
       <!-- CARD IDENTITAS -->
-      <div class="bg-white rounded-2xl p-4 border border-sand shadow-sm">
+      <div class="bg-white rounded-2xl p-4 border border-sand shadow-sm order-1">
         <div class="flex items-start justify-between gap-4">
           <div>
             <h1 class="text-xl font-black text-primary leading-tight">{{ detail.citizen?.full_name }}</h1>
@@ -39,19 +39,19 @@
           <span :class="statusBadge(detail.status)" class="px-3 py-1.5 rounded-xl text-xs font-black uppercase shadow-sm flex-shrink-0">{{ formatStatus(detail.status) }}</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-sand">
+        <div class="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3 mt-3 pt-3 border-t border-sand">
           <div class="flex items-center gap-2 p-2.5 bg-cream rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
             <div><p class="text-xs font-black text-brown uppercase">Program</p><p class="text-xs font-bold text-primary">{{ detail.program?.name }}</p></div>
           </div>
           <div class="flex items-center gap-2 p-2.5 bg-cream rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-            <div class="flex-1"><p class="text-xs font-black text-brown uppercase">Skor SMART</p><div class="flex items-center gap-1.5"><span class="text-xs font-black" :class="smartScoreClass(detail.smart_score)">{{ detail.smart_score ? (detail.smart_score * 100).toFixed(1) : '-' }}</span><span :class="recommendationBadge(detail.recommendation?.color)" class="px-1.5 py-0.5 rounded text-xs font-bold uppercase">{{ detail.recommendation?.label || '-' }}</span></div></div>
-            <button @click="showSmartModal = true" class="px-2 py-1 rounded-lg text-xs font-bold text-primary bg-white border border-sand hover:bg-primary hover:text-white">Rincian</button>
+            <div class="min-w-0 flex-1"><p class="text-xs font-black text-brown uppercase">Skor SMART</p><div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-black tabular-nums" :class="smartScoreClass(detail.smart_score)">{{ detail.smart_score ? (detail.smart_score * 100).toFixed(1) : '-' }}</span><span :class="recommendationBadge(detail.recommendation?.color)" class="px-1.5 py-0.5 rounded text-xs font-bold uppercase">{{ detail.recommendation?.label || '-' }}</span></div></div>
+            <button @click="showSmartModal = true" class="min-h-11 shrink-0 px-3 py-2 rounded-lg text-xs font-bold text-primary bg-white border border-sand hover:bg-primary hover:text-white">Rincian</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-sand">
+        <div class="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3 mt-3 pt-3 border-t border-sand">
           <div class="flex items-center gap-2 p-2.5 bg-cream rounded-xl">
             <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></div>
             <div><p class="text-xs font-black text-brown uppercase">Metode</p><p class="text-xs font-bold text-primary">{{ formatDisbursement(detail.disbursement_method) }}</p></div>
@@ -63,17 +63,17 @@
         </div>
       </div>
 
-      <SuspiciousActivity :anomalies="(detail.submission_data?.anomalies as any[])" />
+      <SuspiciousActivity class="order-3 md:order-2" :anomalies="(detail.submission_data?.anomalies as any[])" />
 
-      <!-- DATA PENGAJUAN + AKSI SEJAJAR -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- DATA PENGAJUAN + AKSI SEJAJAR (mobile: bukti lebih dulu, lihat order EvidenceGallery) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 order-4 md:order-3">
         
         <div v-if="displayableData && Object.keys(displayableData).length" class="md:col-span-2 bg-white rounded-2xl p-4 border border-sand shadow-sm">
           <h3 class="text-brown font-black uppercase text-xs tracking-[0.15em] mb-3 flex items-center gap-2">
             <div class="w-7 h-7 bg-cream rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
             Data Pengajuan
           </h3>
-          <div class="grid grid-cols-2 gap-1.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             <div v-for="(value, key) in displayableData" :key="key" class="flex justify-between items-center py-2 px-3 bg-cream rounded-xl">
               <span class="text-xs font-bold text-sage">{{ formatKey(key) }}</span>
               <span class="text-xs font-bold text-primary">{{ formatValue(key, value) }}</span>
@@ -94,8 +94,8 @@
         </div>
       </div>
 
-      <!-- DOKUMEN BUKTI — FULL WIDTH -->
-      <EvidenceGallery :evidences="detail.evidences" :zoomedDocuments="zoomedDocuments" @zoom="handleImageClick"/>
+      <!-- DOKUMEN BUKTI — FULL WIDTH (mobile: sebelum aksi; desktop: urutan semula) -->
+      <EvidenceGallery class="order-2 md:order-4" :evidences="detail.evidences" :zoomedDocuments="zoomedDocuments" @zoom="handleImageClick"/>
     </div>
 
     <ConfirmModal :open="showCompleteConfirm" title="Tandai Selesai?" message="Bantuan akan ditandai sudah disalurkan." variant="warning" confirm-text="Ya" cancel-text="Batal" @close="showCompleteConfirm = false" @confirm="executeComplete"/>
