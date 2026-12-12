@@ -43,8 +43,12 @@ test.describe('Admin regional scope (E2E)', () => {
 
     await page.getByPlaceholder(/cari nik atau nama/i).fill(KOTABARU_NIK)
     // Empty state exists in both the mobile card list and the desktop table
-    // markup (one of them is CSS-hidden) — assert on the first match.
-    await expect(page.getByText(/tidak ada antrean verifikasi/i).first()).toBeVisible()
+    // markup (one of them is CSS-hidden) — scope to the active layout.
+    const emptyState =
+      (page.viewportSize()?.width ?? 1280) < 768
+        ? page.locator('div.md\\:hidden').getByText(/tidak ada antrean verifikasi/i)
+        : page.locator('tbody').getByText(/tidak ada antrean verifikasi/i)
+    await expect(emptyState.first()).toBeVisible()
     await expect(queueRow(page, 'E2E Warga Kotabaru')).toHaveCount(0)
   })
 
