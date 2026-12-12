@@ -88,7 +88,11 @@ jobs:
       DB_DATABASE: sabana_test
       DB_USERNAME: sabanadev
       DB_PASSWORD: Sabana02!
-      CACHE_STORE: array
+      # Shared Redis cache: the E2E seeder's Cache::flush (rate-limiter
+      # reset between projects) must reach the artisan serve process.
+      CACHE_STORE: redis
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
@@ -156,6 +160,16 @@ jobs:
     timeout-minutes: 60
 
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
       postgres:
         image: postgres:15-alpine
         env:

@@ -16,18 +16,25 @@ async function fillRegion(page: import('@playwright/test').Page): Promise<void> 
 }
 
 test.describe('Citizen assistance journey', () => {
+  // CI runs on a slow shared runner behind a single-threaded artisan
+  // serve; the full journey (login, cascades, sync submit jobs) needs
+  // more than the default 60s test budget there.
+  test.setTimeout(180_000)
+
   test('warga menyelesaikan pengajuan bantuan sampai berhasil', async ({ page }) => {
     await loginAsCitizen(page)
     await page.goto('/assistance')
 
     await expect(page.getByText('Program Bantuan E2E')).toBeVisible()
-    await page.getByText('Daftar Sekarang').first().click()
+    // Seeded program's own card (whole card is clickable).
+    await page.getByText('Program Bantuan E2E', { exact: true }).click()
 
     await expect(page.getByText('Langkah', { exact: false }).first()).toBeVisible()
 
     await fillRegion(page)
     await page.getByRole('button', { name: /lanjut/i }).click()
 
+    await expect(page.getByRole('heading', { name: /lengkapi data/i })).toBeVisible()
     await page.getByLabel('Usia').fill('35')
     await page.getByRole('button', { name: /lanjut/i }).click()
 
@@ -51,10 +58,11 @@ test.describe('Citizen assistance journey', () => {
     await page.goto('/assistance')
 
     await expect(page.getByText('Program Validasi E2E')).toBeVisible()
-    await page.getByText('Daftar Sekarang').first().click()
+    await page.getByText('Program Validasi E2E', { exact: true }).click()
 
     await fillRegion(page)
     await page.getByRole('button', { name: /lanjut/i }).click()
+    await expect(page.getByRole('heading', { name: /lengkapi data/i })).toBeVisible()
     await page.getByLabel('Usia').fill('35')
     await page.getByRole('button', { name: /lanjut/i }).click()
     await page.getByRole('button', { name: /verifikasi berkas/i }).click()
