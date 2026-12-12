@@ -41,8 +41,13 @@ test.describe('Admin operations', () => {
     await loginAsAdmin(page)
     await page.goto(`${adminBase}/citizen-registration`)
 
-    await page.getByPlaceholder(/cari|nik|nama/i).first().fill('E2E Warga')
-    await expect(page.getByText(/E2E Warga/i).first()).toBeVisible()
+    // Search by NIK, not name: the ES name match is tokenized/fuzzy and
+    // intermittently returns nothing (same reason as admin-regional.spec).
+    await page.getByPlaceholder(/cari|nik|nama/i).first().fill('6301010101010002')
+    await expect
+      .poll(async () => page.getByText(/E2E Warga 2/i).count(), { timeout: 30_000, intervals: [500, 1000, 2000] })
+      .toBeGreaterThan(0)
+    await expect(page.getByText(/E2E Warga 2/i).first()).toBeVisible()
   })
 
   test('admin membuka modal tambah akun dan program', async ({ page }) => {
