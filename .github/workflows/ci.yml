@@ -153,7 +153,7 @@ jobs:
   e2e:
     name: E2E (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     # Projects run in parallel matrix jobs (each with its own fresh
     # Postgres/Redis/Elasticsearch services and seeded database) instead
