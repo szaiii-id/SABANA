@@ -31,7 +31,7 @@
     <!-- Brand Header -->
     <div class="text-center mb-10">
       <div class="inline-block mb-4">
-        <h1 class="text-4xl font-black italic tracking-tight text-primary leading-none">
+        <h1 class="text-3xl font-black italic tracking-tight text-primary leading-none lg:text-4xl">
           SABANA
         </h1>
         <div class="flex items-center justify-center gap-3 mt-1">

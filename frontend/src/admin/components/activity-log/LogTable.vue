@@ -5,14 +5,31 @@
 
     <div v-else-if="!logs.length" class="p-12 text-center">
       <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="min-h-11 min-w-11 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
       <p class="font-bold text-slate-500">Tidak ada log</p>
     </div>
 
-    <div v-else class="overflow-x-auto">
+    <!-- Mobile: card list (table is desktop-only) -->
+    <template v-else>
+    <div class="divide-y divide-slate-100 md:hidden">
+      <article v-for="log in logs" :key="`m-${log.id}`" class="space-y-2 p-4 text-[13px]">
+        <div class="flex items-center justify-between gap-3">
+          <p class="min-w-0 truncate font-medium text-slate-800">{{ log.actor_name }}</p>
+          <span :class="roleBadge(log.actor_role)" class="shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold">{{ formatRole(log.actor_role) }}</span>
+        </div>
+        <p class="text-slate-700">{{ log.action_label }}</p>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span :class="moduleBadge(log.module)" class="rounded-lg px-2 py-0.5 font-bold">{{ formatModule(log.module) }}</span>
+          <span class="tabular-nums">{{ formatTime(log.created_at) }}</span>
+          <span v-if="log.target_name" class="min-w-0 truncate font-mono text-[12px]">{{ log.target_name }}</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
       <table class="w-full text-left">
         <thead>
           <tr class="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -44,6 +61,7 @@
         </tbody>
       </table>
     </div>
+    </template>
 
     <!-- Pagination -->
     <div v-if="totalPages > 1" class="px-5 py-3 border-t border-slate-100 flex items-center justify-between">
@@ -55,18 +73,18 @@
         <button 
           :disabled="currentPage <= 1" 
           @click="$emit('pageChange', currentPage - 1)" 
-          class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          class="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
 
         <template v-for="page in visiblePages" :key="page">
-          <span v-if="page === '...'" class="w-8 h-8 flex items-center justify-center text-[12px] text-slate-400">...</span>
+          <span v-if="page === '...'" class="min-h-11 min-w-11 flex items-center justify-center text-[12px] text-slate-400">...</span>
           <button 
             v-else
             @click="$emit('pageChange', page as number)" 
             :class="[
-              'w-8 h-8 text-[12px] font-medium rounded-lg transition-all',
+              'min-h-11 min-w-11 text-[12px] font-medium rounded-lg transition-all',
               currentPage === page 
                 ? 'bg-primary text-white shadow-sm' 
                 : 'text-slate-600 hover:bg-slate-100'
@@ -79,7 +97,7 @@
         <button 
           :disabled="currentPage >= totalPages" 
           @click="$emit('pageChange', currentPage + 1)" 
-          class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          class="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>

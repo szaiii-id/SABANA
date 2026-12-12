@@ -13,7 +13,7 @@
             <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em]">Mengapa SABANA Dibuat?</span>
           </div>
 
-          <h2 class="text-5xl md:text-7xl lg:text-8xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9] mb-10 drop-shadow-sm">
+          <h2 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.95] mb-10 drop-shadow-sm">
             Bukan Sekadar Portal.<br/>
             <span class="text-primary-light italic">Ini Adalah Kepastian.</span>
           </h2>
@@ -42,7 +42,7 @@
         <div class="flex flex-col lg:flex-row gap-20">
           
           <div class="lg:w-1/3">
-            <h3 class="text-5xl font-[1000] text-white uppercase italic tracking-tighter leading-tight mb-6">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-[1000] text-white uppercase italic tracking-tighter leading-tight mb-6">
               Komitmen <br/>
               <span class="text-gold-light">Mutlak</span> Kami.
             </h3>

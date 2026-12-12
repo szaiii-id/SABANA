@@ -30,15 +30,16 @@
           <!-- Skor Akhir -->
           <div class="text-center py-6 bg-cream rounded-[2rem]">
             <p class="text-xs font-black text-brown uppercase tracking-wider mb-2">Skor Akhir</p>
-            <p class="text-5xl font-black" :class="scoreColor">{{ displayScore }}</p>
+            <p class="text-4xl font-black tabular-nums lg:text-5xl" :class="scoreColor">{{ displayScore }}</p>
             <div class="flex items-center justify-center gap-3 mt-3">
               <span :class="recommendationBadgeClass" class="px-4 py-1.5 rounded-full text-xs font-bold uppercase">{{ recommendationText }}</span>
             </div>
           </div>
 
           <!-- Tabel Detail -->
+          <p class="px-1 pt-2 text-xs font-bold text-sage md:hidden">Geser tabel untuk melihat semua kolom.</p>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[560px] text-left text-xs">
               <thead>
                 <tr class="text-[#8B7355] uppercase tracking-wider border-b-2 border-sand">
                   <th class="py-3 font-black">Kriteria</th>

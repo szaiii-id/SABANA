@@ -1,7 +1,30 @@
 <!-- src/admin/components/spk/SpkRankingTable.vue -->
 <template>
   <div>
-    <div class="overflow-x-auto">
+    <!-- Mobile: ranking cards (table is desktop-only) -->
+    <div class="divide-y divide-sand/40 md:hidden">
+      <article
+        v-for="row in data"
+        :key="`m-${row.id}`"
+        class="space-y-2 p-4"
+        :class="[quota && row.rank <= quota ? 'bg-green-50/40' : '', quota && row.rank > quota ? 'bg-red-50/30' : '']"
+      >
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-black text-white tabular-nums">{{ row.rank }}</span>
+          <p class="min-w-0 flex-1 truncate text-sm font-bold text-primary">{{ row.name }}</p>
+          <span class="shrink-0 text-base font-black tabular-nums" :class="scoreColor(row.total)">{{ row.total ? (row.total * 100).toFixed(2) : '-' }}</span>
+        </div>
+        <p class="text-xs text-sage tabular-nums">{{ getFormulaText(row) }}</p>
+        <div class="flex flex-wrap gap-2">
+          <span :class="recommendationBadge(row.recommendation.color)" class="rounded-full px-2 py-1 text-xs font-bold uppercase">{{ row.recommendation.label }}</span>
+          <span :class="statusBadge(row.status)" class="rounded-full px-2 py-1 text-xs font-bold uppercase">{{ statusLabel(row.status) }}</span>
+          <span v-if="quota && row.rank <= quota" class="rounded-full bg-green-100 px-2 py-1 text-xs font-bold uppercase text-green-700">Masuk kuota</span>
+          <span v-else-if="quota" class="rounded-full bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-700">Tidak masuk</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">

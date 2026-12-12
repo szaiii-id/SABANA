@@ -106,16 +106,6 @@
 
       </nav>
 
-      <div class="flex-shrink-0 pt-4 mt-2 border-t border-sand">
-        <div class="flex items-center gap-2 px-3 py-2">
-          <span class="relative flex h-2.5 w-2.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-          </span>
-          <p class="text-xs font-medium text-sage">Sistem berjalan normal</p>
-        </div>
-      </div>
-
     </aside>
   </div>
 </template>

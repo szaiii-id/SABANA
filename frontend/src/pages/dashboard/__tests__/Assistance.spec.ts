@@ -274,7 +274,7 @@ describe('Assistance.vue - Professional QA Test Suite', () => {
       await flushPromises();
       expect(vm.isSuccess).toBe(true);
       expect(vm.registrationNumber).toBe('REG-2024-001');
-      expect(wrapper.text()).toContain('BERHASIL TERKIRIM!');
+      expect(wrapper.text()).toContain('Berhasil terkirim');
     });
 
     it('[SUBMIT-03] Menampilkan error jika submit gagal', async () => {
@@ -487,7 +487,7 @@ describe('Assistance.vue - Professional QA Test Suite', () => {
       await flushPromises();
       
       expect(vm.isSuccess).toBe(true);
-      expect(wrapper.text()).toContain('BERHASIL TERKIRIM!');
+      expect(wrapper.text()).toContain('Berhasil terkirim');
     });
 
     it('[E2E-02] Navigasi bolak-balik', async () => {

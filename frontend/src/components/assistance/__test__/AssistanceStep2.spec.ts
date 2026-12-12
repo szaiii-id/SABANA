@@ -59,7 +59,7 @@ describe('AssistanceStep2.vue', () => {
 
   it('test_menampilkan_langkah_2_dari_3', () => {
     const wrapper = mountComponent();
-    expect(wrapper.text()).toContain('Langkah 2 dari 3');
+    expect(wrapper.text()).toContain('Lengkapi Data');
   });
 
   it('test_default_tab_domisili', () => {

@@ -41,8 +41,19 @@ test.describe('Admin operations', () => {
     await loginAsAdmin(page)
     await page.goto(`${adminBase}/citizen-registration`)
 
-    await page.getByPlaceholder(/cari|nik|nama/i).first().fill('E2E Warga')
-    await expect(page.getByText(/E2E Warga/i).first()).toBeVisible()
+    // Search by NIK, not name: the ES name match is tokenized/fuzzy and
+    // intermittently returns nothing (same reason as admin-regional.spec).
+    await page.getByPlaceholder(/cari|nik|nama/i).first().fill('6301010101010002')
+    // The row exists twice in the DOM (mobile card + desktop table, one
+    // CSS-hidden) — scope by viewport so .first() is the visible copy.
+    const resultRow =
+      (page.viewportSize()?.width ?? 1280) < 768
+        ? page.locator('article', { hasText: 'E2E Warga 2' })
+        : page.locator('tr', { hasText: 'E2E Warga 2' })
+    await expect
+      .poll(async () => resultRow.count(), { timeout: 30_000, intervals: [500, 1000, 2000] })
+      .toBeGreaterThan(0)
+    await expect(resultRow.first()).toBeVisible()
   })
 
   test('admin membuka modal tambah akun dan program', async ({ page }) => {

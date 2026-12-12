@@ -8,13 +8,13 @@
 
     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-4 pb-24 md:p-6 md:pb-24 lg:pb-6 gap-x-6 gap-y-4">
       
-      <div class="flex items-center justify-between lg:justify-center py-2">
-        <router-link to="/dashboard" class="text-3xl font-[1000] italic tracking-tighter text-primary-light text-center">
+      <div class="grid grid-cols-[44px_1fr_44px] items-center py-2 lg:flex lg:justify-center">
+        <router-link to="/dashboard" class="order-2 justify-self-center text-3xl font-[1000] italic tracking-tighter text-primary-light text-center lg:order-none">
           SABANA
         </router-link>
         <button
           type="button"
-          class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary-light"
+          class="order-1 justify-self-start lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary-light"
           :aria-expanded="sidebarOpen"
           aria-label="Buka atau tutup menu navigasi"
           @click="toggleSidebar"
@@ -23,6 +23,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
+        <span class="order-3 w-11 justify-self-end lg:hidden" aria-hidden="true" />
       </div>
 
       <DashboardNavbar 
@@ -60,7 +61,7 @@
       </div>
 
       <main class="flex min-w-0 flex-col gap-4">
-        <div class="flex-grow bg-white/90 backdrop-blur-2xl border border-white rounded-3xl lg:rounded-[2.5rem] shadow-[0_20px_50px_rgba(45,106,79,0.08)] p-3 sm:p-4 md:p-8 overflow-y-auto">
+        <div class="flex-grow overflow-y-auto border-transparent p-3 sm:p-4 lg:rounded-[2.5rem] lg:border-white lg:bg-white/90 lg:p-8 lg:shadow-[0_20px_50px_rgba(45,106,79,0.08)] lg:backdrop-blur-2xl">
           <router-view />
         </div>
         

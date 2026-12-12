@@ -4,11 +4,7 @@
       
       <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary-light/10 border border-primary-light/20 mb-6">
-            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span class="text-xs font-black text-primary-light uppercase tracking-widest">Katalog Bantuan Tervalidasi</span>
-          </div>
-          <h2 class="text-5xl md:text-6xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.9]">
+          <h2 class="text-4xl sm:text-5xl md:text-6xl font-[1000] text-gray-900 uppercase tracking-tighter leading-[0.95]">
             Program Bantuan <br/> <span class="text-gold-text italic">Tepat Sasaran.</span>
           </h2>
         </div>

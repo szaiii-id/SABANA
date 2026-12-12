@@ -6,7 +6,7 @@
         <span class="text-sm font-black text-gold-text uppercase tracking-[0.3em] mb-4 block">
           Transparansi Proses
         </span>
-        <h2 class="text-5xl md:text-7xl font-[1000] text-primary-light uppercase tracking-tighter leading-none mb-6 drop-shadow-sm">
+        <h2 class="text-4xl sm:text-5xl md:text-7xl font-[1000] text-primary-light uppercase tracking-tighter leading-none mb-6 drop-shadow-sm">
           ALUR PENGAJUAN
         </h2>
         <p class="text-gray-600 font-bold text-lg max-w-2xl mx-auto">
@@ -39,7 +39,7 @@
               <span class="inline-block px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest mb-4" :class="currentPath.badgeClass">
                 {{ currentPath.category }}
               </span>
-              <h3 class="text-4xl font-[1000] uppercase tracking-tighter mb-4" :class="currentPath.titleClass">
+              <h3 class="text-3xl sm:text-4xl font-[1000] uppercase tracking-tighter mb-4" :class="currentPath.titleClass">
                 {{ currentPath.title }}
               </h3>
               <p class="text-gray-600 font-bold text-lg max-w-3xl">
