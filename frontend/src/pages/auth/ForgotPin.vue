@@ -80,7 +80,7 @@
     <footer class="mt-8 text-center pt-6 border-t border-gray-100">
       <router-link 
         :to="{ name: 'login' }" 
-        class="text-xs font-bold text-gray-400 hover:text-gold-text uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-600 hover:text-gold-text uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Login
       </router-link>

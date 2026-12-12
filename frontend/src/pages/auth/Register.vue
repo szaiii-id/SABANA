@@ -192,7 +192,7 @@
       <button 
         type="button"
         @click="goBackToVerify"
-        class="text-xs font-bold text-gray-400 hover:text-gold-text transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-600 hover:text-gold-text transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Verifikasi
       </button>
