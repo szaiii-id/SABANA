@@ -211,6 +211,11 @@ jobs:
       E2E_CITIZEN_PIN: '123456'
       E2E_ADMIN_NIP: '198001012026000001'
       E2E_ADMIN_PASSWORD: 'E2EPass123!'
+      # No ML services in CI: point OCR/NLP at a dead port so the fail-soft
+      # clients error instantly instead of burning the submit request's
+      # 30s axios timeout on DNS resolution of sabana_ocr/sabana_nlp.
+      OCR_SERVICE_URL: http://127.0.0.1:59999
+      NLP_SERVICE_URL: http://127.0.0.1:59999
 
     steps:
       - uses: actions/checkout@v4
