@@ -7,12 +7,11 @@
         <h2 class="text-2xl font-black text-primary tracking-tight leading-none">Antrean Verifikasi</h2>
         <p class="text-sage font-medium mt-0.5 text-xs">Tinjau dan proses pengajuan bantuan warga berdasarkan prioritas.</p>
       </div>
-      <div class="flex items-center gap-3 bg-cream px-4 py-2.5 rounded-2xl border border-sand">
-        <div class="text-right">
-          <p class="text-xs font-black text-brown uppercase tracking-widest">{{ summaryLabel }}</p>
-          <p class="text-lg font-black text-primary leading-none">{{ total }}</p>
-        </div>
-        <div class="w-8 h-8 rounded-lg flex items-center justify-center" :class="summaryBadgeColor">
+      <div class="flex items-center gap-2.5 self-start rounded-2xl border border-sand bg-cream px-3.5 py-2 sm:self-auto">
+        <p class="text-xs font-black uppercase tracking-widest text-brown">
+          {{ summaryLabel }} <span class="ml-1 text-base text-primary tabular-nums">{{ total }}</span>
+        </p>
+        <div class="flex h-7 w-7 items-center justify-center rounded-lg" :class="summaryBadgeColor">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
         </div>
       </div>

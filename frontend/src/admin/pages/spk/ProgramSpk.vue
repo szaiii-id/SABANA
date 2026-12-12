@@ -36,25 +36,25 @@
 
       <div class="bg-white border border-sand rounded-2xl p-5 mb-5">
         <div class="flex flex-wrap gap-3 items-end">
-          <div><label class="block text-xs font-bold text-sage uppercase mb-1">Kabupaten</label><select v-model="filters.regency_id" @change="onRegencyChange" class="px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none"><option value="">Semua</option><option v-for="r in regencies" :key="r.id" :value="r.id">{{ r.name }}</option></select></div>
-          <div><label class="block text-xs font-bold text-sage uppercase mb-1">Kecamatan</label><select v-model="filters.district_id" @change="onDistrictChange" :disabled="!filters.regency_id" class="px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none disabled:opacity-50"><option value="">Semua</option><option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option></select></div>
-          <div><label class="block text-xs font-bold text-sage uppercase mb-1">Desa</label><select v-model="filters.village_id" :disabled="!filters.district_id" class="px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none disabled:opacity-50"><option value="">Semua</option><option v-for="v in villages" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div><label class="block text-xs font-bold text-sage uppercase mb-1">Status</label><select v-model="filters.status" class="px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none"><option value="">Semua</option><option value="pending">Pending</option><option value="validated">Disetujui</option><option value="rejected">Ditolak</option><option value="completed">Selesai</option><option value="needs_revision">Revisi</option></select></div>
-          <button @click="applyFilter" class="px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-light transition-colors">Terapkan</button>
+          <div class="w-full min-[480px]:w-auto"><label class="block text-xs font-bold text-sage uppercase mb-1">Kabupaten</label><select v-model="filters.regency_id" @change="onRegencyChange" class="min-h-11 w-full min-[480px]:w-auto px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none"><option value="">Semua</option><option v-for="r in regencies" :key="r.id" :value="r.id">{{ r.name }}</option></select></div>
+          <div class="w-full min-[480px]:w-auto"><label class="block text-xs font-bold text-sage uppercase mb-1">Kecamatan</label><select v-model="filters.district_id" @change="onDistrictChange" :disabled="!filters.regency_id" class="min-h-11 w-full min-[480px]:w-auto px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none disabled:opacity-50"><option value="">Semua</option><option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option></select></div>
+          <div class="w-full min-[480px]:w-auto"><label class="block text-xs font-bold text-sage uppercase mb-1">Desa</label><select v-model="filters.village_id" :disabled="!filters.district_id" class="min-h-11 w-full min-[480px]:w-auto px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none disabled:opacity-50"><option value="">Semua</option><option v-for="v in villages" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="w-full min-[480px]:w-auto"><label class="block text-xs font-bold text-sage uppercase mb-1">Status</label><select v-model="filters.status" class="min-h-11 w-full min-[480px]:w-auto px-3 py-2 rounded-lg border border-sand text-xs font-bold text-primary bg-white outline-none"><option value="">Semua</option><option value="pending">Pending</option><option value="validated">Disetujui</option><option value="rejected">Ditolak</option><option value="completed">Selesai</option><option value="needs_revision">Revisi</option></select></div>
+          <button @click="applyFilter" class="min-h-11 w-full min-[480px]:w-auto px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-light transition-colors">Terapkan</button>
         </div>
       </div>
       
       <SpkCriteriaTable :criteria="spkData.criteria" class="mb-5" />
 
       <div class="bg-white border border-sand rounded-2xl overflow-hidden shadow-sm mb-5">
-        <div class="px-8 py-5 bg-cream border-b border-sand">
-          <div class="flex items-center justify-center">
+        <div class="border-b border-sand bg-cream px-4 py-4 sm:px-8 sm:py-5">
+          <div class="flex items-start justify-center">
             <template v-for="(step, idx) in steps" :key="idx">
-              <div @click="onStepClick(idx)" :class="['flex flex-col items-center cursor-pointer', idx <= currentStep ? 'text-primary' : 'text-[#B8A99A]']">
-                <div :class="['w-10 h-10 rounded-full flex items-center justify-center text-sm font-black transition-all', idx < currentStep ? 'bg-green-500 text-white' : idx === currentStep ? 'bg-primary text-white ring-4 ring-primary/20' : 'bg-sand text-[#8B7355]']">{{ idx < currentStep ? '✓' : idx + 1 }}</div>
-                <span class="text-xs font-bold uppercase mt-2 tracking-wider text-center leading-tight">{{ step }}</span>
-              </div>
-              <div v-if="idx < steps.length - 1" :class="['flex-1 h-1 mx-2 rounded-full transition-all', idx < currentStep ? 'bg-green-500' : 'bg-sand']"></div>
+              <button type="button" @click="onStepClick(idx)" :aria-current="idx === currentStep ? 'step' : undefined" :class="['flex min-w-0 flex-1 flex-col items-center cursor-pointer sm:flex-none', idx <= currentStep ? 'text-primary' : 'text-[#B8A99A]']">
+                <span :class="['flex h-9 w-9 items-center justify-center rounded-full text-sm font-black transition-all sm:h-10 sm:w-10', idx < currentStep ? 'bg-green-500 text-white' : idx === currentStep ? 'bg-primary text-white ring-4 ring-primary/20' : 'bg-sand text-[#8B7355]']">{{ idx < currentStep ? '✓' : idx + 1 }}</span>
+                <span class="mt-1.5 w-full px-0.5 text-center text-xs font-bold leading-tight sm:mt-2">{{ step }}</span>
+              </button>
+              <div v-if="idx < steps.length - 1" :class="['mx-1 mt-4 h-1 min-w-3 flex-1 rounded-full transition-all sm:mx-2 sm:mt-5', idx < currentStep ? 'bg-green-500' : 'bg-sand']"></div>
             </template>
           </div>
         </div>
@@ -69,21 +69,21 @@
           </div>
         </div>
 
-        <div v-else class="p-6">
+        <div v-else class="p-3 sm:p-6">
           <div v-if="currentStep === 0"><SpkDecisionMatrix :data="decisionData.data" :criteria="spkData.criteria" /></div>
           <div v-else-if="currentStep === 1"><SpkNormalizedMatrix :data="normalizedData.data" :criteria="spkData.criteria" /></div>
           <div v-else-if="currentStep === 2"><SpkWeightedMatrix :data="weightedData.data" :criteria="spkData.criteria" /></div>
           <div v-else-if="currentStep === 3"><SpkRankingTable :data="rankingData.data" :quota="spkData.program.quota_total" /></div>
         </div>
 
-        <div class="px-6 py-4 bg-cream border-t border-sand flex items-center justify-between">
-          <button @click="onPrevStep" :disabled="currentStep === 0" class="px-5 py-2.5 bg-white border border-sand rounded-xl text-xs font-bold text-primary hover:bg-primary hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all">Sebelumnya</button>
-          <div class="flex items-center gap-3">
-            <button @click="onPrevPage" :disabled="currentPage <= 1" class="px-3 py-1.5 text-xs font-bold rounded-lg" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Prev</button>
-            <span class="text-xs font-bold text-primary">{{ currentPage }} / {{ totalPages }}</span>
-            <button @click="onNextPage" :disabled="currentPage >= totalPages" class="px-3 py-1.5 text-xs font-bold rounded-lg" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Next</button>
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-sand bg-cream px-4 py-3 sm:flex sm:justify-between sm:px-6 sm:py-4">
+          <button @click="onPrevStep" :disabled="currentStep === 0" class="min-h-11 justify-self-start whitespace-nowrap rounded-xl border border-sand bg-white px-3 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white disabled:opacity-40 disabled:cursor-not-allowed sm:px-5">Sebelumnya</button>
+          <div class="order-3 col-span-3 flex items-center justify-center gap-1 sm:order-none sm:col-span-1 sm:gap-3">
+            <button @click="onPrevPage" :disabled="currentPage <= 1" aria-label="Halaman sebelumnya" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors" :class="currentPage <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Prev</button>
+            <span class="text-xs font-bold text-primary tabular-nums">{{ currentPage }} / {{ totalPages }}</span>
+            <button @click="onNextPage" :disabled="currentPage >= totalPages" aria-label="Halaman berikutnya" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors" :class="currentPage >= totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-primary hover:bg-primary/10'">Next</button>
           </div>
-          <button @click="onNextStep" :disabled="currentStep === steps.length - 1" class="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-light disabled:opacity-40 disabled:cursor-not-allowed transition-all">Berikutnya</button>
+          <button @click="onNextStep" :disabled="currentStep === steps.length - 1" class="min-h-11 justify-self-end whitespace-nowrap rounded-xl bg-primary px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-primary-light disabled:opacity-40 disabled:cursor-not-allowed sm:px-5">Berikutnya</button>
         </div>
       </div>
 

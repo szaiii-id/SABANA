@@ -7,13 +7,13 @@
     </div>
 
     <!-- Tab Toggle -->
-    <div class="flex gap-2 mb-6 flex-wrap">
+    <div class="mb-6 flex gap-2 overflow-x-auto pb-1">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         @click="activeTab = tab.id"
         :class="[
-          'px-5 py-2.5 rounded-xl text-sm font-bold transition-all',
+          'min-h-11 shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl text-sm font-bold transition-all',
           activeTab === tab.id
             ? 'bg-primary text-white shadow-lg'
             : 'bg-white border border-sand text-sage hover:bg-cream'
@@ -147,22 +147,22 @@
     <!-- TAB: Ringkasan -->
     <div v-if="activeTab === 'summary'">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <div class="bg-gradient-to-br from-primary to-primary-light rounded-3xl p-7 text-white shadow-xl shadow-primary/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-primary/25 transition-all duration-300 hover:scale-[1.02]">
+        <div class="bg-gradient-to-br from-primary to-primary-light rounded-3xl p-4 sm:p-7 text-white shadow-xl shadow-primary/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-primary/25 transition-all duration-300 hover:scale-[1.02]">
           <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
           <div class="relative z-10">
             <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
-            <h3 class="text-4xl font-black tabular-nums lg:text-5xl tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
+            <h3 class="text-3xl font-black tabular-nums lg:text-5xl tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
             <p class="text-white/60 text-xs mt-2 font-medium">Menunggu diproses</p>
           </div>
         </div>
-        <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
+        <div class="bg-white border-2 border-sand rounded-3xl p-4 sm:p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
-          <h3 class="text-4xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
+          <h3 class="text-3xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Program berjalan</p>
         </div>
-        <div class="bg-white border-2 border-sand rounded-3xl p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
+        <div class="bg-white border-2 border-sand rounded-3xl p-4 sm:p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
-          <h3 class="text-4xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
+          <h3 class="text-3xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Semua pengajuan</p>
         </div>
       </div>
@@ -184,7 +184,7 @@
     </div>
 
     <!-- Security Info -->
-    <div class="bg-gradient-to-r from-primary/5 to-gold/5 border border-sand rounded-3xl p-7 mt-auto">
+    <div class="bg-gradient-to-r from-primary/5 to-gold/5 border border-sand rounded-3xl p-4 sm:p-7 mt-auto">
       <div class="flex items-start gap-5">
         <div class="bg-white p-3 rounded-2xl shadow-md">
           <svg class="w-7 h-7 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">

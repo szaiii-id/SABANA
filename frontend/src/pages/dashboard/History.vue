@@ -36,7 +36,7 @@
           <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
           <h1 class="text-3xl font-black tracking-tighter leading-none">Riwayat Pendaftaran</h1>
         </div>
-        <div class="flex items-center justify-between gap-4 rounded-2xl border border-sand-soft bg-white px-5 py-3 shadow-sm sm:justify-start">
+        <div class="flex items-center justify-between gap-4 self-start rounded-2xl border border-sand-soft bg-white px-4 py-2.5 shadow-sm sm:justify-start">
           <div>
             <p class="text-xs font-black text-brown uppercase tracking-widest">Total Program</p>
             <p class="mt-0.5 text-xl font-black leading-none text-primary-light tabular-nums">{{ submissions.length }}</p>

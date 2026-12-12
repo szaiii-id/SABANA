@@ -11,7 +11,7 @@ defineProps<{
 <template>
   <div
     :class="[
-      'rounded-3xl p-7 shadow-sm hover:scale-[1.02] transition-all duration-300 group',
+      'rounded-3xl p-4 sm:p-7 shadow-sm hover:scale-[1.02] transition-all duration-300 group',
       variant === 'primary'
         ? 'bg-gradient-to-br from-primary to-primary-light text-white shadow-xl shadow-primary/15'
         : 'bg-white border-2 border-sand'
@@ -25,7 +25,7 @@ defineProps<{
     >
       {{ title }}
     </p>
-    <h3 class="text-4xl font-black tracking-tight tabular-nums lg:text-5xl">{{ value }}</h3>
+    <h3 class="text-3xl font-black tracking-tight tabular-nums lg:text-5xl">{{ value }}</h3>
     <p
       :class="[
         'text-xs mt-2 font-medium',

@@ -10,7 +10,7 @@
           </svg>
         </div>
         
-        <h2 class="text-3xl lg:text-4xl font-[1000] text-gray-900 tracking-tight leading-tight mb-4">
+        <h2 class="text-2xl lg:text-4xl font-[1000] text-gray-900 tracking-tight leading-tight mb-4">
           Data Diri <br/>
           <span class="text-gold-text">Penduduk.</span>
         </h2>
