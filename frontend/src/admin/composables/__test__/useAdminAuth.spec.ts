@@ -69,7 +69,8 @@ describe('useAuth', () => {
     const result = await submitLogin({ nip: '199001012020011001', password: 'password123' });
 
     expect(result.success).toBe(true);
-    expect(localStorageMock.setItem).toHaveBeenCalledWith('admin_token', mockToken);
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('admin_session', '1');
+    expect(localStorageMock.setItem).not.toHaveBeenCalledWith('admin_token', expect.anything());
   });
 
   it('test_submit_login_berhasil_update_isSubmitting', async () => {
@@ -225,7 +226,7 @@ describe('useAuth', () => {
 
   it('test_handleLogout_hapus_token_dari_localStorage', async () => {
     (AuthService.logoutAdmin as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { handleLogout } = useAuth();
     await handleLogout();
@@ -277,7 +278,7 @@ describe('useAuth', () => {
       data: { token: 'token', admin: { id: '1' } },
     });
     (AuthService.refreshSession as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { submitLogin } = useAuth();
     await submitLogin({ nip: '199001012020011001', password: 'password123' });
@@ -295,7 +296,7 @@ describe('useAuth', () => {
       response: { status: 401 },
     });
     (AuthService.logoutAdmin as ReturnType<typeof vi.fn>).mockResolvedValue({});
-    storage['admin_token'] = 'token';
+    storage['admin_session'] = '1';
 
     const { submitLogin } = useAuth();
     await submitLogin({ nip: '199001012020011001', password: 'password123' });

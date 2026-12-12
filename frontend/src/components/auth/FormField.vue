@@ -16,7 +16,7 @@
       :class="[
         'peer w-full border-2 rounded-2xl px-5 py-4 outline-none transition-all duration-300 font-bold text-base',
         disabled 
-          ? 'bg-gray-200/60 text-gray-400 cursor-not-allowed border-gray-300 opacity-60' 
+          ? 'bg-gray-200/60 text-gray-600 cursor-not-allowed border-gray-300 opacity-60' 
           : 'bg-gray-50 text-gray-800 hover:shadow-sm',
         inputClass,
         !disabled && error 
@@ -30,10 +30,10 @@
       :for="inputId"
       :class="[
         'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all duration-300 ease-out origin-left pointer-events-none',
-        'peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs peer-placeholder-shown:text-gray-400 peer-placeholder-shown:scale-100',
+        'peer-placeholder-shown:top-4 peer-placeholder-shown:text-xs peer-placeholder-shown:text-gray-600 peer-placeholder-shown:scale-100',
         'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-1 peer-focus:scale-90',
         'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-1 peer-valid:scale-90',
-        'peer-disabled:-top-2.5 peer-disabled:text-xs peer-disabled:bg-gray-200/60 peer-disabled:px-1 peer-disabled:scale-90 peer-disabled:text-gray-400',
+        'peer-disabled:-top-2.5 peer-disabled:text-xs peer-disabled:bg-gray-200/60 peer-disabled:px-1 peer-disabled:scale-90 peer-disabled:text-gray-600',
         error ? 'text-red-500' : labelColor || 'text-primary-light'
       ]"
     >

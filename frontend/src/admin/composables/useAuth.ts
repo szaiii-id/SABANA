@@ -1,6 +1,6 @@
 import { ref, onUnmounted } from 'vue';
 import AuthService from '../services/AuthService';
-import { session } from '../../lib/session';
+import { primeCsrfCookie, session } from '../../lib/session';
 import type { LoginPayload, LoginResponse } from '../types/auth';
 
 interface ApiError {
@@ -54,6 +54,11 @@ export function useAuth() {
     authError.value = '';
 
     try {
+      // Awaited: fast form fills must not race the CSRF-cookie priming.
+      if (import.meta.env.VITE_API_URL) {
+        await primeCsrfCookie(new URL(import.meta.env.VITE_API_URL).origin).catch(() => undefined);
+      }
+
       const response: LoginResponse = await AuthService.loginAdmin(payload);
       const data = response.data || response;
       const token = data?.token || response.token || '';

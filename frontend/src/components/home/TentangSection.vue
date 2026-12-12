@@ -44,9 +44,9 @@
           <div class="lg:w-1/3">
             <h3 class="text-5xl font-[1000] text-white uppercase italic tracking-tighter leading-tight mb-6">
               Komitmen <br/>
-              <span class="text-gold-text">Mutlak</span> Kami.
+              <span class="text-gold-light">Mutlak</span> Kami.
             </h3>
-            <p class="text-white/70 font-bold text-sm leading-relaxed mb-10">
+            <p class="text-white font-bold text-sm leading-relaxed mb-10">
               Sistem ini dibangun dengan aturan yang ketat untuk menutup semua celah kecurangan. Ini adalah janji kami kepada setiap Anak Banua.
             </p>
           </div>
@@ -54,31 +54,31 @@
           <div class="lg:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-8">
             
             <div class="p-10 bg-white/5 backdrop-blur-md border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-colors duration-300 shadow-xl">
-              <h4 class="text-gold-text text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
+              <h4 class="text-gold-light text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
                 <span class="text-3xl">01.</span> Nihil Intervensi
               </h4>
-              <p class="text-white/80 font-bold text-sm leading-relaxed">
+              <p class="text-white font-bold text-sm leading-relaxed">
                 Penentuan kelayakan dilakukan murni oleh perhitungan parameter kondisi ekonomi. Tidak ada ruang untuk favoritisme atau istilah "orang dalam". Sistem bersikap buta terhadap status sosial Anda.
               </p>
             </div>
 
             <div class="p-10 bg-white/5 backdrop-blur-md border border-white/10 rounded-[2.5rem] hover:bg-white/10 transition-colors duration-300 shadow-xl">
-              <h4 class="text-gold-text text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
+              <h4 class="text-gold-light text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4">
                 <span class="text-3xl">02.</span> Validasi Berlapis
               </h4>
-              <p class="text-white/80 font-bold text-sm leading-relaxed">
+              <p class="text-white font-bold text-sm leading-relaxed">
                 Penggunaan foto *real-time* dan kode unik harian memastikan bahwa data tidak bisa dipalsukan atau diwakilkan. Warga yang benar-benar membutuhkan akan selalu terdeteksi oleh sistem.
               </p>
             </div>
 
-            <div class="md:col-span-2 p-10 bg-gold text-primary-light rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+            <div class="md:col-span-2 p-10 bg-gold text-primary rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
               <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10 group-hover:scale-110 transition-transform duration-700">
                 <span class="text-9xl">⚖️</span>
               </div>
-              <h4 class="text-primary-light text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4 relative z-10">
+              <h4 class="text-primary text-2xl font-black uppercase tracking-tight mb-4 flex items-center gap-4 relative z-10">
                 <span class="text-3xl">03.</span> Transparansi Alasan
               </h4>
-              <p class="text-primary-light/90 font-bold text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
+              <p class="text-primary font-bold text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
                 SABANA tidak pernah menolak pengajuan tanpa alasan. Setiap warga berhak mengetahui persis parameter mana yang membuat pengajuan mereka disetujui atau ditunda. Keterbukaan adalah hak Anda.
               </p>
             </div>

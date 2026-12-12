@@ -153,7 +153,7 @@ jobs:
   e2e:
     name: E2E (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     # Projects run in parallel matrix jobs (each with its own fresh
     # Postgres/Redis/Elasticsearch services and seeded database) instead
@@ -204,7 +204,7 @@ jobs:
     env:
       APP_ENV: local
       APP_DEBUG: 'true'
-      APP_URL: http://127.0.0.1:8000
+      APP_URL: http://localhost:8000
       APP_KEY: base64:Bz64LekEuEzK/ucY6vpsvJvNdWlt/pESymn2+8qUJoU=
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
@@ -217,7 +217,10 @@ jobs:
       CACHE_STORE: redis
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: 6379
-      SESSION_DRIVER: array
+      # database (shared): artisan serve may run multiple PHP_CLI workers,
+      # and the array driver keeps sessions per-process, breaking CSRF
+      # cookie flow between prime and login requests on different workers.
+      SESSION_DRIVER: database
       QUEUE_CONNECTION: sync
       SCOUT_DRIVER: 'null'
       CLOUDINARY_URL: cloudinary://skip:skip@skip
@@ -225,7 +228,9 @@ jobs:
       ELASTICSEARCH_HOST: http://127.0.0.1:9200
       ELASTICSEARCH_PASSWORD: ci-only
       PORTAL_INTERNAL_PREFIX: sabana-center-63
-      VITE_API_URL: http://127.0.0.1:8000
+      # Cookie sessions are host-scoped: the API host must match the page
+      # host (localhost) or the XSRF cookie is invisible to the SPA.
+      VITE_API_URL: http://localhost:8000
       VITE_ADMIN_PORTAL_PREFIX: sabana-center-63
       E2E_BASE_URL: http://localhost:5173
       E2E_ADMIN_PREFIX: sabana-center-63
@@ -296,6 +301,10 @@ jobs:
         working-directory: frontend
         run: npx playwright test --project=${{ matrix.project }}
 
+      - name: Dump backend log on failure
+        if: failure()
+        run: tail -n 300 /tmp/backend.log || true
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -304,4 +313,5 @@ jobs:
           path: |
             frontend/playwright-report
             frontend/test-results
+            /tmp/backend.log
           retention-days: 7

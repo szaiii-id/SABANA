@@ -6,7 +6,9 @@ test.describe('Citizen authentication', () => {
     await loginAsCitizen(page)
 
     await expect(page).toHaveURL(/\/dashboard$/)
-    expect(await page.evaluate(() => localStorage.getItem('sabana_token'))).toBeTruthy()
+    // HttpOnly cookie session: JS sees only the presence flag, never a token.
+    expect(await page.evaluate(() => localStorage.getItem('sabana_session'))).toBeTruthy()
+    expect(await page.evaluate(() => localStorage.getItem('sabana_token'))).toBeNull()
   })
 
   test('kredensial salah menampilkan pesan kesalahan', async ({ page }) => {

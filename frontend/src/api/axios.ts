@@ -3,7 +3,7 @@ import axios, {
   type AxiosError,
   type AxiosResponse,
 } from 'axios';
-import { session } from '../lib/session';
+import { primeCsrfCookie, session } from '../lib/session';
 
 // ===== CONSTANTS =====
 const GENERIC_ERROR_MESSAGES: Record<number, string> = {
@@ -29,8 +29,11 @@ interface NetworkError extends Error {
 }
 
 // ===== CREATE AXIOS INSTANCE =====
+const citizenApiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1/';
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1/',
+  baseURL: citizenApiBase,
+  // HttpOnly cookie session (Sanctum stateful); no JS-readable bearer token.
+  withCredentials: true,
   headers: {
     'Accept': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -38,13 +41,17 @@ const api = axios.create({
   timeout: 30000,
 });
 
+// Prime the CSRF cookie once so mutating requests carry X-XSRF-TOKEN.
+void primeCsrfCookie(new URL(citizenApiBase).origin).catch(() => undefined);
+
 // ===== REQUEST INTERCEPTOR =====
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-    const token = session.getCitizenToken();
-
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Attach the CSRF token explicitly: relying on axios' built-in XSRF
+    // handling proved unreliable for cross-origin credentialed requests.
+    const xsrf = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/)?.[1];
+    if (xsrf && config.headers && !config.headers['X-XSRF-TOKEN']) {
+      config.headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
     }
 
     if (config.data instanceof FormData && config.headers) {

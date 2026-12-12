@@ -20,7 +20,7 @@
           <h3 class="text-xs font-black text-[#E65100] uppercase tracking-widest mb-1">Peringatan Keamanan</h3>
           <p class="text-xs font-semibold text-[#BF360C] leading-relaxed">{{ sessionAlert }}</p>
         </div>
-        <button @click="sessionAlert = ''" class="text-[#FF8F00] hover:text-[#E65100] transition-colors p-1 rounded-full hover:bg-[#FF8F00]/10">
+        <button @click="sessionAlert = ''" aria-label="Tutup peringatan" class="text-[#FF8F00] hover:text-[#E65100] transition-colors p-1 rounded-full hover:bg-[#FF8F00]/10">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -129,8 +129,9 @@
                 : 'border-sand bg-white focus:border-gold focus:ring-4 focus:ring-gold-text/10 hover:border-gold'
             ]"
           />
-          <button 
+          <button
             type="button"
+            :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
             @click="showPassword = !showPassword"
             :disabled="isRateLimited"
             class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] hover:text-sage transition-colors disabled:cursor-not-allowed"

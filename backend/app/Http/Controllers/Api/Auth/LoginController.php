@@ -10,6 +10,7 @@ use App\Http\Resources\CitizenResource;
 use App\Models\ActivityLog;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -36,6 +37,12 @@ final class LoginController extends Controller
 
             // Simpan citizen asli untuk ActivityLog (sebelum di-wrap Resource)
             $citizen = $results['citizen'];
+
+            // Establish the HttpOnly cookie session for SPA origins. The
+            // bearer token is still returned for non-browser clients.
+            if ($request->hasSession()) {
+                Auth::guard('citizen-web')->login($citizen);
+            }
 
             // Wrap dengan Resource untuk response
             $results['citizen'] = new CitizenResource($citizen);

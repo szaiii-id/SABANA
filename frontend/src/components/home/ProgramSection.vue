@@ -30,7 +30,7 @@
               <component :is="item.icon" class="w-8 h-8 text-white" aria-hidden="true" />
             </div>
             <div class="px-3 py-1 bg-gray-100 border border-gray-200 rounded-full">
-              <span class="text-xs font-black text-gray-500 uppercase tracking-widest">{{ item.badge }}</span>
+              <span class="text-xs font-black text-gray-700 uppercase tracking-widest">{{ item.badge }}</span>
             </div>
           </div>
 
@@ -46,7 +46,7 @@
           </ul>
 
           <div class="pt-6 border-t border-gray-100 relative z-10 mt-auto">
-            <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Parameter Validasi Sistem:</p>
+            <p class="text-xs font-black text-gray-600 uppercase tracking-widest mb-2">Parameter Validasi Sistem:</p>
             <div class="flex flex-wrap gap-2">
               <span v-for="param in item.parameters" :key="param" class="px-2.5 py-1 bg-primary-light/5 text-primary-light text-xs font-bold rounded-md border border-primary-light/10">
                 {{ param }}

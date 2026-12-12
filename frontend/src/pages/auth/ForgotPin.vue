@@ -3,7 +3,7 @@
     
     <!-- Header -->
     <header class="text-center mb-10">
-      <router-link :to="{ name: 'login' }" class="inline-block mb-4 transform hover:scale-105 transition-transform focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 rounded" aria-label="Kembali ke halaman utama">
+      <router-link :to="{ name: 'login' }" class="inline-block mb-4 transform hover:scale-105 transition-transform focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 rounded" aria-label="SABANA — Kembali ke halaman utama">
         <span class="text-3xl font-[1000] italic tracking-tighter text-primary-light">SABANA</span>
       </router-link>
       <h1 id="forgot-pin-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">Lupa PIN</h1>
@@ -80,7 +80,7 @@
     <footer class="mt-8 text-center pt-6 border-t border-gray-100">
       <router-link 
         :to="{ name: 'login' }" 
-        class="text-xs font-bold text-gray-400 hover:text-gold-text uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-600 hover:text-gold-text uppercase tracking-widest transition-colors focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Login
       </router-link>

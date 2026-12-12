@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // SPA cookie sessions (HttpOnly) for stateful origins; stateless
+        // bearer-token requests are unaffected.
+        $middleware->statefulApi();
+
         $middleware->appendToGroup('api', NormalizeApiEnvelope::class);
 
         $middleware->alias([

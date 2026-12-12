@@ -3,7 +3,7 @@
     
     <!-- Header -->
     <header class="text-center mb-10">
-      <router-link to="/" class="inline-block mb-4" aria-label="Kembali ke halaman utama">
+      <router-link to="/" class="inline-block mb-4" aria-label="SABANA — Kembali ke halaman utama">
         <span class="text-3xl font-black italic tracking-tighter text-primary-light">SABANA</span>
       </router-link>
       <h1 id="form-heading" class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-2">
@@ -192,7 +192,7 @@
       <button 
         type="button"
         @click="goBackToVerify"
-        class="text-xs font-bold text-gray-400 hover:text-gold-text transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
+        class="text-xs font-bold text-gray-600 hover:text-gold-text transition-colors uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-gold-text focus-visible:ring-offset-2 rounded"
       >
         Kembali ke Verifikasi
       </button>

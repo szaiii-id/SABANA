@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Throwable;
 
 final class LogoutController extends Controller
@@ -37,6 +38,10 @@ final class LogoutController extends Controller
                 'logout',
                 'Logout',
             );
+
+            if ($request->hasSession()) {
+                Auth::guard('citizen-web')->logout();
+            }
 
             // Revoke current token
             $this->authService->logout($user);

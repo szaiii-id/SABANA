@@ -65,7 +65,7 @@
         </div>
         <button
           @click="handleDismissAlert"
-          class="text-gray-400 hover:text-gray-600 transition-colors p-1 focus:outline-none focus:ring-2 focus:ring-gray-400 rounded-lg"
+          class="text-gray-600 hover:text-gray-600 transition-colors p-1 focus:outline-none focus:ring-2 focus:ring-gray-400 rounded-lg"
           aria-label="Tutup notifikasi"
         >
           <svg
@@ -97,7 +97,7 @@
       <h1 class="text-2xl font-[1000] text-gray-800 uppercase tracking-tight mb-1">
         Selamat Datang
       </h1>
-      <p class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] leading-relaxed italic">
+      <p class="text-xs font-black text-gray-600 uppercase tracking-[0.2em] leading-relaxed italic">
         Sarana Bantuan Anak Banua
       </p>
     </header>
@@ -146,7 +146,7 @@
           for="nik-input"
           :class="[
             'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all pointer-events-none',
-            'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400',
+            'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-600',
             'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-2',
             'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-2',
             v$.nik.$error ? 'text-red-500' : 'text-primary-light',
@@ -188,7 +188,7 @@
           for="pin-input"
           :class="[
             'absolute left-5 top-4 text-xs font-black uppercase tracking-widest transition-all pointer-events-none',
-            'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400',
+            'peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-600',
             'peer-focus:-top-2.5 peer-focus:text-xs peer-focus:bg-white peer-focus:px-2',
             'peer-valid:-top-2.5 peer-valid:text-xs peer-valid:bg-white peer-valid:px-2',
             v$.pin.$error ? 'text-red-500' : 'text-gold-text',
@@ -226,7 +226,7 @@
           </svg>
           <label
             for="remember-nik"
-            class="ml-3 text-xs font-black text-gray-400 uppercase tracking-widest cursor-pointer hover:text-primary-light transition-colors"
+            class="ml-3 text-xs font-black text-gray-600 uppercase tracking-widest cursor-pointer hover:text-primary-light transition-colors"
           >
             Ingat NIK Saya
           </label>
@@ -234,7 +234,7 @@
 
         <router-link
           :to="{ name: 'forgot-pin' }"
-          class="text-xs font-black text-gray-400 hover:text-gold-text uppercase tracking-widest transition-colors focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-2 py-1"
+          class="text-xs font-black text-gray-600 hover:text-gold-text uppercase tracking-widest transition-colors focus:outline-none focus:ring-2 focus:ring-gold-text rounded-md px-2 py-1"
         >
           Lupa PIN?
         </router-link>
@@ -279,7 +279,7 @@
     </form>
 
     <footer class="mt-10 text-center pt-8 border-t border-gray-100">
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-[0.15em]">
+      <p class="text-xs font-bold text-gray-600 uppercase tracking-[0.15em]">
         Belum memiliki akun warga?
         <router-link
           :to="{ name: 'register' }"

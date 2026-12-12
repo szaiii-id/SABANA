@@ -133,7 +133,7 @@ describe('useAuth Composable', () => {
       expect(authError.value).toBe('');
     });
 
-    it('submitLogin: sukses login, token tersimpan di localStorage', async () => {
+    it('submitLogin: sukses login, flag sesi tersimpan (bukan token)', async () => {
       vi.mocked(AuthService.loginUser).mockResolvedValue(validData.loginResponse());
       const { submitLogin } = useAuth();
 
@@ -141,19 +141,20 @@ describe('useAuth Composable', () => {
 
       expect(result.success).toBe(true);
       expect(result.require_pin_change).toBe(false);
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_token', 'jwt-token-abc-xyz-secure');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_session', '1');
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith('sabana_token', expect.anything());
     });
 
-    it('isAuthenticated: return true saat token tersimpan', () => {
-      localStorageMock.setItem('sabana_token', 'existing-token');
+    it('isAuthenticated: return true saat flag sesi tersimpan', () => {
+      localStorageMock.setItem('sabana_session', '1');
       const { isAuthenticated } = useAuth();
       expect(isAuthenticated()).toBe(true);
     });
 
-    it('getStoredToken: mengembalikan token yang tersimpan', () => {
-      localStorageMock.setItem('sabana_token', 'my-secret-token');
+    it('getStoredToken: mengembalikan penanda sesi (bukan token asli)', () => {
+      localStorageMock.setItem('sabana_session', '1');
       const { getStoredToken } = useAuth();
-      expect(getStoredToken()).toBe('my-secret-token');
+      expect(getStoredToken()).toBe('1');
     });
 
     it('handleLogout: menghapus token, redirect ke home', async () => {
@@ -331,7 +332,7 @@ describe('useAuth Composable', () => {
       const { submitLogin } = useAuth();
       await submitLogin(validLoginPayload());
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_token', 'new-token-456');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_session', '1');
     });
   });
 
@@ -371,9 +372,10 @@ describe('useAuth Composable', () => {
       const { submitLogin } = useAuth();
       await submitLogin(validLoginPayload());
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_token', 'jwt-token-abc-xyz-secure');
-      // Pastikan tidak ada data citizen yang bocor
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('sabana_session', '1');
+      // Pastikan tidak ada data citizen yang bocor — juga tidak ada token
       const allCalls = localStorageMock.setItem.mock.calls.flat() as string[];
+      expect(allCalls.join(' ')).not.toContain('jwt-token-abc-xyz-secure');
       expect(allCalls.join(' ')).not.toContain('John Doe');
       expect(allCalls.join(' ')).not.toContain('6281234567890');
     });

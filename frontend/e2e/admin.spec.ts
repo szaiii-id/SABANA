@@ -5,7 +5,9 @@ test.describe('Admin portal', () => {
   test('admin bisa login dan melihat dashboard', async ({ page }) => {
     await loginAsAdmin(page)
 
-    expect(await page.evaluate(() => localStorage.getItem('admin_token'))).toBeTruthy()
+    // HttpOnly cookie session: JS sees only the presence flag, never a token.
+    expect(await page.evaluate(() => localStorage.getItem('admin_session'))).toBeTruthy()
+    expect(await page.evaluate(() => localStorage.getItem('admin_token'))).toBeNull()
     await expect(page.getByRole('heading', { name: /selamat datang/i })).toBeVisible()
   })
 
