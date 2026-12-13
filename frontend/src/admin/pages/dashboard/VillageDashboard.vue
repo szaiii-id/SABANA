@@ -47,7 +47,7 @@ watch(() => [props.villageId, props.districtId], fetchData)
   <div class="p-6 max-w-7xl mx-auto">
     
     <div class="mb-8">
-      <h2 class="text-3xl font-black text-primary tracking-tight">Dashboard Desa</h2>
+      <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Dashboard Desa</h2>
       <p class="text-sage mt-1">Ringkasan data warga dan pengajuan di desa Anda</p>
     </div>
 

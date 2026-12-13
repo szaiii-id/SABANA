@@ -16,7 +16,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
           </svg>
         </div>
-        <h2 class="text-3xl font-black text-[#081c15] tracking-tight mb-2">Verifikasi OTP</h2>
+        <h2 class="text-2xl font-black text-[#081c15] tracking-tight mb-2 lg:text-3xl">Verifikasi OTP</h2>
         <p class="text-gray-500 text-sm leading-relaxed font-medium">
           Masukkan 6 digit kode yang dikirim ke WhatsApp<br>
           <span class="font-black text-gold-text text-lg mt-1 block tracking-widest">{{ maskedWaNumber }}</span>
@@ -53,7 +53,7 @@
               type="text"
               inputmode="numeric"
               maxlength="1"
-              class="w-12 h-14 sm:w-16 sm:h-20 text-center text-3xl font-black text-[#081c15] bg-white/60 border-2 border-gray-200/60 rounded-2xl focus:bg-white focus:border-primary-light focus:ring-4 focus:ring-primary-light/15 focus:outline-none transition-all duration-300 shadow-sm"
+              class="w-11 h-12 sm:w-16 sm:h-20 text-center text-2xl font-black text-[#081c15] bg-white/60 border-2 border-gray-200/60 rounded-2xl focus:bg-white focus:border-primary-light focus:ring-4 focus:ring-primary-light/15 focus:outline-none transition-all duration-300 shadow-sm"
               :class="{'border-red-300 focus:border-red-500 focus:ring-red-500/15 bg-red-50/50': safeError}"
               @input="handleOtpInput(index, $event)"
               @keydown="handleOtpKeydown(index, $event)"

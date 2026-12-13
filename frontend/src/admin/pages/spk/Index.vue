@@ -4,7 +4,7 @@
     
     <!-- Header -->
     <div class="mb-8">
-      <h2 class="text-3xl font-black text-primary tracking-tight">SPK - Sistem Pendukung Keputusan</h2>
+      <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">SPK - Sistem Pendukung Keputusan</h2>
       <p class="text-sage font-medium mt-1 text-sm">Metode Simple Additive Weighting (SMART) - Pilih program untuk melihat perhitungan</p>
     </div>
 

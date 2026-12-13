@@ -3,7 +3,7 @@
     
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h2 class="text-3xl font-black text-primary tracking-tight">Manajemen Akun</h2>
+        <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Manajemen Akun</h2>
         <p class="text-sage font-medium mt-1 text-sm">Kelola akses pegawai dan hierarki wilayah SABANA Center.</p>
       </div>
       <button @click="openAddModal" class="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-light text-white font-bold rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300">

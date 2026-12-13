@@ -41,10 +41,10 @@
       
       <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-20 gap-8">
         <div class="max-w-3xl">
-          <h2 class="text-5xl sm:text-6xl md:text-8xl font-[1000] text-primary-light uppercase italic tracking-tighter leading-[0.9] mb-6">
+          <h2 class="text-4xl sm:text-6xl md:text-8xl font-[1000] text-primary-light uppercase italic tracking-tighter leading-[0.9] mb-6">
             Layanan <br/> <span class="text-gold-text">Aspirasi</span>
           </h2>
-          <p class="text-gray-700 font-bold text-xl leading-relaxed">
+          <p class="text-base font-medium leading-relaxed text-gray-700 sm:text-lg">
             Tim SABANA siap mendengarkan setiap masukan Anda untuk pengembangan layanan bantuan yang lebih baik bagi seluruh Anak Banua.
           </p>
         </div>
@@ -55,28 +55,28 @@
         
         <div class="lg:col-span-5 space-y-6 flex flex-col">
           <a href="https://wa.me/6287749445356?text=Halo%20Admin%20SABANA" target="_blank" 
-             class="group flex-1 flex items-center p-10 rounded-[3.5rem] bg-primary-light text-white shadow-2xl shadow-primary-light/20 hover:-translate-y-2 transition-all duration-500">
-            <div class="w-16 h-16 shrink-0 bg-white/10 rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-transform duration-500">
+             class="group flex flex-1 items-center rounded-3xl bg-primary-light p-5 text-white shadow-2xl shadow-primary-light/20 transition-all duration-500 hover:-translate-y-2 sm:rounded-[3.5rem] sm:p-10">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 transition-transform duration-500 group-hover:rotate-6 sm:h-16 sm:w-16">
               <ChatBubbleLeftEllipsisIcon class="w-8 h-8" aria-hidden="true" />
             </div>
-            <div class="ml-8">
-              <p class="text-2xl font-[1000] italic leading-none">WhatsApp</p>
+            <div class="ml-4 sm:ml-8">
+              <p class="text-xl font-[1000] italic leading-none sm:text-2xl">WhatsApp</p>
               <p class="text-xs font-bold mt-2 uppercase tracking-widest">Klik untuk Chat Langsung</p>
             </div>
           </a>
 
-          <div class="flex-1 p-10 rounded-[3.5rem] bg-white/40 backdrop-blur-xl border border-white/80 shadow-xl flex items-center">
-            <div class="w-16 h-16 shrink-0 bg-gold/10 text-gold-text rounded-2xl flex items-center justify-center">
+          <div class="flex flex-1 items-center rounded-3xl border border-white/80 bg-white/40 p-5 shadow-xl backdrop-blur-xl sm:rounded-[3.5rem] sm:p-10">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold/10 text-gold-text sm:h-16 sm:w-16">
               <EnvelopeIcon class="w-8 h-8" aria-hidden="true" />
             </div>
-            <div class="ml-8">
-              <p class="text-xl font-black text-gray-800 break-all leading-none">sabana63.id@gmail.com</p>
+            <div class="ml-4 sm:ml-8">
+              <p class="break-all text-base font-black leading-snug text-gray-800 sm:text-xl sm:leading-none">sabana63.id@gmail.com</p>
               <p class="text-xs font-bold text-gold-text mt-2 uppercase tracking-widest">Korespondensi Resmi</p>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white/60 backdrop-blur-2xl p-10 md:p-14 rounded-[4rem] border border-white/80 shadow-2xl relative">
+        <div class="relative rounded-3xl border border-white/80 bg-white/60 p-5 shadow-2xl backdrop-blur-2xl sm:p-10 md:p-14 lg:col-span-7 lg:rounded-[4rem]">
           <form @submit.prevent="onSubmit" class="space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
               

@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h2 class="text-3xl font-black text-primary tracking-tight">Pendaftaran Warga</h2>
+        <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Pendaftaran Warga</h2>
         <p class="text-sage font-medium mt-1 text-sm">
           Daftarkan warga ke sistem SABANA untuk mendapatkan akses atau langsung diajukan bantuan.
         </p>
