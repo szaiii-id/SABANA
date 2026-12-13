@@ -76,7 +76,7 @@
           </div>
         </div>
 
-        <div class="relative rounded-3xl border border-white/80 bg-white/60 p-5 shadow-2xl backdrop-blur-2xl sm:p-10 md:p-14 lg:rounded-[4rem]">
+        <div class="relative rounded-3xl border border-white/80 bg-white/60 p-5 shadow-2xl backdrop-blur-2xl sm:p-10 md:p-14 lg:col-span-7 lg:rounded-[4rem]">
           <form @submit.prevent="onSubmit" class="space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
               
