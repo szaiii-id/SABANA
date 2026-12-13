@@ -2,7 +2,7 @@
   <div class="flex flex-col h-full px-4 md:px-6 py-6">
     <!-- Welcome Section -->
     <div class="mb-8">
-      <h2 class="text-balance text-3xl font-black text-primary tracking-tight lg:text-4xl">Selamat Datang, {{ adminFirstName }}</h2>
+      <h2 class="text-balance text-2xl font-black text-primary tracking-tight lg:text-4xl">Selamat Datang, {{ adminFirstName }}</h2>
       <p class="text-sage font-medium mt-2 text-lg">Pusat kendali operasi penyaluran bantuan sosial SABANA Center.</p>
     </div>
 
@@ -146,23 +146,23 @@
 
     <!-- TAB: Ringkasan -->
     <div v-if="activeTab === 'summary'">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="mb-6 grid grid-cols-3 gap-2 sm:gap-6 lg:mb-10">
         <div class="bg-gradient-to-br from-primary to-primary-light rounded-3xl p-4 sm:p-7 text-white shadow-xl shadow-primary/15 relative overflow-hidden group hover:shadow-2xl hover:shadow-primary/25 transition-all duration-300 hover:scale-[1.02]">
           <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
           <div class="relative z-10">
             <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Antrean Verifikasi</p>
-            <h3 class="text-3xl font-black tabular-nums lg:text-5xl tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
+            <h3 class="text-2xl font-black tabular-nums lg:text-5xl tracking-tight">{{ summaryStats.pendingSubmissions }}</h3>
             <p class="text-white/60 text-xs mt-2 font-medium">Menunggu diproses</p>
           </div>
         </div>
         <div class="bg-white border-2 border-sand rounded-3xl p-4 sm:p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Program Aktif</p>
-          <h3 class="text-3xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
+          <h3 class="text-2xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.activePrograms }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Program berjalan</p>
         </div>
         <div class="bg-white border-2 border-sand rounded-3xl p-4 sm:p-7 shadow-sm hover:shadow-xl hover:border-gold transition-all duration-300 group hover:scale-[1.02]">
           <p class="text-gold-text font-bold text-xs uppercase tracking-widest mb-2">Total Pengajuan</p>
-          <h3 class="text-3xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
+          <h3 class="text-2xl font-black tabular-nums lg:text-5xl text-primary tracking-tight">{{ summaryStats.totalSubmissions }}</h3>
           <p class="text-sage text-xs mt-2 font-medium">Semua pengajuan</p>
         </div>
       </div>
@@ -184,17 +184,17 @@
     </div>
 
     <!-- Security Info -->
-    <div class="bg-gradient-to-r from-primary/5 to-gold/5 border border-sand rounded-3xl p-4 sm:p-7 mt-auto">
-      <div class="flex items-start gap-5">
-        <div class="bg-white p-3 rounded-2xl shadow-md">
-          <svg class="w-7 h-7 text-gold-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div class="mt-auto rounded-3xl border border-sand bg-gradient-to-r from-primary/5 to-gold/5 px-4 py-3 sm:p-7">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="shrink-0 rounded-2xl bg-white p-2 shadow-md sm:p-3">
+          <svg class="h-5 w-5 text-gold-text sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <div>
-          <h4 class="font-bold text-primary text-lg">Keamanan Sesi Aktif</h4>
-          <p class="text-sm text-sage mt-1 leading-relaxed">
-            Sistem Auto-Lock SABANA sedang memantau aktivitas Anda. Sesi akan ditutup otomatis jika tidak ada aktivitas selama <span class="font-bold text-gold-text">30 menit</span>.
+        <div class="min-w-0">
+          <h4 class="text-base font-bold text-primary sm:text-lg">Keamanan Sesi Aktif</h4>
+          <p class="mt-0.5 text-xs leading-relaxed text-sage sm:text-sm">
+            Sesi ditutup otomatis setelah <span class="font-bold text-gold-text">30 menit</span> tidak ada aktivitas.
           </p>
         </div>
       </div>
@@ -254,9 +254,9 @@ const DISMISS_KEY = 'sabana_dismissed_warnings';
 const activeTab = ref('summary');
 const tabs = [
   { id: 'summary', label: 'Ringkasan' },
-  { id: 'regency', label: 'Per Kabupaten' },
-  { id: 'district', label: 'Per Kecamatan' },
-  { id: 'village', label: 'Per Desa' },
+  { id: 'regency', label: 'Kabupaten' },
+  { id: 'district', label: 'Kecamatan' },
+  { id: 'village', label: 'Desa' },
 ];
 const quotaWarnings = ref<QuotaWarning[]>([]);
 const anomalyAlerts = ref<AnomalyAlert[]>([]);

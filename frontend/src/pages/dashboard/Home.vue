@@ -57,7 +57,7 @@ onMounted(async () => {
                   <div class="text-xs font-black text-gray-600 uppercase tracking-[0.3em]">Status Pengajuan</div>
                 </div>
                 <!-- PERBAIKAN: Gunakan !isLoading.value untuk unwrap ref -->
-                <div v-if="!isLoading" :class="[hasSubmissions ? 'bg-green-500' : 'bg-amber-400']" class="h-3 w-3 rounded-full animate-pulse shadow-lg"></div>
+                <div v-if="!isLoading" :class="[hasSubmissions ? 'bg-green-500' : 'bg-amber-400']" class="h-3 w-3 rounded-full shadow-lg"></div>
               </div>
 
               <!-- PERBAIKAN: Gunakan isLoading.value -->
@@ -68,7 +68,7 @@ onMounted(async () => {
 
               <!-- PERBAIKAN: Gunakan hasSubmissions (computed) -->
               <div v-else-if="hasSubmissions" class="animate-fade-in">
-                <h4 class="text-balance text-3xl sm:text-4xl md:text-6xl font-[1000] text-gray-900 tracking-tight leading-[1.15] mb-6 lg:mb-10">
+                <h4 class="text-balance text-2xl sm:text-4xl md:text-6xl font-[1000] text-gray-900 tracking-tight leading-[1.15] mb-6 lg:mb-10">
                   Terdapat 
                   <span class="text-primary-light mx-1">{{ submissionCount }} Berkas</span> 
                   <br/>
@@ -82,7 +82,7 @@ onMounted(async () => {
               </div>
 
               <div v-else class="animate-fade-in">
-                <h3 class="text-balance text-3xl sm:text-4xl md:text-6xl font-[1000] text-gray-500 tracking-tight leading-[1.1] mb-6 lg:mb-12">
+                <h3 class="text-balance text-2xl sm:text-4xl md:text-6xl font-[1000] text-gray-500 tracking-tight leading-[1.1] mb-6 lg:mb-12">
                   Belum ada riwayat pengajuan <span class="text-primary-light">yang tersedia.</span>
                 </h3>
               </div>

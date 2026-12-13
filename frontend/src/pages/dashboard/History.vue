@@ -34,7 +34,7 @@
       <header class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
         <div class="space-y-1">
           <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Sistem Informasi Bantuan</p>
-          <h1 class="text-3xl font-black tracking-tighter leading-none">Riwayat Pendaftaran</h1>
+          <h1 class="text-2xl font-black tracking-tighter leading-none lg:text-3xl">Riwayat Pendaftaran</h1>
         </div>
         <div class="flex items-center justify-between gap-4 self-start rounded-2xl border border-sand-soft bg-white px-4 py-2.5 shadow-sm sm:justify-start">
           <div>
@@ -75,12 +75,12 @@
               <div class="min-w-0">
                 <div class="mb-1 flex flex-wrap items-center gap-2">
                   <span v-if="item.current_status === 'evaluation_pending'"
-                    class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-black uppercase tracking-wider animate-pulse">
+                    class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-black uppercase tracking-wider">
                     Evaluasi
                   </span>
-                  <span v-if="item.current_status === 'needs_revision'" 
+                  <span v-if="item.current_status === 'needs_revision'"
                     class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-black uppercase tracking-wider">
-                    Revisi
+                    Perlu Revisi
                   </span>
                   <span v-if="item.current_status === 'completed'"
                     class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-black uppercase tracking-wider">
@@ -148,7 +148,7 @@
           </div>
 
           <!-- ===== TIMELINE BAR ===== -->
-          <div class="px-5 md:px-6 pb-4">
+          <div v-if="(item.timeline?.length || 0) > 1" class="px-5 pb-4 md:px-6">
             <div class="flex items-center gap-1 overflow-x-auto py-2">
               <template v-for="(step, index) in item.timeline || []" :key="step.id || index">
                 <div 

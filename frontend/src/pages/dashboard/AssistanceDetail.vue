@@ -14,7 +14,7 @@
             <div class="w-2 h-2 rounded-full" :class="statusDot(submission.status)"></div>
             <p class="text-primary-light font-black text-xs uppercase tracking-[0.4em]">Detail Pengajuan</p>
           </div>
-          <h1 class="text-3xl font-black tracking-tighter leading-tight mb-2">{{ submission.program?.name || submission.program?.title }}</h1>
+          <h1 class="text-2xl font-black tracking-tighter leading-tight mb-2 lg:text-3xl">{{ submission.program?.name || submission.program?.title }}</h1>
           <div class="flex items-center gap-3">
             <span class="font-mono text-xs font-bold text-brown tracking-[0.2em] bg-[#FDF8F5] px-4 py-1 rounded-full border border-sand-soft">{{ submission.registration_number }}</span>
             <span class="text-xs text-brown">·</span>

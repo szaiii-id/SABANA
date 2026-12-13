@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full">
     <div class="mb-8">
-      <h2 class="text-3xl font-black text-primary tracking-tight">Profil Saya</h2>
+      <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Profil Saya</h2>
       <p class="text-sage font-medium mt-1 text-sm">Kelola informasi akun dan keamanan Anda.</p>
     </div>
 

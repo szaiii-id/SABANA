@@ -11,26 +11,14 @@
 
       <!-- Top Row: Logo + Navbar -->
       <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-3 flex-shrink-0">
-        <div class="grid grid-cols-[44px_1fr_44px] items-center lg:flex lg:justify-center">
-        <router-link :to="{ name: 'admin.dashboard' }" class="order-2 flex items-center justify-center justify-self-center lg:order-none">
+        <div class="flex items-center justify-center">
+        <router-link :to="{ name: 'admin.dashboard' }" class="flex items-center justify-center">
           <div class="text-center leading-none">
             <h1 class="text-3xl font-black italic tracking-tight text-primary">SABANA</h1>
             <span class="block text-xs font-bold not-italic tracking-[0.2em] text-gold-text mt-1 uppercase">Center</span>
             <div class="mt-2 w-10 h-1 bg-gradient-to-r from-primary to-gold rounded-full mx-auto"></div>
           </div>
         </router-link>
-        <button
-          type="button"
-          class="order-1 justify-self-start lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary"
-          :aria-expanded="sidebarOpen"
-          aria-label="Buka atau tutup menu navigasi"
-          @click="toggleSidebar"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <span class="order-3 w-11 justify-self-end lg:hidden" aria-hidden="true" />
         </div>
         <AdminNavbar :loading="isSubmitting" @logout="isLogoutModalOpen = true" />
       </div>

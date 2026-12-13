@@ -40,9 +40,6 @@
 
         <div class="lg:col-span-5 relative hidden md:block h-[500px]">
           
-          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border-2 border-dashed border-primary-light/20 rounded-full animate-[spin_60s_linear_infinite] -z-10"></div>
-          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-gold/30 rounded-full animate-[spin_40s_linear_infinite_reverse] -z-10"></div>
-
         </div>
 
       </div>

@@ -2,7 +2,7 @@
   <div class="flex flex-col space-y-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-black text-primary tracking-tight">Manajemen Program</h1>
+        <h1 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Manajemen Program</h1>
         <p class="text-sage font-medium mt-1 text-sm">Kelola program bantuan sosial SABANA Center.</p>
       </div>
       <button 

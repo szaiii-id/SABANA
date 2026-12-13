@@ -58,7 +58,7 @@ function formatRupiah(value: number): string {
   <div class="p-6 max-w-7xl mx-auto">
     
     <div class="mb-8">
-      <h2 class="text-3xl font-black text-primary tracking-tight">Dashboard Kecamatan</h2>
+      <h2 class="text-2xl font-black text-primary tracking-tight lg:text-3xl">Dashboard Kecamatan</h2>
       <p class="text-sage mt-1">Ringkasan penyaluran bantuan sosial di wilayah Anda</p>
     </div>
 

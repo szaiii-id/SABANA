@@ -8,22 +8,12 @@
 
     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] grid-rows-[auto_1fr] min-h-screen p-4 pb-24 md:p-6 md:pb-24 lg:pb-6 gap-x-6 gap-y-4">
       
-      <div class="grid grid-cols-[44px_1fr_44px] items-center py-2 lg:flex lg:justify-center">
-        <router-link to="/dashboard" class="order-2 justify-self-center text-3xl font-[1000] italic tracking-tighter text-primary-light text-center lg:order-none">
+      <!-- Mobile: logo only. Drawer dibuka dari bottom navigation ("Lainnya"),
+           jadi hamburger pojok lama dihapus agar tidak dobel dan samar. -->
+      <div class="flex items-center justify-center py-2">
+        <router-link to="/dashboard" class="text-3xl font-[1000] italic tracking-tighter text-primary-light text-center">
           SABANA
         </router-link>
-        <button
-          type="button"
-          class="order-1 justify-self-start lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border-2 border-gold text-primary-light"
-          :aria-expanded="sidebarOpen"
-          aria-label="Buka atau tutup menu navigasi"
-          @click="toggleSidebar"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <span class="order-3 w-11 justify-self-end lg:hidden" aria-hidden="true" />
       </div>
 
       <DashboardNavbar 

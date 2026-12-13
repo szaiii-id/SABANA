@@ -51,7 +51,7 @@ function handleDownload(_endpoint: string, reportId: string): void {
     <div class="p-6 max-w-7xl mx-auto">
       
       <div class="mb-8 text-center">
-        <h1 class="flex items-center justify-center gap-2 text-3xl font-bold text-primary tracking-tight"><ChartBarIcon class="h-8 w-8" aria-hidden="true" /> Laporan</h1>
+        <h1 class="flex items-center justify-center gap-2 text-2xl font-bold text-primary tracking-tight lg:text-3xl"><ChartBarIcon class="h-8 w-8" aria-hidden="true" /> Laporan</h1>
         <p class="text-sage mt-2 text-sm">Cetak laporan bantuan sosial dalam format PDF siap arsip</p>
       </div>
 

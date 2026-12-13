@@ -19,7 +19,7 @@
       <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
         <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
       </div>
-      <h2 class="text-3xl font-extrabold mb-2 text-slate-800">{{ isEvaluation ? 'Evaluasi Terkirim!' : 'Perbaikan Berhasil!' }}</h2>
+      <h2 class="text-2xl font-extrabold mb-2 text-slate-800 sm:text-3xl">{{ isEvaluation ? 'Evaluasi Terkirim!' : 'Perbaikan Berhasil!' }}</h2>
       <p class="text-slate-500 mb-8 font-medium">{{ isEvaluation ? 'Data evaluasi Anda telah diterima.' : 'Data Anda telah diperbarui.' }}</p>
       <button @click="$router.push({ name: 'history' })" class="block w-full bg-primary-light hover:bg-primary text-white font-bold py-4 rounded-xl transition-all shadow-lg">
         Kembali ke Riwayat
@@ -40,7 +40,7 @@
         <div class="absolute top-4 right-4 bg-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
           {{ isEvaluation ? 'Mode Evaluasi' : 'Mode Revisi' }}
         </div>
-        <h1 class="text-3xl font-bold mb-1">{{ isEvaluation ? 'Evaluasi 6 Bulan' : 'Perbaiki Pengajuan' }}</h1>
+        <h1 class="text-2xl font-bold mb-1 lg:text-3xl">{{ isEvaluation ? 'Evaluasi 6 Bulan' : 'Perbaiki Pengajuan' }}</h1>
         <p class="text-white/80 text-sm tracking-wide font-medium">
           {{ isEvaluation ? 'Isi ulang data dengan kondisi terbaru' : 'Program:' }} <strong v-if="selectedProgram">{{ selectedProgram.title }}</strong>
         </p>
