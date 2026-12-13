@@ -6,27 +6,27 @@
     <div class="p-6">
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div class="bg-cream rounded-xl p-4 text-center">
-          <p class="text-2xl font-black text-primary">{{ summary.total }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-primary">{{ summary.total }}</p>
           <p class="text-xs font-bold text-sage uppercase mt-1">Total Alternatif</p>
         </div>
         <div class="bg-cream rounded-xl p-4 text-center">
-          <p class="text-2xl font-black text-primary">{{ summary.quota || '-' }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-primary">{{ summary.quota || '-' }}</p>
           <p class="text-xs font-bold text-sage uppercase mt-1">Kuota</p>
         </div>
         <div class="bg-green-50 rounded-xl p-4 text-center border border-green-100">
-          <p class="text-2xl font-black text-green-700">{{ formatScore(summary.highest) }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-green-700">{{ formatScore(summary.highest) }}</p>
           <p class="text-xs font-bold text-green-600 uppercase mt-1">Skor Tertinggi</p>
         </div>
         <div class="bg-red-50 rounded-xl p-4 text-center border border-red-100">
-          <p class="text-2xl font-black text-red-700">{{ formatScore(summary.lowest) }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-red-700">{{ formatScore(summary.lowest) }}</p>
           <p class="text-xs font-bold text-red-600 uppercase mt-1">Skor Terendah</p>
         </div>
         <div class="bg-blue-50 rounded-xl p-4 text-center border border-blue-100">
-          <p class="text-2xl font-black text-blue-700">{{ formatScore(summary.average) }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-blue-700">{{ formatScore(summary.average) }}</p>
           <p class="text-xs font-bold text-blue-600 uppercase mt-1">Rata-rata</p>
         </div>
         <div class="bg-amber-50 rounded-xl p-4 text-center border border-amber-100">
-          <p class="text-2xl font-black text-amber-700">{{ summary.eligible }}</p>
+          <p class="text-xl font-black tabular-nums lg:text-2xl text-amber-700">{{ summary.eligible }}</p>
           <p class="text-xs font-bold text-amber-600 uppercase mt-1">Layak (>=0.50)</p>
         </div>
       </div>

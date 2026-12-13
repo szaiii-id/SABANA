@@ -3,9 +3,26 @@
     <div class="px-6 py-4 bg-cream border-b border-sand">
       <h3 class="text-sm font-black text-primary uppercase tracking-wider">1. Kriteria dan Bobot (Sub Alternatif)</h3>
     </div>
-    <p class="px-4 pt-3 text-xs font-bold text-sage md:hidden">Geser tabel untuk melihat semua kolom.</p>
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[640px] text-left border-collapse">
+    <!-- Mobile: one row card per criterion (table is desktop-only) -->
+    <div class="md:hidden">
+      <ul class="divide-y divide-sand/40">
+        <li v-for="(c, index) in criteria" :key="`m-${c.key}`" class="flex items-center gap-3 px-4 py-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-black text-white">C{{ index + 1 }}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-bold text-primary">{{ c.label }}</span>
+            <span class="mt-0.5 block text-xs text-sage tabular-nums">Bobot {{ c.weight }}% · Ideal {{ formatIdeal(c) }}</span>
+          </span>
+          <span v-if="c.sifat === 'benefit'" class="shrink-0 rounded-full bg-green-100 px-2 py-1 text-xs font-bold uppercase text-green-700">Benefit</span>
+          <span v-else class="shrink-0 rounded-full bg-red-100 px-2 py-1 text-xs font-bold uppercase text-red-700">Cost</span>
+        </li>
+      </ul>
+      <p class="flex items-center justify-between border-t border-sand bg-cream/70 px-4 py-3 text-xs font-black uppercase tracking-wide text-primary">
+        <span>Total bobot</span><span class="tabular-nums">{{ totalWeight }}%</span>
+      </p>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
+      <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-5 py-3">Kode</th>

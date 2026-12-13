@@ -3,10 +3,10 @@
   <Transition name="fade">
     <div v-if="modelValue" class="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="$emit('update:modelValue', false)"></div>
-      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Rincian Skor SMART" class="relative bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-sand">
-        
+      <div ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" aria-label="Rincian Skor SMART" class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border-2 border-sand bg-white shadow-2xl sm:rounded-[3rem]">
+
         <!-- Header -->
-        <div class="sticky top-0 bg-white rounded-t-[3rem] p-8 border-b-2 border-sand flex items-center justify-between z-10">
+        <div class="sticky top-0 z-10 flex items-center justify-between rounded-t-3xl border-b-2 border-sand bg-white p-4 sm:rounded-t-[3rem] sm:p-8">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-cream rounded-2xl flex items-center justify-center text-primary">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
@@ -25,7 +25,7 @@
         </div>
 
         <!-- Content -->
-        <div class="p-8 space-y-6">
+        <div class="space-y-6 p-4 sm:p-8">
           
           <!-- Skor Akhir -->
           <div class="text-center py-6 bg-cream rounded-[2rem]">
@@ -36,10 +36,39 @@
             </div>
           </div>
 
+          <!-- Mobile: one card per criterion (table is desktop-only) -->
+          <ul class="divide-y divide-sand/50 rounded-2xl border border-sand md:hidden">
+            <li v-for="item in breakdown" :key="`m-${item.key}`" class="space-y-2 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <p class="min-w-0 truncate text-sm font-bold text-primary">{{ item.label }}</p>
+                <span :class="item.sifat === 'benefit' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'" class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold uppercase">
+                  {{ item.sifat === 'benefit' ? 'Benefit' : 'Cost' }}
+                </span>
+              </div>
+              <dl class="grid grid-cols-2 gap-1.5 text-xs">
+                <div class="rounded-lg bg-cream px-2.5 py-1.5">
+                  <dt class="font-bold uppercase tracking-wide text-sage">Nilai input</dt>
+                  <dd class="mt-0.5 font-mono font-bold text-primary">{{ item.displayValue }}<span v-if="item.type === 'select'" class="block text-sage">Skor: {{ item.value }}</span></dd>
+                </div>
+                <div class="rounded-lg bg-cream px-2.5 py-1.5">
+                  <dt class="font-bold uppercase tracking-wide text-sage">Nilai ideal</dt>
+                  <dd class="mt-0.5 font-mono font-bold text-primary tabular-nums">{{ formatNumber(item.ideal) }}</dd>
+                </div>
+                <div class="rounded-lg bg-cream px-2.5 py-1.5">
+                  <dt class="font-bold uppercase tracking-wide text-sage">Normalisasi</dt>
+                  <dd class="mt-0.5 font-mono font-bold tabular-nums">{{ formatDecimal(item.normalized) }}</dd>
+                </div>
+                <div class="rounded-lg bg-cream px-2.5 py-1.5">
+                  <dt class="font-bold uppercase tracking-wide text-sage">Bobot · Skor</dt>
+                  <dd class="mt-0.5 font-mono font-bold text-primary tabular-nums">{{ item.weight }}% · {{ formatDecimal(item.score) }}</dd>
+                </div>
+              </dl>
+            </li>
+          </ul>
+
           <!-- Tabel Detail -->
-          <p class="px-1 pt-2 text-xs font-bold text-sage md:hidden">Geser tabel untuk melihat semua kolom.</p>
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[560px] text-left text-xs">
+          <div class="hidden overflow-x-auto md:block">
+            <table class="w-full text-left text-xs">
               <thead>
                 <tr class="text-[#8B7355] uppercase tracking-wider border-b-2 border-sand">
                   <th class="py-3 font-black">Kriteria</th>

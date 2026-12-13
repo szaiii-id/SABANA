@@ -193,7 +193,10 @@ final class E2eSeeder extends Seeder
                 'pin' => Hash::make(self::CITIZEN_PIN),
                 'is_verified' => false,
                 'temporary_pin' => Hash::make('123456'),
-                'temporary_pin_expired_at' => now()->addMinutes(10),
+                // 60 minutes, not 10: the slowest E2E project (webkit) takes
+                // ~19 minutes end-to-end, so a 10-minute OTP expires before
+                // citizen-otp.spec runs. Matches Citizen 11 below.
+                'temporary_pin_expired_at' => now()->addMinutes(60),
             ],
         );
 

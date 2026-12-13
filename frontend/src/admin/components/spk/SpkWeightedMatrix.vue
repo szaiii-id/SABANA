@@ -1,9 +1,32 @@
 <!-- src/admin/components/spk/SpkWeightedMatrix.vue -->
 <template>
   <div>
-    <p class="px-4 pt-3 text-xs font-bold text-sage md:hidden">Geser tabel untuk melihat semua kolom.</p>
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[640px] text-left border-collapse">
+    <!-- Mobile: one card per alternative (table is desktop-only) -->
+    <div class="divide-y divide-sand/40 md:hidden">
+      <article v-for="(row, index) in data" :key="`m-${row.id}`" class="space-y-2 p-4">
+        <div class="flex items-start justify-between gap-3">
+          <p class="min-w-0 truncate text-sm font-bold text-primary"><span class="font-black">A{{ index + 1 }}</span> · {{ row.name }}</p>
+          <span :class="statusBadge(row.status)" class="shrink-0 rounded-full px-2 py-1 text-xs font-bold uppercase">{{ statusLabel(row.status) }}</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-1.5">
+          <div v-for="c in criteria" :key="c.key" class="rounded-lg bg-cream px-2.5 py-1.5">
+            <dt class="truncate text-xs font-bold uppercase tracking-wide text-sage">{{ c.label }} <span class="normal-case">x {{ c.weight }}%</span></dt>
+            <dd class="mt-0.5 text-xs text-sage tabular-nums">{{ getFormulaText(row, c) }}</dd>
+            <dd class="text-sm font-bold text-primary tabular-nums">{{ formatValue(row[c.key + '_weighted']) }}</dd>
+          </div>
+        </dl>
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-primary/5 px-3 py-2">
+          <span class="text-xs font-black uppercase tracking-wide text-primary">Total</span>
+          <span class="text-right">
+            <span class="block text-xs text-sage tabular-nums">{{ getTotalFormula(row) }}</span>
+            <span class="text-base font-black text-primary tabular-nums">{{ formatValue(row.total) }}</span>
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
+      <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-cream/50 text-[#8B7355] text-xs uppercase tracking-wider font-black border-b border-sand">
             <th class="px-4 py-3">No</th>
