@@ -20,9 +20,15 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => [
+        // Vite dev server.
         'http://localhost:5173',
         'http://127.0.0.1:5173',
         'http://sabana.id:5173',
+        // Docker frontend (nginx on :80) and the local domain.
+        'http://localhost',
+        'http://127.0.0.1',
+        'http://sabana.id',
+        'https://sabana.id',
     ],
 
     'allowed_origins_patterns' => [],
