@@ -43,7 +43,7 @@
       <button
         type="button"
         :class="[
-          'md:hidden order-1 inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-4 py-2 text-sm font-black shadow-md transition-colors',
+          'md:hidden order-1 inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-3 py-2 text-sm font-black shadow-md transition-colors',
           isScrolled ? 'bg-gold text-primary' : 'bg-primary-light text-white',
         ]"
         :aria-expanded="menuOpen"
@@ -53,7 +53,6 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        <span>Menu</span>
       </button>
 
       <router-link
